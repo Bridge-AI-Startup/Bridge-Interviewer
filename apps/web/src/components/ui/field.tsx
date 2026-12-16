@@ -20,10 +20,10 @@ export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectE
   return <select className={cn(control, className)} {...props} />;
 }
 
-export function ErrorText({ children }: { children: ReactNode }) {
+export function ErrorText({ children, className }: { children: ReactNode; className?: string }) {
   if (!children) return null;
   return (
-    <p role="alert" className="text-sm text-red-700">
+    <p role="alert" className={cn("text-sm text-red-700", className)}>
       {children}
     </p>
   );

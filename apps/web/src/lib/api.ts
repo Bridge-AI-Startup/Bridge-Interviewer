@@ -1,7 +1,15 @@
-import type { ApiErrorBody, CreateSessionRequest, SessionDto } from "@interviewer/shared";
+import type {
+  ApiErrorBody,
+  CreateSessionRequest,
+  EventDto,
+  SessionDto,
+  StartSessionRequest,
+  TestRunResult,
+  UsageDto,
+} from "@interviewer/shared";
 import { auth } from "./firebase";
 
-const BASE_URL = import.meta.env.VITE_API_URL || "/api";
+export const BASE_URL = import.meta.env.VITE_API_URL || "/api";
 
 export class ApiError extends Error {
   constructor(
@@ -13,17 +21,28 @@ export class ApiError extends Error {
   }
 }
 
-async function apiRequest<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+export const errorMessage = (err: unknown, fallback = "Something went wrong. Try again.") =>
+  err instanceof ApiError ? err.message : fallback;
+
+export async function authHeader(): Promise<Record<string, string>> {
   const token = await auth.currentUser?.getIdToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+async function apiRequest<T>(
+  path: string,
+  init: { method?: string; body?: unknown; keepalive?: boolean } = {},
+): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${BASE_URL}${path}`, {
       method: init.method ?? "GET",
       headers: {
         ...(init.body !== undefined ? { "Content-Type": "application/json" } : {}),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(await authHeader()),
       },
       body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+      keepalive: init.keepalive,
     });
   } catch {
     throw new ApiError(0, "network", "Couldn't reach the server. Check your connection and try again.");
@@ -37,10 +56,21 @@ async function apiRequest<T>(path: string, init: { method?: string; body?: unkno
   return data as T;
 }
 
+const session = (id: string) => `/sessions/${encodeURIComponent(id)}`;
+
 export const api = {
+  usage: () => apiRequest<{ usage: UsageDto }>("/usage").then((r) => r.usage),
   listSessions: () => apiRequest<{ sessions: SessionDto[] }>("/sessions").then((r) => r.sessions),
-  getSession: (id: string) =>
-    apiRequest<{ session: SessionDto }>(`/sessions/${encodeURIComponent(id)}`).then((r) => r.session),
+  getSession: (id: string) => apiRequest<{ session: SessionDto }>(session(id)).then((r) => r.session),
   createSession: (body: CreateSessionRequest) =>
     apiRequest<{ session: SessionDto }>("/sessions", { method: "POST", body }).then((r) => r.session),
+  startSession: (id: string, body: StartSessionRequest) =>
+    apiRequest<{ session: SessionDto }>(`${session(id)}/start`, { method: "POST", body }).then((r) => r.session),
+  saveCode: (id: string, code: string, keepalive = false) =>
+    apiRequest<{ saved: boolean }>(`${session(id)}/code`, { method: "POST", body: { code }, keepalive }),
+  runCode: (id: string, code: string, kind: "examples" | "hidden") =>
+    apiRequest<{ run: TestRunResult }>(`${session(id)}/runs`, { method: "POST", body: { code, kind } }).then((r) => r.run),
+  endSession: (id: string, reason: "finished" | "abandoned" | "technical" = "finished") =>
+    apiRequest<{ session: SessionDto }>(`${session(id)}/end`, { method: "POST", body: { reason } }).then((r) => r.session),
+  events: (id: string) => apiRequest<{ events: EventDto[] }>(`${session(id)}/events`).then((r) => r.events),
 };

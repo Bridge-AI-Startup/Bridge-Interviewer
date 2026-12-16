@@ -1,10 +1,12 @@
-import { getMode, type SessionDto } from "@interviewer/shared";
+import type { SessionDto } from "@interviewer/shared";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { AppShell, Spinner } from "@/components/AppShell";
+import { Finished } from "@/components/interview/Finished";
+import { Live } from "@/components/interview/Live";
+import { Preflight } from "@/components/interview/Preflight";
 import { Card } from "@/components/ui/card";
-import { api, ApiError } from "@/lib/api";
-import { describeSession } from "@/lib/sessions";
+import { api, errorMessage } from "@/lib/api";
 
 type Loaded = { id: string; session: SessionDto | null; error: string | null };
 
@@ -16,13 +18,7 @@ export function InterviewPage() {
     let current = true;
     api.getSession(id).then(
       (session) => current && setLoaded({ id, session, error: null }),
-      (err) =>
-        current &&
-        setLoaded({
-          id,
-          session: null,
-          error: err instanceof ApiError ? err.message : "Couldn't load this interview.",
-        }),
+      (err) => current && setLoaded({ id, session: null, error: errorMessage(err, "Couldn't load this interview.") }),
     );
     return () => {
       current = false;
@@ -31,12 +27,16 @@ export function InterviewPage() {
 
   // Ignore results for a previous id while the new one loads.
   const { session, error } = loaded?.id === id ? loaded : { session: null, error: null };
+  const setSession = (next: SessionDto) => setLoaded({ id: next.id, session: next, error: null });
+  const live = session?.status === "in-progress";
 
   return (
-    <AppShell>
-      <Link to="/" className="text-sm text-stone-600 hover:text-stone-900">
-        ← All interviews
-      </Link>
+    <AppShell wide={live}>
+      {!live && (
+        <Link to="/" className="text-sm text-stone-600 hover:text-stone-900">
+          ← All interviews
+        </Link>
+      )}
       {error ? (
         <Card className="mt-4">
           <h1 className="text-lg font-semibold">Interview not available</h1>
@@ -44,21 +44,12 @@ export function InterviewPage() {
         </Card>
       ) : !session ? (
         <Spinner />
+      ) : session.status === "created" ? (
+        <Preflight session={session} onStarted={setSession} />
+      ) : live ? (
+        <Live key={session.id} session={session} onEnded={setSession} />
       ) : (
-        <Card className="mt-4">
-          <h1 className="text-xl font-semibold capitalize">{describeSession(session)}</h1>
-          <p className="mt-1 text-sm text-stone-600">
-            Ready to start. The coding workspace and voice interviewer are being built next.
-          </p>
-          <ol className="mt-6 space-y-2 text-sm">
-            {getMode(session.mode).phases.map((phase) => (
-              <li key={phase.id} className="flex justify-between border-b border-stone-100 pb-2">
-                <span>{phase.name}</span>
-                <span className="text-stone-500">{phase.targetMinutes} min</span>
-              </li>
-            ))}
-          </ol>
-        </Card>
+        <Finished session={session} onChange={setSession} />
       )}
     </AppShell>
   );

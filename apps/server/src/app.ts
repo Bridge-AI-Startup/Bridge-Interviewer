@@ -1,24 +1,29 @@
 import cors from "cors";
-import express from "express";
+import express, { type Request } from "express";
 import helmet from "helmet";
 import { currentUser, requireUser } from "./auth/requireUser";
 import type { TokenVerifier } from "./auth/firebase";
+import type { ServerContext } from "./context";
 import { asyncHandler, errorHandler, notFound } from "./errors";
-import { createSession, getSession, listSessions } from "./services/sessions";
+import { listEvents } from "./services/events";
+import { endByRequest, runCode, saveCode, startInterview } from "./services/interview";
+import { createSession, getSession, listSessions, loadOwned } from "./services/sessions";
+import { getUsage } from "./services/usage";
 
 export interface AppDependencies {
   verifyToken: TokenVerifier;
   isDatabaseReady: () => boolean;
   webOrigin: string;
+  ctx: ServerContext;
 }
 
-export function createApp({ verifyToken, isDatabaseReady, webOrigin }: AppDependencies) {
+export function createApp({ verifyToken, isDatabaseReady, webOrigin, ctx }: AppDependencies) {
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", 1);
   app.use(helmet());
   app.use(cors({ origin: webOrigin }));
-  app.use(express.json({ limit: "100kb" }));
+  app.use(express.json({ limit: "200kb" }));
 
   app.get("/api/health", (_req, res) => {
     const database = isDatabaseReady();
@@ -26,12 +31,22 @@ export function createApp({ verifyToken, isDatabaseReady, webOrigin }: AppDepend
   });
 
   const signedIn = requireUser(verifyToken);
+  const uid = (req: Request) => currentUser(req).uid;
+  const sid = (req: Request) => String(req.params.id);
+
+  app.get(
+    "/api/usage",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json({ usage: await getUsage(ctx.limits, uid(req), false) });
+    }),
+  );
 
   app.get(
     "/api/sessions",
     signedIn,
     asyncHandler(async (req, res) => {
-      res.json({ sessions: await listSessions(currentUser(req).uid) });
+      res.json({ sessions: await listSessions(uid(req)) });
     }),
   );
 
@@ -39,7 +54,7 @@ export function createApp({ verifyToken, isDatabaseReady, webOrigin }: AppDepend
     "/api/sessions",
     signedIn,
     asyncHandler(async (req, res) => {
-      res.status(201).json({ session: await createSession(currentUser(req).uid, req.body) });
+      res.status(201).json({ session: await createSession(uid(req), req.body) });
     }),
   );
 
@@ -47,7 +62,48 @@ export function createApp({ verifyToken, isDatabaseReady, webOrigin }: AppDepend
     "/api/sessions/:id",
     signedIn,
     asyncHandler(async (req, res) => {
-      res.json({ session: await getSession(currentUser(req).uid, String(req.params.id)) });
+      res.json({ session: await getSession(uid(req), sid(req)) });
+    }),
+  );
+
+  app.post(
+    "/api/sessions/:id/start",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json({ session: await startInterview(ctx, uid(req), sid(req), req.body) });
+    }),
+  );
+
+  app.post(
+    "/api/sessions/:id/code",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json(await saveCode(ctx, uid(req), sid(req), req.body));
+    }),
+  );
+
+  app.post(
+    "/api/sessions/:id/runs",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json({ run: await runCode(ctx, uid(req), sid(req), req.body) });
+    }),
+  );
+
+  app.post(
+    "/api/sessions/:id/end",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json({ session: await endByRequest(ctx, uid(req), sid(req), req.body) });
+    }),
+  );
+
+  app.get(
+    "/api/sessions/:id/events",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      const session = await loadOwned(uid(req), sid(req));
+      res.json({ events: await listEvents(session._id.toString()) });
     }),
   );
 

@@ -1,38 +1,12 @@
-import mongoose from "mongoose";
 import request from "supertest";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { createApp } from "../src/app";
-import type { TokenVerifier } from "../src/auth/firebase";
+import { describe, expect, it } from "vitest";
 import { InterviewSession } from "../src/models/interviewSession";
+import { as, makeApp, useTestDatabase } from "./helpers";
 
-const TEST_DB = process.env.MONGODB_URI_TEST ?? `mongodb://127.0.0.1:27017/interviewer_test_${process.pid}`;
-
-const fakeVerifier: TokenVerifier = async (token) => {
-  const uid = /^token-(\w+)$/.exec(token)?.[1];
-  if (!uid) throw new Error("bad token");
-  return { uid, email: `${uid}@example.com` };
-};
-
-const app = createApp({
-  verifyToken: fakeVerifier,
-  isDatabaseReady: () => mongoose.connection.readyState === 1,
-  webOrigin: "http://localhost:5173",
-});
-
-const as = (uid: string) => ({ Authorization: `Bearer token-${uid}` });
+const app = makeApp();
 const coding = { mode: "coding", difficulty: "medium", language: "python" };
 
-beforeAll(async () => {
-  await mongoose.connect(TEST_DB, { serverSelectionTimeoutMS: 5000 });
-  await InterviewSession.syncIndexes();
-});
-beforeEach(async () => {
-  await InterviewSession.deleteMany({});
-});
-afterAll(async () => {
-  await mongoose.connection.dropDatabase();
-  await mongoose.disconnect();
-});
+useTestDatabase();
 
 describe("health", () => {
   it("reports the database as up", async () => {

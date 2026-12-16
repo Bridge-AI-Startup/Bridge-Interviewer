@@ -1,5 +1,9 @@
 import { z } from "zod";
 import { DIFFICULTIES, LANGUAGES, MODE_IDS, type ModeDefinition } from "./modes";
+import type { Channel } from "./live";
+import type { PublicProblem } from "./problems";
+import type { Report, ReportStatus } from "./report";
+import type { TestRunResult } from "./runs";
 
 export const SESSION_STATUSES = ["created", "in-progress", "completed", "abandoned"] as const;
 export type SessionStatus = (typeof SESSION_STATUSES)[number];
@@ -11,6 +15,18 @@ export const CreateSessionRequest = z.strictObject({
 });
 export type CreateSessionRequest = z.infer<typeof CreateSessionRequest>;
 
+export const END_REASONS = ["finished", "time", "abandoned", "technical"] as const;
+export type EndReason = (typeof END_REASONS)[number];
+
+export const RECORDING_STATUSES = ["off", "recording", "processing", "ready", "failed", "deleted"] as const;
+export type RecordingStatus = (typeof RECORDING_STATUSES)[number];
+
+export const StartSessionRequest = z.strictObject({
+  channel: z.enum(["voice", "text"]),
+  recording: z.boolean(),
+});
+export type StartSessionRequest = z.infer<typeof StartSessionRequest>;
+
 export interface SessionDto {
   id: string;
   mode: CreateSessionRequest["mode"];
@@ -18,6 +34,27 @@ export interface SessionDto {
   language: NonNullable<CreateSessionRequest["language"]> | null;
   status: SessionStatus;
   createdAt: string;
+  /** Hidden until the interview starts. */
+  problem: PublicProblem | null;
+  problemTitle: string | null;
+  channel: Channel | null;
+  phase: string | null;
+  startedAt: string | null;
+  endedAt: string | null;
+  deadlineAt: string | null;
+  endReason: EndReason | null;
+  latestCode: string | null;
+  latestRun: TestRunResult | null;
+  hintsUsed: number;
+  recording: { status: RecordingStatus; offsetMs: number | null; durationMs: number | null };
+  report: { status: ReportStatus; data: Report | null; error: string | null };
+}
+
+export interface UsageDto {
+  interviewsUsed: number;
+  interviewsLimit: number;
+  minutesPerInterview: number;
+  voiceAvailable: boolean;
 }
 
 /**

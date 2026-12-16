@@ -9,7 +9,7 @@ npm workspaces. TypeScript everywhere, run without a compile step.
 | Path | Purpose |
 |---|---|
 | `packages/shared` | Interview mode definitions, Zod request schemas, shared types. Imported as TypeScript source |
-| `apps/server` | Express 4 API on tsx, Mongoose, Firebase token checks |
+| `apps/server` | Express 4 API on tsx, Mongoose, Firebase token checks, E2B |
 | `apps/web` | React 18 and Vite 8, Tailwind 4, React Router 7, Firebase sign-in |
 | `e2e` | Playwright browser test of the full flow |
 
@@ -39,15 +39,53 @@ All errors are `{ error: { code, message } }`, and messages are safe to show.
 | Route | Sign-in | Notes |
 |---|---|---|
 | `GET /api/health` | No | 503 when MongoDB is down |
+| `GET /api/usage` | Yes | Interviews used and the cap |
 | `GET /api/sessions` | Yes | Your 50 newest |
 | `POST /api/sessions` | Yes | `{ mode, difficulty, language? }`. Unknown fields are rejected |
 | `GET /api/sessions/:id` | Yes | 404 for someone else's session, same as a missing one |
+| `POST /api/sessions/:id/start` | Yes | Reserves a use, picks a problem, starts the clock. Idempotent |
+| `POST /api/sessions/:id/code` | Yes | Saves code; logs a snapshot when it changed |
+| `POST /api/sessions/:id/runs` | Yes | `{ code, kind: examples or hidden }`. One run at a time |
+| `POST /api/sessions/:id/end` | Yes | Final run on the latest code, frees the sandbox |
+| `GET /api/sessions/:id/events` | Yes | The evidence log |
+
+Session routes also end an interview whose deadline has passed.
+
+## Running code
+
+- 10 original problems in `apps/server/src/problems/`: statement, examples,
+  hidden tests, hints, expected approach, mistakes and reference solutions.
+  Expected outputs come from a trusted `solve` function. Only the statement,
+  examples and starter code reach the browser.
+- `runner/harness.ts` holds a Python and a Node script that call the person's
+  function once per case with a 2 second limit, capture prints and write one
+  result line with a random marker. Comparison happens on the server
+  (`runner/compare.ts`: exact, unordered, unordered groups), so expected
+  answers never enter the sandbox.
+- `E2BRunner`: one sandbox per interview, no internet, created on the first
+  run and killed at the end. `LocalRunner` runs on the host with no
+  isolation; it is for tests and development only and refused in production.
+- Example runs show inputs, outputs and prints. Hidden runs show only
+  pass or fail per case. Ending runs everything ("final"); the report takes
+  correctness from that run.
+- `npm run smoke:e2b -w apps/server` checks real sandboxes.
+
+## Free beta cap
+
+`services/usage.ts` reserves a use when an interview starts, with a
+conditional upsert that cannot go over the cap even with parallel requests,
+and the same for a site-wide daily limit. An interview that ends within two
+minutes, before the person said three things, gets its use back.
 
 ## Data
 
-MongoDB `interviewer` database. `InterviewSession`: `userId` (Firebase uid),
-`mode`, `difficulty`, `language`, `status` (`created` until milestone 2),
-timestamps. Every query filters on `userId`.
+MongoDB `interviewer` database. Every query filters on `userId`.
+
+- `InterviewSession`: options, status, problem, phase, clock, latest code and
+  run, director state, recording and report state, quota.
+- `InterviewEvent`: the evidence log. `t` is milliseconds from the start;
+  types are transcript, code-snapshot, test-run, hint, phase-change, note.
+- `UserUsage`, `DailyUsage`: counters for the cap.
 
 ## Running and testing
 

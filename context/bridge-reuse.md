@@ -5,7 +5,8 @@ The list of what to port is in [prompts/build.md](prompts/build.md).
 
 | Old file | New file | What changed |
 |---|---|---|
-| None yet. Milestone 1 was written new: old Bridge sign-in code was tied to its User model | | |
+| None for sign-in. Old Bridge sign-in code was tied to its User model | | Written new |
+| `server/src/services/e2b/graderSandbox.ts` | `apps/server/src/runner/e2b.ts` | Written new from its idea: old code ran whole grader suites; here a harness calls one function per case, and sandboxes have no internet |
 
 ## Getting the old code
 

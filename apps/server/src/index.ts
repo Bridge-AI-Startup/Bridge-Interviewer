@@ -1,21 +1,44 @@
 import mongoose from "mongoose";
 import { createApp } from "./app";
 import { createFirebaseVerifier } from "./auth/firebase";
-import { loadConfig } from "./config";
+import { codeRunnerKind, loadConfig } from "./config";
+import type { ServerContext } from "./context";
+import { E2BRunner } from "./runner/e2b";
+import { LocalRunner } from "./runner/local";
 
 const config = loadConfig();
 
 await mongoose.connect(config.MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
 
+const runnerKind = codeRunnerKind(config);
+if (runnerKind === "local") {
+  console.warn("[server] CODE_RUNNER=local: code runs on this machine without isolation. Development only.");
+}
+
+const ctx: ServerContext = {
+  limits: {
+    interviewsPerUser: config.INTERVIEWS_PER_USER,
+    interviewMinutes: config.INTERVIEW_MINUTES,
+    dailyInterviewLimit: config.DAILY_INTERVIEW_LIMIT,
+    unlimitedUserIds: (config.UNLIMITED_USER_IDS ?? "").split(",").map((s) => s.trim()).filter(Boolean),
+  },
+  runner:
+    runnerKind === "e2b"
+      ? new E2BRunner(config.E2B_API_KEY!, (config.INTERVIEW_MINUTES + 10) * 60_000)
+      : new LocalRunner(),
+  now: () => new Date(),
+};
+
 const app = createApp({
   verifyToken: createFirebaseVerifier(config),
   isDatabaseReady: () => mongoose.connection.readyState === 1,
   webOrigin: config.WEB_ORIGIN,
+  ctx,
 });
 
 const server = app.listen(config.PORT, () => {
   const signIn = config.FIREBASE_AUTH_EMULATOR_HOST ? "sign-in emulator" : "Firebase";
-  console.log(`[server] listening on :${config.PORT} (${config.NODE_ENV}, ${signIn})`);
+  console.log(`[server] listening on :${config.PORT} (${config.NODE_ENV}, ${signIn}, runner ${runnerKind})`);
 });
 
 async function shutdown(signal: string) {

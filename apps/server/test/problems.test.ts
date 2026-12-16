@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { LANGUAGES } from "@interviewer/shared";
+import { expectedOutput, PROBLEMS, toPublicProblem } from "../src/problems";
+import { matches } from "../src/runner/compare";
+import { LocalRunner } from "../src/runner/local";
+
+const runner = new LocalRunner();
+
+describe("problem bank", () => {
+  it("has 10 problems with unique ids and three hints each", () => {
+    expect(PROBLEMS).toHaveLength(10);
+    expect(new Set(PROBLEMS.map((p) => p.id)).size).toBe(10);
+    for (const p of PROBLEMS) expect(p.hints).toHaveLength(3);
+  });
+
+  it("never sends hidden tests, hints or solutions to the browser", () => {
+    const text = JSON.stringify(toPublicProblem(PROBLEMS[0]!, "python"));
+    expect(text).not.toContain("hints");
+    expect(text).not.toContain(PROBLEMS[0]!.hints[2]);
+    expect(text).not.toContain("seen.setdefault");
+  });
+
+  for (const problem of PROBLEMS) {
+    for (const language of LANGUAGES) {
+      it(`${problem.id}: the ${language} reference passes every test`, async () => {
+        const cases = [...problem.examples.map((e) => e.args), ...problem.tests];
+        const out = await runner.run({
+          sessionId: "t",
+          language,
+          code: problem.reference[language],
+          functionName: problem.functionName[language],
+          cases,
+        });
+        expect(out.loadError).toBeNull();
+        expect(out.results).toHaveLength(cases.length);
+        out.results.forEach((r, i) => {
+          expect(r.status, `case ${i}: ${r.error ?? ""}`).toBe("ok");
+          expect(matches(problem.compare, expectedOutput(problem, cases[i]!), r.value), `case ${i}`).toBe(true);
+        });
+      }, 60_000);
+    }
+  }
+});

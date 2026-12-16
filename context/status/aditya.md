@@ -2,8 +2,9 @@
 
 Updated: 2026-12-16
 
-**Done:** milestone 1 (foundation), on branch `milestone-1-foundation`.
-**In progress:** nothing.
-**Next:** push to GitHub and merge milestone 1, then milestone 2 (coding
-workspace). Milestone 2 needs an E2B account and API key.
-**Blocked:** nothing. Real Firebase and MongoDB Atlas are only needed to deploy.
+**Done:** milestones 1 and 2 (foundation, coding workspace), merged into local
+`main`. Not pushed yet.
+**In progress:** milestones 3 to 6, one branch each.
+**Next:** add `ELEVENLABS_API_KEY` to `apps/server/.env` and run
+`npm run setup:voice -w apps/server` to try live voice.
+**Blocked:** nothing.

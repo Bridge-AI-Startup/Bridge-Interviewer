@@ -3,14 +3,18 @@ import {
   checkSessionOptions,
   CreateSessionRequest,
   getMode,
+  type Report,
   type SessionDto,
+  type TestRunResult,
 } from "@interviewer/shared";
 import { HttpError, notFound } from "../errors";
 import { InterviewSession, type InterviewSessionDoc } from "../models/interviewSession";
+import { getProblem, toPublicProblem } from "../problems";
 
 const LIST_LIMIT = 50;
 
-function toDto(doc: InterviewSessionDoc): SessionDto {
+export function toDto(doc: InterviewSessionDoc): SessionDto {
+  const problem = doc.problemId ? getProblem(doc.problemId) : null;
   return {
     id: doc._id.toString(),
     mode: doc.mode,
@@ -18,6 +22,27 @@ function toDto(doc: InterviewSessionDoc): SessionDto {
     language: doc.language ?? null,
     status: doc.status,
     createdAt: doc.createdAt.toISOString(),
+    problem: problem && doc.language ? toPublicProblem(problem, doc.language) : null,
+    problemTitle: problem?.title ?? null,
+    channel: doc.channel ?? null,
+    phase: doc.phase ?? null,
+    startedAt: doc.startedAt?.toISOString() ?? null,
+    endedAt: doc.endedAt?.toISOString() ?? null,
+    deadlineAt: doc.deadlineAt?.toISOString() ?? null,
+    endReason: doc.endReason ?? null,
+    latestCode: doc.latestCode ?? null,
+    latestRun: (doc.latestRun as TestRunResult | null) ?? null,
+    hintsUsed: doc.hintsUsed ?? 0,
+    recording: {
+      status: doc.recording?.status ?? "off",
+      offsetMs: doc.recording?.offsetMs ?? null,
+      durationMs: doc.recording?.durationMs ?? null,
+    },
+    report: {
+      status: doc.report?.status ?? "not-started",
+      data: (doc.report?.data as Report | null) ?? null,
+      error: doc.report?.error ?? null,
+    },
   };
 }
 
@@ -47,10 +72,14 @@ export async function listSessions(userId: string): Promise<SessionDto[]> {
   return docs.map(toDto);
 }
 
-/** Someone else's session gets the same 404 as a missing one. */
-export async function getSession(userId: string, id: string): Promise<SessionDto> {
+/** Loads a session the person owns. Someone else's gets the same 404 as a missing one. */
+export async function loadOwned(userId: string, id: string): Promise<InterviewSessionDoc> {
   if (!isValidObjectId(id)) throw notFound("That interview");
   const doc = await InterviewSession.findOne({ _id: id, userId }).lean<InterviewSessionDoc>();
   if (!doc) throw notFound("That interview");
-  return toDto(doc);
+  return doc;
+}
+
+export async function getSession(userId: string, id: string): Promise<SessionDto> {
+  return toDto(await loadOwned(userId, id));
 }

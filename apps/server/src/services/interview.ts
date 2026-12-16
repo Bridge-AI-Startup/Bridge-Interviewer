@@ -1,0 +1,237 @@
+import { getMode, StartSessionRequest, type RunKind, type SessionDto, type TestRunResult } from "@interviewer/shared";
+import { z } from "zod";
+import type { ServerContext } from "../context";
+import { HttpError } from "../errors";
+import { InterviewEvent } from "../models/interviewEvent";
+import { InterviewSession, type InterviewSessionDoc } from "../models/interviewSession";
+import { chooseProblem } from "../problems";
+import { appendEvent } from "./events";
+import { describeRun, runTests } from "./runs";
+import { loadOwned, toDto } from "./sessions";
+import { refundInterview, reserveInterview } from "./usage";
+
+export const MAX_CODE_CHARS = 50_000;
+/** Ending sooner than this gives the interview back, as long as little was said. */
+export const REFUND_WINDOW_MS = 2 * 60_000;
+/** A run holds the lock at most this long, in case the server dies mid-run. */
+export const RUN_LOCK_MS = 60_000;
+export const MAX_RUNS_PER_INTERVIEW = 200;
+
+const CodeBody = z.strictObject({ code: z.string().max(MAX_CODE_CHARS) });
+const RunBody = z.strictObject({ code: z.string().max(MAX_CODE_CHARS), kind: z.enum(["examples", "hidden"]) });
+const EndBody = z.strictObject({ reason: z.enum(["finished", "abandoned", "technical"]).default("finished") });
+
+export type EndHook = (session: InterviewSessionDoc) => void;
+
+function requireInProgress(session: InterviewSessionDoc): void {
+  if (session.status !== "in-progress") {
+    throw new HttpError(409, "not_in_progress", "This interview isn't in progress.");
+  }
+}
+
+/** Starts the interview: reserves a use, picks a problem and starts the clock. */
+export async function startInterview(ctx: ServerContext, userId: string, id: string, body: unknown): Promise<SessionDto> {
+  const request = StartSessionRequest.parse(body);
+  const session = await loadOwned(userId, id);
+  if (session.status === "in-progress") return toDto(session);
+  if (session.status !== "created") throw new HttpError(409, "already_finished", "This interview has already ended.");
+
+  const now = ctx.now();
+  const { day } = await reserveInterview(ctx.limits, userId, now);
+  try {
+    const seen = await InterviewSession.distinct("problemId", { userId, problemId: { $ne: null } });
+    const problem = chooseProblem(session.difficulty, seen as string[]);
+    const firstPhase = getMode(session.mode).phases[0]!.id;
+    const started = await InterviewSession.findOneAndUpdate(
+      { _id: session._id, userId, status: "created" },
+      {
+        $set: {
+          status: "in-progress",
+          problemId: problem.id,
+          channel: request.channel,
+          phase: firstPhase,
+          startedAt: now,
+          deadlineAt: new Date(now.getTime() + ctx.limits.interviewMinutes * 60_000),
+          "director.lastActivityAt": now,
+          "recording.consent": request.recording,
+          quota: { reserved: true, refunded: false, day },
+        },
+      },
+      { returnDocument: "after", lean: true },
+    );
+    if (!started) {
+      // Started by another request at the same moment.
+      await refundInterview(ctx.limits, userId, day);
+      return toDto(await loadOwned(userId, id));
+    }
+    const doc = started as unknown as InterviewSessionDoc;
+    await appendEvent(doc, "phase-change", { from: null, to: firstPhase, by: "server" }, now, 0);
+    return toDto(doc);
+  } catch (error) {
+    await refundInterview(ctx.limits, userId, day);
+    throw error;
+  }
+}
+
+/** Ends the interview if its time is up. Returns true when it did. */
+export async function endIfExpired(ctx: ServerContext, session: InterviewSessionDoc, onEnd?: EndHook): Promise<boolean> {
+  if (session.status !== "in-progress" || !session.deadlineAt) return false;
+  if (ctx.now().getTime() < session.deadlineAt.getTime()) return false;
+  await endInterview(ctx, session, "time", onEnd);
+  return true;
+}
+
+export async function saveCode(ctx: ServerContext, userId: string, id: string, body: unknown, onEnd?: EndHook) {
+  const { code } = CodeBody.parse(body);
+  const session = await loadOwned(userId, id);
+  requireInProgress(session);
+  if (await endIfExpired(ctx, session, onEnd)) throw new HttpError(409, "not_in_progress", "Time is up for this interview.");
+  if (code === session.latestCode) return { saved: false };
+  const now = ctx.now();
+  await InterviewSession.updateOne(
+    { _id: session._id, userId },
+    { $set: { latestCode: code, "director.lastActivityAt": now } },
+  );
+  await appendEvent(session, "code-snapshot", { code, lines: code.split("\n").length, chars: code.length }, now);
+  return { saved: true };
+}
+
+export async function runCode(
+  ctx: ServerContext,
+  userId: string,
+  id: string,
+  body: unknown,
+  onEnd?: EndHook,
+): Promise<TestRunResult> {
+  const { code, kind } = RunBody.parse(body);
+  const session = await loadOwned(userId, id);
+  requireInProgress(session);
+  if (await endIfExpired(ctx, session, onEnd)) throw new HttpError(409, "not_in_progress", "Time is up for this interview.");
+
+  const now = ctx.now();
+  // Claim the run lock atomically, so one person can't run code in parallel.
+  const claimed = await InterviewSession.findOneAndUpdate(
+    {
+      _id: session._id,
+      userId,
+      runCount: { $lt: MAX_RUNS_PER_INTERVIEW },
+      $or: [{ runLockedUntil: null }, { runLockedUntil: { $lte: now } }],
+    },
+    { $set: { runLockedUntil: new Date(now.getTime() + RUN_LOCK_MS) }, $inc: { runCount: 1 } },
+  );
+  if (!claimed) {
+    const maxed = (session.runCount ?? 0) >= MAX_RUNS_PER_INTERVIEW;
+    throw new HttpError(429, maxed ? "run_limit_reached" : "run_in_progress", maxed ? "You've reached the run limit for this interview." : "Your last run is still going.");
+  }
+
+  try {
+    if (code !== session.latestCode) {
+      await InterviewSession.updateOne({ _id: session._id, userId }, { $set: { latestCode: code } });
+      await appendEvent(session, "code-snapshot", { code, lines: code.split("\n").length, chars: code.length }, now);
+    }
+
+    const result = await runWithFallback(ctx, session, code, kind);
+    const finished = ctx.now();
+    await InterviewSession.updateOne(
+      { _id: session._id, userId },
+      { $set: { latestRun: result, "director.lastActivityAt": finished } },
+    );
+    await appendEvent(session, "test-run", { ...summarizeRun(result), summary: describeRun(result) }, finished);
+    return result;
+  } finally {
+    await InterviewSession.updateOne({ _id: session._id }, { $set: { runLockedUntil: null } });
+  }
+}
+
+async function runWithFallback(
+  ctx: ServerContext,
+  session: InterviewSessionDoc,
+  code: string,
+  kind: RunKind,
+): Promise<TestRunResult> {
+  try {
+    return await runTests(ctx.runner, {
+      sessionId: session._id.toString(),
+      problemId: session.problemId!,
+      language: session.language!,
+      code,
+      kind,
+    });
+  } catch (error) {
+    console.error("[runs] runner failed:", error);
+    throw new HttpError(503, "runner_unavailable", "The code runner is unavailable right now. Try again in a moment.");
+  }
+}
+
+function summarizeRun(run: TestRunResult) {
+  return {
+    kind: run.kind,
+    passed: run.passed,
+    total: run.total,
+    loadError: run.loadError,
+    timedOut: run.timedOut,
+    statuses: run.cases.map((c) => c.status),
+  };
+}
+
+/**
+ * Ends the interview once, whoever asks first: the person, the clock or the
+ * sweeper. Runs the final tests, frees the sandbox, refunds very short
+ * interviews and hands over to the report.
+ */
+export async function endInterview(
+  ctx: ServerContext,
+  session: InterviewSessionDoc,
+  reason: "finished" | "time" | "abandoned" | "technical",
+  onEnd?: EndHook,
+): Promise<InterviewSessionDoc> {
+  const now = ctx.now();
+  const ended = await InterviewSession.findOneAndUpdate(
+    { _id: session._id, userId: session.userId, status: "in-progress" },
+    { $set: { status: "completed", endedAt: now, endReason: reason, "director.pendingMove": null } },
+    { returnDocument: "after", lean: true },
+  );
+  if (!ended) return (await InterviewSession.findById(session._id).lean<InterviewSessionDoc>())!;
+  let doc = ended as unknown as InterviewSessionDoc;
+
+  if (doc.latestCode && doc.problemId && doc.language) {
+    try {
+      const final = await runTests(ctx.runner, {
+        sessionId: doc._id.toString(),
+        problemId: doc.problemId,
+        language: doc.language,
+        code: doc.latestCode,
+        kind: "final",
+      });
+      await InterviewSession.updateOne({ _id: doc._id }, { $set: { latestRun: final } });
+      await appendEvent(doc, "test-run", { ...summarizeRun(final), summary: describeRun(final) }, now);
+      doc = { ...doc, latestRun: final };
+    } catch (error) {
+      console.error("[end] final run failed:", error);
+    }
+  }
+  await ctx.runner.release(doc._id.toString()).catch(() => undefined);
+
+  const short = doc.startedAt && now.getTime() - doc.startedAt.getTime() < REFUND_WINDOW_MS;
+  if (short && doc.quota?.reserved && !doc.quota.refunded) {
+    const spoke = await InterviewEvent.countDocuments({ sessionId: doc._id.toString(), type: "transcript", "data.speaker": "candidate" });
+    if (spoke < 3) {
+      await refundInterview(ctx.limits, doc.userId, doc.quota.day ?? null);
+      await InterviewSession.updateOne({ _id: doc._id }, { $set: { "quota.refunded": true } });
+      doc = { ...doc, quota: { ...doc.quota, refunded: true } };
+    }
+  }
+  onEnd?.(doc);
+  return doc;
+}
+
+export async function endByRequest(ctx: ServerContext, userId: string, id: string, body: unknown, onEnd?: EndHook) {
+  const { reason } = EndBody.parse(body ?? {});
+  const session = await loadOwned(userId, id);
+  if (session.status === "created") {
+    await InterviewSession.updateOne({ _id: session._id, userId, status: "created" }, { $set: { status: "abandoned" } });
+    return toDto(await loadOwned(userId, id));
+  }
+  if (session.status !== "in-progress") return toDto(session);
+  return toDto(await endInterview(ctx, session, reason, onEnd));
+}

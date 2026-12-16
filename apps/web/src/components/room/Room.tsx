@@ -1,0 +1,116 @@
+import { getMode, type SessionDto, type TestRunResult } from "@interviewer/shared";
+import { useCallback, useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { ErrorText } from "@/components/ui/field";
+import { useCodeSync } from "@/hooks/useCodeSync";
+import { api, errorMessage } from "@/lib/api";
+import { CodeEditor } from "./CodeEditor";
+import { PhaseSteps } from "./PhaseSteps";
+import { ProblemPanel } from "./ProblemPanel";
+import { TestResults } from "./TestResults";
+import { Timer } from "./Timer";
+
+export interface RoomProps {
+  session: SessionDto;
+  onEnded: (session: SessionDto) => void;
+  /** The interviewer panel: voice or text conversation. */
+  interviewer?: (tools: RoomTools) => ReactNode;
+  phase?: string | null;
+  serverOffsetMs?: number;
+  /** Called after each run, so the interviewer can react. */
+  onRun?: (run: TestRunResult) => void;
+  /** Extra controls in the header, such as recording status. */
+  headerExtras?: ReactNode;
+  /** Called before ending, to stop voice and recording first. */
+  beforeEnd?: () => Promise<void>;
+}
+
+export interface RoomTools {
+  code: string;
+  flushCode: () => Promise<void>;
+}
+
+export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onRun, headerExtras, beforeEnd }: RoomProps) {
+  const problem = session.problem!;
+  const language = session.language!;
+  const { code, setCode, flush, clearBackup } = useCodeSync(session.id, session.latestCode, problem.starterCode[language]);
+  const [run, setRun] = useState<TestRunResult | null>(session.latestRun);
+  const [running, setRunning] = useState<"examples" | "hidden" | null>(null);
+  const [ending, setEnding] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const runTests = async (kind: "examples" | "hidden") => {
+    setRunning(kind);
+    setError(null);
+    try {
+      const result = await api.runCode(session.id, code, kind);
+      setRun(result);
+      onRun?.(result);
+    } catch (err) {
+      setError(errorMessage(err, "Couldn't run your code."));
+    } finally {
+      setRunning(null);
+    }
+  };
+
+  const end = useCallback(
+    async (confirmFirst: boolean) => {
+      if (confirmFirst && !window.confirm("End the interview now? Your latest code will be graded.")) return;
+      setEnding(true);
+      setError(null);
+      try {
+        await beforeEnd?.();
+        await flush();
+        const ended = await api.endSession(session.id);
+        clearBackup();
+        onEnded(ended);
+      } catch (err) {
+        setError(errorMessage(err, "Couldn't end the interview."));
+        setEnding(false);
+      }
+    },
+    [beforeEnd, clearBackup, flush, onEnded, session.id],
+  );
+  const onExpire = useCallback(() => void end(false), [end]);
+
+  return (
+    <div className="flex h-[calc(100vh-5.5rem)] flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <PhaseSteps mode={getMode(session.mode)} current={phase ?? session.phase} />
+        <div className="flex items-center gap-3">
+          {headerExtras}
+          {session.deadlineAt && <Timer deadlineAt={session.deadlineAt} offsetMs={serverOffsetMs} onExpire={onExpire} />}
+          <Button variant="outline" size="sm" disabled={ending} onClick={() => void end(true)}>
+            {ending ? "Ending…" : "End interview"}
+          </Button>
+        </div>
+      </div>
+      {error && <ErrorText>{error}</ErrorText>}
+      <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr]">
+        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto rounded-xl border border-stone-200 bg-white p-4">
+          <ProblemPanel problem={problem} />
+          {interviewer?.({ code, flushCode: flush })}
+        </div>
+        <div className="flex min-h-0 flex-col gap-3">
+          <div className="min-h-0 flex-[3]">
+            <CodeEditor language={language} value={code} onChange={setCode} readOnly={ending} />
+          </div>
+          <div className="flex min-h-0 flex-[2] flex-col rounded-xl border border-stone-200 bg-white">
+            <div className="flex items-center gap-2 border-b border-stone-200 p-2">
+              <Button size="sm" variant="outline" disabled={!!running || ending} onClick={() => void runTests("examples")}>
+                {running === "examples" ? "Running…" : "Run examples"}
+              </Button>
+              <Button size="sm" disabled={!!running || ending} onClick={() => void runTests("hidden")}>
+                {running === "hidden" ? "Running…" : "Run hidden tests"}
+              </Button>
+              <span className="ml-auto text-xs text-stone-500">Hidden tests include large inputs.</span>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto p-3">
+              {run ? <TestResults run={run} /> : <p className="text-sm text-stone-500">Run your code to see results here.</p>}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
