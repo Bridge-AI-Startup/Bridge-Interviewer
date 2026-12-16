@@ -5,7 +5,7 @@ The list of what to port is in [prompts/build.md](prompts/build.md).
 
 | Old file | New file | What changed |
 |---|---|---|
-| None yet | | |
+| None yet. Milestone 1 was written new: old Bridge sign-in code was tied to its User model | | |
 
 ## Getting the old code
 

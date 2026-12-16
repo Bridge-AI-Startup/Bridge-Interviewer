@@ -3,9 +3,35 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12"
   },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
-    "check:context": "node scripts/check-context.mjs"
+    "dev": "concurrently -k -n auth,server,web -c gray,blue,green \"npm:dev:auth\" \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:auth": "firebase emulators:start --only auth --project demo-interviewer",
+    "dev:server": "npm run dev -w @interviewer/server",
+    "dev:web": "npm run dev -w @interviewer/web",
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "playwright test",
+    "build": "npm run build -w @interviewer/web",
+    "check:context": "node scripts/check-context.mjs",
+    "check": "npm run check:context && npm run lint && npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^22.20.8",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0"
   }
 }

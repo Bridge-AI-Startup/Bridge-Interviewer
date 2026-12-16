@@ -25,4 +25,9 @@ All shared project knowledge lives in `context/`. Do not add it to this file.
 
 ## Commands
 
+Needs Node 22.12+ and MongoDB running locally. Run `npm install` once.
+
+- `npm run dev`: sign-in emulator, server and web app at http://localhost:5173
+- `npm run check`: context check, lint, type checks, tests and build. Run before every PR
+- `npm run test:e2e`: browser test of the full flow
 - `npm run check:context`: check the size limits and links in `context/`

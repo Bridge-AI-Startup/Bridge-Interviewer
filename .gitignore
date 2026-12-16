@@ -19,3 +19,10 @@ storage/
 .DS_Store
 .vscode/
 .claude/settings.local.json
+
+# Committed on purpose: demo-only values for the local sign-in emulator.
+!apps/web/.env.development
+
+playwright-report/
+test-results/
+*.log

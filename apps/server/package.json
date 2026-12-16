@@ -1,0 +1,30 @@
+{
+  "name": "@interviewer/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@interviewer/shared": "^0.0.0",
+    "cors": "^2.8.6",
+    "express": "^4.22.3",
+    "firebase-admin": "^14.7.0",
+    "helmet": "^9.0.0",
+    "mongoose": "^9.13.6",
+    "tsx": "^4.23.16",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^4.17.25",
+    "@types/node": "^22.20.8",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
+  }
+}
