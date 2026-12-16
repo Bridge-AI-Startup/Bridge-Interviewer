@@ -1,0 +1,44 @@
+# Render blueprint for the API server. Not deployed yet: create it from the
+# Render dashboard (New > Blueprint) when ready. Secrets are entered there.
+# The web app deploys separately on Vercel (apps/web, see apps/web/vercel.json).
+services:
+  - type: web
+    name: interviewer-api
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --include=dev
+    startCommand: npm run start -w @interviewer/server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22.12.0"
+      - key: CODE_RUNNER
+        value: e2b
+      - key: SIGNING_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false
+      - key: E2B_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: ELEVENLABS_AGENT_ID
+        sync: false
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_REGION
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false

@@ -4,6 +4,8 @@ test("a new user signs up and starts a coding interview", async ({ page }) => {
   const email = `e2e-${Date.now()}@example.com`;
 
   await page.goto("/");
+  await expect(page.getByRole("heading", { name: /practice coding interviews out loud/i })).toBeVisible();
+  await page.getByRole("link", { name: "Get started free" }).click();
   await expect(page).toHaveURL(/\/sign-in$/);
 
   await page.getByRole("button", { name: "Create an account" }).click();
@@ -35,6 +37,7 @@ test("a new user signs up and starts a coding interview", async ({ page }) => {
 
   // The interview stays private after signing out and back in as someone else.
   await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("link", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/sign-in$/);
   await page.getByRole("button", { name: "Create an account" }).click();
   await page.getByLabel("Email").fill(`other-${email}`);

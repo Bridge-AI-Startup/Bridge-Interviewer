@@ -10,7 +10,7 @@ npm workspaces. TypeScript everywhere, run without a compile step.
 |---|---|
 | `packages/shared` | Interview mode definitions, Zod request schemas, shared types. Imported as TypeScript source |
 | `apps/server` | Express 4 API on tsx, Mongoose, Firebase token checks, E2B |
-| `apps/web` | React 18 and Vite 8, Tailwind 4, React Router 7, Firebase sign-in |
+| `apps/web` | React 18 and Vite 8, Tailwind 4, React Router 7, Firebase sign-in. `/` is the landing page when signed out; `/history`, `/privacy`. The interview page is lazy-loaded |
 | `e2e` | Playwright browser test of the full flow |
 
 ## Interview modes
@@ -168,6 +168,13 @@ MongoDB `interviewer` database. Every query filters on `userId`.
 - `npm run test:e2e` runs the browser test and starts whatever is not running.
 - Server tests use a throwaway database on local MongoDB and a fake token
   checker, so they need no Firebase.
+
+## Deploying (not done yet)
+
+Server on Render from `render.yaml` (ffmpeg comes from `@ffmpeg-installer`).
+Web app on Vercel from `apps/web` (`vercel.json` sends every path to the SPA);
+set `VITE_API_URL` to the Render URL and the server's `WEB_ORIGIN` to the
+Vercel URL. Production needs S3, E2B and a real Firebase project.
 
 ## Configuration
 

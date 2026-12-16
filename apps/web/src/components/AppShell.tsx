@@ -16,6 +16,9 @@ export function AppShell({ children, wide = false }: { children: ReactNode; wide
           </Link>
           {user && (
             <nav className="flex items-center gap-3 text-sm text-stone-600">
+              <Link to="/history" className="hover:text-stone-900">
+                History
+              </Link>
               <span className="hidden text-stone-400 sm:inline">{user.email}</span>
               <Button variant="ghost" size="sm" onClick={() => void signOut()}>
                 Sign out
