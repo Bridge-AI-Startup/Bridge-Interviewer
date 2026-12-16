@@ -21,12 +21,13 @@ export const EASY_SOLUTIONS: Record<string, string> = {
     "function longestRun(nums) { let best = 0, cur = 0; for (let i = 0; i < nums.length; i++) { cur = i > 0 && nums[i] === nums[i - 1] ? cur + 1 : 1; best = Math.max(best, cur); } return best; }",
 };
 
-/** Replaces everything in the Monaco editor. */
+/** Replaces everything in the Monaco editor by pasting, so auto-closing brackets don't interfere. */
 export async function replaceCode(page: Page, code: string) {
   const editor = page.getByTestId("code-editor").locator(".monaco-editor").first();
   await expect(editor).toBeVisible({ timeout: 20_000 });
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.evaluate((text) => navigator.clipboard.writeText(text), code);
   await editor.click();
   await page.keyboard.press("ControlOrMeta+A");
-  await page.keyboard.press("Delete");
-  await page.keyboard.insertText(code);
+  await page.keyboard.press("ControlOrMeta+V");
 }

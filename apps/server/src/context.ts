@@ -18,4 +18,6 @@ export interface ServerContext {
   /** Null when ElevenLabs is not set up: interviews run in text mode. */
   voice: VoiceProvider | null;
   now: () => Date;
+  /** Tests set this so director work finishes before the request returns. */
+  waitForBackground?: boolean;
 }

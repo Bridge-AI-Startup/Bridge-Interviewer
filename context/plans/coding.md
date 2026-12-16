@@ -3,7 +3,6 @@
 The design and the "done when" tests are in [build.md](../prompts/build.md).
 This page tracks progress only. Remove an item once it is merged.
 
-- [ ] 4. Interviewer behavior
 - [ ] 5. Recording and report
 - [ ] 6. Beta ready
 

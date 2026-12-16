@@ -6,6 +6,7 @@ import type { ServerContext } from "./context";
 import { createLlm } from "./llm";
 import { E2BRunner } from "./runner/e2b";
 import { LocalRunner } from "./runner/local";
+import { sweepExpired } from "./services/live";
 import { ElevenLabsVoice } from "./voice/elevenlabs";
 
 const config = loadConfig();
@@ -50,8 +51,14 @@ const server = app.listen(config.PORT, () => {
   console.log(`[server] listening on :${config.PORT} (${config.NODE_ENV}, ${signIn}, runner ${runnerKind}, llm ${ctx.llm?.provider ?? "none"}, voice ${ctx.voice ? "on" : "off"})`);
 });
 
+// The time limit holds even if the browser closes: end overdue interviews.
+const sweeper = setInterval(() => {
+  sweepExpired(ctx).catch((error) => console.error("[sweeper] failed:", error));
+}, 30_000);
+
 async function shutdown(signal: string) {
   console.log(`[server] ${signal} received, shutting down`);
+  clearInterval(sweeper);
   server.close();
   await mongoose.disconnect();
   process.exit(0);

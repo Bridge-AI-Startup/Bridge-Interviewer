@@ -18,4 +18,9 @@ test("text mode: the interviewer greets and replies", async ({ page }) => {
   await page.getByRole("button", { name: "Send" }).click();
   await expect(transcript).toContainText("backend engineer");
   await expect(transcript.locator("div.bg-stone-100")).toHaveCount(2, { timeout: 60_000 });
+
+  await page.getByRole("button", { name: "Ask for a hint (0/3)" }).click();
+  await expect(page.getByRole("button", { name: "Ask for a hint (1/3)" })).toBeVisible({ timeout: 60_000 });
+  await expect(transcript.locator("div.bg-stone-100")).toHaveCount(3);
+  await expect(page.getByRole("list", { name: "Interview phases" }).getByText("Intro")).toHaveAttribute("aria-current", "step");
 });

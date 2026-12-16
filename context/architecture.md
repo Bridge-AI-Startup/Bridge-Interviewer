@@ -51,6 +51,9 @@ All errors are `{ error: { code, message } }`, and messages are safe to show.
 | `POST /api/sessions/:id/voice/token` | Yes | `{ resume }`. Token, prompt, first message. 25 per interview |
 | `POST /api/sessions/:id/channel/text` | Yes | Switch a voice interview to text |
 | `POST /api/sessions/:id/end` | Yes | Final run on the latest code, frees the sandbox |
+| `GET /api/sessions/:id/live` | Yes | Phase, clock, hints, pending move. Polled every 4 s; runs the director |
+| `POST /api/sessions/:id/moves/:moveId/ack` | Yes | `{ delivered }`. Voice: applies the move once |
+| `POST /api/sessions/:id/hints` | Yes | Next of three hint levels. Text mode also returns the reply |
 | `GET /api/sessions/:id/events` | Yes | The evidence log |
 
 Session routes also end an interview whose deadline has passed.
@@ -94,6 +97,25 @@ Session routes also end an interview whose deadline has passed.
   `ANTHROPIC_API_KEY` is set (Sonnet 5.5 for the conversation and director,
   Opus 5.5 for the report, server-side refusal fallback on), else OpenAI,
   else scripted replies.
+
+## Interviewer behavior
+
+`services/live.ts` `tick` runs on each `/live` poll and owns the clock:
+- 10 minutes left: a "time" move. 3 minutes left: phase jumps to wrap-up and
+  an urgent move tells the interviewer to close.
+- Otherwise, at most every 45 s and only after something happened (a test
+  run, three candidate lines, 3 minutes of silence, or a phase over its
+  target), the director decides: none, say, advance-phase or offer-hint
+  (`interviewer/director.ts`, structured output). Without an LLM, a scripted
+  rule moves on from overlong phases and checks in after silence.
+- One pending move at a time, stale after 3 minutes. Voice: the browser
+  passes it to the agent at a quiet moment as an `[interviewer note]` and
+  acks it. Text: the server has the interviewer say it right away. Phase
+  changes and hints apply only once delivered.
+- The director can't move to the final phase with more than 6 minutes left.
+- A sweeper ends overdue interviews every 30 s.
+- `npm run simulate -w apps/server` plays strong, stuck and silent
+  candidates; transcripts are in `apps/server/simulations/`.
 
 ## Free beta cap
 

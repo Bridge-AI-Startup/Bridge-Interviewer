@@ -2,6 +2,8 @@ import type {
   ApiErrorBody,
   CreateSessionRequest,
   EventDto,
+  HintResult,
+  LiveState,
   SessionDto,
   StartSessionRequest,
   TestRunResult,
@@ -85,5 +87,10 @@ export const api = {
       body: { resume },
     }),
   switchToText: (id: string) => apiRequest<{ channel: "text" }>(`${session(id)}/channel/text`, { method: "POST", body: {} }),
+  live: (id: string) => apiRequest<{ live: LiveState }>(`${session(id)}/live`).then((r) => r.live),
+  ackMove: (id: string, moveId: string, delivered: boolean) =>
+    apiRequest<{ applied: boolean }>(`${session(id)}/moves/${encodeURIComponent(moveId)}/ack`, { method: "POST", body: { delivered } }),
+  hint: (id: string, reason = "") =>
+    apiRequest<{ hint: HintResult; lines: TranscriptEntry[] }>(`${session(id)}/hints`, { method: "POST", body: { reason } }),
   events: (id: string) => apiRequest<{ events: EventDto[] }>(`${session(id)}/events`).then((r) => r.events),
 };

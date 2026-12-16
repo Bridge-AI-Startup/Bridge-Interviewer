@@ -57,6 +57,7 @@ export async function startInterview(ctx: ServerContext, userId: string, id: str
           startedAt: now,
           deadlineAt: new Date(now.getTime() + ctx.limits.interviewMinutes * 60_000),
           "director.lastActivityAt": now,
+          "director.phaseStartedAt": now,
           "recording.consent": request.recording,
           quota: { reserved: true, refunded: false, day },
         },

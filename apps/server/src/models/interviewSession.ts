@@ -51,6 +51,7 @@ const interviewSessionSchema = new Schema(
       pendingMove: { type: moveSchema, default: null },
       lastRunAt: { type: Date, default: null },
       lastActivityAt: { type: Date, default: null },
+      phaseStartedAt: { type: Date, default: null },
       warningsSent: { type: [Number], default: [] },
       history: {
         type: [{ at: Date, kind: String, say: String, outcome: String, _id: false }],

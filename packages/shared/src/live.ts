@@ -24,4 +24,15 @@ export interface LiveState {
   pendingMove: Move | null;
   hintsUsed: number;
   maxHints: number;
+  /** Lines in the transcript; text mode refetches it when this grows. */
+  transcriptCount: number;
+}
+
+export const MAX_HINTS = 3;
+
+export interface HintResult {
+  level: number | null;
+  /** The hint text, or why there is none. For the interviewer to paraphrase. */
+  text: string;
+  remaining: number;
 }

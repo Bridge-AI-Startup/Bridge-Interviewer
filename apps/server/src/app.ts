@@ -7,6 +7,7 @@ import type { ServerContext } from "./context";
 import { asyncHandler, errorHandler, notFound } from "./errors";
 import { addTranscript, getTranscript, postMessage, switchToText, voiceToken } from "./services/conversation";
 import { listEvents } from "./services/events";
+import { ackMove, getLive, requestHint } from "./services/live";
 import { endByRequest, runCode, saveCode, startInterview } from "./services/interview";
 import { createSession, getSession, listSessions, loadOwned } from "./services/sessions";
 import { getUsage } from "./services/usage";
@@ -136,6 +137,30 @@ export function createApp({ verifyToken, isDatabaseReady, webOrigin, ctx }: AppD
     signedIn,
     asyncHandler(async (req, res) => {
       res.json(await switchToText(ctx, uid(req), sid(req)));
+    }),
+  );
+
+  app.get(
+    "/api/sessions/:id/live",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json({ live: await getLive(ctx, uid(req), sid(req)) });
+    }),
+  );
+
+  app.post(
+    "/api/sessions/:id/moves/:moveId/ack",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json(await ackMove(ctx, uid(req), sid(req), String(req.params.moveId), req.body));
+    }),
+  );
+
+  app.post(
+    "/api/sessions/:id/hints",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json(await requestHint(ctx, uid(req), sid(req), req.body));
     }),
   );
 
