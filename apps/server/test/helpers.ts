@@ -6,7 +6,9 @@ import type { ServerContext } from "../src/context";
 import { InterviewEvent } from "../src/models/interviewEvent";
 import { InterviewSession } from "../src/models/interviewSession";
 import { DailyUsage, UserUsage } from "../src/models/usage";
+import type { Llm } from "../src/llm";
 import { LocalRunner } from "../src/runner/local";
+import type { VoiceProvider } from "../src/voice/elevenlabs";
 
 const TEST_DB = process.env.MONGODB_URI_TEST ?? `mongodb://127.0.0.1:27017/interviewer_test_${process.pid}`;
 
@@ -32,6 +34,8 @@ export function makeContext(overrides: Partial<ServerContext> = {}): ServerConte
   return {
     limits: { interviewsPerUser: 3, interviewMinutes: 40, dailyInterviewLimit: 100, unlimitedUserIds: [] },
     runner: new LocalRunner(),
+    llm: null,
+    voice: null,
     now: clock.now,
     ...overrides,
   };
@@ -65,4 +69,38 @@ export function useTestDatabase() {
     await mongoose.connection.dropDatabase();
     await mongoose.disconnect();
   });
+}
+
+/** Records what the app asked and answers with the given functions. */
+export class FakeLlm implements Llm {
+  readonly provider = "fake";
+  calls: { kind: "chat" | "json"; role: string; system: string; input: string; name?: string }[] = [];
+
+  constructor(
+    private readonly onChat: (input: string) => string = () => "Tell me more.",
+    private readonly onJson: (name: string, prompt: string) => unknown = () => ({}),
+  ) {}
+
+  model() {
+    return "fake-model";
+  }
+
+  async chat(input: Parameters<Llm["chat"]>[0]) {
+    const text = input.messages.map((m) => `${m.role}: ${m.content}`).join("\n");
+    this.calls.push({ kind: "chat", role: input.role, system: input.system, input: text });
+    return this.onChat(text);
+  }
+
+  async json<T>(input: Parameters<Llm["json"]>[0]): Promise<T> {
+    this.calls.push({ kind: "json", role: input.role, system: input.system, input: input.prompt, name: input.name });
+    return input.schema.parse(this.onJson(input.name, input.prompt)) as T;
+  }
+}
+
+export class FakeVoice implements VoiceProvider {
+  minted = 0;
+  async mintToken() {
+    this.minted++;
+    return `voice-token-${this.minted}`;
+  }
 }

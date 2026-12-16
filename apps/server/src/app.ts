@@ -5,6 +5,7 @@ import { currentUser, requireUser } from "./auth/requireUser";
 import type { TokenVerifier } from "./auth/firebase";
 import type { ServerContext } from "./context";
 import { asyncHandler, errorHandler, notFound } from "./errors";
+import { addTranscript, getTranscript, postMessage, switchToText, voiceToken } from "./services/conversation";
 import { listEvents } from "./services/events";
 import { endByRequest, runCode, saveCode, startInterview } from "./services/interview";
 import { createSession, getSession, listSessions, loadOwned } from "./services/sessions";
@@ -38,7 +39,7 @@ export function createApp({ verifyToken, isDatabaseReady, webOrigin, ctx }: AppD
     "/api/usage",
     signedIn,
     asyncHandler(async (req, res) => {
-      res.json({ usage: await getUsage(ctx.limits, uid(req), false) });
+      res.json({ usage: await getUsage(ctx.limits, uid(req), Boolean(ctx.voice)) });
     }),
   );
 
@@ -95,6 +96,46 @@ export function createApp({ verifyToken, isDatabaseReady, webOrigin, ctx }: AppD
     signedIn,
     asyncHandler(async (req, res) => {
       res.json({ session: await endByRequest(ctx, uid(req), sid(req), req.body) });
+    }),
+  );
+
+  app.get(
+    "/api/sessions/:id/transcript",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json({ lines: await getTranscript(uid(req), sid(req)) });
+    }),
+  );
+
+  app.post(
+    "/api/sessions/:id/transcript",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json(await addTranscript(ctx, uid(req), sid(req), req.body));
+    }),
+  );
+
+  app.post(
+    "/api/sessions/:id/messages",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json(await postMessage(ctx, uid(req), sid(req), req.body));
+    }),
+  );
+
+  app.post(
+    "/api/sessions/:id/voice/token",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json(await voiceToken(ctx, uid(req), sid(req), req.body));
+    }),
+  );
+
+  app.post(
+    "/api/sessions/:id/channel/text",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json(await switchToText(ctx, uid(req), sid(req)));
     }),
   );
 

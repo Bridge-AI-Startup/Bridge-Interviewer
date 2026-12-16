@@ -5,6 +5,8 @@ import type {
   SessionDto,
   StartSessionRequest,
   TestRunResult,
+  TranscriptEntry,
+  TranscriptLine,
   UsageDto,
 } from "@interviewer/shared";
 import { auth } from "./firebase";
@@ -72,5 +74,16 @@ export const api = {
     apiRequest<{ run: TestRunResult }>(`${session(id)}/runs`, { method: "POST", body: { code, kind } }).then((r) => r.run),
   endSession: (id: string, reason: "finished" | "abandoned" | "technical" = "finished") =>
     apiRequest<{ session: SessionDto }>(`${session(id)}/end`, { method: "POST", body: { reason } }).then((r) => r.session),
+  transcript: (id: string) => apiRequest<{ lines: TranscriptEntry[] }>(`${session(id)}/transcript`).then((r) => r.lines),
+  addTranscript: (id: string, lines: Pick<TranscriptLine, "speaker" | "text">[]) =>
+    apiRequest<{ saved: number }>(`${session(id)}/transcript`, { method: "POST", body: { lines } }),
+  sendMessage: (id: string, text: string) =>
+    apiRequest<{ lines: TranscriptEntry[] }>(`${session(id)}/messages`, { method: "POST", body: { text } }).then((r) => r.lines),
+  voiceToken: (id: string, resume: boolean) =>
+    apiRequest<{ token: string; prompt: string; firstMessage: string; context: string }>(`${session(id)}/voice/token`, {
+      method: "POST",
+      body: { resume },
+    }),
+  switchToText: (id: string) => apiRequest<{ channel: "text" }>(`${session(id)}/channel/text`, { method: "POST", body: {} }),
   events: (id: string) => apiRequest<{ events: EventDto[] }>(`${session(id)}/events`).then((r) => r.events),
 };

@@ -1,4 +1,6 @@
+import type { Llm } from "./llm";
 import type { CodeRunner } from "./runner/types";
+import type { VoiceProvider } from "./voice/elevenlabs";
 
 export interface Limits {
   interviewsPerUser: number;
@@ -11,5 +13,9 @@ export interface Limits {
 export interface ServerContext {
   limits: Limits;
   runner: CodeRunner;
+  /** Null when no LLM key is set: scripted fallbacks are used. */
+  llm: Llm | null;
+  /** Null when ElevenLabs is not set up: interviews run in text mode. */
+  voice: VoiceProvider | null;
   now: () => Date;
 }

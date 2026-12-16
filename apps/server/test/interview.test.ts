@@ -129,9 +129,9 @@ describe("running code", () => {
     clock.advance(30_000);
     await request(app).post(`/api/sessions/${id}/runs`).set(as("alice")).send({ code: problem.reference.python, kind: "examples" });
     const events = (await request(app).get(`/api/sessions/${id}/events`).set(as("alice"))).body.events;
-    expect(events.map((e: { type: string }) => e.type)).toEqual(["phase-change", "code-snapshot", "code-snapshot", "test-run"]);
-    expect(events[1].t).toBe(30_000);
-    expect(events[3].data.summary).toMatch(/passed/);
+    expect(events.map((e: { type: string }) => e.type)).toEqual(["phase-change", "transcript", "code-snapshot", "code-snapshot", "test-run"]);
+    expect(events[2].t).toBe(30_000);
+    expect(events[4].data.summary).toMatch(/passed/);
   });
 
   it("runs one at a time but allows back-to-back runs", async () => {

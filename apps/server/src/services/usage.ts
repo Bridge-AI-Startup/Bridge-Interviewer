@@ -8,24 +8,27 @@ const isDuplicateKey = (error: unknown) => (error as { code?: number })?.code ==
 export const utcDay = (date: Date) => date.toISOString().slice(0, 10);
 
 /**
- * Increments a counter only while it is under the limit. The upsert inserts
- * the first use; when the counter is already at the limit the filter misses,
- * the upsert collides with the existing document, and we report "full".
+ * Increments a counter only while it is under the limit. The conditional
+ * update can't overshoot. When no counter exists yet we insert one; if a
+ * parallel request inserted it first, the conditional update runs again.
  */
-async function incrementBelow(
-  modelName: "user" | "day",
-  key: string,
-  limit: number,
-): Promise<boolean> {
+async function incrementBelow(kind: "user" | "day", key: string, limit: number): Promise<boolean> {
+  const bump = async () =>
+    kind === "user"
+      ? (await UserUsage.updateOne({ userId: key, used: { $lt: limit } }, { $inc: { used: 1 } })).modifiedCount === 1
+      : (await DailyUsage.updateOne({ day: key, count: { $lt: limit } }, { $inc: { count: 1 } })).modifiedCount === 1;
+
+  if (await bump()) return true;
+  const exists = kind === "user" ? await UserUsage.exists({ userId: key }) : await DailyUsage.exists({ day: key });
+  // It may have been created after our first attempt: try once more.
+  if (exists) return bump();
+  if (limit < 1) return false;
   try {
-    if (modelName === "user") {
-      await UserUsage.findOneAndUpdate({ userId: key, used: { $lt: limit } }, { $inc: { used: 1 } }, { upsert: true });
-    } else {
-      await DailyUsage.findOneAndUpdate({ day: key, count: { $lt: limit } }, { $inc: { count: 1 } }, { upsert: true });
-    }
+    if (kind === "user") await UserUsage.create({ userId: key, used: 1 });
+    else await DailyUsage.create({ day: key, count: 1 });
     return true;
   } catch (error) {
-    if (isDuplicateKey(error)) return false;
+    if (isDuplicateKey(error)) return bump();
     throw error;
   }
 }

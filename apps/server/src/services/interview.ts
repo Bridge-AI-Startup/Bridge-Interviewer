@@ -6,6 +6,7 @@ import { InterviewEvent } from "../models/interviewEvent";
 import { InterviewSession, type InterviewSessionDoc } from "../models/interviewSession";
 import { chooseProblem } from "../problems";
 import { appendEvent } from "./events";
+import { greetInText } from "./conversation";
 import { describeRun, runTests } from "./runs";
 import { loadOwned, toDto } from "./sessions";
 import { refundInterview, reserveInterview } from "./usage";
@@ -35,6 +36,9 @@ export async function startInterview(ctx: ServerContext, userId: string, id: str
   const session = await loadOwned(userId, id);
   if (session.status === "in-progress") return toDto(session);
   if (session.status !== "created") throw new HttpError(409, "already_finished", "This interview has already ended.");
+  if (request.channel === "voice" && !ctx.voice) {
+    throw new HttpError(422, "voice_not_configured", "Voice isn't set up on this server. Choose text instead.");
+  }
 
   const now = ctx.now();
   const { day } = await reserveInterview(ctx.limits, userId, now);
@@ -66,6 +70,7 @@ export async function startInterview(ctx: ServerContext, userId: string, id: str
     }
     const doc = started as unknown as InterviewSessionDoc;
     await appendEvent(doc, "phase-change", { from: null, to: firstPhase, by: "server" }, now, 0);
+    if (request.channel === "text") await greetInText(ctx, doc);
     return toDto(doc);
   } catch (error) {
     await refundInterview(ctx.limits, userId, day);

@@ -46,6 +46,10 @@ All errors are `{ error: { code, message } }`, and messages are safe to show.
 | `POST /api/sessions/:id/start` | Yes | Reserves a use, picks a problem, starts the clock. Idempotent |
 | `POST /api/sessions/:id/code` | Yes | Saves code; logs a snapshot when it changed |
 | `POST /api/sessions/:id/runs` | Yes | `{ code, kind: examples or hidden }`. One run at a time |
+| `GET/POST /api/sessions/:id/transcript` | Yes | Voice lines from the browser, batched. Agent notes are dropped |
+| `POST /api/sessions/:id/messages` | Yes | Text mode: saves the message, returns the interviewer's reply |
+| `POST /api/sessions/:id/voice/token` | Yes | `{ resume }`. Token, prompt, first message. 25 per interview |
+| `POST /api/sessions/:id/channel/text` | Yes | Switch a voice interview to text |
 | `POST /api/sessions/:id/end` | Yes | Final run on the latest code, frees the sandbox |
 | `GET /api/sessions/:id/events` | Yes | The evidence log |
 
@@ -70,10 +74,31 @@ Session routes also end an interview whose deadline has passed.
   correctness from that run.
 - `npm run smoke:e2b -w apps/server` checks real sandboxes.
 
+## Talking with the interviewer
+
+- Voice: a private ElevenLabs agent (`npm run setup:voice -w apps/server`
+  creates it, with auth on and prompt and first-message overrides). The
+  server mints a token per connection only for the owner of a live voice
+  interview; the cap was already enforced at start. The prompt comes from
+  `interviewer/prompts.ts` and holds the problem and private notes, never
+  hint text or a solution. A resumed connection gets the last 30 lines.
+- `useInterviewVoice` (web): connect, reconnect with backoff (5 tries),
+  transcript batched to the server every 3 s, code sent as a silent
+  contextual update 8 s after typing stops, test runs sent right away.
+  Private notes go as user messages starting `[interviewer note]`; they are
+  filtered from the transcript on both sides.
+- Text mode: used when voice isn't set up, or chosen, or switched to. The
+  server answers with the LLM using the same prompt, with the code and last
+  run wrapped in `<candidate_code>` and `<latest_test_run>` as data.
+- `llm/`: one small interface, `chat` and `json`. Anthropic when
+  `ANTHROPIC_API_KEY` is set (Sonnet 5.5 for the conversation and director,
+  Opus 5.5 for the report, server-side refusal fallback on), else OpenAI,
+  else scripted replies.
+
 ## Free beta cap
 
 `services/usage.ts` reserves a use when an interview starts, with a
-conditional upsert that cannot go over the cap even with parallel requests,
+conditional update that cannot go over the cap even with parallel requests,
 and the same for a site-wide daily limit. An interview that ends within two
 minutes, before the person said three things, gets its use back.
 

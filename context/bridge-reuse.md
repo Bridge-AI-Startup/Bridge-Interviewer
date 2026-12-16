@@ -8,6 +8,9 @@ The list of what to port is in [prompts/build.md](prompts/build.md).
 | None for sign-in. Old Bridge sign-in code was tied to its User model | | Written new |
 | `server/src/services/e2b/graderSandbox.ts` | `apps/server/src/runner/e2b.ts` | Written new from its idea: old code ran whole grader suites; here a harness calls one function per case, and sandboxes have no internet |
 
+| `client/src/lib/micLevel.js`, `companionVoiceCheck.js` | `apps/web/src/lib/micCheck.ts` | TypeScript; the ElevenLabs probe no longer needs a public agent id; gives up after 10 s of silence |
+| `client/src/components/proctoring/ProctoringCompanionNotch.jsx` | `apps/web/src/hooks/useInterviewVoice.ts` | Kept the reconnect, transcript buffering and prefixed notes (`[pulse]` became `[interviewer note]`). Token comes from our server. No screen-share nagging |
+
 ## Getting the old code
 
 It is not in this repo. From the project root:

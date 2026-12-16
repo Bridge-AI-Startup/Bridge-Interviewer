@@ -3,8 +3,10 @@ import { createApp } from "./app";
 import { createFirebaseVerifier } from "./auth/firebase";
 import { codeRunnerKind, loadConfig } from "./config";
 import type { ServerContext } from "./context";
+import { createLlm } from "./llm";
 import { E2BRunner } from "./runner/e2b";
 import { LocalRunner } from "./runner/local";
+import { ElevenLabsVoice } from "./voice/elevenlabs";
 
 const config = loadConfig();
 
@@ -26,8 +28,15 @@ const ctx: ServerContext = {
     runnerKind === "e2b"
       ? new E2BRunner(config.E2B_API_KEY!, (config.INTERVIEW_MINUTES + 10) * 60_000)
       : new LocalRunner(),
+  llm: createLlm(config),
+  voice:
+    config.ELEVENLABS_API_KEY && config.ELEVENLABS_AGENT_ID
+      ? new ElevenLabsVoice(config.ELEVENLABS_API_KEY, config.ELEVENLABS_AGENT_ID)
+      : null,
   now: () => new Date(),
 };
+if (!ctx.llm) console.warn("[server] No LLM key: the interviewer uses scripted replies and reports are off.");
+if (!ctx.voice) console.warn("[server] ElevenLabs not configured: interviews run in text mode.");
 
 const app = createApp({
   verifyToken: createFirebaseVerifier(config),
@@ -38,7 +47,7 @@ const app = createApp({
 
 const server = app.listen(config.PORT, () => {
   const signIn = config.FIREBASE_AUTH_EMULATOR_HOST ? "sign-in emulator" : "Firebase";
-  console.log(`[server] listening on :${config.PORT} (${config.NODE_ENV}, ${signIn}, runner ${runnerKind})`);
+  console.log(`[server] listening on :${config.PORT} (${config.NODE_ENV}, ${signIn}, runner ${runnerKind}, llm ${ctx.llm?.provider ?? "none"}, voice ${ctx.voice ? "on" : "off"})`);
 });
 
 async function shutdown(signal: string) {

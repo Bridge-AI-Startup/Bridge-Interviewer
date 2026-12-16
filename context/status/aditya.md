@@ -2,7 +2,7 @@
 
 Updated: 2026-12-16
 
-**Done:** milestones 1 and 2 (foundation, coding workspace), merged into local
+**Done:** milestones 1 to 3 (foundation, coding workspace, voice), merged into local
 `main`. Not pushed yet.
 **In progress:** milestones 3 to 6, one branch each.
 **Next:** add `ELEVENLABS_API_KEY` to `apps/server/.env` and run

@@ -44,6 +44,7 @@ const interviewSessionSchema = new Schema(
     latestRun: { type: Schema.Types.Mixed, default: null },
     runCount: { type: Number, default: 0 },
     runLockedUntil: { type: Date, default: null },
+    voiceTokens: { type: Number, default: 0 },
     hintsUsed: { type: Number, default: 0 },
 
     director: {

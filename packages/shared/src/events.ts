@@ -17,9 +17,15 @@ export interface TranscriptLine {
   text: string;
 }
 
+export type TranscriptEntry = TranscriptLine & { id: string };
+
 export interface EventDto {
   id: string;
   t: number;
   type: EventType;
   data: Record<string, unknown>;
 }
+
+/** Notes from the interview system to the voice agent start with this and are never shown or stored. */
+export const SYSTEM_NOTE_PREFIX = "[interviewer note]";
+export const MAX_TRANSCRIPT_LINE = 2000;
