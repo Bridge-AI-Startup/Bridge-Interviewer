@@ -1,0 +1,21 @@
+# Old Bridge code: local, read-only reference. Never commit it.
+/bridge-assessements/
+
+node_modules/
+dist/
+coverage/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.env
+*serviceAccount*.json
+
+# Local recordings and uploads
+storage/
+*.webm
+
+.DS_Store
+.vscode/
+.claude/settings.local.json

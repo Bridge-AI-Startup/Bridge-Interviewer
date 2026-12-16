@@ -1,0 +1,11 @@
+{
+  "name": "practice-interviewer",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check:context": "node scripts/check-context.mjs"
+  }
+}

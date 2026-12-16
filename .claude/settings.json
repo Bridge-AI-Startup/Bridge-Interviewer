@@ -1,0 +1,7 @@
+{
+  "claudeMdExcludes": [
+    "**/Coding Projects/CLAUDE.md",
+    "**/bridge-assessements/CLAUDE.md",
+    "**/bridge-assessements/**/CLAUDE.md"
+  ]
+}
