@@ -11,6 +11,10 @@ The list of what to port is in [prompts/build.md](prompts/build.md).
 | `client/src/lib/micLevel.js`, `companionVoiceCheck.js` | `apps/web/src/lib/micCheck.ts` | TypeScript; the ElevenLabs probe no longer needs a public agent id; gives up after 10 s of silence |
 | `client/src/components/proctoring/ProctoringCompanionNotch.jsx` | `apps/web/src/hooks/useInterviewVoice.ts` | Kept the reconnect, transcript buffering and prefixed notes (`[pulse]` became `[interviewer note]`). Token comes from our server. No screen-share nagging |
 
+| `server/src/services/capture/playbackRemux.ts` | `apps/server/src/recording/remux.ts` | `execFile` instead of a shell; returns the duration |
+| `client/src/hooks/useScreenCapture.js`, `useVideoRecording.js` | `apps/web/src/hooks/useRecording.ts` | One hook; optional; no frame capture or OCR |
+| `server/src/services/evaluation/communication.ts` | `apps/server/src/interviewer/report.ts` | Kept "every citation must match a real moment"; now exact quote matching on event refs, for every rubric item |
+
 ## Getting the old code
 
 It is not in this repo. From the project root:

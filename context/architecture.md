@@ -54,6 +54,11 @@ All errors are `{ error: { code, message } }`, and messages are safe to show.
 | `GET /api/sessions/:id/live` | Yes | Phase, clock, hints, pending move. Polled every 4 s; runs the director |
 | `POST /api/sessions/:id/moves/:moveId/ack` | Yes | `{ delivered }`. Voice: applies the move once |
 | `POST /api/sessions/:id/hints` | Yes | Next of three hint levels. Text mode also returns the reply |
+| `DELETE /api/sessions/:id` | Yes | Deletes the interview, its events and files. Not while live |
+| `POST /api/sessions/:id/recording/start`, `/chunks/:index`, `/finish` | Yes | Needs consent from the start screen. Raw chunks, 25 MB each |
+| `GET /api/sessions/:id/recording/link` | Yes | Signed link, 1 hour (S3: presigned URL) |
+| `GET /api/media/:id?exp&sig` | Signed | Streams with HTTP ranges |
+| `POST /api/sessions/:id/report/retry` | Yes | Only when the report failed |
 | `GET /api/sessions/:id/events` | Yes | The evidence log |
 
 Session routes also end an interview whose deadline has passed.
@@ -116,6 +121,26 @@ Session routes also end an interview whose deadline has passed.
 - A sweeper ends overdue interviews every 30 s.
 - `npm run simulate -w apps/server` plays strong, stuck and silent
   candidates; transcripts are in `apps/server/simulations/`.
+
+## Recording and report
+
+- Recording is optional and asked at the start. The browser records the
+  screen (this tab offered first) and mic with MediaRecorder, uploading a
+  chunk every 10 s. Stopping the share stops only the recording. When it
+  finishes (or the interview ends), the server joins the chunks, remuxes
+  them with ffmpeg for seeking (`recording/remux.ts`) and stores one file in
+  `storage/` locally or S3. `offsetMs` maps evidence time to video time.
+- After an interview ends, `ctx.afterEnd` finishes the recording and writes
+  the report (`services/report.ts`). The evidence log is numbered E1, E2…;
+  the model scores each rubric item 1 to 5 with exact quotes. The server
+  keeps a citation only if the event exists, is the candidate's (never an
+  interviewer line) and contains the quote; a score with none becomes "Not
+  enough evidence". Correctness comes from the final test run. Without an
+  LLM the report holds the test results only.
+- The report page: scores with clickable moments that seek the video and
+  highlight the timeline, three things to practice, retry, delete.
+- Sweepers: recordings deleted after `RECORDING_RETENTION_DAYS` (the report
+  stays); reports stuck generating for 10 minutes are marked failed.
 
 ## Free beta cap
 

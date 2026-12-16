@@ -8,6 +8,8 @@ import { asyncHandler, errorHandler, notFound } from "./errors";
 import { addTranscript, getTranscript, postMessage, switchToText, voiceToken } from "./services/conversation";
 import { listEvents } from "./services/events";
 import { ackMove, getLive, requestHint } from "./services/live";
+import { addChunk, deleteInterview, finishByRequest, MAX_CHUNK_BYTES, recordingLink, startRecording, streamMedia } from "./services/recording";
+import { retryReport } from "./services/report";
 import { endByRequest, runCode, saveCode, startInterview } from "./services/interview";
 import { createSession, getSession, listSessions, loadOwned } from "./services/sessions";
 import { getUsage } from "./services/usage";
@@ -31,6 +33,14 @@ export function createApp({ verifyToken, isDatabaseReady, webOrigin, ctx }: AppD
     const database = isDatabaseReady();
     res.status(database ? 200 : 503).json({ ok: database, database: database ? "up" : "down" });
   });
+
+  // Signed links, so a <video> element can load recordings without a sign-in header.
+  app.get(
+    "/api/media/:id",
+    asyncHandler(async (req, res) => {
+      await streamMedia(ctx, req, res);
+    }),
+  );
 
   const signedIn = requireUser(verifyToken);
   const uid = (req: Request) => currentUser(req).uid;
@@ -161,6 +171,55 @@ export function createApp({ verifyToken, isDatabaseReady, webOrigin, ctx }: AppD
     signedIn,
     asyncHandler(async (req, res) => {
       res.json(await requestHint(ctx, uid(req), sid(req), req.body));
+    }),
+  );
+
+  app.delete(
+    "/api/sessions/:id",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json(await deleteInterview(ctx, uid(req), sid(req)));
+    }),
+  );
+
+  app.post(
+    "/api/sessions/:id/recording/start",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json(await startRecording(ctx, uid(req), sid(req)));
+    }),
+  );
+
+  app.post(
+    "/api/sessions/:id/recording/chunks/:index",
+    signedIn,
+    express.raw({ type: "*/*", limit: MAX_CHUNK_BYTES }),
+    asyncHandler(async (req, res) => {
+      res.json(await addChunk(ctx, uid(req), sid(req), Number(req.params.index), req.body));
+    }),
+  );
+
+  app.post(
+    "/api/sessions/:id/recording/finish",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json(await finishByRequest(ctx, uid(req), sid(req)));
+    }),
+  );
+
+  app.get(
+    "/api/sessions/:id/recording/link",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json(await recordingLink(ctx, uid(req), sid(req)));
+    }),
+  );
+
+  app.post(
+    "/api/sessions/:id/report/retry",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json({ session: await retryReport(ctx, uid(req), sid(req)) });
     }),
   );
 

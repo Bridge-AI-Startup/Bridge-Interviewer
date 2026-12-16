@@ -7,6 +7,11 @@ import { createLlm } from "./llm";
 import { E2BRunner } from "./runner/e2b";
 import { LocalRunner } from "./runner/local";
 import { sweepExpired } from "./services/live";
+import { finishRecording, sweepOldRecordings } from "./services/recording";
+import { generateReport, sweepStuckReports } from "./services/report";
+import { LocalStorage } from "./storage/local";
+import { S3Storage } from "./storage/s3";
+import { randomBytes } from "node:crypto";
 import { ElevenLabsVoice } from "./voice/elevenlabs";
 
 const config = loadConfig();
@@ -34,7 +39,15 @@ const ctx: ServerContext = {
     config.ELEVENLABS_API_KEY && config.ELEVENLABS_AGENT_ID
       ? new ElevenLabsVoice(config.ELEVENLABS_API_KEY, config.ELEVENLABS_AGENT_ID)
       : null,
+  storage: config.S3_BUCKET ? new S3Storage(config.S3_BUCKET, config.S3_REGION) : new LocalStorage(config.STORAGE_DIR),
+  // Development falls back to a random secret: media links stop working after a restart.
+  signingSecret: config.SIGNING_SECRET ?? randomBytes(32).toString("hex"),
+  retentionDays: config.RECORDING_RETENTION_DAYS,
   now: () => new Date(),
+};
+ctx.afterEnd = async (session) => {
+  await finishRecording(ctx, session);
+  await generateReport(ctx, session._id.toString());
 };
 if (!ctx.llm) console.warn("[server] No LLM key: the interviewer uses scripted replies and reports are off.");
 if (!ctx.voice) console.warn("[server] ElevenLabs not configured: interviews run in text mode.");
@@ -52,8 +65,14 @@ const server = app.listen(config.PORT, () => {
 });
 
 // The time limit holds even if the browser closes: end overdue interviews.
+// Also deletes recordings past the retention period and unsticks reports.
+let sweeps = 0;
 const sweeper = setInterval(() => {
   sweepExpired(ctx).catch((error) => console.error("[sweeper] failed:", error));
+  if (sweeps++ % 20 === 0) {
+    sweepOldRecordings(ctx).catch((error) => console.error("[sweeper] recordings failed:", error));
+    sweepStuckReports(ctx).catch((error) => console.error("[sweeper] reports failed:", error));
+  }
 }, 30_000);
 
 async function shutdown(signal: string) {

@@ -46,7 +46,7 @@ export interface SessionDto {
   latestCode: string | null;
   latestRun: TestRunResult | null;
   hintsUsed: number;
-  recording: { status: RecordingStatus; offsetMs: number | null; durationMs: number | null };
+  recording: { consent: boolean; status: RecordingStatus; offsetMs: number | null; durationMs: number | null };
   report: { status: ReportStatus; data: Report | null; error: string | null };
 }
 

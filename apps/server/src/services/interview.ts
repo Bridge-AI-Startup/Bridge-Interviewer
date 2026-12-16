@@ -228,6 +228,8 @@ export async function endInterview(
     }
   }
   onEnd?.(doc);
+  const after = ctx.afterEnd?.(doc).catch((error) => console.error("[end] follow-up failed:", error));
+  if (ctx.waitForBackground) await after;
   return doc;
 }
 

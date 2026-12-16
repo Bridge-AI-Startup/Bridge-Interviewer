@@ -8,6 +8,9 @@ import { InterviewSession } from "../src/models/interviewSession";
 import { DailyUsage, UserUsage } from "../src/models/usage";
 import type { Llm } from "../src/llm";
 import { LocalRunner } from "../src/runner/local";
+import { finishRecording } from "../src/services/recording";
+import { generateReport } from "../src/services/report";
+import { LocalStorage } from "../src/storage/local";
 import type { VoiceProvider } from "../src/voice/elevenlabs";
 
 const TEST_DB = process.env.MONGODB_URI_TEST ?? `mongodb://127.0.0.1:27017/interviewer_test_${process.pid}`;
@@ -30,15 +33,25 @@ export const clock = {
   },
 };
 
+export const TEST_STORAGE = `${process.env.TMPDIR ?? "/tmp"}/interviewer-test-storage-${process.pid}`;
+
 export function makeContext(overrides: Partial<ServerContext> = {}): ServerContext {
-  return {
+  const ctx: ServerContext = {
     limits: { interviewsPerUser: 3, interviewMinutes: 40, dailyInterviewLimit: 100, unlimitedUserIds: [] },
     runner: new LocalRunner(),
     llm: null,
     voice: null,
+    storage: new LocalStorage(TEST_STORAGE),
+    signingSecret: "test-secret-test-secret-test-secret",
+    retentionDays: 30,
     now: clock.now,
     ...overrides,
   };
+  ctx.afterEnd ??= async (session) => {
+    await finishRecording(ctx, session);
+    await generateReport(ctx, session._id.toString());
+  };
+  return ctx;
 }
 
 export function makeApp(ctx: ServerContext = makeContext()) {

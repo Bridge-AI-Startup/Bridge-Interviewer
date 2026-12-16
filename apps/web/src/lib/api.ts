@@ -92,5 +92,25 @@ export const api = {
     apiRequest<{ applied: boolean }>(`${session(id)}/moves/${encodeURIComponent(moveId)}/ack`, { method: "POST", body: { delivered } }),
   hint: (id: string, reason = "") =>
     apiRequest<{ hint: HintResult; lines: TranscriptEntry[] }>(`${session(id)}/hints`, { method: "POST", body: { reason } }),
+  deleteSession: (id: string) => apiRequest<{ deleted: boolean }>(session(id), { method: "DELETE" }),
+  retryReport: (id: string) =>
+    apiRequest<{ session: SessionDto }>(`${session(id)}/report/retry`, { method: "POST", body: {} }).then((r) => r.session),
+  recordingStart: (id: string) =>
+    apiRequest<{ nextIndex: number }>(`${session(id)}/recording/start`, { method: "POST", body: {} }),
+  recordingFinish: (id: string) =>
+    apiRequest<{ status: string }>(`${session(id)}/recording/finish`, { method: "POST", body: {} }),
+  recordingLink: (id: string) =>
+    apiRequest<{ url: string; absolute: boolean }>(`${session(id)}/recording/link`).then((r) => (r.absolute ? r.url : `${BASE_URL}${r.url}`)),
+  uploadChunk: async (id: string, index: number, blob: Blob) => {
+    const response = await fetch(`${BASE_URL}${session(id)}/recording/chunks/${index}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/octet-stream", ...(await authHeader()) },
+      body: blob,
+    });
+    if (!response.ok) {
+      const data = (await response.json().catch(() => null)) as ApiErrorBody | null;
+      throw new ApiError(response.status, data?.error.code ?? "unknown", data?.error.message ?? "Upload failed.");
+    }
+  },
   events: (id: string) => apiRequest<{ events: EventDto[] }>(`${session(id)}/events`).then((r) => r.events),
 };

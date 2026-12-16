@@ -6,8 +6,10 @@ import { Button } from "@/components/ui/button";
 import { ErrorText } from "@/components/ui/field";
 import { useInterviewVoice } from "@/hooks/useInterviewVoice";
 import { useLiveState } from "@/hooks/useLiveState";
+import { useRecording } from "@/hooks/useRecording";
 import { api, errorMessage } from "@/lib/api";
 import { HintButton } from "./HintButton";
+import { RecordingControl } from "./RecordingControl";
 import { TextInterviewer } from "./TextInterviewer";
 import { TranscriptView } from "./TranscriptView";
 
@@ -36,7 +38,15 @@ export function Live({ session, onEnded }: { session: SessionDto; onEnded: (s: S
   }, [live, onEnded, session.id]);
 
   const addLines = useCallback((more: TranscriptEntry[]) => setLines((prev) => [...prev, ...more]), []);
-  const shared = { session, onEnded, phase: live?.phase ?? session.phase, serverOffsetMs: offsetMs };
+  const recording = useRecording(session.id);
+  const stopRecording = recording.stop;
+  const shared = {
+    session,
+    onEnded,
+    phase: live?.phase ?? session.phase,
+    serverOffsetMs: offsetMs,
+    headerExtras: session.recording.consent ? <RecordingControl recording={recording} /> : null,
+  };
   const hintsUsed = live?.hintsUsed ?? session.hintsUsed;
 
   if (channel === "voice") {
@@ -49,6 +59,7 @@ export function Live({ session, onEnded }: { session: SessionDto; onEnded: (s: S
           pendingMove={live?.pendingMove ?? null}
           hintsUsed={hintsUsed}
           refreshLive={refresh}
+          stopRecording={stopRecording}
           onSwitchToText={async () => {
             await api.switchToText(session.id);
             setChannel("text");
@@ -61,6 +72,7 @@ export function Live({ session, onEnded }: { session: SessionDto; onEnded: (s: S
   return (
     <Room
       {...shared}
+      beforeEnd={stopRecording}
       interviewer={({ flushCode }) => (
         <TextInterviewer
           sessionId={session.id}
@@ -95,6 +107,8 @@ interface VoiceLiveProps {
   onEnded: (s: SessionDto) => void;
   phase: string | null;
   serverOffsetMs: number;
+  headerExtras: React.ReactNode;
+  stopRecording: () => Promise<void>;
   lines: TranscriptEntry[];
   addLines: (lines: TranscriptEntry[]) => void;
   pendingMove: import("@interviewer/shared").Move | null;
@@ -103,7 +117,7 @@ interface VoiceLiveProps {
   onSwitchToText: () => Promise<void>;
 }
 
-function VoiceLive({ session, lines, addLines, pendingMove, hintsUsed, refreshLive, onSwitchToText, ...room }: VoiceLiveProps) {
+function VoiceLive({ session, lines, addLines, pendingMove, hintsUsed, refreshLive, onSwitchToText, stopRecording, ...room }: VoiceLiveProps) {
   const [hintError, setHintError] = useState<string | null>(null);
   const clientTools = useMemo(
     () => ({
@@ -171,7 +185,10 @@ function VoiceLive({ session, lines, addLines, pendingMove, hintsUsed, refreshLi
       session={session}
       {...room}
       onRun={onRun}
-      beforeEnd={voice.stop}
+      beforeEnd={async () => {
+        await voice.stop();
+        await stopRecording();
+      }}
       interviewer={({ code }) => (
         <VoicePanel voice={voice} lines={lines} code={code} watchCode={watchCode} onSwitchToText={onSwitchToText}>
           <HintButton used={hintsUsed} max={MAX_HINTS} onHint={askForHint} />

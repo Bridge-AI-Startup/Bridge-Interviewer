@@ -12,6 +12,7 @@ export function Preflight({ session, onStarted }: { session: SessionDto; onStart
   const [usage, setUsage] = useState<UsageDto | null>(null);
   const [channel, setChannel] = useState<Channel>("text");
   const [micOk, setMicOk] = useState(false);
+  const [record, setRecord] = useState(false);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const mode = getMode(session.mode);
@@ -33,7 +34,7 @@ export function Preflight({ session, onStarted }: { session: SessionDto; onStart
     setStarting(true);
     setError(null);
     try {
-      onStarted(await api.startSession(session.id, { channel, recording: false }));
+      onStarted(await api.startSession(session.id, { channel, recording: record }));
     } catch (err) {
       setError(errorMessage(err, "Couldn't start the interview."));
       setStarting(false);
@@ -91,6 +92,17 @@ export function Preflight({ session, onStarted }: { session: SessionDto; onStart
       </fieldset>
 
       {channel === "voice" && <MicCheck onResult={setMicOk} />}
+
+      <label className="flex gap-3 rounded-lg border border-stone-200 p-3 text-sm">
+        <input type="checkbox" checked={record} onChange={(e) => setRecord(e.target.checked)} />
+        <span>
+          <span className="block font-medium">Record my screen and voice for replay</span>
+          <span className="text-stone-500">
+            Optional. Lets you replay the moments your feedback points to. Only you can see it, it's deleted after 30
+            days, and you can delete it any time. Your feedback doesn't depend on it.
+          </span>
+        </span>
+      </label>
 
       {left !== null && (
         <p className="text-sm text-stone-600">
