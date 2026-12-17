@@ -34,3 +34,7 @@
   rejected: dropping the server token check (raised and rejected by Claude: interviews would stop being private)
   note: the landing and sign-in pages (Google and email) are deleted. Production will need the Anonymous provider enabled in Firebase
 2026-12-17 finding: `apps/server/test/recording.test.ts` "joins chunks into one seekable file" fails on main (404, "local storage has no presigned links"), so `npm run check` is red before any change
+2026-12-17 finding: correction to the note above: the recording test failure was caused by Saaz's local stand-in storage files, not by main. Fixed locally; the test passes
+  why: the stand-in wrongly defined `presignedUrl` on local storage. main's only known problem is still the missing `apps/server/src/storage/` files
+2026-12-17 finding: both systems are in use at once: Claude sessions still write `context/decisions/` and `context/status/` as well as this feed
+  why: AGENTS.md still tells sessions to follow the save steps in `context/README.md`. Needs resolving when Aditya agrees to switch
