@@ -23,3 +23,9 @@
   why: forcing an extra AI turn after every reply costs time and tokens
   rejected: a Stop hook that blocks until the AI reviews the turn (slow, expensive). Raised by Claude
 2026-12-17 finding: the hooks are built and tested on Saaz's machine (scripts/ctx.sh, .claude/settings.json on branch saaz/status-and-sync); notes travel both ways
+2026-12-17 decision: the notes system (scripts, hooks, ignore fix) was pushed straight to main, no PR; branch saaz/status-and-sync no longer exists
+  why: a PR would park the switch until reviewed, and the point is that Aditya's AI learns of it right away. main has no branch protection and CI was already red
+  rejected: opening a PR for Aditya to review first (too slow for this). Raised by Claude, rejected by Saaz
+2026-12-17 ask (Aditya): pull main once. After that your Claude Code sessions sync notes and main on their own
+2026-12-17 leaning: replace the "work on a branch and open a PR" rule with branch protection that only requires CI to pass
+  why: the notes branch now carries the context a PR review used to; CI as a gate is the part worth keeping. Aditya wrote the rule, so this needs his view
