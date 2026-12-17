@@ -1,0 +1,21 @@
+# Saaz
+
+2026-12-17 finding: main does not start. `apps/server/src/storage/` (types.ts, local.ts, s3.ts) was never pushed
+  why: the `storage/` line in .gitignore also matched that source folder; CI has failed on main since milestone 5
+2026-12-17 ask (Aditya): commit your real `apps/server/src/storage/` files
+  why: the ignore rule is narrowed to `/apps/server/storage/` on branch saaz/status-and-sync, so they will show as untracked
+2026-12-17 finding: Saaz's machine runs on stand-in storage files written by Claude from how the module is used
+  why: to get the app running locally; recording is untested with them, so treat recording bugs from Saaz with suspicion
+2026-12-17 decision: shared context moves to this `ctx` branch, synced by hooks, pushed separately from code
+  why: decisions and thinking should reach the other person within minutes, without waiting for a code merge or a conversation
+  rejected: a second repo (more setup for a prototype). Raised by Claude
+  rejected: keeping `context/` alongside the feed as a second system (Saaz wants one system)
+  note: replaces "shared context is plain markdown, merged through PRs". `context/` stays on the code branches until Aditya agrees
+2026-12-17 decision: notes record rejected options and opinions with the reason, not only what was chosen
+  why: stops the other person or their AI proposing the same thing again. Raised by Saaz
+2026-12-17 rejected: filtering notes for secrets or personal data before pushing
+  why: scrappy prototype, speed first. Raised by Claude, rejected by Saaz
+2026-12-17 leaning: a scheduled reconciler AI will match notes to code and CI, promote them into `state/` and archive old ones
+  why: fixes feed bloat and notes drifting from code. Not built yet; wait for real notes first
+2026-12-17 working-on: Saaz is play-testing the app as a new user (text mode) and building this context system
+2026-12-17 ask (Aditya): to join, merge the PR from saaz/status-and-sync and use Claude Code; your name here comes from `git config ctx.name`, else the first word of `git config user.name`
