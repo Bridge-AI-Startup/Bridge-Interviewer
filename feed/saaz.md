@@ -29,3 +29,8 @@
 2026-12-17 ask (Aditya): pull main once. After that your Claude Code sessions sync notes and main on their own
 2026-12-17 leaning: replace the "work on a branch and open a PR" rule with branch protection that only requires CI to pass
   why: the notes branch now carries the context a PR review used to; CI as a gate is the part worth keeping. Aditya wrote the rule, so this needs his view
+2026-12-17 decision: no sign-in screen for now; each browser is an anonymous Firebase guest (branch `guest-access`, not merged yet)
+  why: Saaz wants to reach the interview in one click while testing what the product is like. Server token checks, privacy and the 3-interview cap are unchanged
+  rejected: dropping the server token check (raised and rejected by Claude: interviews would stop being private)
+  note: the landing and sign-in pages (Google and email) are deleted. Production will need the Anonymous provider enabled in Firebase
+2026-12-17 finding: `apps/server/test/recording.test.ts` "joins chunks into one seekable file" fails on main (404, "local storage has no presigned links"), so `npm run check` is red before any change
