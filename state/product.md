@@ -19,8 +19,8 @@ work, and every piece of feedback points to a specific moment.
 
 ## Beta limits
 
-- Free, with sign-in
-- 3 interviews per person, 40 minutes each
+- Free, no sign-in for now (each browser is an anonymous guest)
+- 3 interviews per browser, 40 minutes each
 - Python and JavaScript
 - Screen recording is optional, and recordings are deleted after 30 days
 

@@ -10,7 +10,7 @@ npm workspaces. TypeScript everywhere, run without a compile step.
 |---|---|
 | `packages/shared` | Interview mode definitions, Zod request schemas, shared types. Imported as TypeScript source |
 | `apps/server` | Express 4 API on tsx, Mongoose, Firebase token checks, E2B |
-| `apps/web` | React 18 and Vite 8, Tailwind 4, React Router 7, Firebase sign-in. `/` is the landing page when signed out; `/history`, `/privacy`. The interview page is lazy-loaded |
+| `apps/web` | React 18 and Vite 8, Tailwind 4, React Router 7, no sign-in screen (guest identity, below). `/`, `/history`, `/privacy`. The interview page is lazy-loaded |
 | `e2e` | Playwright browser test of the full flow |
 
 ## Interview modes
@@ -23,10 +23,12 @@ mode-specific options on both sides.
 
 ## Sign-in
 
-The web app signs in with Firebase (Google or email and password) and sends the
-ID token as `Authorization: Bearer`. The server verifies it with
-`firebase-admin`, which needs only the project ID. `requireUser` puts
-`{ uid, email }` on the request.
+There is no sign-in screen. On first load the web app creates an anonymous
+Firebase user for that browser (`lib/auth.tsx`) and sends its ID token as
+`Authorization: Bearer`. The server verifies it with `firebase-admin`, which
+needs only the project ID. `requireUser` puts `{ uid, email }` on the request;
+`email` is null for guests. Clearing browser data loses the guest and its
+interviews. Production needs the Anonymous provider enabled in Firebase.
 
 Locally, both sides use the Firebase sign-in emulator with the fake project
 `demo-interviewer`, so no Firebase account is needed. The server refuses to
