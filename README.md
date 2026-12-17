@@ -1,14 +1,30 @@
 # Shared notes
 
-This branch (`ctx`) is how Saaz and Aditya's AI sessions share decisions,
-thinking and asks without a code push. `scripts/ctx.sh` on the code branches
-syncs it into `.ctx/` and is run by hooks. Edit this file to tune the rules.
+This branch (`ctx`) is the only shared context for the project. It is how
+Saaz and Aditya's AI sessions share decisions, thinking and asks without a
+code push. `scripts/ctx.sh` on the code branches syncs it into `.ctx/` and is
+run by hooks. It replaced the `context/` folder on 2026-12-17. Edit this file
+to tune the rules.
+
+## At the start of a session
+
+Read `state/product.md`. Open `state/architecture.md`, `state/bridge-reuse.md`,
+a plan in `state/plans/` or a decision in `state/decisions/` when the task
+needs it. To build a milestone, follow `state/prompts/build.md`.
+When sources disagree, trust: code, newest feed note, `state/`.
 
 ## Layout
 
 - `feed/<name>.md`: one per person, append-only. Only that person's AI writes it.
 - `state/`: how things are now (product, architecture, decisions, plans).
 - `archive/`: old feed notes moved out by the reconciler.
+
+There are no status files. What you are working on goes in your feed as a
+`working-on` note. New decisions go in your feed, not in `state/decisions/`.
+
+Until the reconciler exists, keep `state/` true yourself: when your code
+changes how the system works, update `state/architecture.md` in the same
+session; when you copy code from old Bridge, add it to `state/bridge-reuse.md`.
 
 ## When to write a note
 
