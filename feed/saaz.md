@@ -19,4 +19,7 @@
   why: fixes feed bloat and notes drifting from code. Not built yet; wait for real notes first
 2026-12-17 working-on: Saaz is play-testing the app as a new user (text mode) and building this context system
 2026-12-17 ask (Aditya): to join, merge the PR from saaz/status-and-sync and use Claude Code; your name here comes from `git config ctx.name`, else the first word of `git config user.name`
-2026-12-17 working-on: round-trip test line, to be removed
+2026-12-17 decision: capture is by instruction, not a forced second pass: a reminder on each prompt tells the AI to append notes, and the Stop hook only pushes
+  why: forcing an extra AI turn after every reply costs time and tokens
+  rejected: a Stop hook that blocks until the AI reviews the turn (slow, expensive). Raised by Claude
+2026-12-17 finding: the hooks are built and tested on Saaz's machine (scripts/ctx.sh, .claude/settings.json on branch saaz/status-and-sync); notes travel both ways
