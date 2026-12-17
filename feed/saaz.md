@@ -46,3 +46,4 @@
 2026-12-17 finding: the no-sign-in change (anonymous guest per browser) is merged to main with this switch; branch guest-access no longer exists
 2026-12-17 finding: sessions of the same person do not hear each other's notes, because the sync skips your own feed file
   why: found when two of Saaz's chats shared one folder and one switched the branch under the other
+2026-12-17 finding: `state/prompts/build.md` still pointed at the removed `context/` folder in four places; now points at `.ctx/`

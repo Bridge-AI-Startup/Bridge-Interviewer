@@ -6,8 +6,8 @@ gives specific feedback afterwards. The user is a student or engineer preparing
 for real interviews. This is practice, not proctoring: never accuse, never
 block someone over a lost screen share, and do help when they are stuck.
 
-Build only the milestone named in the request. Read `context/README.md` first
-and follow its load and save steps.
+Build only the milestone named in the request. Read `.ctx/README.md` first
+and follow it.
 
 ## The experience
 
@@ -35,7 +35,7 @@ point this app at old Bridge's production resources.
 Old code is in `bridge-assessements/` (git-ignored, commit 17f941f6). It is
 read-only. Copy what you need into the new app, remove hiring concepts
 (submission, candidate, employer, assessment), and log each port in
-`context/bridge-reuse.md`. Do not read its CLAUDE.md or AGENTS.md in full;
+`.ctx/state/bridge-reuse.md`. Do not read its CLAUDE.md or AGENTS.md in full;
 search them.
 
 | Need | Start from | Change |
@@ -136,7 +136,7 @@ Stop after each one. Show what works, what does not, and how to try it.
    and empty states, landing page, deploy to Vercel and Render.
    Done when: someone new can complete an interview without help.
 
-Behavioral and system design come after this, from `context/plans/`.
+Behavioral and system design come after this, from `.ctx/state/plans/`.
 
 ## How to work
 
@@ -149,4 +149,4 @@ Behavioral and system design come after this, from `context/plans/`.
 - Do not build payments, teams, employer features, cheating detection or mobile
   coding.
 - Work on a branch and open a PR. Do not push to main or deploy without asking.
-- Finish with the save steps in `context/README.md`.
+- Finish by updating `.ctx/state/` and your feed as `.ctx/README.md` says.
