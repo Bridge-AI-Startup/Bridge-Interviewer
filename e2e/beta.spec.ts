@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { signUp } from "./helpers";
+import { openApp } from "./helpers";
 
 test("home shows free uses, and history deletes an interview", async ({ page }) => {
-  await signUp(page, "history");
+  await openApp(page);
   await expect(page.getByTestId("usage")).toContainText("3 of 3 interviews left");
 
   await page.getByLabel("Coding interview").getByRole("button", { name: "Start coding interview" }).click();

@@ -1,6 +1,6 @@
 import type { ModeDefinition } from "./types";
 
-/** Scaffolded only. See context/plans/behavioral.md. */
+/** Scaffolded only. See .ctx/state/plans/behavioral.md. */
 export const behavioralMode: ModeDefinition = {
   id: "behavioral",
   name: "Behavioral",

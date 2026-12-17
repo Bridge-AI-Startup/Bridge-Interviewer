@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { signUp } from "./helpers";
+import { openApp } from "./helpers";
 
 test("text mode: the interviewer greets and replies", async ({ page }) => {
   test.setTimeout(90_000);
-  await signUp(page, "text");
+  await openApp(page);
   const coding = page.getByLabel("Coding interview");
   await coding.getByLabel("Language").selectOption("python");
   await coding.getByRole("button", { name: "Start coding interview" }).click();

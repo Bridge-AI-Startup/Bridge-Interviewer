@@ -1,6 +1,6 @@
 import type { ModeDefinition } from "./types";
 
-/** Scaffolded only. See context/plans/system-design.md. */
+/** Scaffolded only. See .ctx/state/plans/system-design.md. */
 export const systemDesignMode: ModeDefinition = {
   id: "system-design",
   name: "System design",

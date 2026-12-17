@@ -6,10 +6,12 @@ interviews come first. Behavioral and system design come later.
 
 ## Before you start
 
-1. Read [context/README.md](context/README.md) and follow its load steps.
-2. To build a milestone, follow [context/prompts/build.md](context/prompts/build.md).
+1. Read `.ctx/README.md` and follow it. If `.ctx/` is missing, run
+   `scripts/ctx.sh --start` once to create it.
+2. To build a milestone, follow `.ctx/state/prompts/build.md`.
 
-All shared project knowledge lives in `context/`. Do not add it to this file.
+All shared project knowledge lives in `.ctx/` (git branch `ctx`), which syncs
+by itself through `scripts/ctx.sh`. Do not add it to this file or to the code.
 
 ## Rules
 
@@ -20,16 +22,15 @@ All shared project knowledge lives in `context/`. Do not add it to this file.
   from an unrelated project in a parent folder.
 - Never connect to old Bridge's production database, storage or voice agent.
 - Never commit secrets or env files.
-- Work on a branch and open a PR. Do not push to main or deploy without asking.
-- Before you finish, follow the save steps in `context/README.md`.
-- Shared notes between the founders' AI sessions live in `.ctx/` (branch
-  `ctx`), synced by `scripts/ctx.sh`. Follow `.ctx/README.md`. Prototype.
+- Work on `main` unless asked for a branch. Run `npm run check` before
+  pushing. Do not push or deploy without asking.
+- Record decisions, rejected options and asks in your feed in `.ctx/` as you
+  go. Tools without hooks: run `scripts/ctx.sh` before and after working.
 
 ## Commands
 
 Needs Node 22.12+ and MongoDB running locally. Run `npm install` once.
 
 - `npm run dev`: sign-in emulator, server and web app at http://localhost:5173
-- `npm run check`: context check, lint, type checks, tests and build. Run before every PR
+- `npm run check`: lint, type checks, tests and build. Run before every push
 - `npm run test:e2e`: browser test of the full flow
-- `npm run check:context`: check the size limits and links in `context/`

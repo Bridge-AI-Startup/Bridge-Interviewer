@@ -27,7 +27,7 @@ else
   git fetch --quiet origin main:main 2>/dev/null
   behind=$(git rev-list --count HEAD..origin/main 2>/dev/null)
   [ "${behind:-0}" -gt 0 ] && [ "$seen" != "$new" ] &&
-    echo "GitHub sync: branch $branch is $behind commits behind main. Run /context-merge before opening a PR."
+    echo "GitHub sync: branch $branch is $behind commits behind main. Merge main into it soon."
 fi
 
 # Nothing to report the first time, or when main has not moved.
@@ -36,7 +36,5 @@ git cat-file -e "$seen" 2>/dev/null || exit 0
 
 echo "GitHub sync: main has new commits since this machine last looked:"
 git log --format='- %h %an: %s' "$seen..$new" | head -20
-changed=$(git diff --name-only "$seen" "$new" -- context | head -20)
-[ -n "$changed" ] && echo "Shared context that changed (read what is relevant before working):" && echo "$changed" | sed 's/^/- /'
 git diff --quiet "$seen" "$new" -- package-lock.json || echo "Dependencies changed: run npm install."
 exit 0

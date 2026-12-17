@@ -10,8 +10,8 @@ export function PrivacyPage() {
       <h1 className="mb-4 mt-6 text-2xl font-semibold text-stone-900">Privacy</h1>
       <h2 className="mt-6 font-semibold text-stone-900">What we keep</h2>
       <p>
-        Your email address, and for each interview: what you and the interviewer said, snapshots of your code, test
-        results, hints and your feedback report. If you choose to record, a video of your screen and microphone.
+        No account or email address. For each interview: what you and the interviewer said, snapshots of your code,
+        test results, hints and your feedback report, tied to an anonymous ID kept in this browser. If you choose to record, a video of your screen and microphone.
       </p>
       <h2 className="mt-6 font-semibold text-stone-900">Who processes it</h2>
       <p>

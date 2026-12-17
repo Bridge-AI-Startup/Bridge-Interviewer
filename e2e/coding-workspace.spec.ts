@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { EASY_SOLUTIONS, replaceCode, signUp } from "./helpers";
+import { EASY_SOLUTIONS, replaceCode, openApp } from "./helpers";
 
 test("solve a problem: wrong answer, right answer, hidden tests, final grade", async ({ page }) => {
   test.setTimeout(120_000);
-  await signUp(page);
+  await openApp(page);
 
   const coding = page.getByLabel("Coding interview");
   await coding.getByLabel("Difficulty").selectOption("easy");

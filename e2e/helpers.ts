@@ -1,14 +1,9 @@
 import { expect, type Page } from "@playwright/test";
 
-export async function signUp(page: Page, prefix = "e2e") {
-  const email = `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
-  await page.goto("/sign-in");
-  await page.getByRole("button", { name: "Create an account" }).click();
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill("password123");
-  await page.getByRole("button", { name: "Create account" }).click();
+/** Opens the app. There is no sign-in: each browser context is its own guest. */
+export async function openApp(page: Page) {
+  await page.goto("/");
   await expect(page.getByRole("heading", { name: "Practice an interview" })).toBeVisible();
-  return email;
 }
 
 /** One-line JavaScript solutions to the easy problems, so typing into the editor is simple. */

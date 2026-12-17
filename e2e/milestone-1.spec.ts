@@ -1,20 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-test("a new user signs up and starts a coding interview", async ({ page }) => {
-  const email = `e2e-${Date.now()}@example.com`;
-
+test("a visitor starts a coding interview without signing in", async ({ page, browser }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /practice coding interviews out loud/i })).toBeVisible();
-  await page.getByRole("link", { name: "Get started free" }).click();
-  await expect(page).toHaveURL(/\/sign-in$/);
-
-  await page.getByRole("button", { name: "Create an account" }).click();
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill("password123");
-  await page.getByRole("button", { name: "Create account" }).click();
-
   await expect(page.getByRole("heading", { name: "Practice an interview" })).toBeVisible();
   await expect(page.getByText("No interviews yet")).toBeVisible();
+  await expect(page.getByText(/sign (in|up|out)/i)).toHaveCount(0);
 
   // Planned modes are visible but cannot be started.
   for (const name of ["Behavioral", "System design"]) {
@@ -35,15 +25,12 @@ test("a new user signs up and starts a coding interview", async ({ page }) => {
   await page.getByRole("link", { name: "← All interviews" }).click();
   await expect(page.getByRole("link", { name: /coding · hard · javascript/i })).toBeVisible();
 
-  // The interview stays private after signing out and back in as someone else.
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await page.getByRole("link", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/sign-in$/);
-  await page.getByRole("button", { name: "Create an account" }).click();
-  await page.getByLabel("Email").fill(`other-${email}`);
-  await page.getByLabel("Password").fill("password123");
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByText("No interviews yet")).toBeVisible();
-  await page.goto(interviewUrl);
-  await expect(page.getByRole("heading", { name: "Interview not available" })).toBeVisible();
+  // The interview stays private: another browser is a different guest.
+  const other = await browser.newContext();
+  const otherPage = await other.newPage();
+  await otherPage.goto("/");
+  await expect(otherPage.getByText("No interviews yet")).toBeVisible();
+  await otherPage.goto(interviewUrl);
+  await expect(otherPage.getByRole("heading", { name: "Interview not available" })).toBeVisible();
+  await other.close();
 });
