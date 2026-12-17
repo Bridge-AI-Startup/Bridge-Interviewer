@@ -38,3 +38,11 @@
   why: the stand-in wrongly defined `presignedUrl` on local storage. main's only known problem is still the missing `apps/server/src/storage/` files
 2026-12-17 finding: both systems are in use at once: Claude sessions still write `context/decisions/` and `context/status/` as well as this feed
   why: AGENTS.md still tells sessions to follow the save steps in `context/README.md`. Needs resolving when Aditya agrees to switch
+2026-12-17 decision: `ctx` is now the only context system. The `context/` folder, its check script, the CI step and the /context-save and /context-merge commands are removed from main
+  why: sessions were writing to both systems. Saaz chose to switch now instead of waiting for Aditya to see it first
+  note: the old pages live on in `state/` here. Status files are gone: use `working-on` notes. Git history keeps everything
+2026-12-17 decision: AGENTS.md now says to work on main unless asked for a branch, check before pushing, and ask before pushing or deploying
+  why: sessions kept creating branches and offering PRs that Saaz did not want. Replaces Aditya's "work on a branch and open a PR"; Aditya, say if you disagree
+2026-12-17 finding: the no-sign-in change (anonymous guest per browser) is merged to main with this switch; branch guest-access no longer exists
+2026-12-17 finding: sessions of the same person do not hear each other's notes, because the sync skips your own feed file
+  why: found when two of Saaz's chats shared one folder and one switched the branch under the other
