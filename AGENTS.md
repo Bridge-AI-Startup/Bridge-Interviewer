@@ -22,6 +22,8 @@ All shared project knowledge lives in `context/`. Do not add it to this file.
 - Never commit secrets or env files.
 - Work on a branch and open a PR. Do not push to main or deploy without asking.
 - Before you finish, follow the save steps in `context/README.md`.
+- Shared notes between the founders' AI sessions live in `.ctx/` (branch
+  `ctx`), synced by `scripts/ctx.sh`. Follow `.ctx/README.md`. Prototype.
 
 ## Commands
 

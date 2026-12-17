@@ -13,7 +13,7 @@ coverage/
 *serviceAccount*.json
 
 # Local recordings and uploads
-storage/
+/apps/server/storage/
 *.webm
 
 .DS_Store
@@ -26,3 +26,4 @@ storage/
 playwright-report/
 test-results/
 *.log
+.ctx/
