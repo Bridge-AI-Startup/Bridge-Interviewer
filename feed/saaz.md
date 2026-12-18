@@ -78,3 +78,5 @@
 2026-12-18 finding: the voice agent had been running on ElevenLabs' default small model (deepseek-v41-flash), not a model we chose, and it took a turn by itself after 7 seconds of silence. `setup-voice.ts` now sets claude-sonnet-5-5 and a 30 second wait
 2026-12-18 finding: for design C, the server's own part of a reply (Sonnet 5.5, low effort, real prompt and code) started in about 0.8 to 2.0 seconds over three tries (`apps/server/scripts/time-replies.ts`). ElevenLabs' listening and speaking time comes on top
 2026-12-18 ask: (for Saaz) design C can't be tried until a public tunnel to port 4010 is running and `setup:voice` has been run with its address; Claude's attempt to start ngrok was blocked by the permission check
+2026-12-18 working-on: the two voice designs and the cap removal are pushed on branch `voice-designs` (commit c8d32e2), not on `main`. The local checkout is on that branch
+2026-12-18 finding: design C still can't be tried. The ngrok account allows one tunnel at a time and one is already running on this Mac for another project (port 8765), so a second for port 4010 was refused
