@@ -125,6 +125,42 @@ Session routes also end an interview whose deadline has passed.
 - `npm run simulate -w apps/server` plays strong, stuck and silent
   candidates; transcripts are in `apps/server/simulations/`.
 
+## Two voice designs under test (added 2026-12-18)
+
+The start screen offers two designs for a voice interview, stored as
+`session.engine`. Both read one record on the server and have no director.
+The original design (agent plus director, described above) still runs for
+text mode and for a voice interview started without an engine.
+
+Shared by both:
+- The browser saves code 0.5 s after each pause in typing (`useCodeSync`), so
+  `session.latestCode` is current. The evidence log gets a copy at most every
+  5 s (`SNAPSHOT_GAP_MS`), plus one on each run and at the end.
+- `interviewer/record.ts` builds the record as text (`workText`: time, last
+  edit, latest run, hints, code with line numbers) and the instructions
+  (`interviewerBrief`), which are written around purpose and have no phases.
+- `nudgeByRules` in `services/live.ts` replaces the director: a nudge after
+  a failed run (at most one a minute), after hidden tests pass, and after two
+  idle minutes, plus the clock warnings. Nudges travel as pending moves, and
+  the browser passes them into the call.
+- The browser tells apart "started speaking" from the call's `vad_score`
+  events and saves the code at that moment.
+
+`agent` (B): the ElevenLabs agent thinks, on a model ElevenLabs hosts
+(`claude-sonnet-5-5`, set by `setup-voice.ts`). The browser sends it the
+changed lines 0.6 s after each typing pause and when the candidate starts to
+speak (`lib/codeChange.ts`), and a full copy every 12 notes. The agent's
+`look_at_work` client tool returns the record (`GET /api/sessions/:id/work`).
+It has `skip_turn`, so it can stay quiet after a nudge.
+
+`server` (C): ElevenLabs only listens and speaks. Its agent uses a custom
+model address, so for every reply it calls `POST /chat/completions` on a
+second port (`VOICE_LLM_PORT`, default 4010; `services/voiceLlm.ts`). The
+server finds the interview from a signed reference, reads the record fresh,
+streams the reply from the conversation model, and logs how long the first
+words took. Needs `VOICE_LLM_SECRET`, `ELEVENLABS_SERVER_AGENT_ID` and, in
+development, a public tunnel to that port.
+
 ## Recording and report
 
 - Recording is optional and asked at the start. The browser records the

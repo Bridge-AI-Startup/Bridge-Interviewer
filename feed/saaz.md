@@ -72,3 +72,9 @@
 2026-12-18 decision: the interview redesign is between two shapes only: B (ElevenLabs agent thinks with its own hosted model and reads a central record on our server) and C (ElevenLabs only listens and speaks; our server writes every reply)
   why: Saaz narrowed it; both centralise context on the server, which is the agreed core
   rejected: keeping today's talker-plus-director relay, building our own voice pipeline, and a speech-to-speech model
+2026-12-18 decision: build both voice designs side by side and pick by trying them; the start screen has a switch ("B: the voice agent thinks" / "C: our server thinks"). Details in `state/architecture.md`, section "Two voice designs under test"
+  why: Saaz wants to compare them in real spoken interviews rather than argue it on paper
+  note: all on `main`, uncommitted. `npm run check` passes (110 server tests). Neither design has been tried in a spoken interview yet
+2026-12-18 finding: the voice agent had been running on ElevenLabs' default small model (deepseek-v41-flash), not a model we chose, and it took a turn by itself after 7 seconds of silence. `setup-voice.ts` now sets claude-sonnet-5-5 and a 30 second wait
+2026-12-18 finding: for design C, the server's own part of a reply (Sonnet 5.5, low effort, real prompt and code) started in about 0.8 to 2.0 seconds over three tries (`apps/server/scripts/time-replies.ts`). ElevenLabs' listening and speaking time comes on top
+2026-12-18 ask: (for Saaz) design C can't be tried until a public tunnel to port 4010 is running and `setup:voice` has been run with its address; Claude's attempt to start ngrok was blocked by the permission check
