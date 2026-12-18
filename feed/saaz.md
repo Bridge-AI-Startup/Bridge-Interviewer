@@ -53,3 +53,5 @@
   why: Saaz wants to strip the app down and rebuild it from first principles; the cap is not part of what the product is
   note: `GET /api/usage` became `GET /api/settings` (interview length, voice available). `services/usage.ts`, `models/usage.ts` and `UsageBanner` are deleted. With no sign-in and no cap, nothing bounds LLM spend, so a limit must come back before any public deploy
 2026-12-18 working-on: Saaz is rethinking the product from first principles with Claude; expect more removals before rebuilding
+2026-12-18 decision: Saaz confirmed the goal everything is now measured against: help someone get better at technical interviews by doing a realistic one on demand, then showing them specifically what to work on
+  note: five parts. (1) feels like a real interview, (2) the interviewer sees your code and test runs, (3) it helps without solving it for you, (4) feedback is tied to specific moments and says so when there is no evidence, (5) one click to start, no account. Anything that serves none of these is a candidate for removal
