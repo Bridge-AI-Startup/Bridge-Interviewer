@@ -69,3 +69,6 @@
 2026-12-18 leaning: keep the full ElevenLabs agent as the one interviewer (its own hosted model, set to a strong one) and centralise context on our server, which the agent pulls from by tool and gets pushed updates from. Replaces the earlier leaning toward our server writing every reply (custom LLM)
   why: Saaz does not want to lose what the voice platform does well; and ElevenLabs hosts Claude Sonnet 5.5 and Opus 5.5 for agents (checked on our agent), so "we pick the model" no longer needs a custom LLM
   rejected: custom LLM as the first choice (raised by Claude): puts our server in the reply path for little gain. Still open: whether a separate director is needed at all, or only event triggers
+2026-12-18 decision: the interview redesign is between two shapes only: B (ElevenLabs agent thinks with its own hosted model and reads a central record on our server) and C (ElevenLabs only listens and speaks; our server writes every reply)
+  why: Saaz narrowed it; both centralise context on the server, which is the agreed core
+  rejected: keeping today's talker-plus-director relay, building our own voice pipeline, and a speech-to-speech model
