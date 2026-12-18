@@ -1,4 +1,4 @@
-import { onAuthStateChanged, signInAnonymously, type User } from "firebase/auth";
+import { onAuthStateChanged, signInAnonymously, signOut, type User } from "firebase/auth";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { auth } from "./firebase";
 
@@ -22,11 +22,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(
     () =>
       onAuthStateChanged(auth, (current) => {
-        if (current) {
-          setUser(current);
+        if (!current) {
+          signInAnonymously(auth).catch(() => setFailed(true));
           return;
         }
-        signInAnonymously(auth).catch(() => setFailed(true));
+        // A remembered guest can stop existing (the local emulator forgets
+        // users when it restarts). Check it still works; if not, start a new one.
+        current.getIdToken().then(
+          () => setUser(current),
+          (error: { code?: string }) => {
+            if (error?.code === "auth/network-request-failed") setFailed(true);
+            else void signOut(auth);
+          },
+        );
       }),
     [],
   );
