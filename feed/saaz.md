@@ -80,3 +80,5 @@
 2026-12-18 ask: (for Saaz) design C can't be tried until a public tunnel to port 4010 is running and `setup:voice` has been run with its address; Claude's attempt to start ngrok was blocked by the permission check
 2026-12-18 working-on: the two voice designs and the cap removal are pushed on branch `voice-designs` (commit c8d32e2), not on `main`. The local checkout is on that branch
 2026-12-18 finding: design C still can't be tried. The ngrok account allows one tunnel at a time and one is already running on this Mac for another project (port 8765), so a second for port 4010 was refused
+2026-12-18 finding: design C now runs end to end locally. Agent "Practice interviewer (server replies)" (agent_6401ma5fqy7xfa7b2pw3kzep8xrw) calls our reply route through an ngrok tunnel to port 4010. A test reply through the tunnel read code saved a moment earlier and took 2.3 s in all. Supersedes the earlier note that C couldn't be tried
+  note: the tunnel must be running (`ngrok http 4010`) for C to work; Saaz's ngrok account gives one fixed address, so the agent doesn't need re-pointing. Still untested: a spoken interview in either design
