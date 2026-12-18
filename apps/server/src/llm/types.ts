@@ -13,6 +13,8 @@ export interface Llm {
   model(role: LlmRole): string;
   /** Plain text reply. */
   chat(input: { role: LlmRole; system: string; messages: ChatMessage[]; maxTokens: number }): Promise<string>;
+  /** The same reply, piece by piece as it is written. Providers without it fall back to chat. */
+  chatStream?(input: { role: LlmRole; system: string; messages: ChatMessage[]; maxTokens: number }): AsyncIterable<string>;
   /** A reply that matches the schema. Throws if the model refuses or returns nothing usable. */
   json<T>(input: {
     role: LlmRole;

@@ -2,6 +2,15 @@ import type { SessionStatus } from "./session";
 
 export type Channel = "voice" | "text";
 
+/**
+ * Who does the thinking in a voice interview.
+ * - agent: the ElevenLabs agent thinks with its own model and reads our record.
+ * - server: ElevenLabs only listens and speaks; our server writes every reply.
+ * Null is the original design: an agent plus a director on the server.
+ */
+export const ENGINES = ["agent", "server"] as const;
+export type Engine = (typeof ENGINES)[number];
+
 export type MoveKind = "say" | "hint" | "phase" | "time";
 
 /** Something the interviewer should say next, prepared by the server. */

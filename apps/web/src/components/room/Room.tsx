@@ -76,7 +76,8 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
   return (
     <div className="flex h-[calc(100vh-5.5rem)] flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <PhaseSteps mode={getMode(session.mode)} current={phase ?? session.phase} />
+        {/* The new voice designs have no fixed phases: the interviewer follows where the candidate is. */}
+        {session.engine ? <span /> : <PhaseSteps mode={getMode(session.mode)} current={phase ?? session.phase} />}
         <div className="flex items-center gap-3">
           {headerExtras}
           {session.deadlineAt && <Timer deadlineAt={session.deadlineAt} offsetMs={serverOffsetMs} onExpire={onExpire} />}

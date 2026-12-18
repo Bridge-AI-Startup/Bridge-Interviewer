@@ -48,7 +48,7 @@ await mongoose.connect("mongodb://127.0.0.1:27017/interviewer_simulations");
 async function play(persona: Persona) {
   let time = Date.now();
   const ctx: ServerContext = {
-    limits: { interviewsPerUser: 1000, interviewMinutes: 40, dailyInterviewLimit: 100000, unlimitedUserIds: [] },
+    limits: { interviewMinutes: 40 },
     runner: new LocalRunner(),
     llm,
     voice: null,

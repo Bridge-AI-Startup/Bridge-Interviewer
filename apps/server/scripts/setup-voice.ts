@@ -1,17 +1,33 @@
 /**
- * Creates or updates this app's private ElevenLabs agent. Run after setting
+ * Creates or updates this app's private ElevenLabs agents. Run after setting
  * ELEVENLABS_API_KEY in apps/server/.env:
  *   npm run setup:voice -w apps/server
- * Then put the printed id in ELEVENLABS_AGENT_ID. Never reuse old Bridge's agent.
+ * Then put the printed ids in apps/server/.env. Never reuse old Bridge's
+ * agent, tools or secrets: they live in the same ElevenLabs account, and this
+ * script only touches things it finds by the names below.
  *
- * The agent itself holds only a placeholder prompt: the server sends the real
- * prompt and first message for each interview as overrides.
+ * Two agents, one per voice design:
+ * - "Practice interviewer" (ELEVENLABS_AGENT_ID): thinks for itself with a
+ *   model ElevenLabs hosts, and reads our record through client tools.
+ * - "Practice interviewer (server replies)" (ELEVENLABS_SERVER_AGENT_ID):
+ *   only listens and speaks. ElevenLabs asks our server for every reply, so
+ *   the server must be reachable from the internet. Made only when
+ *   VOICE_LLM_PUBLIC_URL and VOICE_LLM_SECRET are set. In development the
+ *   address comes from a tunnel to VOICE_LLM_PORT and changes when the tunnel
+ *   restarts: run this script again each time.
+ *
+ * The agents hold only placeholder prompts: the server sends the real prompt
+ * and first message for each interview as overrides.
  */
 const API = "https://api.elevenlabs.io";
 const key = process.env.ELEVENLABS_API_KEY;
 if (!key) throw new Error("Set ELEVENLABS_API_KEY in apps/server/.env first.");
-const existingAgent = process.env.ELEVENLABS_AGENT_ID;
 const voiceId = process.env.ELEVENLABS_VOICE_ID; // Optional: pick a voice from your ElevenLabs library.
+/** The model the first agent thinks with. Any id from ElevenLabs' list. */
+const agentLlm = process.env.ELEVENLABS_AGENT_LLM || "claude-sonnet-5-5";
+const publicUrl = process.env.VOICE_LLM_PUBLIC_URL?.replace(/\/+$/, "");
+const llmSecret = process.env.VOICE_LLM_SECRET;
+const SECRET_NAME = "interviewer_voice_llm_secret";
 
 async function call(method: string, path: string, body?: unknown) {
   const response = await fetch(`${API}${path}`, {
@@ -24,47 +40,114 @@ async function call(method: string, path: string, body?: unknown) {
   return text ? JSON.parse(text) : {};
 }
 
-const hintTool = await call("POST", "/v1/convai/tools", {
-  tool_config: {
-    type: "client",
-    name: "request_hint",
-    description:
-      "Get the next hint for the candidate from the interview system. Call it only when the candidate asks for a hint or has been stuck for a while and agrees to one. Paraphrase the returned hint as a guiding question; never read it word for word.",
-    expects_response: true,
-    response_timeout_secs: 10,
-    parameters: {
-      type: "object",
-      properties: { reason: { type: "string", description: "Why a hint is needed, in a few words." } },
-      required: ["reason"],
-    },
-  },
-});
-console.log(`Created client tool request_hint: ${hintTool.id}`);
+/** Creates a client tool, or updates the one with this name. */
+async function clientTool(name: string, description: string, properties: Record<string, unknown>, required: string[]): Promise<string> {
+  const tool_config = { type: "client", name, description, expects_response: true, response_timeout_secs: 10, parameters: { type: "object", properties, required } };
+  const existing = ((await call("GET", "/v1/convai/tools")).tools ?? []).find(
+    (t: { id: string; tool_config?: { name?: string; type?: string } }) => t.tool_config?.name === name && t.tool_config?.type === "client",
+  );
+  if (existing) {
+    await call("PATCH", `/v1/convai/tools/${existing.id}`, { tool_config });
+    console.log(`Updated client tool ${name}: ${existing.id}`);
+    return existing.id;
+  }
+  const created = await call("POST", "/v1/convai/tools", { tool_config });
+  console.log(`Created client tool ${name}: ${created.id}`);
+  return created.id;
+}
 
-const agent = {
-  name: "Practice interviewer",
+const hintTool = await clientTool(
+  "request_hint",
+  "Get the next hint for the candidate from the interview system. Call it only when the candidate asks for a hint or has been stuck for a while and agrees to one. Paraphrase the returned hint as a guiding question; never read it word for word.",
+  { reason: { type: "string", description: "Why a hint is needed, in a few words." } },
+  ["reason"],
+);
+const workTool = await clientTool(
+  "look_at_work",
+  "Look at the candidate's screen: their full current code with line numbers, the latest test run, hints used and the time left. Call it before saying anything specific about their code, and whenever you are unsure what they have now.",
+  { reason: { type: "string", description: "What you want to check, in a few words." } },
+  [],
+);
+
+const conversation = {
+  max_duration_seconds: 2700,
+  // vad_score tells the browser the moment the candidate starts to speak.
+  client_events: ["conversation_initiation_metadata", "user_transcript", "agent_response", "agent_response_correction", "interruption", "client_tool_call", "vad_score"],
+};
+// Silence while someone codes is normal: wait as long as allowed before the agent takes a turn on its own.
+const turn = { turn_timeout: 30 };
+const tts = voiceId ? { tts: { voice_id: voiceId } } : {};
+const overrides = { conversation_config_override: { agent: { first_message: true, prompt: { prompt: true } } } };
+
+async function agent(name: string, existing: string | undefined, envName: string, body: Record<string, unknown>): Promise<string> {
+  if (existing) {
+    await call("PATCH", `/v1/convai/agents/${encodeURIComponent(existing)}`, { name, ...body });
+    console.log(`Updated agent "${name}": ${existing}`);
+    return existing;
+  }
+  const created = await call("POST", "/v1/convai/agents/create", { name, ...body });
+  console.log(`Created agent "${name}". Add this to apps/server/.env:\n${envName}=${created.agent_id}`);
+  return created.agent_id;
+}
+
+const thinking = await agent("Practice interviewer", process.env.ELEVENLABS_AGENT_ID, "ELEVENLABS_AGENT_ID", {
   conversation_config: {
     agent: {
       first_message: "Hi, thanks for joining.",
       language: "en",
-      prompt: { prompt: "You are a technical interviewer. Wait for instructions.", tool_ids: [hintTool.id] },
+      prompt: {
+        prompt: "You are a technical interviewer. Wait for instructions.",
+        llm: agentLlm,
+        reasoning_effort: "low",
+        tool_ids: [hintTool, workTool],
+        // Lets the agent stay quiet when the system tells it something that can wait.
+        built_in_tools: { skip_turn: { name: "skip_turn", description: "", params: { system_tool_type: "skip_turn" } } },
+      },
     },
-    ...(voiceId ? { tts: { voice_id: voiceId } } : {}),
-    conversation: {
-      max_duration_seconds: 2700,
-      client_events: ["conversation_initiation_metadata", "user_transcript", "agent_response", "agent_response_correction", "interruption", "client_tool_call"],
-    },
+    ...tts,
+    turn,
+    conversation,
   },
-  platform_settings: {
-    auth: { enable_auth: true },
-    overrides: { conversation_config_override: { agent: { first_message: true, prompt: { prompt: true } } } },
-  },
-};
+  platform_settings: { auth: { enable_auth: true }, overrides },
+});
 
-if (existingAgent) {
-  await call("PATCH", `/v1/convai/agents/${encodeURIComponent(existingAgent)}`, agent);
-  console.log(`Updated agent ${existingAgent}.`);
+let speaking: string | null = null;
+if (publicUrl && llmSecret) {
+  const secrets = ((await call("GET", "/v1/convai/secrets")).secrets ?? []) as { secret_id: string; name: string }[];
+  let secretId = secrets.find((s) => s.name === SECRET_NAME)?.secret_id;
+  if (secretId) await call("PATCH", `/v1/convai/secrets/${secretId}`, { type: "update", name: SECRET_NAME, value: llmSecret });
+  else secretId = (await call("POST", "/v1/convai/secrets", { type: "new", name: SECRET_NAME, value: llmSecret })).secret_id as string;
+
+  speaking = await agent("Practice interviewer (server replies)", process.env.ELEVENLABS_SERVER_AGENT_ID, "ELEVENLABS_SERVER_AGENT_ID", {
+    conversation_config: {
+      agent: {
+        first_message: "Hi, thanks for joining.",
+        language: "en",
+        prompt: {
+          prompt: "The server writes every reply.",
+          llm: "custom-llm",
+          custom_llm: { url: publicUrl, model_id: "interviewer", api_key: { secret_id: secretId } },
+          tool_ids: [],
+        },
+      },
+      ...tts,
+      turn,
+      conversation,
+    },
+    platform_settings: { auth: { enable_auth: true }, overrides: { ...overrides, custom_llm_extra_body: true } },
+  });
 } else {
-  const created = await call("POST", "/v1/convai/agents/create", agent);
-  console.log(`Created agent. Add this to apps/server/.env:\nELEVENLABS_AGENT_ID=${created.agent_id}`);
+  console.log("Skipped the server-replies agent: set VOICE_LLM_SECRET and VOICE_LLM_PUBLIC_URL to make it.");
+}
+
+// Read both back, so a setting the API ignored shows up here and not mid-interview.
+for (const id of [thinking, speaking]) {
+  if (!id) continue;
+  const saved = await call("GET", `/v1/convai/agents/${encodeURIComponent(id)}`);
+  const prompt = saved.conversation_config?.agent?.prompt ?? {};
+  console.log(
+    `${saved.name}: model ${prompt.llm}${prompt.custom_llm ? ` at ${prompt.custom_llm.url}` : ""}, tools ${(prompt.tools ?? []).map((t: { name: string }) => t.name).join(", ") || "none"}, ` +
+      `skip_turn ${prompt.built_in_tools?.skip_turn ? "on" : "off"}, turn timeout ${saved.conversation_config?.turn?.turn_timeout}s, ` +
+      `extra body ${saved.platform_settings?.overrides?.custom_llm_extra_body ? "on" : "off"}`,
+  );
 }

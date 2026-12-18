@@ -1,8 +1,6 @@
 import request from "supertest";
 import { describe, expect, it } from "vitest";
-import { InterviewEvent } from "../src/models/interviewEvent";
 import { InterviewSession } from "../src/models/interviewSession";
-import { UserUsage } from "../src/models/usage";
 import { getProblem } from "../src/problems";
 import { as, clock, coding, makeApp, makeContext, useTestDatabase } from "./helpers";
 
@@ -37,12 +35,11 @@ describe("starting an interview", () => {
     const { id } = await startInterview();
     const again = await request(app).post(`/api/sessions/${id}/start`).set(as("alice")).send({ channel: "text", recording: false });
     expect(again.status).toBe(200);
-    expect((await UserUsage.findOne({ userId: "alice" }))!.used).toBe(1);
+    expect(again.body.session.status).toBe("in-progress");
   });
 
   it("does not repeat a problem until the pool runs out", async () => {
-    const ctx2 = makeContext({ limits: { ...ctx.limits, interviewsPerUser: 10 } });
-    const app2 = makeApp(ctx2);
+    const app2 = app;
     const seen = new Set<string>();
     for (let i = 0; i < 3; i++) {
       const created = await request(app2).post("/api/sessions").set(as("carol")).send(coding);
@@ -50,39 +47,6 @@ describe("starting an interview", () => {
       seen.add(res.body.session.problem.id);
     }
     expect(seen.size).toBe(3);
-  });
-
-  it("stops at the per-person cap, counting parallel starts correctly", async () => {
-    const ids: string[] = [];
-    for (let i = 0; i < 5; i++) {
-      ids.push((await request(app).post("/api/sessions").set(as("alice")).send(coding)).body.session.id);
-    }
-    const results = await Promise.all(
-      ids.map((id) => request(app).post(`/api/sessions/${id}/start`).set(as("alice")).send({ channel: "text", recording: false })),
-    );
-    const statuses = results.map((r) => r.status).sort();
-    expect(statuses).toEqual([200, 200, 200, 429, 429]);
-    expect(results.find((r) => r.status === 429)!.body.error.code).toBe("interview_limit_reached");
-    expect((await UserUsage.findOne({ userId: "alice" }))!.used).toBe(3);
-  });
-
-  it("stops at the site-wide daily limit and returns the person's use", async () => {
-    const small = makeApp(makeContext({ limits: { ...ctx.limits, dailyInterviewLimit: 1 } }));
-    const a = (await request(small).post("/api/sessions").set(as("alice")).send(coding)).body.session.id;
-    const b = (await request(small).post("/api/sessions").set(as("bob")).send(coding)).body.session.id;
-    expect((await request(small).post(`/api/sessions/${a}/start`).set(as("alice")).send({ channel: "text", recording: false })).status).toBe(200);
-    const res = await request(small).post(`/api/sessions/${b}/start`).set(as("bob")).send({ channel: "text", recording: false });
-    expect(res.status).toBe(429);
-    expect(res.body.error.code).toBe("daily_limit_reached");
-    expect((await UserUsage.findOne({ userId: "bob" }))?.used ?? 0).toBe(0);
-  });
-
-  it("lets team members past the per-person cap", async () => {
-    const team = makeApp(makeContext({ limits: { ...ctx.limits, interviewsPerUser: 1, unlimitedUserIds: ["dev"] } }));
-    for (let i = 0; i < 2; i++) {
-      const id = (await request(team).post("/api/sessions").set(as("dev")).send(coding)).body.session.id;
-      expect((await request(team).post(`/api/sessions/${id}/start`).set(as("dev")).send({ channel: "text", recording: false })).status).toBe(200);
-    }
   });
 });
 
@@ -171,25 +135,5 @@ describe("ending an interview", () => {
     expect(ended.body.session.status).toBe("completed");
     expect(ended.body.session.latestRun.kind).toBe("final");
     expect(ended.body.session.latestRun.passed).toBe(problem.examples.length + problem.tests.length);
-    expect((await UserUsage.findOne({ userId: "alice" }))!.used).toBe(1);
-  });
-
-  it("gives the interview back when it ends within two minutes", async () => {
-    const { id } = await startInterview();
-    clock.advance(60_000);
-    await request(app).post(`/api/sessions/${id}/end`).set(as("alice")).send({ reason: "technical" });
-    expect((await UserUsage.findOne({ userId: "alice" }))!.used).toBe(0);
-    expect((await InterviewSession.findById(id))!.quota!.refunded).toBe(true);
-  });
-
-  it("doesn't refund when the person had already been talking", async () => {
-    const { id } = await startInterview();
-    const session = (await InterviewSession.findById(id))!;
-    for (let i = 0; i < 3; i++) {
-      await InterviewEvent.create({ sessionId: session._id, userId: "alice", t: i, type: "transcript", data: { speaker: "candidate", text: "hi" } });
-    }
-    clock.advance(60_000);
-    await request(app).post(`/api/sessions/${id}/end`).set(as("alice")).send({});
-    expect((await UserUsage.findOne({ userId: "alice" }))!.used).toBe(1);
   });
 });

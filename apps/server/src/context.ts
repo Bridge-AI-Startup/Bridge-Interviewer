@@ -5,10 +5,7 @@ import type { Storage } from "./storage/types";
 import type { VoiceProvider } from "./voice/elevenlabs";
 
 export interface Limits {
-  interviewsPerUser: number;
   interviewMinutes: number;
-  dailyInterviewLimit: number;
-  unlimitedUserIds: string[];
 }
 
 /** Everything a request handler needs besides the database. Tests pass fakes. */

@@ -25,6 +25,7 @@ export function toDto(doc: InterviewSessionDoc): SessionDto {
     problem: problem && doc.language ? toPublicProblem(problem, doc.language) : null,
     problemTitle: problem?.title ?? null,
     channel: doc.channel ?? null,
+    engine: doc.engine ?? null,
     phase: doc.phase ?? null,
     startedAt: doc.startedAt?.toISOString() ?? null,
     endedAt: doc.endedAt?.toISOString() ?? null,

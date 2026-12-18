@@ -7,15 +7,19 @@ import { decide, sanitize, scriptedDecision, SILENCE_MS, type DirectorDecision }
 import { InterviewEvent } from "../models/interviewEvent";
 import { InterviewSession, type InterviewSessionDoc } from "../models/interviewSession";
 import { getProblem } from "../problems";
+import { workText } from "../interviewer/record";
 import { interviewerReply, toLine, transcriptLines } from "./conversation";
 import { appendEvent } from "./events";
-import { endIfExpired, type EndHook } from "./interview";
+import { endIfExpired, logPendingSnapshot, type EndHook } from "./interview";
 import { loadOwned } from "./sessions";
 
 export const MOVE_TTL_MS = 3 * 60_000;
 export const DIRECTOR_GAP_MS = 45_000;
 export const TEN_MINUTE_WARNING_MS = 10 * 60_000;
 export const WRAP_UP_MS = 3 * 60_000;
+/** The new voice designs: how long the candidate is idle before a check-in, and the least time between nudges. */
+export const STALL_MS = 2 * 60_000;
+export const NUDGE_GAP_MS = 60_000;
 
 const AckBody = z.strictObject({ delivered: z.boolean() });
 const HintBody = z.strictObject({ reason: z.string().max(300).default("") });
@@ -142,6 +146,8 @@ export async function tick(ctx: ServerContext, session: InterviewSessionDoc, onE
   if (await endIfExpired(ctx, session, onEnd)) return reload(session._id);
   if (session.status !== "in-progress" || !session.deadlineAt) return session;
 
+  await logPendingSnapshot(ctx, session);
+
   const now = ctx.now();
   const left = session.deadlineAt.getTime() - now.getTime();
   const phases = getMode(session.mode).phases;
@@ -176,6 +182,8 @@ export async function tick(ctx: ServerContext, session: InterviewSessionDoc, onE
   const pending = session.director?.pendingMove;
   if (pending && now.getTime() - pending.createdAt.getTime() < MOVE_TTL_MS) return session;
 
+  if (session.engine) return nudgeByRules(ctx, session, now);
+
   const lastRun = session.director?.lastRunAt;
   if (lastRun && now.getTime() - lastRun.getTime() < DIRECTOR_GAP_MS) return session;
 
@@ -198,6 +206,48 @@ export async function tick(ctx: ServerContext, session: InterviewSessionDoc, onE
     if (decision) await offerDecision(ctx, session, decision);
   });
   return reload(session._id);
+}
+
+/**
+ * The new voice designs have no director. The server only notices moments an
+ * interviewer would react to and passes on the fact; the interviewer decides
+ * what, if anything, to say.
+ */
+async function nudgeByRules(ctx: ServerContext, session: InterviewSessionDoc, now: Date): Promise<InterviewSessionDoc> {
+  const last = session.director?.lastRunAt ?? session.startedAt ?? now;
+  const sinceLast = now.getTime() - last.getTime();
+  const run = await InterviewEvent.findOne({ sessionId: session._id.toString(), type: "test-run", createdAt: { $gt: last } })
+    .sort({ createdAt: -1 })
+    .lean<{ data: { passed: number; total: number; kind: string; summary: string } }>();
+
+  let say: string | null = null;
+  let reason = "";
+  if (run) {
+    const { passed, total, kind, summary } = run.data;
+    if (passed === total && kind === "hidden") {
+      say = "The candidate just ran the hidden tests and every one passed. When there's a natural opening, move the conversation on: their testing, time and space complexity, or a harder follow-up.";
+      reason = "hidden tests passed";
+    } else if (passed < total && sinceLast >= NUDGE_GAP_MS) {
+      say = `The candidate just ran their code and it didn't fully pass. ${summary} If they seem unsure why, ask a question that helps them find the cause themselves; don't name the bug. If they're already on it, stay quiet.`;
+      reason = "tests failed";
+    }
+  } else {
+    const idle = now.getTime() - (session.director?.lastActivityAt ?? session.startedAt ?? now).getTime();
+    if (idle >= STALL_MS && sinceLast >= STALL_MS) {
+      say = `The candidate hasn't typed, run anything or spoken for about ${Math.round(idle / 60_000)} minutes. Check in gently: ask what they're thinking about, or invite them to talk through where they are.`;
+      reason = "stalled";
+    }
+  }
+  if (!say) return session;
+
+  await InterviewSession.updateOne({ _id: session._id }, { $set: { "director.lastRunAt": now } });
+  await offerMove(ctx, session, { kind: "say", say, phase: null, hintLevel: null, urgent: false }, reason);
+  return reload(session._id);
+}
+
+/** The record, for the agent's look_at_work tool. */
+export async function getWork(ctx: ServerContext, userId: string, id: string): Promise<string> {
+  return workText(await loadOwned(userId, id), ctx.now());
 }
 
 async function offerDecision(ctx: ServerContext, session: InterviewSessionDoc, decision: DirectorDecision) {

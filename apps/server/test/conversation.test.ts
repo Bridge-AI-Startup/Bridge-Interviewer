@@ -13,18 +13,17 @@ async function begin(app: ReturnType<typeof makeApp>, channel: "voice" | "text",
 
 describe("voice", () => {
   it("reports whether voice is available", async () => {
-    const off = await request(makeApp()).get("/api/usage").set(as("alice"));
-    expect(off.body.usage).toMatchObject({ voiceAvailable: false, interviewsUsed: 0, interviewsLimit: 3, minutesPerInterview: 40 });
-    const on = await request(makeApp(makeContext({ voice: new FakeVoice() }))).get("/api/usage").set(as("alice"));
-    expect(on.body.usage.voiceAvailable).toBe(true);
+    const off = await request(makeApp()).get("/api/settings").set(as("alice"));
+    expect(off.body.settings).toEqual({ voiceAvailable: false, minutesPerInterview: 40, engines: { agent: false, server: false } });
+    const on = await request(makeApp(makeContext({ voice: new FakeVoice() }))).get("/api/settings").set(as("alice"));
+    expect(on.body.settings.voiceAvailable).toBe(true);
   });
 
-  it("refuses a voice interview when voice isn't set up, without using up an interview", async () => {
+  it("refuses a voice interview when voice isn't set up", async () => {
     const app = makeApp();
     const { res } = await begin(app, "voice");
     expect(res.status).toBe(422);
     expect(res.body.error.code).toBe("voice_not_configured");
-    expect((await request(app).get("/api/usage").set(as("alice"))).body.usage.interviewsUsed).toBe(0);
   });
 
   it("mints a token with the interview prompt, but no hints or solutions", async () => {
@@ -62,15 +61,6 @@ describe("voice", () => {
     expect((await request(app).post(`/api/sessions/${id}/voice/token`).set(as("bob")).send({})).status).toBe(404);
     await request(app).post(`/api/sessions/${id}/end`).set(as("alice")).send({});
     expect((await request(app).post(`/api/sessions/${id}/voice/token`).set(as("alice")).send({})).status).toBe(409);
-  });
-
-  it("gives no token to someone over the cap", async () => {
-    const app = makeApp(makeContext({ voice: new FakeVoice(), limits: { interviewsPerUser: 1, interviewMinutes: 40, dailyInterviewLimit: 100, unlimitedUserIds: [] } }));
-    await begin(app, "voice");
-    const { id, res } = await begin(app, "voice");
-    expect(res.status).toBe(429);
-    const token = await request(app).post(`/api/sessions/${id}/voice/token`).set(as("alice")).send({});
-    expect(token.status).toBe(409);
   });
 
   it("limits reconnects per interview", async () => {

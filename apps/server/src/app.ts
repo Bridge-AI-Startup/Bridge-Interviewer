@@ -7,12 +7,11 @@ import type { ServerContext } from "./context";
 import { asyncHandler, errorHandler, notFound } from "./errors";
 import { addTranscript, getTranscript, postMessage, switchToText, voiceToken } from "./services/conversation";
 import { listEvents } from "./services/events";
-import { ackMove, getLive, requestHint } from "./services/live";
+import { ackMove, getLive, getWork, requestHint } from "./services/live";
 import { addChunk, deleteInterview, finishByRequest, MAX_CHUNK_BYTES, recordingLink, startRecording, streamMedia } from "./services/recording";
 import { retryReport } from "./services/report";
 import { endByRequest, runCode, saveCode, startInterview } from "./services/interview";
 import { createSession, getSession, listSessions, loadOwned } from "./services/sessions";
-import { getUsage } from "./services/usage";
 
 export interface AppDependencies {
   verifyToken: TokenVerifier;
@@ -47,11 +46,17 @@ export function createApp({ verifyToken, isDatabaseReady, webOrigin, ctx }: AppD
   const sid = (req: Request) => String(req.params.id);
 
   app.get(
-    "/api/usage",
+    "/api/settings",
     signedIn,
-    asyncHandler(async (req, res) => {
-      res.json({ usage: await getUsage(ctx.limits, uid(req), Boolean(ctx.voice)) });
-    }),
+    (_req, res) => {
+      res.json({
+        settings: {
+          minutesPerInterview: ctx.limits.interviewMinutes,
+          voiceAvailable: Boolean(ctx.voice),
+          engines: ctx.voice?.engines ?? { agent: false, server: false },
+        },
+      });
+    },
   );
 
   app.get(
@@ -155,6 +160,14 @@ export function createApp({ verifyToken, isDatabaseReady, webOrigin, ctx }: AppD
     signedIn,
     asyncHandler(async (req, res) => {
       res.json({ live: await getLive(ctx, uid(req), sid(req)) });
+    }),
+  );
+
+  app.get(
+    "/api/sessions/:id/work",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json({ work: await getWork(ctx, uid(req), sid(req)) });
     }),
   );
 

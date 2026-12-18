@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 
-const SAVE_DELAY_MS = 4000;
+// Short, so the server's copy of the code is current: it is the record the interviewer reads.
+const SAVE_DELAY_MS = 500;
 const backupKey = (sessionId: string) => `interview-code:${sessionId}`;
 
 /**
- * Holds the editor's code. Saves it to the server a few seconds after the
- * person stops typing, so the interviewer and the evidence log see it, and
+ * Holds the editor's code. Saves it to the server at each short pause in
+ * typing, so the interviewer and the evidence log see it, and
  * keeps a local copy so a reload doesn't lose work.
  */
 export function useCodeSync(sessionId: string, serverCode: string | null, starter: string) {
