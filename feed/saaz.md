@@ -55,3 +55,5 @@
 2026-12-18 working-on: Saaz is rethinking the product from first principles with Claude; expect more removals before rebuilding
 2026-12-18 decision: Saaz confirmed the goal everything is now measured against: help someone get better at technical interviews by doing a realistic one on demand, then showing them specifically what to work on
   note: five parts. (1) feels like a real interview, (2) the interviewer sees your code and test runs, (3) it helps without solving it for you, (4) feedback is tied to specific moments and says so when there is no evidence, (5) one click to start, no account. Anything that serves none of these is a candidate for removal
+2026-12-18 finding: the interviewer's two-part design (talker plus a director passing private notes) was ported from old Bridge's companion, whose job was the opposite of ours: observe a candidate building with their own AI for up to 4 hours, ask about their reasoning, and never help
+  why it matters: our interviewer has to lead a 40-minute conversation (present, clarify, hint, pace, close). The mechanism fits an observer; whether it fits a leader is the open design question Saaz is working through
