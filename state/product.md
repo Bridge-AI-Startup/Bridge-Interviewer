@@ -17,10 +17,10 @@ work, and every piece of feedback points to a specific moment.
 | Behavioral | Scaffolded only | [behavioral.md](plans/behavioral.md) |
 | System design | Scaffolded only | [system-design.md](plans/system-design.md) |
 
-## Beta limits
+## Limits
 
 - Free, no sign-in for now (each browser is an anonymous guest)
-- 3 interviews per browser, 40 minutes each
+- No cap on interviews for now; 40 minutes each
 - Python and JavaScript
 - Screen recording is optional, and recordings are deleted after 30 days
 

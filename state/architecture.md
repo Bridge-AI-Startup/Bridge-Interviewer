@@ -42,11 +42,11 @@ All errors are `{ error: { code, message } }`, and messages are safe to show.
 | Route | Sign-in | Notes |
 |---|---|---|
 | `GET /api/health` | No | 503 when MongoDB is down |
-| `GET /api/usage` | Yes | Interviews used and the cap |
+| `GET /api/settings` | Yes | Interview length and whether voice is set up |
 | `GET /api/sessions` | Yes | Your 50 newest |
 | `POST /api/sessions` | Yes | `{ mode, difficulty, language? }`. Unknown fields are rejected |
 | `GET /api/sessions/:id` | Yes | 404 for someone else's session, same as a missing one |
-| `POST /api/sessions/:id/start` | Yes | Reserves a use, picks a problem, starts the clock. Idempotent |
+| `POST /api/sessions/:id/start` | Yes | Picks a problem, starts the clock. Idempotent |
 | `POST /api/sessions/:id/code` | Yes | Saves code; logs a snapshot when it changed |
 | `POST /api/sessions/:id/runs` | Yes | `{ code, kind: examples or hidden }`. One run at a time |
 | `GET/POST /api/sessions/:id/transcript` | Yes | Voice lines from the browser, batched. Agent notes are dropped |
@@ -90,7 +90,7 @@ Session routes also end an interview whose deadline has passed.
 - Voice: a private ElevenLabs agent (`npm run setup:voice -w apps/server`
   creates it, with auth on and prompt and first-message overrides). The
   server mints a token per connection only for the owner of a live voice
-  interview; the cap was already enforced at start. The prompt comes from
+  interview. The prompt comes from
   `interviewer/prompts.ts` and holds the problem and private notes, never
   hint text or a solution. A resumed connection gets the last 30 lines.
 - `useInterviewVoice` (web): connect, reconnect with backoff (5 tries),
@@ -145,22 +145,14 @@ Session routes also end an interview whose deadline has passed.
 - Sweepers: recordings deleted after `RECORDING_RETENTION_DAYS` (the report
   stays); reports stuck generating for 10 minutes are marked failed.
 
-## Free beta cap
-
-`services/usage.ts` reserves a use when an interview starts, with a
-conditional update that cannot go over the cap even with parallel requests,
-and the same for a site-wide daily limit. An interview that ends within two
-minutes, before the person said three things, gets its use back.
-
 ## Data
 
 MongoDB `interviewer` database. Every query filters on `userId`.
 
 - `InterviewSession`: options, status, problem, phase, clock, latest code and
-  run, director state, recording and report state, quota.
+  run, director state, recording and report state.
 - `InterviewEvent`: the evidence log. `t` is milliseconds from the start;
   types are transcript, code-snapshot, test-run, hint, phase-change, note.
-- `UserUsage`, `DailyUsage`: counters for the cap.
 
 ## Running and testing
 

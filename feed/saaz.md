@@ -49,3 +49,7 @@
 2026-12-17 finding: `state/prompts/build.md` still pointed at the removed `context/` folder in four places; now points at `.ctx/`
 2026-12-18 finding: restarting the sign-in emulator wipes its users, so a browser that remembered a guest got stuck on "Couldn't reach the server". `apps/web/src/lib/auth.tsx` now signs out a guest whose token can't refresh and starts a new one (uncommitted on Saaz's main)
   note: the old guest's interviews stay in MongoDB but are unreachable. Persisting emulator users (`--import` / `--export-on-exit`) would keep local history across restarts; not done
+2026-12-18 decision: the free-beta cap is removed: no 3-interviews-per-person limit, no site-wide daily limit, no refunds, no team allow-list (uncommitted on Saaz's main)
+  why: Saaz wants to strip the app down and rebuild it from first principles; the cap is not part of what the product is
+  note: `GET /api/usage` became `GET /api/settings` (interview length, voice available). `services/usage.ts`, `models/usage.ts` and `UsageBanner` are deleted. With no sign-in and no cap, nothing bounds LLM spend, so a limit must come back before any public deploy
+2026-12-18 working-on: Saaz is rethinking the product from first principles with Claude; expect more removals before rebuilding
