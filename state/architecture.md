@@ -28,7 +28,8 @@ Firebase user for that browser (`lib/auth.tsx`) and sends its ID token as
 `Authorization: Bearer`. The server verifies it with `firebase-admin`, which
 needs only the project ID. `requireUser` puts `{ uid, email }` on the request;
 `email` is null for guests. Clearing browser data loses the guest and its
-interviews. Production needs the Anonymous provider enabled in Firebase.
+interviews. A remembered guest that no longer exists (the emulator forgets
+users on restart) is replaced with a new one on load. Production needs the Anonymous provider enabled in Firebase.
 
 Locally, both sides use the Firebase sign-in emulator with the fake project
 `demo-interviewer`, so no Firebase account is needed. The server refuses to

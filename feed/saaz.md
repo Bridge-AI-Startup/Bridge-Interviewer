@@ -47,3 +47,5 @@
 2026-12-17 finding: sessions of the same person do not hear each other's notes, because the sync skips your own feed file
   why: found when two of Saaz's chats shared one folder and one switched the branch under the other
 2026-12-17 finding: `state/prompts/build.md` still pointed at the removed `context/` folder in four places; now points at `.ctx/`
+2026-12-18 finding: restarting the sign-in emulator wipes its users, so a browser that remembered a guest got stuck on "Couldn't reach the server". `apps/web/src/lib/auth.tsx` now signs out a guest whose token can't refresh and starts a new one (uncommitted on Saaz's main)
+  note: the old guest's interviews stay in MongoDB but are unreachable. Persisting emulator users (`--import` / `--export-on-exit`) would keep local history across restarts; not done
