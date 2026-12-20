@@ -12,7 +12,6 @@ import { describeChange, fullCopy } from "@/lib/codeChange";
 import { HintButton } from "./HintButton";
 import { RecordingControl } from "./RecordingControl";
 import { TextInterviewer } from "./TextInterviewer";
-import { TranscriptView } from "./TranscriptView";
 
 const CODE_CONTEXT_DELAY_MS = 8000;
 /** Agent-led: tell the agent what changed at each short pause in typing. */
@@ -327,8 +326,8 @@ function VoicePanel({
           Switch to text chat instead
         </Button>
       )}
+      {/* No running transcript here: a spoken interview is heard, not read. It is still saved for the report. */}
       <div className="flex flex-wrap items-center gap-2">{children}</div>
-      <TranscriptView lines={lines} />
     </section>
   );
 }
