@@ -100,3 +100,6 @@
 2026-12-19 finding: the first spoken try was silent because both ElevenLabs agents had "audio" missing from the events they send the browser (a mistake in `setup-voice.ts` when the speech-start signal was added). Fixed in the script and on both agents; not yet confirmed by ear
 2026-12-19 decision: the start screen no longer lists the seven timed phases; it has one sentence on the shape of the interview
   why: the two voice designs don't enforce phases, so the timetable promised something that doesn't happen. Raised by Saaz
+2026-12-19 decision: everyone's first interview uses a warm-up problem, "Largest Number" (return the largest value in a list), whatever difficulty they picked; after that problems follow the chosen difficulty as before
+  why: Saaz wants a trivial first question so a first try is about the interviewer, not the problem
+  note: the start screen still shows the chosen difficulty (for example "Medium") for that first interview. Local on `voice-designs`, not pushed yet
