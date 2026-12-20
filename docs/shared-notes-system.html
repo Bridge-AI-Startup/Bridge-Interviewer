@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the shared notes system works</title>
+<meta name="claude:search" content="A technical report explaining a shared notes system that lets two people's AI coding sessions exchange decisions, reasoning and asks through a separate git branch, without pushing code. It covers the branch layout, note formats, the sync script, the four hooks, cross-chat delivery, setup and known limits, with diagrams. Also describable as an architecture write-up or design doc for automatic context sharing between AI agents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: one reading column of about 68 characters; figures and tables may run wider, up to 860px. */
+  --bg: #f6f7f5;
+  --panel: #ffffff;
+  --ink: #1c2422;
+  --muted: #5a6663;
+  --line: #d5dbd8;
+  --accent: #0c6f68;
+  --accent-soft: #dcefeb;
+  --warn: #9a5b00;
+  --warn-soft: #fbefd6;
+  --font-display: "IBM Plex Serif", Georgia, serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121716; --panel: #1a2120; --ink: #e6ecea; --muted: #9aa8a4; --line: #2f3b38;
+    --accent: #5fc9bd; --accent-soft: #17332f; --warn: #e3b05a; --warn-soft: #33290f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121716; --panel: #1a2120; --ink: #e6ecea; --muted: #9aa8a4; --line: #2f3b38;
+  --accent: #5fc9bd; --accent-soft: #17332f; --warn: #e3b05a; --warn-soft: #33290f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 16px/1.65 var(--font-body);
+}
+main { max-width: 900px; margin: 0 auto; padding: 40px 20px 80px; display: flex; flex-direction: column; gap: 22px; }
+main > * { margin: 0; }
+p, ul, ol, h1, h2, h3, .lede, .note, .toc { max-width: 68ch; }
+h1 { font: 500 34px/1.15 var(--font-display); text-wrap: balance; }
+h2 { font: 500 24px/1.25 var(--font-display); text-wrap: balance; margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line); max-width: none; }
+h3 { font: 600 17px/1.35 var(--font-body); margin-top: 8px; }
+.lede { font-size: 18px; color: var(--muted); }
+.meta { font: 400 13px/1.5 var(--font-mono); color: var(--muted); }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ul, ol { padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+code { font: 400 0.88em var(--font-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+pre { font: 400 13px/1.55 var(--font-mono); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; max-width: 100%; }
+pre code { background: none; padding: 0; font-size: inherit; }
+.toc { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; }
+.toc ol { gap: 2px; columns: 2; column-gap: 32px; display: block; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+.note { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; }
+.note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.note strong { font-weight: 600; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.5; background: var(--panel); }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border: 1px solid var(--line); }
+th { font-weight: 600; background: var(--accent-soft); }
+td code { white-space: nowrap; }
+figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; overflow-x: auto; }
+figure svg { display: block; width: 100%; min-width: 620px; height: auto; color: var(--ink); font-family: var(--font-body); }
+figcaption { font-size: 14px; color: var(--muted); margin-top: 10px; max-width: 72ch; }
+.d-auto { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+.d-plain { fill: var(--bg); stroke: currentColor; stroke-width: 1; }
+.d-frame { fill: none; stroke: currentColor; stroke-width: 1; stroke-dasharray: 5 4; }
+.d-line { stroke: currentColor; stroke-width: 1.3; fill: none; }
+.d-aline { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-t { fill: currentColor; font-size: 13px; }
+.d-th { fill: currentColor; font-size: 13.5px; font-weight: 600; }
+.d-ts { fill: var(--muted); font-size: 12px; }
+.d-ta { fill: var(--accent); font-size: 12px; font-weight: 500; }
+.pill { display: inline-block; font: 500 12px/1 var(--font-mono); padding: 4px 7px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); white-space: nowrap; }
+.pill.live { border-color: var(--accent); color: var(--accent); }
+.pill.planned { border-color: var(--warn); color: var(--warn); }
+@media (max-width: 560px) { .toc ol { columns: 1; } h1 { font-size: 28px; } }
+</style>
+</head>
+<body>
+<main>
+
+<p class="meta">Bridge-Interviewer · written 19 December 2026 · describes the system as built on Saaz's machine</p>
+<h1>How the shared notes system works</h1>
+<p class="lede">Two people build one codebase, each through their own AI sessions. Code is easy to share. The decisions, reasoning and plans made inside those AI conversations are not. This system carries them between the two people automatically, through a git branch that moves separately from the code.</p>
+
+<nav class="toc" aria-label="Contents">
+<ol>
+<li><a href="#problem">The problem it solves</a></li>
+<li><a href="#picture">The whole picture</a></li>
+<li><a href="#branch">What is stored, and where</a></li>
+<li><a href="#notes">Notes: kinds, format, when to write one</a></li>
+<li><a href="#now">The now page</a></li>
+<li><a href="#machine">What sits on each machine</a></li>
+<li><a href="#hooks">The four hooks</a></li>
+<li><a href="#sync">What one sync does, step by step</a></li>
+<li><a href="#journey">One note's journey</a></li>
+<li><a href="#chats">Several chats from one person</a></li>
+<li><a href="#code">Keeping the code up to date</a></li>
+<li><a href="#setup">Setting up a new person</a></li>
+<li><a href="#failures">What happens when something goes wrong</a></li>
+<li><a href="#limits">Limits and what is not built</a></li>
+<li><a href="#status">Current status</a></li>
+<li><a href="#reference">File and term reference</a></li>
+</ol>
+</nav>
+
+<h2 id="problem">1. The problem it solves</h2>
+<p>When you work with an AI coding tool, most of the thinking happens in the conversation: which option you picked, which ones you turned down and why, what you plan to do next, what you want the other person to take on. None of that is in the code. The other person only sees the result.</p>
+<p>The project's first answer was a <code>context/</code> folder of markdown files, updated by hand at the end of a session and shared when a pull request merged. Three things were wrong with it:</p>
+<ul>
+<li><strong>Capture was manual.</strong> Someone had to remember to run a save command.</li>
+<li><strong>It travelled with the code.</strong> Nothing reached the other person until code was merged, which could be days.</li>
+<li><strong>It was self-reported.</strong> A status file said "done" while the code on GitHub could not start, and nothing noticed.</li>
+</ul>
+<p>The shared notes system replaces that folder. Its one idea is to split thinking from code: notes push themselves within seconds, and code is pushed when you decide.</p>
+
+<h2 id="picture">2. The whole picture</h2>
+<figure>
+<svg viewBox="0 0 720 420" role="img" aria-label="Two laptops sit between two GitHub tracks. Claude Code chats on each laptop push and pull a notes branch automatically. Code checkouts push to the code branches by hand.">
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker>
+</defs>
+<rect class="d-auto" x="40" y="20" width="640" height="64" rx="6"/>
+<text class="d-th" x="360" y="47" text-anchor="middle">Notes branch on GitHub: ctx</text>
+<text class="d-ts" x="360" y="67" text-anchor="middle">now pages · feeds · state pages · rules</text>
+
+<line class="d-aline" x1="135" y1="90" x2="135" y2="160" marker-start="url(#a1)" marker-end="url(#a1)"/>
+<text class="d-ta" x="147" y="122">push and pull, automatic</text>
+<text class="d-ta" x="147" y="138">seconds after a note is written</text>
+<line class="d-aline" x1="475" y1="90" x2="475" y2="160" marker-start="url(#a1)" marker-end="url(#a1)"/>
+<text class="d-ta" x="487" y="130">same hooks, same script</text>
+
+<rect class="d-frame" x="40" y="150" width="300" height="120" rx="6"/>
+<rect class="d-auto" x="60" y="166" width="150" height="56" rx="5"/>
+<text class="d-th" x="135" y="189" text-anchor="middle">Claude Code chats</text>
+<text class="d-ts" x="135" y="207" text-anchor="middle">hooks run ctx.sh</text>
+<rect class="d-plain" x="224" y="166" width="96" height="56" rx="5"/>
+<text class="d-th" x="272" y="189" text-anchor="middle">Code</text>
+<text class="d-ts" x="272" y="207" text-anchor="middle">checkout</text>
+<text class="d-t" x="60" y="252">Saaz's Mac</text>
+
+<rect class="d-frame" x="380" y="150" width="300" height="120" rx="6"/>
+<rect class="d-auto" x="400" y="166" width="150" height="56" rx="5"/>
+<text class="d-th" x="475" y="189" text-anchor="middle">Claude Code chats</text>
+<text class="d-ts" x="475" y="207" text-anchor="middle">hooks run ctx.sh</text>
+<rect class="d-plain" x="564" y="166" width="96" height="56" rx="5"/>
+<text class="d-th" x="612" y="189" text-anchor="middle">Code</text>
+<text class="d-ts" x="612" y="207" text-anchor="middle">checkout</text>
+<text class="d-t" x="400" y="252">Aditya's Mac</text>
+
+<line class="d-line" x1="272" y1="228" x2="272" y2="334" marker-start="url(#a1)" marker-end="url(#a1)"/>
+<text class="d-ts" x="284" y="300">push by hand ·</text>
+<text class="d-ts" x="284" y="316">main is pulled for you</text>
+<line class="d-line" x1="612" y1="228" x2="612" y2="334" marker-start="url(#a1)" marker-end="url(#a1)"/>
+
+<rect class="d-plain" x="40" y="340" width="640" height="64" rx="6"/>
+<text class="d-th" x="360" y="367" text-anchor="middle">Code branches on GitHub: main and feature branches</text>
+<text class="d-ts" x="360" y="387" text-anchor="middle">pushed when you decide · CI runs here</text>
+</svg>
+<figcaption>The two tracks. Teal parts move without anyone asking: each chat's hooks push that person's notes and pull the other's. Grey parts are ordinary git: you push code when you choose. The notes branch and the code branches live in the same GitHub repository and share no history.</figcaption>
+</figure>
+<p>Three pieces make this work, and the rest of this report takes them in turn:</p>
+<ul>
+<li><strong>A notes branch</strong> called <code>ctx</code> in the same GitHub repository, holding only markdown.</li>
+<li><strong>One script</strong>, <code>scripts/ctx.sh</code>, that publishes your notes, fetches everyone else's and prints what a chat has not been told yet.</li>
+<li><strong>Four hooks</strong> in Claude Code that run the script at set moments, so nobody has to.</li>
+</ul>
+
+<h2 id="branch">3. What is stored, and where</h2>
+<p>The <code>ctx</code> branch was created as an orphan branch: it has its own history and none of the code's commits. That keeps notes out of code pull requests, and means switching code branches never changes which notes you see. It lives in the same repository so there is nothing new to set up or grant access to.</p>
+<pre><code>ctx branch
+├── README.md          the rules every AI session is given at start
+├── now/
+│   └── saaz.md        where Saaz is right now: short, rewritten in place
+├── feed/
+│   ├── saaz.md        Saaz's notes: append-only log
+│   └── aditya.md      Aditya's notes (empty until he joins)
+├── state/             how things are: the settled picture
+│   ├── product.md
+│   ├── architecture.md
+│   ├── bridge-reuse.md
+│   ├── decisions/     decisions recorded before the switch
+│   ├── plans/
+│   └── prompts/build.md
+├── docs/              design documents and reports, with an index
+└── archive/           reserved for old notes (unused so far)</code></pre>
+<p>Each part has a different reader:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Part</th><th>Answers</th><th>Who writes it</th><th>How it changes</th></tr></thead>
+<tbody>
+<tr><td><code>now/&lt;name&gt;.md</code></td><td>What is this person doing, what is next, what is open?</td><td>That person's AI</td><td>Rewritten in place, kept under 25 lines</td></tr>
+<tr><td><code>feed/&lt;name&gt;.md</code></td><td>What did they decide, reject, find or ask, and why?</td><td>That person's AI</td><td>Append-only. Old notes are never edited</td></tr>
+<tr><td><code>state/</code></td><td>How does the product and system work today?</td><td>Whoever's code changed it</td><td>Edited in place when the code changes how things work</td></tr>
+<tr><td><code>README.md</code></td><td>What are the rules?</td><td>Either person</td><td>Edited to tune the system; takes effect at the next session start</td></tr>
+<tr><td><code>docs/</code></td><td>What longer design documents exist, and what do they say?</td><td>Whichever AI made the document</td><td>One file per document, listed in <code>docs/index.md</code>. An artifact link is private to its owner, so the source is saved here for the other person's AI to read</td></tr>
+<tr><td><code>archive/</code></td><td>What did old notes say before they were compacted?</td><td>The reconciler, when it exists</td><td>Not used yet</td></tr>
+</tbody></table></div>
+<p>Why one feed file per person: you only ever append to your own file, so two machines pushing at the same moment cannot collide. It also makes authorship obvious without tagging.</p>
+
+<h2 id="notes">4. Notes: kinds, format, when to write one</h2>
+<h3>The test</h3>
+<p>An AI session decides whether to write a note with one question: <strong>would the other person, or their AI, do something differently if they knew this?</strong> If yes, it appends a note before the turn ends. If it only matters to the current session, it writes nothing. Most turns write nothing.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Written</th><th>Not written</th></tr></thead>
+<tbody>
+<tr><td>A decision, with the reason</td><td>An explanation of how something works</td></tr>
+<tr><td>An option that was rejected, with why and who raised it</td><td>A question that led nowhere</td></tr>
+<tr><td>A leaning that is not decided yet</td><td>Routine commands and local setup</td></tr>
+<tr><td>What you are starting or stopping</td><td>A fix that is obvious from the code</td></tr>
+<tr><td>A finding the other person has to act on</td><td>A list of options where nothing was chosen</td></tr>
+<tr><td>An ask for the other person</td><td></td></tr>
+</tbody></table></div>
+<h3>The seven kinds</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Kind</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>decision</code></td><td>Something was chosen. Carries <code>why</code> and any <code>rejected</code> options</td></tr>
+<tr><td><code>rejected</code></td><td>An idea was turned down even though nothing else was chosen. Says who raised it</td></tr>
+<tr><td><code>leaning</code></td><td>Where the person's thinking is heading, not yet decided</td></tr>
+<tr><td><code>working-on</code></td><td>What the person has started or stopped</td></tr>
+<tr><td><code>next</code></td><td>What the person plans to do next. The newest one is the plan</td></tr>
+<tr><td><code>finding</code></td><td>A fact discovered that the other person needs</td></tr>
+<tr><td><code>ask</code></td><td>A request, addressed to a named person</td></tr>
+</tbody></table></div>
+<h3>The format</h3>
+<p>One dated line stating the kind and the point, then indented lines for the reasoning. A real note from the feed:</p>
+<pre><code>2026-12-17 decision: shared context moves to this `ctx` branch, synced by hooks, pushed separately from code
+  why: decisions and thinking should reach the other person within minutes, without waiting for a code merge or a conversation
+  rejected: a second repo (more setup for a prototype). Raised by Claude
+  rejected: keeping `context/` alongside the feed as a second system (Saaz wants one system)</code></pre>
+<p>Rejected options are recorded on purpose. They are what stops the other person, or their AI, from proposing the same thing again. Who raised an idea matters too: something a person turned down is settled, while something an AI suggested and was waved off may be worth revisiting.</p>
+<h3>Replacing an older note</h3>
+<p>The feed is never edited, so a changed mind is a new note. That note carries a <code>replaces:</code> line naming the one it overrides:</p>
+<pre><code>2026-12-19 decision: the two voice designs are called "Agent-led" and "Server-led"
+  replaces: 2026-12-18 decision: the interview redesign is between two shapes only: B ...</code></pre>
+<h3>What a session does with notes it receives</h3>
+<ul>
+<li>If a note affects the current work, the AI tells the user and adjusts.</li>
+<li>If a note contradicts what the user is doing, the AI stops and says so.</li>
+<li>An <code>ask</code> addressed to the user is raised with them once.</li>
+<li>Notes from the same person's other chats are treated as that person's own decisions, already agreed.</li>
+</ul>
+
+<h2 id="now">5. The now page</h2>
+<p>The feed is a log, and working out the current picture from fifty notes is slow. So each person also has one short page that is rewritten in place whenever it changes. It is the first thing the other person's AI reads.</p>
+<pre><code># Saaz, now
+Updated: 2026-12-19
+**Working on:** ...
+**Next:** ... (or "not stated")
+**Open questions:** each with what would decide it
+**Open asks:** who it is for, and what
+**Where the code is:** branch, pushed or not</code></pre>
+<p>Rules for the page: it stays under 25 lines, it agrees with the newest feed notes, and it never lists anything that has been replaced. The feed answers "how did we get here and why"; the now page answers "where are we".</p>
+
+<h2 id="machine">6. What sits on each machine</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Thing</th><th>Location</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td>Notes folder</td><td><code>.ctx/</code> in the project root</td><td>A git worktree of the <code>ctx</code> branch: a second checkout of the same repository, in its own folder. Listed in <code>.gitignore</code>, so it never appears in code commits</td></tr>
+<tr><td>Sync script</td><td><code>scripts/ctx.sh</code></td><td>The only program in the system. About 130 lines of shell</td></tr>
+<tr><td>Hook settings</td><td><code>.claude/settings.json</code></td><td>Tells Claude Code when to run the script. Checked into the code, so everyone who pulls gets the same hooks</td></tr>
+<tr><td>Seen markers</td><td><code>.git/ctx-seen/&lt;session id&gt;</code></td><td>One small file per chat, holding the last notes commit that chat was told about</td></tr>
+<tr><td>Mine markers</td><td><code>.git/ctx-mine/&lt;session id&gt;</code></td><td>One file per chat, listing the notes commits that chat wrote itself</td></tr>
+<tr><td>Entry point for AI tools</td><td><code>AGENTS.md</code></td><td>Tells any AI tool to read <code>.ctx/README.md</code> first and to record notes as it works</td></tr>
+</tbody></table></div>
+<h3>How the script knows who you are</h3>
+<p>Your feed and now files are named after you. The script takes the name from <code>git config ctx.name</code> if it is set, and otherwise from the first word of <code>git config user.name</code>, lower-cased. "Saaz Mahadkar" becomes <code>saaz</code>.</p>
+<h3>Why markers are kept per chat</h3>
+<p>If the "seen" position were stored once per machine, the first chat to sync would consume a new note and every other open chat would miss it. Keeping one marker per chat means each chat is told about each new note exactly once.</p>
+
+<h2 id="hooks">7. The four hooks</h2>
+<p>A hook is a command Claude Code runs by itself at a fixed moment in a session. Whatever the command prints can be placed into the AI's context. The system uses four moments.</p>
+<figure>
+<svg viewBox="0 0 720 230" role="img" aria-label="A timeline of one AI session showing four hook moments: session start, each message sent, each tool call during the AI's work, and the end of the AI's turn.">
+<line class="d-line" x1="30" y1="96" x2="690" y2="96"/>
+<circle cx="100" cy="96" r="6" class="d-auto"/>
+<circle cx="265" cy="96" r="6" class="d-auto"/>
+<circle cx="390" cy="96" r="4" class="d-auto"/><circle cx="430" cy="96" r="4" class="d-auto"/><circle cx="470" cy="96" r="4" class="d-auto"/>
+<circle cx="610" cy="96" r="6" class="d-auto"/>
+<text class="d-th" x="100" y="60" text-anchor="middle">Session starts</text>
+<text class="d-th" x="265" y="60" text-anchor="middle">You send a message</text>
+<text class="d-th" x="430" y="60" text-anchor="middle">AI works: tool calls</text>
+<text class="d-th" x="610" y="60" text-anchor="middle">AI finishes its turn</text>
+<text class="d-ts" x="100" y="78" text-anchor="middle">SessionStart</text>
+<text class="d-ts" x="265" y="78" text-anchor="middle">UserPromptSubmit</text>
+<text class="d-ts" x="430" y="78" text-anchor="middle">PostToolUse</text>
+<text class="d-ts" x="610" y="78" text-anchor="middle">Stop</text>
+<text class="d-t" x="100" y="128" text-anchor="middle">Sync, then load</text>
+<text class="d-t" x="100" y="146" text-anchor="middle">the rules, every</text>
+<text class="d-t" x="100" y="164" text-anchor="middle">now page and the</text>
+<text class="d-t" x="100" y="182" text-anchor="middle">latest notes</text>
+<text class="d-t" x="265" y="128" text-anchor="middle">Sync, show what</text>
+<text class="d-t" x="265" y="146" text-anchor="middle">is new, add the</text>
+<text class="d-t" x="265" y="164" text-anchor="middle">reminder to</text>
+<text class="d-t" x="265" y="182" text-anchor="middle">record notes</text>
+<text class="d-t" x="430" y="128" text-anchor="middle">Sync at most once</text>
+<text class="d-t" x="430" y="146" text-anchor="middle">a minute; publish</text>
+<text class="d-t" x="430" y="164" text-anchor="middle">at once if the</text>
+<text class="d-t" x="430" y="182" text-anchor="middle">call wrote a note</text>
+<text class="d-t" x="610" y="128" text-anchor="middle">Sync so nothing</text>
+<text class="d-t" x="610" y="146" text-anchor="middle">is left unpushed.</text>
+<text class="d-t" x="610" y="164" text-anchor="middle">Prints nothing</text>
+<text class="d-ts" x="360" y="216" text-anchor="middle">The message → tool calls → finish cycle repeats for every message in the session.</text>
+</svg>
+<figcaption>When the script runs during one session. The small text under each moment is the name Claude Code gives that hook.</figcaption>
+</figure>
+<div class="tablewrap"><table>
+<thead><tr><th>Hook</th><th>Command</th><th>Why it exists</th></tr></thead>
+<tbody>
+<tr><td>Session start</td><td><code>ctx.sh --start</code></td><td>A new chat knows nothing. This gives it the rules, where each person is now, and the other person's 15 most recent note lines</td></tr>
+<tr><td>Each message</td><td><code>ctx.sh --remind</code></td><td>The AI answers with the other person's latest notes already in hand, and is reminded to record anything worth sharing from this turn</td></tr>
+<tr><td>After a tool call</td><td><code>ctx.sh --throttle 60 --json</code></td><td>A long task is one long turn. Without this, a note that invalidates the work would arrive only after the work was finished</td></tr>
+<tr><td>End of turn</td><td><code>ctx.sh --quiet</code></td><td>A final sync so nothing written during the turn stays on the laptop</td></tr>
+</tbody></table></div>
+<p>The session-start and each-message hooks also run <code>scripts/sync-main.sh</code>, which keeps the code up to date; see <a href="#code">section 11</a>. Every hook has a 20-second timeout, so a bad connection can delay a turn but not hang it.</p>
+<h3>The reminder, word for word</h3>
+<p>Capture works by instruction. On every message the AI receives this line:</p>
+<pre><code>Shared notes: before this turn ends, if it produced a decision, a rejected option, a change of direction, a finding or an ask that the other person would act on, append it to .ctx/feed/saaz.md, and if what saaz is working on, the next step, an open question or an open ask changed, rewrite .ctx/now/saaz.md (formats in .ctx/README.md). Otherwise write nothing.</code></pre>
+<p>The AI then writes the note itself as part of its turn. There is no second AI pass that reviews the conversation afterwards; that option was rejected because it would add time and cost to every reply.</p>
+
+<h2 id="sync">8. What one sync does, step by step</h2>
+<figure>
+<svg viewBox="0 0 720 548" role="img" aria-label="Flow of one run of the sync script, from reading the hook input, through committing, pulling and pushing notes, to printing what is new for this chat.">
+<defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>
+<g>
+<rect class="d-plain" x="40" y="14" width="380" height="40" rx="5"/><text class="d-t" x="56" y="39">1. Read the hook input: session id, tool call</text>
+<rect class="d-plain" x="40" y="74" width="380" height="40" rx="5"/><text class="d-t" x="56" y="99">2. Throttled, and this chat wrote nothing?</text>
+<rect class="d-plain" x="40" y="134" width="380" height="40" rx="5"/><text class="d-t" x="56" y="159">3. No .ctx/ folder yet? Check out the ctx branch</text>
+<rect class="d-auto" x="40" y="194" width="380" height="40" rx="5"/><text class="d-t" x="56" y="219">4. Uncommitted notes? Commit them</text>
+<rect class="d-auto" x="40" y="254" width="380" height="40" rx="5"/><text class="d-t" x="56" y="279">5. Pull from GitHub, replaying my commits on top</text>
+<rect class="d-auto" x="40" y="314" width="380" height="40" rx="5"/><text class="d-t" x="56" y="339">6. Ahead of GitHub? Push</text>
+<rect class="d-plain" x="40" y="374" width="380" height="40" rx="5"/><text class="d-t" x="56" y="399">7. Quiet mode?</text>
+<rect class="d-plain" x="40" y="434" width="380" height="40" rx="5"/><text class="d-t" x="56" y="459">8. Compare this chat's seen marker with the newest</text>
+<rect class="d-plain" x="40" y="494" width="380" height="40" rx="5"/><text class="d-t" x="56" y="519">9. Print what is new for this chat, update the marker</text>
+</g>
+<g>
+<line class="d-line" x1="230" y1="54" x2="230" y2="72" marker-end="url(#a3)"/>
+<line class="d-line" x1="230" y1="114" x2="230" y2="132" marker-end="url(#a3)"/>
+<line class="d-line" x1="230" y1="174" x2="230" y2="192" marker-end="url(#a3)"/>
+<line class="d-line" x1="230" y1="234" x2="230" y2="252" marker-end="url(#a3)"/>
+<line class="d-line" x1="230" y1="294" x2="230" y2="312" marker-end="url(#a3)"/>
+<line class="d-line" x1="230" y1="354" x2="230" y2="372" marker-end="url(#a3)"/>
+<line class="d-line" x1="230" y1="414" x2="230" y2="432" marker-end="url(#a3)"/>
+<line class="d-line" x1="230" y1="474" x2="230" y2="492" marker-end="url(#a3)"/>
+</g>
+<g>
+<line class="d-line" x1="420" y1="94" x2="456" y2="94" marker-end="url(#a3)"/><text class="d-ts" x="464" y="90">yes: stop here.</text><text class="d-ts" x="464" y="106">Costs a few milliseconds</text>
+<text class="d-ts" x="436" y="150">happens once per machine;</text><text class="d-ts" x="436" y="166">also creates your feed file</text>
+<text class="d-ts" x="436" y="210">if this chat's tool call wrote</text><text class="d-ts" x="436" y="226">them, record the commit as mine</text>
+<text class="d-ts" x="436" y="270">the other person's notes and</text><text class="d-ts" x="436" y="286">your other chats' arrive here</text>
+<text class="d-ts" x="436" y="338">only the ctx branch is pushed</text>
+<line class="d-line" x1="420" y1="394" x2="456" y2="394" marker-end="url(#a3)"/><text class="d-ts" x="464" y="390">yes: stop, and leave the</text><text class="d-ts" x="464" y="406">seen marker where it was</text>
+<text class="d-ts" x="436" y="450">anything between the two is</text><text class="d-ts" x="436" y="466">news this chat has not heard</text>
+<text class="d-ts" x="436" y="518">see the list below</text>
+</g>
+</svg>
+<figcaption>One run of <code>scripts/ctx.sh</code>. Teal steps talk to git and GitHub. The same script serves all four hooks; the flags decide where it stops and what it prints.</figcaption>
+</figure>
+<h3>What step 9 prints</h3>
+<ul>
+<li><strong>At session start:</strong> the rules from <code>README.md</code>, every person's now page, and the last 15 lines of each other person's feed.</li>
+<li><strong>At any later sync,</strong> only what changed since this chat's seen marker:
+  <ul>
+  <li>new lines in the other person's feed</li>
+  <li>the other person's now page, in full, if it changed</li>
+  <li>new lines in your own feed that another of your chats wrote</li>
+  <li>your own now page, if another of your chats rewrote it</li>
+  <li>the names of any <code>state/</code> pages or the rules file that changed</li>
+  </ul>
+</li>
+<li><strong>With <code>--remind</code>:</strong> the reminder line from section 7.</li>
+<li><strong>With <code>--json</code>:</strong> the same text wrapped in the JSON shape Claude Code needs to feed it into a task that is already running.</li>
+</ul>
+<h3>Why quiet mode leaves the marker alone</h3>
+<p>The end-of-turn sync prints nothing, because the turn is over and there is no one to read it. If it also moved the seen marker, any note that arrived during that sync would be marked as heard without ever being shown. So it leaves the marker where it was, and the next message reports those notes. An earlier version got this wrong and silently swallowed them.</p>
+
+<h2 id="journey">9. One note's journey</h2>
+<figure>
+<svg viewBox="0 0 720 400" role="img" aria-label="Sequence of a note travelling from Saaz's chat to GitHub and into Aditya's chat, and his reply returning the same way.">
+<defs><marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>
+<rect class="d-plain" x="50" y="14" width="140" height="36" rx="5"/><text class="d-th" x="120" y="37" text-anchor="middle">Saaz's chat</text>
+<rect class="d-auto" x="280" y="14" width="160" height="36" rx="5"/><text class="d-th" x="360" y="37" text-anchor="middle">GitHub: ctx branch</text>
+<rect class="d-plain" x="530" y="14" width="140" height="36" rx="5"/><text class="d-th" x="600" y="37" text-anchor="middle">Aditya's chat</text>
+<line class="d-line" stroke-dasharray="3 4" x1="120" y1="50" x2="120" y2="386"/>
+<line class="d-line" stroke-dasharray="3 4" x1="360" y1="50" x2="360" y2="386"/>
+<line class="d-line" stroke-dasharray="3 4" x1="600" y1="50" x2="600" y2="386"/>
+<rect class="d-auto" x="114" y="76" width="12" height="26"/>
+<text class="d-t" x="136" y="94">1. AI appends a note</text>
+<line class="d-aline" x1="126" y1="142" x2="354" y2="142" marker-end="url(#a4)"/>
+<text class="d-t" x="240" y="134" text-anchor="middle">2. commit and push</text>
+<line class="d-aline" x1="366" y1="200" x2="594" y2="200" marker-end="url(#a4)"/>
+<text class="d-t" x="480" y="192" text-anchor="middle">3. pulled at his next sync</text>
+<rect class="d-auto" x="594" y="226" width="12" height="26"/>
+<text class="d-t" x="584" y="244" text-anchor="end">4. hook shows the note to his AI</text>
+<rect class="d-auto" x="594" y="276" width="12" height="26"/>
+<text class="d-t" x="584" y="294" text-anchor="end">5. his AI tells him and adjusts</text>
+<line class="d-aline" x1="594" y1="350" x2="126" y2="350" marker-end="url(#a4)"/>
+<text class="d-t" x="240" y="342" text-anchor="middle">6. replies return the same way</text>
+</svg>
+<figcaption>A note's path. Step 2 happens within seconds of the note being written. Step 3 happens when Aditya's chat next does something: a message, a tool call, or a session start. No code moves at any point.</figcaption>
+</figure>
+<p>A worked example:</p>
+<ol>
+<li>You tell your AI "let's do behavioral mode next, and Aditya should take live voice."</li>
+<li>Before finishing its reply, your AI appends a <code>next</code> note and an <code>ask</code> for Aditya to <code>feed/saaz.md</code>, and rewrites <code>now/saaz.md</code>.</li>
+<li>That file edit is a tool call, so the after-tool-call hook fires, commits the two files and pushes the <code>ctx</code> branch.</li>
+<li>A minute later Aditya sends his AI a message. His each-message hook pulls, sees two new lines in your feed and a changed now page, and prints them into his chat.</li>
+<li>His AI tells him: "Saaz is taking behavioral mode and asks you to take live voice."</li>
+</ol>
+
+<h2 id="chats">10. Several chats from one person</h2>
+<p>One person often has more than one chat open on the same project. All of them write to the same feed file and share the same <code>.ctx/</code> folder. Two problems follow, and the script handles both.</p>
+<h3>Your chats need to hear each other</h3>
+<p>The first version skipped your own feed when reporting news, so two of your chats were blind to each other. Now each sync also reports lines in your own feed that a different chat wrote, labelled as coming from "another of your chats".</p>
+<h3>A chat should not be told what it wrote itself</h3>
+<p>To tell "another chat's note" from "my own note", the script uses the hook input. When the after-tool-call hook fires, Claude Code passes it the tool call that just ran. If that call was a file edit or shell command that touched <code>.ctx/</code>, the uncommitted notes are this chat's own. The script commits them at once and records that commit in the chat's mine marker. When reporting, it skips commits listed there.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Who wrote the note</th><th>Shown to chat A?</th><th>Shown to your chat B?</th><th>Shown to Aditya's chats?</th></tr></thead>
+<tbody>
+<tr><td>Your chat A</td><td>No</td><td>Yes, as "another of your chats"</td><td>Yes</td></tr>
+<tr><td>Aditya's chat</td><td>Yes</td><td>Yes</td><td>Only to his other chats</td></tr>
+</tbody></table></div>
+<p class="note"><strong>Edge case.</strong> If two of your chats write a note within the same moment, both edits can land in one commit and be attributed to whichever chat's hook ran first. The other chat then is not told about a note it did not write. This is rare and accepted for the prototype.</p>
+
+<h2 id="code">11. Keeping the code up to date</h2>
+<p>A second, smaller script handles code: <code>scripts/sync-main.sh</code>. It runs at session start and at most every five minutes on a message.</p>
+<ul>
+<li>If you are on <code>main</code>, it fast-forwards your local <code>main</code> to GitHub's. A fast-forward only moves forward along existing history, so it cannot overwrite local work; if local commits or edits are in the way it does nothing and says so.</li>
+<li>If you are on another branch, it updates your local <code>main</code> in the background and tells the AI how far behind your branch is.</li>
+<li>When <code>main</code> has moved, it prints the new commits and whether dependencies changed and <code>npm install</code> is needed.</li>
+</ul>
+<p>It never pushes anything. Pushing code stays a human decision.</p>
+
+<h2 id="setup">12. Setting up a new person</h2>
+<p>There is nothing to download. The script and the hooks are part of the code repository.</p>
+<ol>
+<li>Pull <code>main</code> once.</li>
+<li>Open the project in Claude Code, and accept the hooks if it asks whether to trust the project.</li>
+<li>The first session creates <code>.ctx/</code> and your feed file automatically.</li>
+<li>Optional: run <code>git config ctx.name aditya</code> to choose the name your files use. Without it, the name comes from your git user name.</li>
+</ol>
+<p class="note warn"><strong>Claude Code only.</strong> Hooks are a Claude Code feature. In Codex, Cursor or any other tool, nothing runs by itself: <code>AGENTS.md</code> tells the AI to run <code>scripts/ctx.sh</code> before and after working, which gives the same result with a manual trigger.</p>
+
+<h2 id="failures">13. What happens when something goes wrong</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td>No internet</td><td>Notes are committed locally. The pull and push fail silently and are retried at the next sync. Nothing is lost</td></tr>
+<tr><td>Both people push at the same moment</td><td>The second push is preceded by a pull that replays its commit on top. Because each person writes only their own files, the replay has nothing to conflict with</td></tr>
+<tr><td>Both edit the same <code>state/</code> page at once</td><td>This can conflict. The script abandons the pull and leaves the local commit unpushed until it is resolved by hand. It is the one place two writers share a file</td></tr>
+<tr><td>The AI forgets to write a note</td><td>Nothing is recorded, and nothing detects the gap. This is the main weakness of capture by instruction</td></tr>
+<tr><td>A note is wrong</td><td>It reaches the other person anyway, within seconds. The fix is a new note that replaces it. This happened once: a test failure was blamed on <code>main</code> when it came from a local stand-in file, and a correction followed</td></tr>
+<tr><td>The script itself fails</td><td>Every failure path exits quietly with success, so a broken sync never blocks the AI from working</td></tr>
+<tr><td>A session runs unattended for hours</td><td>It still syncs after tool calls, at most once a minute. A single step that itself runs for a long time receives nothing until it returns</td></tr>
+</tbody></table></div>
+
+<h2 id="limits">14. Limits and what is not built</h2>
+<h3>Limits that come from using GitHub</h3>
+<ul>
+<li><strong>Delivery waits for activity.</strong> A chat learns of a note at its next message, tool call or start. Nothing notifies the person while they are away from the keyboard.</li>
+<li><strong>Unpushed code is invisible.</strong> Notes can describe work that exists only on one laptop, and nobody else can check it.</li>
+<li><strong>Each new line costs attention.</strong> Everything a hook prints takes space in a chat's context, for both people.</li>
+</ul>
+<h3>Not built yet <span class="pill planned">planned</span></h3>
+<p><strong>The reconciler.</strong> A scheduled AI job, running in one place rather than on either laptop, that reads the feeds, the code on <code>main</code> and the CI result. Its first version would do three things:</p>
+<ul>
+<li>rewrite each now page so it matches the newest notes</li>
+<li>move replaced and finished notes into <code>archive/</code> so the feeds stay short</li>
+<li>flag notes that disagree with the code or with CI, such as "done" while the build is failing</li>
+</ul>
+<p>Until it exists, the now pages and <code>state/</code> pages are kept true by whichever AI session changes things, and the feeds only grow. Saaz's feed reached about fifty notes in its first three days.</p>
+<h3>Deliberately left out</h3>
+<ul>
+<li><strong>No filtering for secrets or personal details.</strong> Notes are pushed unreviewed. This was a conscious choice for a prototype and has to be revisited before anyone else joins.</li>
+<li><strong>No review of notes.</strong> The old system put context through pull requests. This one trades that review for speed.</li>
+</ul>
+<h3>Open questions about the design</h3>
+<ul>
+<li>How much does capture by instruction miss? Nothing measures it yet.</li>
+<li>Should asks have their own file, since an ask stays open until answered while other notes age out?</li>
+<li>What should a note say about how an open choice will be judged? The first test of the system showed it carried what was decided well and said nothing about the criteria for choosing.</li>
+</ul>
+
+<h2 id="status">15. Current status</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Piece</th><th>State</th></tr></thead>
+<tbody>
+<tr><td>Notes branch <code>ctx</code> on GitHub</td><td><span class="pill live">live</span> rules, Saaz's feed and now page, state pages</td></tr>
+<tr><td>Hooks and scripts on <code>main</code></td><td><span class="pill live">live</span> first version pushed 17 December</td></tr>
+<tr><td>Now pages, replaces rule, cross-chat delivery, quiet-mode fix</td><td><span class="pill live">live</span> on Saaz's machine. The script change is committed locally on <code>main</code> and <code>voice-designs</code> and not yet pushed</td></tr>
+<tr><td>Old <code>context/</code> folder</td><td>Removed from <code>main</code> on 17 December; its pages live in <code>state/</code></td></tr>
+<tr><td>Aditya's side</td><td>Not joined. His feed is empty; he needs to pull <code>main</code> once</td></tr>
+<tr><td>Reconciler</td><td><span class="pill planned">planned</span></td></tr>
+</tbody></table></div>
+<p>How it has been tested: with a second clone of the repository standing in for another person, and with simulated chat ids. Notes travelled both ways, a chat's own note was not echoed back to it, another chat of the same person did receive it, and notes arriving during an end-of-turn sync were still reported. The hooks have also fired in real Claude Code sessions on Saaz's machine. It has not yet run between two real people.</p>
+
+<h2 id="reference">16. File and term reference</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Term or file</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>ctx</code></td><td>The notes branch on GitHub. Holds only markdown; shares no history with the code</td></tr>
+<tr><td><code>.ctx/</code></td><td>The folder on each machine where that branch is checked out</td></tr>
+<tr><td>Worktree</td><td>A second folder checked out from the same git repository, on a different branch</td></tr>
+<tr><td>Feed</td><td>A person's append-only log of notes: <code>feed/&lt;name&gt;.md</code></td></tr>
+<tr><td>Now page</td><td>A person's short current summary: <code>now/&lt;name&gt;.md</code></td></tr>
+<tr><td>State</td><td>The settled description of the product and system: <code>state/</code></td></tr>
+<tr><td>Hook</td><td>A command Claude Code runs automatically at a fixed moment in a session</td></tr>
+<tr><td>Sync</td><td>One run of <code>scripts/ctx.sh</code>: commit, pull, push, report</td></tr>
+<tr><td>Seen marker</td><td>Per-chat record of the last notes commit that chat was told about</td></tr>
+<tr><td>Mine marker</td><td>Per-chat list of notes commits that chat wrote, so they are not echoed back to it</td></tr>
+<tr><td>Throttle</td><td>Skipping a sync because this chat synced less than N seconds ago</td></tr>
+<tr><td>Reconciler</td><td>The planned scheduled AI job that keeps notes matched to the code</td></tr>
+<tr><td><code>scripts/ctx.sh</code></td><td>The notes sync script</td></tr>
+<tr><td><code>scripts/sync-main.sh</code></td><td>The code auto-pull script</td></tr>
+<tr><td><code>.claude/settings.json</code></td><td>Where the four hooks are declared</td></tr>
+<tr><td><code>AGENTS.md</code></td><td>The entry point every AI tool reads; points to <code>.ctx/README.md</code></td></tr>
+</tbody></table></div>
+<h3>Flags of <code>scripts/ctx.sh</code></h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Flag</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td><code>--start</code></td><td>Print the rules, every now page and the other person's recent notes</td></tr>
+<tr><td><code>--remind</code></td><td>Add the one-line reminder to record notes</td></tr>
+<tr><td><code>--throttle N</code></td><td>Do nothing if this chat synced under N seconds ago, unless its tool call just wrote a note</td></tr>
+<tr><td><code>--json</code></td><td>Wrap the output so it can be fed into a running task</td></tr>
+<tr><td><code>--quiet</code></td><td>Sync only; print nothing and leave the seen marker where it was</td></tr>
+<tr><td>no flags</td><td>Sync and print anything new. Useful by hand</td></tr>
+</tbody></table></div>
+
+</main>
+</body>
+</html>

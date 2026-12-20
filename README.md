@@ -18,6 +18,7 @@ When sources disagree, trust: code, newest feed note, `state/`.
 - `now/<name>.md`: one per person, short, rewritten in place. Where they are now.
 - `feed/<name>.md`: one per person, append-only log. Only that person's AI writes it.
 - `state/`: how things are now (product, architecture, decisions, plans).
+- `docs/`: design documents and reports, one file each, with `docs/index.md` listing them.
 - `archive/`: old feed notes moved out by the reconciler.
 
 There are no status files. What you are working on goes in your feed as a
@@ -69,6 +70,15 @@ Updated: 2026-12-19
 **Open asks:** who it is for, and what
 **Where the code is:** branch, pushed or not
 ```
+
+## Design documents
+
+When you make a design document, report or diagram page for the user (an
+artifact or any standalone page), also save its source in `docs/` and add a
+line to `docs/index.md`: file, one-sentence summary, date, author, and the
+artifact link if there is one. Then add a `finding` note pointing to it. The
+other person's AI reads the file here; the artifact link itself is private to
+its owner unless they share it.
 
 ## Replacing an older note
 
