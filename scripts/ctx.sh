@@ -44,7 +44,7 @@ mine_file="$common/ctx-mine/${sid:-manual}"
 # notes are this session's own, and it should not be told about them again.
 wrote=""
 if printf %s "$input" | grep -Eq '"tool_name" *: *"(Edit|Write|MultiEdit|Bash)"' &&
-  printf %s "$input" | grep -q '\.ctx/'; then
+  printf %s "$input" | grep -q '\.ctx'; then
   wrote=1
 fi
 
