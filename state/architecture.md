@@ -146,14 +146,14 @@ Shared by both:
 - The browser tells apart "started speaking" from the call's `vad_score`
   events and saves the code at that moment.
 
-`agent` (B): the ElevenLabs agent thinks, on a model ElevenLabs hosts
+`agent` ("Agent-led" on the start screen): the ElevenLabs agent thinks, on a model ElevenLabs hosts
 (`claude-sonnet-5-5`, set by `setup-voice.ts`). The browser sends it the
 changed lines 0.6 s after each typing pause and when the candidate starts to
 speak (`lib/codeChange.ts`), and a full copy every 12 notes. The agent's
 `look_at_work` client tool returns the record (`GET /api/sessions/:id/work`).
 It has `skip_turn`, so it can stay quiet after a nudge.
 
-`server` (C): ElevenLabs only listens and speaks. Its agent uses a custom
+`server` ("Server-led" on the start screen): ElevenLabs only listens and speaks. Its agent uses a custom
 model address, so for every reply it calls `POST /chat/completions` on a
 second port (`VOICE_LLM_PORT`, default 4010; `services/voiceLlm.ts`). The
 server finds the interview from a signed reference, reads the record fresh,

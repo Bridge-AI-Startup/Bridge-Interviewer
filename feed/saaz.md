@@ -82,3 +82,5 @@
 2026-12-18 finding: design C still can't be tried. The ngrok account allows one tunnel at a time and one is already running on this Mac for another project (port 8765), so a second for port 4010 was refused
 2026-12-18 finding: design C now runs end to end locally. Agent "Practice interviewer (server replies)" (agent_6401ma5fqy7xfa7b2pw3kzep8xrw) calls our reply route through an ngrok tunnel to port 4010. A test reply through the tunnel read code saved a moment earlier and took 2.3 s in all. Supersedes the earlier note that C couldn't be tried
   note: the tunnel must be running (`ngrok http 4010`) for C to work; Saaz's ngrok account gives one fixed address, so the agent doesn't need re-pointing. Still untested: a spoken interview in either design
+2026-12-19 decision: the two voice designs are called "Agent-led" (the ElevenLabs agent thinks; engine `agent`) and "Server-led" (our server thinks; engine `server`), no longer B and C
+  why: Saaz asked for names that describe them; older notes that say B and C mean these two
