@@ -84,3 +84,5 @@
   note: the tunnel must be running (`ngrok http 4010`) for C to work; Saaz's ngrok account gives one fixed address, so the agent doesn't need re-pointing. Still untested: a spoken interview in either design
 2026-12-19 decision: the two voice designs are called "Agent-led" (the ElevenLabs agent thinks; engine `agent`) and "Server-led" (our server thinks; engine `server`), no longer B and C
   why: Saaz asked for names that describe them; older notes that say B and C mean these two
+2026-12-19 decision: notes get a `next` kind: the newest `next` note is what that person plans to do next (rule added to README.md)
+  why: reading the feed as Aditya would, Claude could tell what Saaz had decided and built but not what he planned to do next. Raised by Claude after Saaz asked

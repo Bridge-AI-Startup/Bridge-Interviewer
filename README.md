@@ -41,8 +41,11 @@ obvious from the code.
 ## Format
 
 Append to the end of `feed/<your-name>.md`. Never edit older notes or the
-other person's file. Kinds: decision, rejected, leaning, working-on, finding,
-ask. Say who raised a rejected idea (the person or an AI).
+other person's file. Kinds: decision, rejected, leaning, working-on, next,
+finding, ask. Say who raised a rejected idea (the person or an AI).
+
+Keep one current `next` note: when the user says or agrees what they will do
+next, or it changes, append a new one. The newest `next` is the plan.
 
 ```
 2026-12-17 decision: one sentence
