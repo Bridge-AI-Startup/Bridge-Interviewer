@@ -1,4 +1,4 @@
-import { getMode, type Channel, type Engine, type SessionDto, type SettingsDto } from "@interviewer/shared";
+import { type Channel, type Engine, type SessionDto, type SettingsDto } from "@interviewer/shared";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -21,7 +21,6 @@ export function Preflight({ session, onStarted }: { session: SessionDto; onStart
   const [record, setRecord] = useState(false);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const mode = getMode(session.mode);
 
   useEffect(() => {
     api.settings().then(
@@ -51,19 +50,10 @@ export function Preflight({ session, onStarted }: { session: SessionDto; onStart
       <div>
         <h1 className="text-xl font-semibold capitalize">{describeSession(session)}</h1>
         <p className="mt-1 text-sm text-stone-600">
-          About {settings?.minutesPerInterview ?? 40} minutes. The interviewer will ask you to explain your thinking, so talk
-          through what you're doing as you would in a real interview.
+          About {settings?.minutesPerInterview ?? 40} minutes. You'll talk through the problem, plan an approach, code it,
+          test it and discuss its complexity. Explain your thinking as you go, as you would in a real interview.
         </p>
       </div>
-
-      <ol className="space-y-2 text-sm">
-        {mode.phases.map((phase) => (
-          <li key={phase.id} className="flex justify-between border-b border-stone-100 pb-2">
-            <span>{phase.name}</span>
-            <span className="text-stone-500">{phase.targetMinutes} min</span>
-          </li>
-        ))}
-      </ol>
 
       <fieldset className="space-y-2">
         <legend className="mb-2 text-sm font-medium">How do you want to talk?</legend>

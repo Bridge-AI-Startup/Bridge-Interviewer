@@ -71,8 +71,9 @@ const workTool = await clientTool(
 
 const conversation = {
   max_duration_seconds: 2700,
+  // audio is the interviewer's voice: without it the call connects and stays silent.
   // vad_score tells the browser the moment the candidate starts to speak.
-  client_events: ["conversation_initiation_metadata", "user_transcript", "agent_response", "agent_response_correction", "interruption", "client_tool_call", "vad_score"],
+  client_events: ["audio", "conversation_initiation_metadata", "user_transcript", "agent_response", "agent_response_correction", "interruption", "client_tool_call", "vad_score"],
 };
 // Silence while someone codes is normal: wait as long as allowed before the agent takes a turn on its own.
 const turn = { turn_timeout: 30 };
