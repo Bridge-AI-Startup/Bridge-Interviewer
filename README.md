@@ -15,7 +15,8 @@ When sources disagree, trust: code, newest feed note, `state/`.
 
 ## Layout
 
-- `feed/<name>.md`: one per person, append-only. Only that person's AI writes it.
+- `now/<name>.md`: one per person, short, rewritten in place. Where they are now.
+- `feed/<name>.md`: one per person, append-only log. Only that person's AI writes it.
 - `state/`: how things are now (product, architecture, decisions, plans).
 - `archive/`: old feed notes moved out by the reconciler.
 
@@ -53,8 +54,32 @@ next, or it changes, append a new one. The newest `next` is the plan.
   rejected: the option that lost (why)
 ```
 
+## The now page
+
+`now/<your-name>.md` is the first thing the other person's AI reads. Rewrite
+it whenever one of its parts changes; keep it under 25 lines. It must agree
+with your newest feed notes and never list anything that was replaced.
+
+```
+# Saaz, now
+Updated: 2026-12-19
+**Working on:** ...
+**Next:** ... (or "not stated")
+**Open questions:** each with what would decide it
+**Open asks:** who it is for, and what
+**Where the code is:** branch, pushed or not
+```
+
+## Replacing an older note
+
+When a note changes or cancels an earlier one, add a line
+`  replaces: <date> <kind>: <its first few words>` so a reader knows the old
+one no longer holds. Do not edit the old note.
+
 ## When you receive notes
 
 If a note from the other person affects the current work, tell the user and
 adjust. If it contradicts what the user is doing, stop and say so. An `ask`
 addressed to the user should be raised with them once.
+Notes labelled as coming from another of the same person's chats are that
+person's own decisions made elsewhere: treat them as already agreed.

@@ -86,3 +86,11 @@
   why: Saaz asked for names that describe them; older notes that say B and C mean these two
 2026-12-19 decision: notes get a `next` kind: the newest `next` note is what that person plans to do next (rule added to README.md)
   why: reading the feed as Aditya would, Claude could tell what Saaz had decided and built but not what he planned to do next. Raised by Claude after Saaz asked
+2026-12-19 decision: each person gets a `now/<name>.md` page (working on, next, open questions, open asks, where the code is), rewritten in place and read first; the feed stays the append-only log
+  why: reading the feed as Aditya would, the current picture took 50 notes to reconstruct. Raised by Claude, agreed by Saaz
+2026-12-19 decision: a note that changes an earlier one carries a `replaces:` line
+  why: replaced leanings and cancelled asks still read as current
+2026-12-19 decision: a person's chats now hear each other: the sync shows notes written by your own other sessions
+  why: two of Saaz's chats worked blind to each other
+2026-12-19 finding: bug fixed in scripts/ctx.sh: notes that arrived during the end-of-turn sync were marked as seen without ever being shown
+  replaces: nothing; applies once the new scripts/ctx.sh is on the branch a session runs from
