@@ -97,3 +97,6 @@
 2026-12-19 decision: design documents and reports made as artifacts are also saved as source files in `docs/` here, listed in `docs/index.md`
   why: Saaz makes many design-document artifacts; an artifact link is private to its owner, so the other person's AI cannot open it. A file on this branch it can read. Raised by Saaz
 2026-12-19 finding: a full report on how this notes system works is at `docs/shared-notes-system.html`
+2026-12-19 finding: the first spoken try was silent because both ElevenLabs agents had "audio" missing from the events they send the browser (a mistake in `setup-voice.ts` when the speech-start signal was added). Fixed in the script and on both agents; not yet confirmed by ear
+2026-12-19 decision: the start screen no longer lists the seven timed phases; it has one sentence on the shape of the interview
+  why: the two voice designs don't enforce phases, so the timetable promised something that doesn't happen. Raised by Saaz
