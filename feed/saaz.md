@@ -103,3 +103,5 @@
 2026-12-19 decision: everyone's first interview uses a warm-up problem, "Largest Number" (return the largest value in a list), whatever difficulty they picked; after that problems follow the chosen difficulty as before
   why: Saaz wants a trivial first question so a first try is about the interviewer, not the problem
   note: the start screen still shows the chosen difficulty (for example "Medium") for that first interview. Local on `voice-designs`, not pushed yet
+2026-12-19 decision: a voice interview no longer shows the running transcript on screen; it is still saved and used for the report. Text chat is unchanged
+  why: Saaz asked for it removed
