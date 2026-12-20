@@ -94,4 +94,3 @@
   why: two of Saaz's chats worked blind to each other
 2026-12-19 finding: bug fixed in scripts/ctx.sh: notes that arrived during the end-of-turn sync were marked as seen without ever being shown
   replaces: nothing; applies once the new scripts/ctx.sh is on the branch a session runs from
-2026-12-19 working-on: TESTLINE from chat A
