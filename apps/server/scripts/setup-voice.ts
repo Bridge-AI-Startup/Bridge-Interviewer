@@ -77,7 +77,9 @@ const conversation = {
 };
 // Silence while someone codes is normal: wait as long as allowed before the agent takes a turn on its own.
 const turn = { turn_timeout: 30 };
-const tts = voiceId ? { tts: { voice_id: voiceId } } : {};
+// 1 is the voice's normal pace; ElevenLabs accepts about 0.7 to 1.2.
+const speed = Number(process.env.ELEVENLABS_VOICE_SPEED ?? 1.1);
+const tts = { tts: { ...(voiceId ? { voice_id: voiceId } : {}), speed } };
 const overrides = { conversation_config_override: { agent: { first_message: true, prompt: { prompt: true } } } };
 
 async function agent(name: string, existing: string | undefined, envName: string, body: Record<string, unknown>): Promise<string> {
