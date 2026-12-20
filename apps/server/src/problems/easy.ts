@@ -228,3 +228,69 @@ Return \`0\` for an empty list.
 `,
   },
 };
+
+function largestNumber(nums: number[]): number {
+  let best = nums[0]!;
+  for (const n of nums) if (n > best) best = n;
+  return best;
+}
+
+/** A warm-up: everyone's first interview starts with it (see chooseProblem). */
+export const largestNumberProblem: ProblemDef = {
+  id: "largest-number",
+  title: "Largest Number",
+  difficulty: "easy",
+  statement: `You are given a list of integers \`nums\`.
+
+Return the **largest** value in the list.
+
+**Constraints**
+- 1 ≤ length of \`nums\` ≤ 100,000
+- Values fit in a 32-bit signed integer and may be negative`,
+  params: ["nums"],
+  functionName: { python: "largest_number", javascript: "largestNumber" },
+  examples: [
+    { args: [[3, 9, 14, 4]], explanation: "14 is larger than every other value." },
+    { args: [[-7, -2, -30]], explanation: "All values are negative; -2 is the largest." },
+    { args: [[5]] },
+  ],
+  tests: [
+    [[1, 2, 3]],
+    [[3, 2, 1]],
+    [[-1]],
+    [[-5, -9, -1, -4]],
+    [[0, 0, 0]],
+    [[7, 7, 2, 7]],
+    [[-2_000_000_000, 2_000_000_000]],
+    [randomInts(21, 100000, -1_000_000, 1_000_000)],
+  ],
+  compare: "exact",
+  solve: largestNumber as ProblemDef["solve"],
+  expectedApproach:
+    "One pass: keep the largest value seen so far, starting from the first element, and compare each value against it. O(n) time, O(1) space. Using the built-in max is acceptable; ask them how it works underneath.",
+  commonMistakes: [
+    "Starting the running maximum at 0, which is wrong when every value is negative.",
+    "Sorting the list first, which is O(n log n) when one pass is enough.",
+  ],
+  hints: [
+    "If you looked at the numbers one at a time, what would you need to remember as you go?",
+    "What should that remembered value be before you've looked at anything? Think about a list of only negative numbers.",
+    "Start with the first element as the best so far, then walk the list and replace it whenever you see something larger.",
+  ],
+  complexity: { time: "O(n)", space: "O(1)" },
+  reference: {
+    python: `def largest_number(nums):
+    best = nums[0]
+    for n in nums:
+        if n > best:
+            best = n
+    return best
+`,
+    javascript: `function largestNumber(nums) {
+  let best = nums[0];
+  for (const n of nums) if (n > best) best = n;
+  return best;
+}
+`,
+  },
+};

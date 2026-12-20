@@ -1,5 +1,5 @@
 import type { Difficulty, Language, PublicProblem } from "@interviewer/shared";
-import { balancedBracketsProblem, longestRunProblem, pairSumProblem } from "./easy";
+import { balancedBracketsProblem, largestNumberProblem, longestRunProblem, pairSumProblem } from "./easy";
 import { shortestWindowProblem, trappedWaterProblem, windowMaximumsProblem } from "./hard";
 import {
   groupAnagramsProblem,
@@ -22,6 +22,7 @@ export const PROBLEMS: readonly ProblemDef[] = [
   windowMaximumsProblem,
   trappedWaterProblem,
   shortestWindowProblem,
+  largestNumberProblem,
 ];
 
 export function getProblem(id: string): ProblemDef {
@@ -30,9 +31,17 @@ export function getProblem(id: string): ProblemDef {
   return problem;
 }
 
-/** Picks a problem of this difficulty, preferring ones this person hasn't seen. */
+/** The warm-up problem: very easy, so a first interview is about getting used to the format. */
+export const STARTER_PROBLEM_ID = largestNumberProblem.id;
+
+/**
+ * Picks a problem. A person who hasn't had the warm-up gets it first, whatever
+ * difficulty they chose. After that: one of the chosen difficulty, preferring
+ * ones they haven't seen.
+ */
 export function chooseProblem(difficulty: Difficulty, seenIds: string[], random = Math.random): ProblemDef {
-  const pool = PROBLEMS.filter((p) => p.difficulty === difficulty);
+  if (!seenIds.includes(STARTER_PROBLEM_ID)) return largestNumberProblem;
+  const pool = PROBLEMS.filter((p) => p.difficulty === difficulty && p.id !== STARTER_PROBLEM_ID);
   const fresh = pool.filter((p) => !seenIds.includes(p.id));
   const options = fresh.length > 0 ? fresh : pool;
   return options[Math.floor(random() * options.length)]!;

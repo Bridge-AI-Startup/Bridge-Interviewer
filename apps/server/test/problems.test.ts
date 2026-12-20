@@ -1,16 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { LANGUAGES } from "@interviewer/shared";
-import { expectedOutput, PROBLEMS, toPublicProblem } from "../src/problems";
+import { chooseProblem, expectedOutput, PROBLEMS, STARTER_PROBLEM_ID, toPublicProblem } from "../src/problems";
 import { matches } from "../src/runner/compare";
 import { LocalRunner } from "../src/runner/local";
 
 const runner = new LocalRunner();
 
 describe("problem bank", () => {
-  it("has 10 problems with unique ids and three hints each", () => {
-    expect(PROBLEMS).toHaveLength(10);
-    expect(new Set(PROBLEMS.map((p) => p.id)).size).toBe(10);
+  it("has 11 problems with unique ids and three hints each", () => {
+    expect(PROBLEMS).toHaveLength(11);
+    expect(new Set(PROBLEMS.map((p) => p.id)).size).toBe(11);
     for (const p of PROBLEMS) expect(p.hints).toHaveLength(3);
+  });
+
+  it("gives the warm-up first, then problems of the chosen difficulty", () => {
+    expect(chooseProblem("hard", []).id).toBe(STARTER_PROBLEM_ID);
+    for (let i = 0; i < 20; i++) {
+      const next = chooseProblem("easy", [STARTER_PROBLEM_ID]);
+      expect(next.difficulty).toBe("easy");
+      expect(next.id).not.toBe(STARTER_PROBLEM_ID);
+    }
+    expect(chooseProblem("hard", [STARTER_PROBLEM_ID]).difficulty).toBe("hard");
   });
 
   it("never sends hidden tests, hints or solutions to the browser", () => {
