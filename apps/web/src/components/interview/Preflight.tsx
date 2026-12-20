@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
 import { MicCheck } from "./MicCheck";
 
 const ENGINE_OPTIONS: { id: Engine; name: string; detail: string }[] = [
-  { id: "agent", name: "B: the voice agent thinks", detail: "It runs the conversation and looks up your work when it needs to." },
-  { id: "server", name: "C: our server thinks", detail: "Every reply is written with your current code in front of it." },
+  { id: "agent", name: "Agent-led: the voice agent thinks", detail: "It runs the conversation and looks up your work when it needs to." },
+  { id: "server", name: "Server-led: our server thinks", detail: "Every reply is written with your current code in front of it." },
 ];
 
 export function Preflight({ session, onStarted }: { session: SessionDto; onStarted: (s: SessionDto) => void }) {

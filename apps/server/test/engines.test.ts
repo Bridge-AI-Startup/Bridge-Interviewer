@@ -52,7 +52,7 @@ describe("the record", () => {
   });
 });
 
-describe("design B: the agent thinks", () => {
+describe("agent-led: the agent thinks", () => {
   it("briefs the agent on how to read the record, with no director", async () => {
     const voice = new FakeVoice();
     const llm = new FakeLlm();
@@ -96,7 +96,7 @@ describe("design B: the agent thinks", () => {
   });
 });
 
-describe("design C: the server thinks", () => {
+describe("server-led: the server thinks", () => {
   it("makes and checks interview references", () => {
     const id = "64b7f0c2a1b2c3d4e5f60718";
     const token = sessionToken("secret-one", id);

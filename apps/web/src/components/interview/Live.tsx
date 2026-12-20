@@ -15,9 +15,9 @@ import { TextInterviewer } from "./TextInterviewer";
 import { TranscriptView } from "./TranscriptView";
 
 const CODE_CONTEXT_DELAY_MS = 8000;
-/** Design B: tell the agent what changed at each short pause in typing. */
+/** Agent-led: tell the agent what changed at each short pause in typing. */
 const CODE_CHANGE_DELAY_MS = 600;
-/** Design B: after this many change notes, send a full copy so the agent's picture can't drift. */
+/** Agent-led: after this many change notes, send a full copy so the agent's picture can't drift. */
 const FULL_COPY_EVERY = 12;
 const MAX_CODE_CONTEXT = 6000;
 
@@ -124,17 +124,17 @@ interface VoiceLiveProps {
 
 function VoiceLive({ session, lines, addLines, pendingMove, hintsUsed, refreshLive, onSwitchToText, stopRecording, ...room }: VoiceLiveProps) {
   const [hintError, setHintError] = useState<string | null>(null);
-  // Which design this interview uses: "agent" (B), "server" (C) or null (the original).
+  // Which design this interview uses: "agent" (agent-led), "server" (server-led) or null (the original).
   const engine = session.engine;
   const flushRef = useRef<(() => Promise<void>) | null>(null);
   const latestCode = useRef<string | null>(null);
-  /** Design B: the code as the agent last saw it. */
+  /** Agent-led: the code as the agent last saw it. */
   const agentCode = useRef<string | null>(null);
   const notesSinceFull = useRef(0);
   const speechStart = useRef<() => void>(() => undefined);
   const clientTools = useMemo(
     () => ({
-      // Design B: the agent asks for the record before it talks about the code.
+      // Agent-led: the agent asks for the record before it talks about the code.
       look_at_work: async () => {
         await flushRef.current?.().catch(() => undefined);
         const work = await api.work(session.id);
@@ -175,7 +175,7 @@ function VoiceLive({ session, lines, addLines, pendingMove, hintsUsed, refreshLi
 
   const live = status === "live";
 
-  /** Design B: tells the agent what changed since it last saw the code. */
+  /** Agent-led: tells the agent what changed since it last saw the code. */
   const sendCode = useCallback(() => {
     window.clearTimeout(codeTimer.current);
     const code = latestCode.current;
@@ -187,7 +187,7 @@ function VoiceLive({ session, lines, addLines, pendingMove, hintsUsed, refreshLi
     agentCode.current = code;
   }, [live, sendContext]);
 
-  // Design B: a call that has just connected starts from a full copy.
+  // Agent-led: a call that has just connected starts from a full copy.
   useEffect(() => {
     if (engine !== "agent" || !live) return;
     agentCode.current = null;
@@ -195,8 +195,8 @@ function VoiceLive({ session, lines, addLines, pendingMove, hintsUsed, refreshLi
   }, [engine, live, sendCode]);
 
   // When the candidate starts to speak, bring the interviewer's picture up to
-  // date before they finish the sentence: the agent's copy (B) and the
-  // server's record (B and C).
+  // date before they finish the sentence: the agent's copy (agent-led) and the
+  // server's record (both designs).
   useEffect(() => {
     speechStart.current = () => {
       if (!engine) return;
@@ -208,7 +208,7 @@ function VoiceLive({ session, lines, addLines, pendingMove, hintsUsed, refreshLi
   const watchCode = useCallback(
     (code: string) => {
       latestCode.current = code;
-      // Design C: the server reads the record itself for every reply.
+      // Server-led: the server reads the record itself for every reply.
       if (engine === "server") return;
       if (engine === "agent") {
         window.clearTimeout(codeTimer.current);
