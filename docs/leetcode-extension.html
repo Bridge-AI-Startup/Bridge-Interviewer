@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeetCode extension and problem import</title>
+<meta name="claude:search" content="A technical design proposal for a browser extension that runs a spoken AI coding interview beside a LeetCode problem page, and for an import step that generates and checks hidden tests and follow-up parts for any problem. It has architecture, pipeline and sequence diagrams, a table of checks, the saved record shape, code changes, failure cases, a build order and open decisions. A long single-column engineering write-up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one reading column (about 68ch) with figures and tables that break out wider; violet marks what is new. */
+:root {
+  --bg: #f3f5f8;
+  --panel: #ffffff;
+  --ink: #17202b;
+  --muted: #5b6878;
+  --line: #d2d9e2;
+  --accent: #6a3bd1;
+  --accent-soft: #ece6fb;
+  --display: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151b; --panel: #1a2029; --ink: #e6ebf1; --muted: #9aa7b6; --line: #323b48;
+    --accent: #b59bff; --accent-soft: #2b2350; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151b; --panel: #1a2029; --ink: #e6ebf1; --muted: #9aa7b6; --line: #323b48;
+  --accent: #b59bff; --accent-soft: #2b2350; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--body); }
+main { max-width: 1040px; margin: 0 auto; padding: 40px 20px 96px; }
+.col { max-width: 68ch; }
+header.top { border-bottom: 1px solid var(--line); padding-bottom: 24px; margin-bottom: 8px; }
+h1 { font: 700 clamp(28px, 4.4vw, 42px)/1.1 var(--display); margin: 0 0 12px; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font: 700 26px/1.2 var(--display); margin: 64px 0 12px; text-wrap: balance; }
+h3 { font: 600 18px/1.3 var(--body); margin: 32px 0 8px; }
+p { margin: 0 0 14px; }
+.lede { font-size: 18px; color: var(--ink); }
+.meta { color: var(--muted); font-size: 14px; margin: 0; }
+ul, ol { margin: 0 0 14px; padding-left: 22px; }
+li { margin-bottom: 6px; }
+code { font: 400 0.88em var(--mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+pre { font: 400 13px/1.55 var(--mono); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; margin: 0 0 16px; white-space: pre-wrap; word-break: break-word; }
+pre.raw { white-space: pre; word-break: normal; }
+pre code { background: none; padding: 0; font-size: inherit; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; }
+nav.toc a { font-size: 14px; color: var(--ink); text-decoration: none; border: 1px solid var(--line); background: var(--panel); padding: 5px 11px; border-radius: 999px; }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+figure { margin: 22px 0 26px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 16px 12px; }
+.scroll { overflow-x: auto; }
+figure svg { display: block; width: 100%; min-width: 760px; height: auto; color: var(--ink); font-family: var(--body); }
+figcaption { color: var(--muted); font-size: 14px; margin-top: 10px; max-width: 80ch; }
+.key { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); margin-top: 8px; }
+.key span::before { content: ""; display: inline-block; width: 22px; margin-right: 6px; vertical-align: middle; border-top: 2px solid currentColor; }
+.key .k-dash::before { border-top-style: dashed; }
+.key .k-hot { color: var(--accent); }
+.key .k-box::before { height: 12px; border: 1.5px solid var(--accent); background: var(--accent-soft); border-radius: 3px; }
+/* SVG parts */
+.n { fill: var(--bg); stroke: currentColor; stroke-width: 1.2; }
+.hot { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.8; }
+.t { fill: currentColor; font-size: 12.5px; }
+.tb { fill: currentColor; font-size: 13.5px; font-weight: 600; }
+.tm { fill: var(--muted); font-size: 12px; }
+.th { fill: var(--accent); font-size: 12.5px; font-weight: 600; }
+.lab { paint-order: stroke; stroke: var(--panel); stroke-width: 5px; stroke-linejoin: round; }
+.w { stroke: currentColor; stroke-width: 1.4; fill: none; }
+.wd { stroke: currentColor; stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; }
+.wh { stroke: var(--accent); stroke-width: 2; fill: none; }
+.life { stroke: var(--line); stroke-width: 1.5; }
+.ah { fill: currentColor; }
+.ahh { fill: var(--accent); }
+.bar { fill: var(--muted); opacity: .45; }
+.barh { fill: var(--accent); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; background: var(--panel); }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; margin: 0 0 18px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-weight: 600; font-size: 13px; color: var(--muted); white-space: nowrap; }
+td:first-child { font-weight: 500; min-width: 150px; }
+.b { color: var(--accent); font-weight: 600; }
+.note { border-left: 3px solid var(--accent); background: var(--panel); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 0 0 18px; max-width: 68ch; }
+.anat { display: flex; flex-wrap: wrap; gap: 0; font: 500 14px var(--mono); margin: 4px 0 6px; }
+.anat div { padding: 10px 12px; border: 1px solid var(--line); background: var(--panel); }
+.anat .id { border-radius: 8px 0 0 8px; }
+.anat .sig { border-left: 0; border-radius: 0 8px 8px 0; background: var(--accent-soft); border-color: var(--accent); }
+.anat small { display: block; font: 400 12px var(--body); color: var(--muted); margin-top: 3px; }
+a { color: var(--accent); }
+@media (max-width: 520px) { main { padding-top: 24px; } h2 { margin-top: 48px; } }
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+  <h1>LeetCode extension and problem import</h1>
+  <p class="lede col">A voice interviewer that sits beside the real LeetCode page, and the import step that turns any LeetCode problem into one of ours, with hidden tests and follow-up parts we generate and check.</p>
+  <p class="meta">Proposal, 20 December 2026. Nothing on this page is built yet. For Saaz and Aditya.</p>
+  <nav class="toc" aria-label="Sections">
+    <a href="#glance">At a glance</a><a href="#session">One session</a><a href="#import">Import step</a><a href="#checks">The six checks</a><a href="#record">What gets saved</a><a href="#extension">The extension</a><a href="#flow">Message flow</a><a href="#paste">Paste a link</a><a href="#code">Code changes</a><a href="#failures">When things go wrong</a><a href="#order">Build order</a><a href="#open">Open decisions</a><a href="#unverified">Not yet verified</a>
+  </nav>
+</header>
+
+<h2 id="glance">At a glance</h2>
+<div class="col">
+<p>There are two new pieces. The <span class="b">import step</span> runs on our server and produces a problem record in the same shape as the 11 we wrote by hand. The <span class="b">extension</span> is a side panel on leetcode.com that carries the interview we already have. Everything else is reused: both voice designs, the nudge rules, multi-part problems, the sandbox and the report.</p>
+</div>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 1000 372" role="img" aria-label="The extension reads the LeetCode tab and talks to our server and the voice agent; the import step on our server is the other new piece.">
+  <defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+  </defs>
+  <rect x="20" y="44" width="260" height="300" rx="10" class="n"/>
+  <text x="36" y="68" class="tb">leetcode.com tab</text>
+  <rect x="36" y="84" width="228" height="56" rx="8" class="n"/>
+  <text x="150" y="108" text-anchor="middle" class="tb">Problem statement</text>
+  <text x="150" y="126" text-anchor="middle" class="tm">text, examples, starter code</text>
+  <rect x="36" y="160" width="228" height="56" rx="8" class="n"/>
+  <text x="150" y="184" text-anchor="middle" class="tb">Code editor</text>
+  <text x="150" y="202" text-anchor="middle" class="tm">where they keep typing</text>
+  <rect x="36" y="236" width="228" height="56" rx="8" class="n"/>
+  <text x="150" y="260" text-anchor="middle" class="tb">LeetCode judge</text>
+  <text x="150" y="278" text-anchor="middle" class="tm">Run and Submit, judges part 1</text>
+
+  <rect x="400" y="44" width="200" height="300" rx="10" class="hot"/>
+  <text x="416" y="68" class="th">Browser extension</text>
+  <rect x="415" y="100" width="170" height="70" rx="8" class="n"/>
+  <text x="500" y="130" text-anchor="middle" class="tb">Page reader</text>
+  <text x="500" y="149" text-anchor="middle" class="tm">reads, never submits</text>
+  <rect x="415" y="230" width="170" height="70" rx="8" class="n"/>
+  <text x="500" y="260" text-anchor="middle" class="tb">Side panel</text>
+  <text x="500" y="279" text-anchor="middle" class="tm">mic, hints, part 2</text>
+
+  <rect x="720" y="44" width="260" height="216" rx="10" class="n"/>
+  <text x="736" y="66" class="tb">Our server</text>
+  <rect x="736" y="76" width="228" height="52" rx="8" class="hot"/>
+  <text x="850" y="98" text-anchor="middle" class="tb">Import step</text>
+  <text x="850" y="116" text-anchor="middle" class="th">generates and checks</text>
+  <rect x="736" y="136" width="228" height="52" rx="8" class="n"/>
+  <text x="850" y="158" text-anchor="middle" class="tb">Interview record</text>
+  <text x="850" y="176" text-anchor="middle" class="tm">code, runs, nudges, parts</text>
+  <rect x="736" y="196" width="228" height="52" rx="8" class="n"/>
+  <text x="850" y="218" text-anchor="middle" class="tb">Sandbox runner</text>
+  <text x="850" y="236" text-anchor="middle" class="tm">judges part 2 and later</text>
+  <rect x="720" y="284" width="260" height="60" rx="10" class="n"/>
+  <text x="850" y="310" text-anchor="middle" class="tb">ElevenLabs voice agent</text>
+  <text x="850" y="329" text-anchor="middle" class="tm">Agent-led or Server-led, unchanged</text>
+
+  <line x1="282" y1="135" x2="413" y2="135" class="w" marker-end="url(#a1)"/>
+  <text x="290" y="108" class="t">statement, code,</text>
+  <text x="290" y="124" class="t">verdicts</text>
+  <line x1="500" y1="172" x2="500" y2="228" class="w" marker-end="url(#a1)"/>
+  <text x="510" y="205" class="t">page events</text>
+  <path d="M587 250 H700 V162 H734" class="w" marker-start="url(#a1)" marker-end="url(#a1)"/>
+  <text x="692" y="212" text-anchor="end" class="t">same calls as</text>
+  <text x="692" y="228" text-anchor="end" class="t">the web app</text>
+  <path d="M587 285 H660 V314 H718" class="w" marker-start="url(#a1)" marker-end="url(#a1)"/>
+  <text x="606" y="304" class="t">voice</text>
+</svg>
+</div>
+<figcaption>The two violet boxes are new. LeetCode judges the original problem; our sandbox judges the follow-up parts LeetCode knows nothing about.</figcaption>
+<div class="key"><span class="k-box k-hot">new</span><span>existing</span></div>
+</figure>
+
+<h2 id="session">One session, from the candidate's side</h2>
+<div class="col">
+<ol>
+  <li>They open any problem on leetcode.com and click the extension. A panel opens on the right of the tab.</li>
+  <li>The panel shows the problem's name, a language note and one button: <strong>Start interview</strong>. They allow the microphone the first time.</li>
+  <li>The interviewer greets them and asks them to talk through the problem before coding, as it does today.</li>
+  <li>They type in LeetCode's editor. The interviewer can see the code and reacts to it: it asks about a choice, or stays quiet while they work.</li>
+  <li>They press LeetCode's Run or Submit. The interviewer hears the result within a second or two and responds to it.</li>
+  <li>When LeetCode says Accepted, the interviewer asks about complexity, then says there is a harder version. The panel shows part 2 and offers to add its starter function below their code.</li>
+  <li>They solve part 2 in the same editor and press <strong>Run part 2 tests</strong> in the panel. Our sandbox judges it and the panel shows pass or fail per test.</li>
+  <li>At the end the panel links to the report in the web app, with the same scores and quoted moments as any other interview.</li>
+</ol>
+<p>They never leave LeetCode, and their accepted submission still counts on their LeetCode profile.</p>
+</div>
+
+<h2 id="import">The import step</h2>
+<div class="col">
+<p>Every problem in the app is a <code>PartDef</code> (<code>apps/server/src/problems/types.ts</code>): statement, function name, examples, hidden test inputs, a trusted solution, three hints, the expected approach, common mistakes, and a list of follow-up parts. Importing means producing that record for a LeetCode problem, once, and saving it so every candidate gets the same one.</p>
+</div>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 1000 262" role="img" aria-label="Five stages: read, sort, generate, check, save. A problem that does not fit the runner, or fails the checks three times, becomes talk-only.">
+  <defs>
+    <marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+  </defs>
+  <rect x="16" y="36" width="168" height="64" rx="8" class="n"/>
+  <text x="100" y="64" text-anchor="middle" class="tb">1 Read</text>
+  <text x="100" y="83" text-anchor="middle" class="tm">from the page or a link</text>
+  <rect x="212" y="36" width="168" height="64" rx="8" class="n"/>
+  <text x="296" y="64" text-anchor="middle" class="tb">2 Sort</text>
+  <text x="296" y="83" text-anchor="middle" class="tm">does it fit the runner?</text>
+  <rect x="408" y="36" width="168" height="64" rx="8" class="hot"/>
+  <text x="492" y="64" text-anchor="middle" class="tb">3 Generate</text>
+  <text x="492" y="83" text-anchor="middle" class="th">one model call per part</text>
+  <rect x="604" y="36" width="168" height="64" rx="8" class="hot"/>
+  <text x="688" y="64" text-anchor="middle" class="tb">4 Check</text>
+  <text x="688" y="83" text-anchor="middle" class="th">six checks in the sandbox</text>
+  <rect x="800" y="36" width="184" height="64" rx="8" class="n"/>
+  <text x="892" y="64" text-anchor="middle" class="tb">5 Save</text>
+  <text x="892" y="83" text-anchor="middle" class="tm">one version for everyone</text>
+  <line x1="186" y1="68" x2="210" y2="68" class="w" marker-end="url(#b1)"/>
+  <line x1="382" y1="68" x2="406" y2="68" class="w" marker-end="url(#b1)"/>
+  <line x1="578" y1="68" x2="602" y2="68" class="w" marker-end="url(#b1)"/>
+  <line x1="774" y1="68" x2="798" y2="68" class="w" marker-end="url(#b1)"/>
+  <path d="M660 102 V138 H492 V104" class="w" marker-end="url(#b1)"/>
+  <text x="576" y="156" text-anchor="middle" class="t">a check fails: generate again, up to twice</text>
+  <rect x="212" y="186" width="168" height="60" rx="8" class="n"/>
+  <text x="296" y="212" text-anchor="middle" class="tb">Talk-only</text>
+  <text x="296" y="231" text-anchor="middle" class="tm">no part 2 tests</text>
+  <line x1="296" y1="102" x2="296" y2="184" class="wd" marker-end="url(#b1)"/>
+  <text x="286" y="148" text-anchor="end" class="t">no</text>
+  <path d="M730 102 V216 H382" class="wd" marker-end="url(#b1)"/>
+  <text x="556" y="234" text-anchor="middle" class="t">still failing after the third try</text>
+</svg>
+</div>
+<figcaption>A problem only becomes "ready" by passing every check. Anything else still gets an interview, with LeetCode judging part 1 and follow-ups asked out loud.</figcaption>
+</figure>
+
+<div class="col">
+<h3>1. Read</h3>
+<p>The input is LeetCode's own data for the problem: number, name, difficulty, the statement, the example inputs, the starter code for each language, and a small description of the function (its name, parameter names and types, return type). In the extension the page has all of this loaded. For a pasted link, our server asks LeetCode for the same data.</p>
+<p>Premium-only problems can be read only in the extension, by a candidate who has premium. The server refuses to import them from a link.</p>
+
+<h3>2. Sort</h3>
+<p>The runner today calls one function with plain arguments and compares one returned value, in three ways (exact, any order, groups in any order). The function description decides whether a problem fits:</p>
+</div>
+<div class="tablewrap">
+<table>
+<tr><th>Kind of problem</th><th>First release</th><th>What it would need later</th></tr>
+<tr><td>Numbers, strings, booleans, and lists or grids of them</td><td><span class="b">Supported</span></td><td></td></tr>
+<tr><td>Decimal answers</td><td>Supported once compare allows a small tolerance</td><td>A fourth compare mode</td></tr>
+<tr><td>Any valid answer accepted</td><td>Talk-only</td><td>A generated checker function per problem</td></tr>
+<tr><td>Linked lists and trees</td><td>Talk-only</td><td>Converters between LeetCode's list form and node objects, per language</td></tr>
+<tr><td>Change the input in place, return nothing</td><td>Talk-only</td><td>Compare the argument after the call</td></tr>
+<tr><td>Design a class (LRU Cache)</td><td>Talk-only</td><td>A harness that replays a list of method calls</td></tr>
+<tr><td>Database, shell, concurrency, interactive</td><td>Not offered</td><td>Out of scope</td></tr>
+</table>
+</div>
+<div class="col">
+<p>Talk-only is still a full spoken interview in the extension, because LeetCode judges part 1 whatever its type. Only the coded follow-up is missing.</p>
+
+<h3>3. Generate</h3>
+<p>One call to the strongest model per part, with structured output. Cost matters little because it happens once per problem, not once per interview. For part 1 the model receives LeetCode's data and returns:</p>
+<ul>
+  <li><strong>A reference solution</strong> in Python, at the best known complexity.</li>
+  <li><strong>A brute-force solution</strong> in Python: the slow, obviously correct one.</li>
+  <li><strong>A test generator</strong>: a short Python function that returns the list of test inputs from fixed seeds. It must cover the smallest legal input, each boundary in the constraints, duplicates, negative values where allowed, already-sorted and reversed inputs, and two or three inputs at the maximum size. Asking for a generator avoids a model typing out a 100,000-item list.</li>
+  <li><strong>A validator</strong>: a function that says whether an input obeys the constraints.</li>
+  <li><strong>Three wrong solutions</strong>, each making one of the common mistakes it lists.</li>
+  <li><strong>The interviewer's notes</strong>: expected approach, common mistakes, time and space complexity, and three hints from gentle to direct. These are the same fields the interviewer reads today.</li>
+  <li><strong>The compare mode</strong>, chosen from the statement ("return the answer in any order").</li>
+</ul>
+<p>Then one call per follow-up part, given part 1's full record. It returns the same things plus a new statement in our own words, a one-line "what changed", a new function name, and three worked examples. The brief for a follow-up is the one the hand-written parts follow: same setting, one new demand, a different function so the part 1 code stays untouched, and solvable in 10 to 15 minutes by someone who solved part 1.</p>
+<p>The model's answers are never trusted directly. The expected output of every test comes from running the reference solution in the sandbox.</p>
+</div>
+
+<h2 id="checks">The six checks</h2>
+<div class="col">
+<p>All of them run in the sandbox with no model involved, except the reading half of check 6. A part that fails any check is regenerated with the failure included in the prompt.</p>
+</div>
+<div class="tablewrap">
+<table>
+<tr><th>Check</th><th>What runs</th><th>What it catches</th></tr>
+<tr><td>1. LeetCode's examples</td><td>The reference solution on LeetCode's example inputs must return LeetCode's stated answers. Part 1 only.</td><td>A reference that solves a slightly different problem</td></tr>
+<tr><td>2. Two solutions agree</td><td>Reference and brute force on about 200 small random inputs must return the same answers.</td><td>A subtle bug in the reference</td></tr>
+<tr><td>3. Inputs are legal</td><td>The validator on every test input.</td><td>A test that breaks the constraints and would fail correct code</td></tr>
+<tr><td>4. Speed separates</td><td>The reference must finish every test inside the 2 second limit. The brute force must time out on at least one.</td><td>Tests too small to tell a fast answer from a slow one</td></tr>
+<tr><td>5. Planted mistakes fail</td><td>Each of the three wrong solutions must fail at least one test.</td><td>Tests that miss the usual bugs</td></tr>
+<tr><td>6. The follow-up is a real step</td><td>Where the inputs match, part 1's reference must fail part 2's tests. A second model call reads the part cold and rejects it if it is unclear or solvable by a one-line change.</td><td>A part 2 that the part 1 answer already solves</td></tr>
+</table>
+</div>
+<div class="col">
+<h3>A seventh check that only the extension can do</h3>
+<p>LeetCode's real judge is the ground truth for part 1, and the extension sees its verdict. Every submission is also run against our part 1 tests in the background, and the two results are compared:</p>
+<ul>
+  <li><strong>LeetCode accepts, ours fail.</strong> Our reference or tests are wrong. The problem is quarantined: it drops to talk-only until regenerated.</li>
+  <li><strong>Ours pass, LeetCode rejects.</strong> Our tests are too weak. LeetCode shows the input that failed, so that input is added to our tests and a new version is saved.</li>
+</ul>
+<p>This cannot check the follow-up parts, which is why checks 2 to 6 are strict about them and why the popular ones should be read by a person.</p>
+</div>
+
+<h2 id="record">What gets saved</h2>
+<div class="col">
+<p>One document per problem in a new MongoDB collection. The largest test inputs go to file storage if a document would pass a few hundred kilobytes.</p>
+<pre class="raw"><code>interface StoredPart {
+  title: string;
+  whatsNew?: string;                  // follow-ups only
+  statement: string;                  // part 1: LeetCode's text. Later parts: ours
+  params: string[];
+  functionName: Record&lt;Language, string&gt;;
+  examples: { args: unknown[]; expected: unknown; explanation?: string }[];
+  tests:    { args: unknown[]; expected: unknown }[];   // answers stored at import
+  compare: Compare;
+  expectedApproach: string;
+  commonMistakes: string[];
+  hints: [string, string, string];
+  complexity: { time: string; space: string };
+  reference: { python: string; bruteForce: string };
+}
+
+interface ImportedProblem {
+  source: "leetcode";
+  slug: string;                       // "two-sum"
+  number: number;                     // 1
+  version: number;                    // grows on every regeneration
+  status: "ready" | "talk-only" | "unsupported" | "quarantined";
+  difficulty: Difficulty;
+  parts: StoredPart[];                // parts[0] is the LeetCode problem
+  checks: { name: string; passed: boolean; detail: string }[];
+  reviewedBy: string | null;          // set once a person has read it
+  generatedAt: Date;
+  model: string;
+}</code></pre>
+<ul>
+  <li><strong>Sessions pin a version.</strong> The session stores <code>leetcode:two-sum@3</code>, so regenerating a problem never changes an interview in progress, and an old report can still be explained.</li>
+  <li><strong>Expected answers are stored.</strong> Hand-written problems compute them by calling a TypeScript <code>solve</code> on every run. Imported ones cannot, because their solution is Python text, so the answers are computed once at import and saved beside the inputs.</li>
+  <li><strong>The same secrecy rules hold.</strong> Only statements, examples and starter code reach the browser or the extension. Hidden inputs, answers, hints and references stay on the server.</li>
+</ul>
+<h3>When importing happens</h3>
+<ul>
+  <li><strong>Ahead of time</strong> for the well-known lists (Blind 75, NeetCode 150): a batch command imports them, and one of you reads each follow-up before it is marked reviewed.</li>
+  <li><strong>On demand</strong> for anything else: opening the panel on an unknown problem starts the import. Generating and checking will take a minute or more, so the interview starts without waiting. Part 1 needs nothing from us because LeetCode judges it. If the import has not finished when part 1 passes, the interviewer asks its follow-up out loud.</li>
+</ul>
+</div>
+
+<h2 id="extension">The extension</h2>
+<div class="col">
+<p>A Chrome extension (Manifest V3; it also loads in Edge, Arc and Brave). It has three small parts and holds almost no logic of its own.</p>
+<pre class="raw"><code>{
+  "manifest_version": 3,
+  "name": "Practice interviewer for LeetCode",
+  "permissions": ["sidePanel", "storage"],
+  "host_permissions": ["https://leetcode.com/problems/*"],
+  "side_panel": { "default_path": "panel.html" },
+  "background": { "service_worker": "worker.js" },
+  "content_scripts": [
+    { "matches": ["https://leetcode.com/problems/*"], "js": ["relay.js"] },
+    { "matches": ["https://leetcode.com/problems/*"], "js": ["reader.js"], "world": "MAIN" }
+  ]
+}</code></pre>
+
+<h3>Page reader</h3>
+<p><code>reader.js</code> runs inside the page so it can reach LeetCode's editor object. It only reads. It reports four things:</p>
+</div>
+<div class="tablewrap">
+<table>
+<tr><th>Message</th><th>Sent when</th><th>Contents</th></tr>
+<tr><td><code>problem</code></td><td>A problem page loads, or they move to another problem</td><td>slug, number, title, and the problem data for the import step</td></tr>
+<tr><td><code>code</code></td><td>0.5 s after typing pauses, and when the language changes</td><td>the editor's full text and the language</td></tr>
+<tr><td><code>run</code></td><td>LeetCode returns a Run or Submit result</td><td>kind, verdict (Accepted, Wrong Answer, Time Limit, error), tests passed and total, the failing input if shown</td></tr>
+<tr><td><code>left</code></td><td>They leave the problem or close the tab</td><td>nothing</td></tr>
+</table>
+</div>
+<div class="col">
+<p><code>relay.js</code> passes these to the panel, because page scripts cannot message the extension directly. The one time the reader writes to the page is when the candidate presses "Add part 2 starter": it appends the new function below their code, as the web app does for its own editor. It never presses Run or Submit and never changes code they wrote.</p>
+
+<h3>Side panel</h3>
+<p>The panel is a frame showing a page of our own web app, <code>/panel</code>, built from the components the interview room already uses: the voice hook (<code>useInterviewVoice</code>), the hint button, the part tabs, the test results list and the clock. Hosting it in the web app means the interview can be improved without an extension release, and the panel signs in the same way the web app does.</p>
+<p>What the panel shows, top to bottom:</p>
+<ul>
+  <li>Clock and a mute button.</li>
+  <li>Who is speaking, with no running transcript, matching the voice interview today.</li>
+  <li>Hint button with the count left.</li>
+  <li>From part 2 on: the part's statement and examples, "Add starter to my code", "Run examples" and "Run part 2 tests", and the results.</li>
+  <li>End interview, which opens the report in a new tab.</li>
+</ul>
+
+<h3>What is different from the web app</h3>
+<ul>
+  <li><strong>Code arrives from the page reader</strong>, where the web app reads its own editor. It goes to the same <code>POST /api/sessions/:id/code</code>, so the interviewer's record, change notes and "started speaking" snapshot all work as they do now.</li>
+  <li><strong>Part 1 runs are reported, not executed.</strong> A new route records LeetCode's verdict as a test-run event and marks part 1 passed on Accepted. From there the existing nudge fires and the interviewer moves on by voice (<code>next_part</code> tool in Agent-led, <code>[[next_part]]</code> marker in Server-led).</li>
+  <li><strong>Part 2 runs use our sandbox</strong> through the existing <code>POST /api/sessions/:id/runs</code>, with the editor text the reader last sent.</li>
+  <li><strong>No screen recording at first.</strong> The report still has transcript, code snapshots, runs and scores, without the video.</li>
+  <li><strong>Languages.</strong> The interviewer can read and discuss code in any language LeetCode offers. Our sandbox runs only Python and JavaScript, so in other languages part 2 is spoken.</li>
+</ul>
+</div>
+
+<h2 id="flow">Message flow in one interview</h2>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 980 590" role="img" aria-label="Sequence: the page reader sends code and LeetCode's verdict through the extension to our server; after Accepted the voice agent asks to move on and part 2 is judged by our sandbox.">
+  <defs>
+    <marker id="c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+    <marker id="c1h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker>
+  </defs>
+  <rect x="30" y="14" width="160" height="40" rx="8" class="n"/><text x="110" y="39" text-anchor="middle" class="tb">LeetCode page</text>
+  <rect x="290" y="14" width="160" height="40" rx="8" class="hot"/><text x="370" y="39" text-anchor="middle" class="tb">Extension</text>
+  <rect x="550" y="14" width="160" height="40" rx="8" class="n"/><text x="630" y="39" text-anchor="middle" class="tb">Our server</text>
+  <rect x="790" y="14" width="160" height="40" rx="8" class="n"/><text x="870" y="39" text-anchor="middle" class="tb">Voice agent</text>
+  <line x1="110" y1="54" x2="110" y2="576" class="life"/>
+  <line x1="370" y1="54" x2="370" y2="576" class="life"/>
+  <line x1="630" y1="54" x2="630" y2="576" class="life"/>
+  <line x1="870" y1="54" x2="870" y2="576" class="life"/>
+
+  <line x1="110" y1="96" x2="366" y2="96" class="w" marker-end="url(#c1)"/>
+  <text x="240" y="88" text-anchor="middle" class="t lab">opens a problem</text>
+  <line x1="370" y1="140" x2="626" y2="140" class="w" marker-end="url(#c1)"/>
+  <text x="500" y="132" text-anchor="middle" class="t lab">look up or import two-sum</text>
+  <line x1="630" y1="184" x2="374" y2="184" class="wd" marker-end="url(#c1)"/>
+  <text x="500" y="176" text-anchor="middle" class="t lab">session, part 1 statement</text>
+  <line x1="370" y1="228" x2="866" y2="228" class="w" marker-start="url(#c1)" marker-end="url(#c1)"/>
+  <text x="750" y="220" text-anchor="middle" class="t lab">voice call starts</text>
+
+  <line x1="110" y1="272" x2="366" y2="272" class="w" marker-end="url(#c1)"/>
+  <text x="240" y="264" text-anchor="middle" class="t lab">code, after each pause</text>
+  <line x1="370" y1="272" x2="626" y2="272" class="w" marker-end="url(#c1)"/>
+  <text x="500" y="264" text-anchor="middle" class="t lab">save code</text>
+
+  <line x1="110" y1="316" x2="366" y2="316" class="w" marker-end="url(#c1)"/>
+  <text x="240" y="308" text-anchor="middle" class="t lab">Submit: Accepted</text>
+  <line x1="370" y1="316" x2="626" y2="316" class="wh" marker-end="url(#c1h)"/>
+  <text x="500" y="308" text-anchor="middle" class="th lab">LeetCode's verdict</text>
+
+  <line x1="630" y1="360" x2="374" y2="360" class="wd" marker-end="url(#c1)"/>
+  <text x="500" y="352" text-anchor="middle" class="t lab">nudge: part 1 passed</text>
+  <line x1="370" y1="360" x2="866" y2="360" class="w" marker-end="url(#c1)"/>
+  <text x="750" y="352" text-anchor="middle" class="t lab">passes it into the call</text>
+
+  <line x1="870" y1="404" x2="374" y2="404" class="w" marker-end="url(#c1)"/>
+  <text x="750" y="396" text-anchor="middle" class="t lab">asks to move on</text>
+  <line x1="370" y1="448" x2="626" y2="448" class="w" marker-end="url(#c1)"/>
+  <text x="500" y="440" text-anchor="middle" class="t lab">next part</text>
+  <line x1="370" y1="492" x2="114" y2="492" class="w" marker-end="url(#c1)"/>
+  <text x="240" y="484" text-anchor="middle" class="t lab">adds part 2 starter, if asked</text>
+
+  <line x1="370" y1="536" x2="626" y2="536" class="wh" marker-end="url(#c1h)"/>
+  <text x="500" y="528" text-anchor="middle" class="th lab">run part 2 in our sandbox</text>
+  <line x1="630" y1="566" x2="374" y2="566" class="wd" marker-end="url(#c1)"/>
+  <text x="500" y="560" text-anchor="middle" class="t lab">pass or fail per test</text>
+</svg>
+</div>
+<figcaption>Agent-led is drawn. In Server-led the voice agent asks our server for each reply, and the move to part 2 is the server's own decision; the page and extension steps are identical. The two violet arrows are the only calls that differ from a web-app interview.</figcaption>
+<div class="key"><span>request</span><span class="k-dash">reply or poll result</span><span class="k-hot">new or changed call</span></div>
+</figure>
+
+<h2 id="paste">The simpler front door: paste a link</h2>
+<div class="col">
+<p>The same import step also serves the web app with no extension. The start screen gets a box: "Practise a specific LeetCode problem", taking a link or a number. The session is created on the imported problem; the problem panel shows LeetCode's statement and examples, the editor starts from LeetCode's starter code, and every part, including part 1, is judged by our own tests.</p>
+<p>This is worth building before the extension for two reasons. It is the only way to see how good the generated tests and follow-ups are without also debugging an extension. And part 1 has no real judge behind it here, so it shows whether checks 1 to 5 are strict enough on their own.</p>
+<p>Only problems with status "ready" can be started this way. Talk-only problems need the extension, since nothing would judge part 1.</p>
+</div>
+
+<h2 id="code">What changes in the code</h2>
+<div class="tablewrap">
+<table>
+<tr><th>Where</th><th>Change</th></tr>
+<tr><td><code>problems/index.ts</code></td><td><code>getProblem</code> reads from an array in memory. It becomes a lookup that also loads imported problems from the database by <code>leetcode:slug@version</code>, cached in memory. Its callers (<code>runs.ts</code>, <code>parts.ts</code>, <code>record.ts</code>, <code>prompts.ts</code>, <code>report.ts</code>) become async at that call.</td></tr>
+<tr><td><code>problems/types.ts</code></td><td><code>solve</code> becomes optional. A part has either <code>solve</code> (hand-written) or stored <code>expected</code> answers (imported). <code>expectedOutput</code> picks whichever exists.</td></tr>
+<tr><td><code>runner/harness.ts</code></td><td>LeetCode's Python starter puts the function inside <code>class Solution</code> and uses <code>List[int]</code> type hints. The Python harness looks for a top-level function first, then a method of that name on <code>Solution</code>, and loads the typing names before running. JavaScript starters are plain functions and need nothing.</td></tr>
+<tr><td><code>runner/compare.ts</code></td><td>A tolerance mode for decimal answers.</td></tr>
+<tr><td>New <code>services/importer.ts</code>, <code>interviewer/importPrompts.ts</code>, <code>models/importedProblem.ts</code></td><td>Read, sort, generate, check, save. The checks reuse <code>CodeRunner</code>, so they run in E2B in production and locally in tests.</td></tr>
+<tr><td><code>packages/shared/src/session.ts</code>, <code>services/sessions.ts</code></td><td><code>POST /api/sessions</code> accepts an optional <code>problem: { source: "leetcode", slug }</code> and <code>surface: "web" | "extension"</code>. Starting such a session skips <code>chooseProblem</code>.</td></tr>
+<tr><td><code>app.ts</code>, new routes</td><td><code>POST /api/imports</code> (a link, or the problem data from the page) returns slug, status and version. <code>GET /api/imports/:slug</code> returns status. <code>POST /api/sessions/:id/external-runs</code> records a LeetCode verdict.</td></tr>
+<tr><td><code>services/runs.ts</code></td><td><code>notePartRun</code> accepts a run judged by LeetCode for part 1. In an extension session the final run at the end covers only the parts our sandbox can judge.</td></tr>
+<tr><td><code>interviewer/record.ts</code></td><td>The record names the judge of each run, so the interviewer says "LeetCode accepted it" and knows it cannot see LeetCode's hidden tests.</td></tr>
+<tr><td><code>apps/web</code></td><td>A <code>/panel</code> page assembled from the interview room's components; a link box on the start screen; the problem panel renders LeetCode's statement, which is HTML and must be cleaned before display.</td></tr>
+<tr><td>New <code>apps/extension</code></td><td>Manifest, <code>reader.js</code>, <code>relay.js</code>, <code>worker.js</code>, <code>panel.html</code>. A new workspace in the same repo so it shares the message types in <code>packages/shared</code>.</td></tr>
+<tr><td>New script</td><td><code>npm run import:leetcode -w apps/server -- two-sum</code> imports one problem and prints each check; a list file imports many.</td></tr>
+</table>
+</div>
+
+<h2 id="failures">When things go wrong</h2>
+<div class="tablewrap">
+<table>
+<tr><th>Situation</th><th>What the candidate gets</th></tr>
+<tr><td>Import still running when the interview starts</td><td>The interview starts anyway. If it is still running when part 1 passes, the follow-up is spoken.</td></tr>
+<tr><td>Problem is talk-only or unsupported</td><td>Extension: full interview on part 1, spoken follow-ups. Paste a link: a message that this problem needs the extension, with two similar ready problems offered.</td></tr>
+<tr><td>Their language is not Python or JavaScript</td><td>Part 1 as normal. Part 2 is shown and discussed but has no Run button.</td></tr>
+<tr><td>LeetCode changes its page and the reader stops seeing code or verdicts</td><td>The panel says it has lost sight of the editor and the interviewer carries on by voice alone. The reader reports its own failures to us so a fix can ship the same day; most fixes are selectors, which the panel can fetch from our server without an extension release.</td></tr>
+<tr><td>They switch to another problem mid-interview</td><td>The panel asks whether to end this interview or go back.</td></tr>
+<tr><td>They close the tab or the panel</td><td>The session stays live until its deadline, as it does now. Reopening the panel on the same problem resumes it.</td></tr>
+<tr><td>Our tests and LeetCode disagree</td><td>Nothing visible in that interview; LeetCode's verdict is the one the interviewer trusts for part 1. The problem is quarantined or strengthened afterwards.</td></tr>
+<tr><td>A generated part 2 turns out to be wrong in a live interview</td><td>The candidate can say so and the interviewer has no way to verify. This is the main reason to review follow-ups by hand for the popular problems, and to add a "this part looks wrong" link in the panel that quarantines it for review.</td></tr>
+<tr><td>A verdict is faked by a modified client</td><td>It only affects that person's own practice report. No defence is planned.</td></tr>
+</table>
+</div>
+
+<h2 id="order">Build order</h2>
+<div class="col">
+<ol>
+  <li><strong>Stored problems.</strong> The lookup, stored expected answers and the LeetCode calling convention in the harness. Done when one hand-written problem, saved to the database as if imported, runs an interview and passes the existing tests.</li>
+  <li><strong>Importer with checks 1 to 6</strong> and the command-line script. Done when 20 problems across easy, medium and hard import, and you have read each part 2 and would be happy to be asked it.</li>
+  <li><strong>Paste a link</strong> in the web app. Done when a spoken interview on an imported problem moves to its generated part 2.</li>
+  <li><strong>Extension, part 1 only.</strong> Reader, relay, panel, verdict route. Done when a spoken interview on leetcode.com reacts to typing and to an Accepted submission.</li>
+  <li><strong>Part 2 in the extension.</strong> Starter insert and sandbox runs from the panel.</li>
+  <li><strong>Cross-check and batch import.</strong> The seventh check, then the well-known lists imported and reviewed.</li>
+  <li><strong>Store listing.</strong> Privacy text, screenshots, review.</li>
+</ol>
+<p>Steps 1 to 3 need no extension and carry most of the quality risk. Steps 4 and 5 are mostly wiring existing pieces to a new source of code and verdicts.</p>
+</div>
+
+<h2 id="open">Open decisions</h2>
+<div class="tablewrap">
+<table>
+<tr><th>Question</th><th>Options</th><th>Leaning</th></tr>
+<tr><td>What exactly did LeetCode agree to?</td><td>Showing their text beside their page; storing it on our server; showing it in our own web app</td><td>Write it down. The extension needs the least permission, paste a link needs the most.</td></tr>
+<tr><td>Are unreviewed generated follow-ups shown to candidates?</td><td>Yes, labelled as generated; only after a person has read them</td><td>Yes with a label and a report link, since the checks are strict and review cannot cover every problem</td></tr>
+<tr><td>Does a first-time extension user get the warm-up problem?</td><td>Keep the warm-up rule; skip it when they picked a problem</td><td>Skip it. They chose this problem on purpose.</td></tr>
+<tr><td>More languages in the sandbox?</td><td>Stay with Python and JavaScript; add Java and C++</td><td>Wait for usage numbers from the extension, which will show what people type in</td></tr>
+<tr><td>Which voice design does the extension use?</td><td>Agent-led, Server-led, or the same switch</td><td>Whichever wins the open comparison; the extension works with both</td></tr>
+<tr><td>Is the panel hosted or bundled?</td><td>A page of our web app in a frame; files inside the extension</td><td>Hosted, if sign-in and the microphone work inside a frame (see below)</td></tr>
+</table>
+</div>
+
+<h2 id="unverified">Not yet verified</h2>
+<div class="col">
+<p>This design is written from how the app works today and general knowledge of LeetCode and Chrome. These points were not tested and each needs a short experiment before step 4:</p>
+<ul>
+  <li><strong>Where the problem data comes from.</strong> LeetCode's page loads the statement, starter code and function description from its own data requests. The exact fields, and whether the example answers come separately or must be read out of the statement text, need checking on a real page.</li>
+  <li><strong>Reading the editor.</strong> The plan assumes a page script can reach LeetCode's editor object and read its text. If it cannot, the fallback is reading the editor's visible lines, which is slower and loses off-screen lines.</li>
+  <li><strong>Seeing verdicts.</strong> Either watch the page's own result requests or read the result panel. Which is steadier is unknown.</li>
+  <li><strong>Microphone in a side panel</strong>, and in a frame inside one. Chrome may ask for permission in a separate tab the first time.</li>
+  <li><strong>Sign-in inside a frame.</strong> Browsers give a framed page separate storage, so the guest in the panel may not be the guest in the web app, and their history would split. If so, the panel needs a one-time link step or the panel must be bundled.</li>
+  <li><strong>How long an import takes and what it costs</strong>, and how often checks fail on the first try. Step 2 measures this.</li>
+  <li><strong>Chrome Web Store review</strong> for an extension that reads a third-party site and uses the microphone.</li>
+</ul>
+</div>
+</main>
+</body>
+</html>
