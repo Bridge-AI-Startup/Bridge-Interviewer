@@ -2,7 +2,7 @@
 Updated: 2026-12-20
 
 **Working on:** two things in separate chats. (1) Rethinking the interview from first principles: two voice designs built side by side, "Agent-led" (the ElevenLabs agent thinks) and "Server-led" (our server writes every reply), with a switch on the start screen. (2) This shared-notes system.
-**Next:** decide how follow-up questions work (leaning: follow-ups generated live per student with machine-checked tests, talk-only fallback, interviews may end early). Both voice designs have now had one spoken interview each and both worked.
+**Next:** decide how follow-up questions work (leaning: about three authored follow-ups per problem, chosen live from how the student did; interviews may end early). Both voice designs have now had one spoken interview each and both worked.
 **Open questions:**
 - Agent-led or Server-led? One spoken run each did not separate them; needs the same problem in both, and a written idea of what counts as better.
 - How should follow-ups work when the tests and report only know the original problem? Decided by Saaz picking between talk-only, authored parts, or problems changed live.

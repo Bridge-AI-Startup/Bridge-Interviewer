@@ -123,3 +123,7 @@
 2026-12-20 leaning: follow-ups should be made live for each student (statement and tests generated during the interview, chosen from what the student just showed), not authored in advance
   why: Saaz's point: the product is a tool to help students, so the follow-up should target what this student needs; authored parts cannot do that. The AI agreed, on condition that test answers come from running a generated reference solution and a second independent solution must agree, falling back to a talk-only follow-up when they do not
   replaces: 2026-12-20 leaning: fix follow-ups with authored multi-part problems
+
+2026-12-20 leaning: follow-ups as a small authored menu per problem (about three: reinforce the same idea, stretch, edge case), with the choice made live from how the student did; no live generation for now
+  why: Saaz doubted live generation adds much over a prepared part 2. Listing the signals we actually have (help needed to reach the idea, edge cases raised or not, failed runs, complexity answer) gives only about three distinct choices, so the value is in choosing, not in generating
+  replaces: 2026-12-20 leaning: follow-ups should be made live for each student
