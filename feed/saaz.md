@@ -136,3 +136,7 @@
   why: Saaz agreed after weighing live generation and a per-student menu; prepared parts have correct tests and every student gets a go at the real harder follow-up
   rejected: live-generated follow-ups (wrong-test risk, little gain at 11 problems); three follow-ups per problem picked per student (sorting from one interview is unreliable). Both raised by the AI or Saaz in discussion
   replaces: 2026-12-20 leaning: one prepared, harder part 2 per problem
+
+2026-12-20 decision: the interviewer moves to the next part itself, by voice, with no button and without asking the student whether they want it; the screen switches at the same moment
+  why: Saaz: a real interviewer just moves on, and a button breaks the flow. The "Finish interview" button already lets a student stop
+  rejected: a "Start part 2" button and a spoken "want another part or stop?" (both proposed by the AI)
