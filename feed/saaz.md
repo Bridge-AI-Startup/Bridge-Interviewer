@@ -190,3 +190,7 @@
 
 2026-12-20 ask: Aditya, after pulling `main`: voice needs your own `apps/server/.env` values. Agent-led: `ELEVENLABS_API_KEY`, `ELEVENLABS_AGENT_ID`. Server-led also: `VOICE_LLM_SECRET`, `ELEVENLABS_SERVER_AGENT_ID` and a public tunnel to port 4010. Without them the app falls back to text chat
 
+
+2026-12-20 finding: the AI edited the Framer copy ("Bridge Landing (copy)") directly in the browser; nothing is published. Ten code components now show the practice interview instead of the hiring product (Hero, Custom, Envi, Timeline, Communication, AI_Usage, Research, Iteration, Submission, Problem2), and the Home page text is rewritten for the hero, the "Solving it alone isn't the interview" section, How it works (three cards) and the signals section heading and captions
+  why: Saaz asked the AI to adapt the components itself
+  still old on Home: the nav labels and "Book a demo" in the nav, the closing "Hiring engineers for the AI era" banner, the five tab labels in the signals section (AI Usage, Research, Submission are set per variant, 15 variants), and the grey second half of the headline was lost. /challenge and /notes pages not looked at
