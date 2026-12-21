@@ -127,3 +127,7 @@
 2026-12-20 leaning: follow-ups as a small authored menu per problem (about three: reinforce the same idea, stretch, edge case), with the choice made live from how the student did; no live generation for now
   why: Saaz doubted live generation adds much over a prepared part 2. Listing the signals we actually have (help needed to reach the idea, edge cases raised or not, failed runs, complexity answer) gives only about three distinct choices, so the value is in choosing, not in generating
   replaces: 2026-12-20 leaning: follow-ups should be made live for each student
+
+2026-12-20 leaning: one prepared, harder part 2 per problem, the same for every student; adapting to the student happens through how much help the interviewer gives and through the report's recommended next problem, not by swapping the follow-up
+  why: Saaz's point: a student who did badly should still get a go at the real harder follow-up. The AI agreed after scrutiny: sorting a student from one noisy interview is unreliable (the interviewer hints quickly, which inflates "needed help"), real interviews do not ease off, and an easier same-idea problem fits better as the next session
+  replaces: 2026-12-20 leaning: follow-ups as a small authored menu per problem
