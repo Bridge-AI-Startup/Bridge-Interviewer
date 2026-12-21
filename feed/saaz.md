@@ -140,3 +140,10 @@
 2026-12-20 decision: the interviewer moves to the next part itself, by voice, with no button and without asking the student whether they want it; the screen switches at the same moment
   why: Saaz: a real interviewer just moves on, and a button breaks the flow. The "Finish interview" button already lets a student stop
   rejected: a "Start part 2" button and a spoken "want another part or stop?" (both proposed by the AI)
+
+2026-12-20 working-on: a landing page for the product; research phase first, style not yet picked (third chat, separate from the voice designs and the notes system)
+
+2026-12-20 finding: landing page research is in docs/landing-page-vibes/ (six directions with mocks and screenshots of 20 sites). Interview-prep sites are either generic SaaS (Hello Interview, NeetCode, Aced, Yoodli) or polished pages that sell cheating (Final Round AI, Cluely); none shows a voice interview on the first screen
+
+2026-12-20 leaning: the AI recommends warm paper (cream, serif headline) with engineer details (mono labels, timestamps) and a non-orange accent, with plain white as runner-up; Saaz has not chosen
+  why: matches the app's existing light warm look and "practice, not proctoring"; Final Round AI already uses cream with orange, so the accent must differ
