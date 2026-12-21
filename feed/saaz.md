@@ -177,3 +177,6 @@
 2026-12-20 decision: the hiring pitch is dropped; the adapted Framer copy replaces the current bridge-jobs.com site, with no employer page or link kept
   why: Saaz: the practice interviewer is a pivot away from the hiring product
   replaces: 2026-12-20 leaning: the Framer copy replaces the current site
+2026-12-20 finding: Saaz says LeetCode told them using its problems is fine, so ideas for linking the interviewer to LeetCode need not avoid fetching problem text. What exactly was agreed (in writing or not, storing text or only showing it) is not recorded here
+  why: it makes "paste a LeetCode link, we load that problem into our interview" possible, which the AI had ruled out on copyright grounds
+2026-12-20 leaning: the AI's order for LeetCode tie-ins is (1) paste a link or number and interview on that exact problem in our app, (2) "grill me on what I just solved" talk-only, (3) browser extension on leetcode.com, (4) import solved history by username. Saaz has not chosen
