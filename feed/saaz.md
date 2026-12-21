@@ -158,3 +158,9 @@
 2026-12-20 next: Saaz tries a spoken interview in each design to see whether the interviewer moves to part 2 at the right moment
   replaces: 2026-12-20 next: build multi-part problems
 
+
+2026-12-20 leaning: build the landing page by adapting the look of the existing bridge-jobs.com site (warm off-white, Inter display type, uppercase mono nav, dark pill buttons, product hero with a timestamped evidence card), retargeted at candidates; Saaz raised it, the AI agrees, Saaz has not confirmed
+  why: it is already the warm-plus-plain mix the research recommended, does not look AI-generated, and keeps one brand across the hiring and practice products. The site is built in Framer, so the look is rebuilt in the React app, not copied
+  replaces: 2026-12-20 leaning: the AI recommends warm paper
+
+2026-12-20 finding: three landing screens are in docs/landing-page-screens/ (1 Bridge site adapted, 2 warmer serif, 3 quieter white); Saaz narrowed the choice to warm paper or quiet white and will react to these

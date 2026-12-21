@@ -1,12 +1,12 @@
 # Saaz, now
 Updated: 2026-12-20
 
-**Working on:** three things in separate chats. (1) Rethinking the interview from first principles: two voice designs built side by side, "Agent-led" (the ElevenLabs agent thinks) and "Server-led" (our server writes every reply), with a switch on the start screen. (2) This shared-notes system. (3) A landing page: research done (docs/landing-page-vibes/), style not yet picked.
+**Working on:** three things in separate chats. (1) Rethinking the interview from first principles: two voice designs built side by side, "Agent-led" (the ElevenLabs agent thinks) and "Server-led" (our server writes every reply), with a switch on the start screen. (2) This shared-notes system. (3) A landing page: three candidate screens made (docs/landing-page-screens/), leaning toward adapting the bridge-jobs.com look.
 **Next:** try a spoken interview in each design to see whether the interviewer moves to part 2 at the right moment. Multi-part problems are built (prepared harder follow-up parts, same for everyone, switched by voice with the screen following; see docs/two-voice-designs.html) but only tried by hand, without voice.
 **Open questions:**
 - Agent-led or Server-led? One spoken run each did not separate them; needs the same problem in both, and a written idea of what counts as better.
 - Is a separate director still needed, or only event triggers?
-- Which landing page style? Saaz picks from the six in docs/landing-page-vibes/.
+- Which landing page screen? Saaz reacts to the three in docs/landing-page-screens/ (Bridge site adapted, warmer, quieter).
 **Open asks:**
 - Aditya: pull `main` once so your Claude Code sessions start syncing.
 - Aditya: commit your real `apps/server/src/storage/` files; `main` does not start without them.
