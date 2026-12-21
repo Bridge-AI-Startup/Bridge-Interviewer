@@ -164,3 +164,8 @@
   replaces: 2026-12-20 leaning: the AI recommends warm paper
 
 2026-12-20 finding: three landing screens are in docs/landing-page-screens/ (1 Bridge site adapted, 2 warmer serif, 3 quieter white); Saaz narrowed the choice to warm paper or quiet white and will react to these
+
+2026-12-20 decision: the landing page will be made in Framer by copying the existing bridge-jobs.com site and adapting it for candidates, not built in the React app
+  why: Saaz's idea; it gives the exact existing look with no rebuild and keeps marketing edits out of app deploys. The AI agreed
+  rejected: rebuilding the Bridge look in apps/web (the AI's earlier plan; more work for the same result)
+  replaces: 2026-12-20 leaning: build the landing page by adapting the look
