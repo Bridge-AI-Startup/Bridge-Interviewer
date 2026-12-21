@@ -131,3 +131,8 @@
 2026-12-20 leaning: one prepared, harder part 2 per problem, the same for every student; adapting to the student happens through how much help the interviewer gives and through the report's recommended next problem, not by swapping the follow-up
   why: Saaz's point: a student who did badly should still get a go at the real harder follow-up. The AI agreed after scrutiny: sorting a student from one noisy interview is unreliable (the interviewer hints quickly, which inflates "needed help"), real interviews do not ease off, and an easier same-idea problem fits better as the next session
   replaces: 2026-12-20 leaning: follow-ups as a small authored menu per problem
+
+2026-12-20 decision: problems become multi-part: each problem has prepared, harder follow-up parts (two or more), the same for every student; follow-ups the interviewer invents are talk-only; interviews may end early
+  why: Saaz agreed after weighing live generation and a per-student menu; prepared parts have correct tests and every student gets a go at the real harder follow-up
+  rejected: live-generated follow-ups (wrong-test risk, little gain at 11 problems); three follow-ups per problem picked per student (sorting from one interview is unreliable). Both raised by the AI or Saaz in discussion
+  replaces: 2026-12-20 leaning: one prepared, harder part 2 per problem
