@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landing page vibes</title>
+<meta name="claude:search" content="A research board of six visual directions for a landing page for an AI voice interview practice app. Each direction has a small mock hero drawn in that style, screenshots of real startup sites that use it, and notes on fit and risk. Also covers what competitor sites look like and a recommended direction. A moodboard or design direction comparison.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Nunito:wght@600;800&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one reading column of findings; each vibe is a full-width band holding a mock hero (its own fixed world) beside notes. */
+:root {
+  --page: #f4f5f3;
+  --surface: #ffffff;
+  --ink: #16181a;
+  --soft: #5b6166;
+  --rule: #d9dcd8;
+  --mark: #1f5fbf;
+  --pick: #0f6b4f;
+  --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #111314; --surface: #1a1d1f; --ink: #eceeed; --soft: #a0a7ab;
+    --rule: #2e3336; --mark: #7fb0f5; --pick: #5fd0a6; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #111314; --surface: #1a1d1f; --ink: #eceeed; --soft: #a0a7ab;
+  --rule: #2e3336; --mark: #7fb0f5; --pick: #5fd0a6; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.55 var(--font-body); }
+a { color: var(--mark); }
+a:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+img { max-width: 100%; display: block; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.col { max-width: 68ch; }
+header.top { padding: 56px 0 28px; }
+.kicker { font: 500 12px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+h1 { font: 600 clamp(30px, 5vw, 44px)/1.08 var(--font-display); letter-spacing: -.02em; margin: 14px 0 14px; text-wrap: balance; }
+h2 { font: 600 24px/1.2 var(--font-display); letter-spacing: -.01em; margin: 0 0 10px; text-wrap: balance; }
+h3 { font: 600 15px/1.3 var(--font-body); margin: 0 0 6px; }
+p { margin: 0 0 12px; }
+.lede { font-size: 18px; color: var(--soft); }
+section { padding: 36px 0; border-top: 1px solid var(--rule); }
+ul { margin: 0; padding-left: 18px; }
+li { margin-bottom: 6px; }
+
+.jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.jump a { font: 500 13px/1 var(--font-mono); padding: 8px 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); text-decoration: none; }
+.jump a:hover { border-color: var(--ink); }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: 18px; }
+.fact { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px; }
+.fact p { margin: 0; color: var(--soft); font-size: 14.5px; }
+
+/* vibe band */
+.vibe-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 14px; margin-bottom: 6px; }
+.letter { font: 500 13px/1 var(--font-mono); color: var(--soft); }
+.tag { font: 500 12px/1 var(--font-mono); padding: 5px 8px; border-radius: 999px; border: 1px solid var(--pick); color: var(--pick); }
+.vibe-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; margin-top: 18px; align-items: start; }
+.vibe-grid > * { min-width: 0; }
+@media (max-width: 860px) { .vibe-grid { grid-template-columns: 1fr; } }
+.notes dl { margin: 0; display: grid; gap: 12px; }
+.notes dt { font: 500 12px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--soft); margin-bottom: 4px; }
+.notes dd { margin: 0; font-size: 15px; }
+.cap { font: 400 12px/1.4 var(--font-mono); color: var(--soft); margin: 8px 0 0; }
+
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-top: 20px; }
+.shot { margin: 0; }
+.shot a { display: block; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.shot img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; }
+.shot figcaption { font-size: 13px; color: var(--soft); margin-top: 6px; }
+.shot figcaption b { color: var(--ink); font-weight: 600; }
+
+/* ---------- mock heroes: each is a fixed world ---------- */
+.mock { border-radius: 12px; overflow: hidden; border: 1px solid var(--rule); background: var(--m-bg); color: var(--m-fg); font-family: var(--m-body); }
+.m-nav { display: flex; align-items: center; gap: 16px; padding: 12px 18px; font-size: 12px; border-bottom: 1px solid var(--m-line); }
+.m-logo { font-weight: 600; font-size: 14px; margin-right: auto; font-family: var(--m-logo, var(--m-body)); }
+.m-nav span { color: var(--m-muted); }
+.m-btn { display: inline-block; background: var(--m-accent); color: var(--m-accent-fg); padding: 8px 13px; border-radius: var(--m-r); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.m-btn.ghost { background: transparent; color: var(--m-fg); border: 1px solid var(--m-line); }
+.m-body { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; padding: 30px 18px 26px; align-items: center; }
+.m-body > * { min-width: 0; }
+.mock.stack .m-body { grid-template-columns: 1fr; }
+@media (max-width: 520px) { .m-body { grid-template-columns: 1fr; } .m-nav span { display: none; } }
+.m-h { font-family: var(--m-display); font-size: var(--m-hsize, 34px); line-height: 1.04; letter-spacing: var(--m-track, -.02em); font-weight: var(--m-hw, 500); margin: 0 0 12px; text-wrap: balance; color: var(--m-fg); }
+.m-sub { font-size: 13.5px; line-height: 1.5; color: var(--m-muted); margin: 0 0 16px; max-width: 38ch; }
+.m-cta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.m-small { font-size: 11.5px; color: var(--m-muted); }
+.m-panel { background: var(--m-panel); border: 1px solid var(--m-line); border-radius: var(--m-pr, 10px); padding: 12px; display: grid; gap: 10px; box-shadow: var(--m-shadow, none); }
+.m-code { font: 400 11px/1.6 "Geist Mono", ui-monospace, Menlo, monospace; color: var(--m-fg); white-space: pre; overflow-x: auto; margin: 0; }
+.m-code i { font-style: normal; color: var(--m-muted); }
+.m-code b { font-weight: 500; color: var(--m-accent-ink, var(--m-accent)); }
+.m-voice { display: flex; gap: 9px; align-items: center; font-size: 12px; padding: 8px 10px; border-radius: var(--m-r); background: var(--m-voice-bg); color: var(--m-fg); }
+.bars { display: inline-flex; gap: 2px; align-items: center; height: 16px; flex: none; }
+.bars i { width: 2.5px; border-radius: 2px; background: var(--m-accent-ink, var(--m-accent)); }
+.bars i:nth-child(1){height:6px}.bars i:nth-child(2){height:13px}.bars i:nth-child(3){height:9px}.bars i:nth-child(4){height:16px}.bars i:nth-child(5){height:7px}.bars i:nth-child(6){height:11px}
+.m-note { font-size: 11.5px; color: var(--m-muted); border-top: 1px dashed var(--m-line); padding-top: 9px; }
+.m-note b { font: 500 11px "Geist Mono", ui-monospace, monospace; color: var(--m-fg); margin-right: 6px; font-variant-numeric: tabular-nums; }
+
+/* A warm paper */
+.mock.a { --m-bg:#f6f2e7; --m-fg:#22211c; --m-muted:#6b675a; --m-line:#e1dccb; --m-panel:#fbf9f2; --m-accent:#3f5a22; --m-accent-fg:#f6f2e7; --m-voice-bg:#ecf0dc; --m-r:999px; --m-display:"Instrument Serif", Georgia, serif; --m-body:"Geist", system-ui, sans-serif; --m-hsize:42px; --m-hw:400; --m-track:-.01em; --m-shadow:0 10px 30px -18px rgba(60,50,20,.45); }
+.mock.a .m-h em { font-style: italic; }
+/* B dark precision */
+.mock.b { --m-bg:#0b0c0e; --m-fg:#f2f3f5; --m-muted:#8b9098; --m-line:#22252a; --m-panel:#111316; --m-accent:#f2f3f5; --m-accent-fg:#0b0c0e; --m-accent-ink:#9db4ff; --m-voice-bg:#191c21; --m-r:8px; --m-display:"Geist", system-ui, sans-serif; --m-body:"Geist", system-ui, sans-serif; --m-hsize:34px; --m-hw:500; --m-track:-.03em; }
+.mock.b .m-body { padding-bottom: 0; }
+.mock.b .m-panel { border-bottom: 0; border-radius: 10px 10px 0 0; }
+/* C blueprint */
+.mock.c { --m-bg:#ecebe7; --m-fg:#1c1c1c; --m-muted:#66655f; --m-line:#c9c7bf; --m-panel:#f6f5f1; --m-accent:#ff5a1f; --m-accent-fg:#fff; --m-accent-ink:#c93f0c; --m-voice-bg:#e2e0d9; --m-r:0px; --m-pr:0px; --m-display:"Bricolage Grotesque", system-ui, sans-serif; --m-body:"Geist Mono", ui-monospace, monospace; --m-hsize:36px; --m-hw:700; --m-track:-.03em;
+  background-image: linear-gradient(var(--m-line) 1px, transparent 1px), linear-gradient(90deg, var(--m-line) 1px, transparent 1px); background-size: 100% 100%, 100% 100%; background-position: 0 0, 17px 0; background-repeat: no-repeat; }
+.mock.c .m-nav { text-transform: uppercase; letter-spacing: .08em; font-size: 10.5px; }
+.mock.c .m-sub, .mock.c .m-small { font-size: 12px; }
+.mock.c .m-h mark { background: var(--m-accent); color: #fff; padding: 0 .12em; }
+/* D quiet white */
+.mock.d { --m-bg:#ffffff; --m-fg:#111214; --m-muted:#6e7278; --m-line:#e9eaec; --m-panel:#fafafa; --m-accent:#111214; --m-accent-fg:#fff; --m-accent-ink:#3b4bd8; --m-voice-bg:#f0f1f3; --m-r:8px; --m-display:"Newsreader", Georgia, serif; --m-body:"Geist", system-ui, sans-serif; --m-hsize:32px; --m-hw:400; --m-track:-.015em; }
+.mock.d .m-nav { border-bottom: 0; }
+.mock.d .m-body { padding-top: 40px; }
+/* E friendly */
+.mock.e { --m-bg:#f3f6ff; --m-fg:#141a3a; --m-muted:#5a6187; --m-line:#d9e0fb; --m-panel:#ffffff; --m-accent:#3b5bfd; --m-accent-fg:#fff; --m-voice-bg:#e7ecff; --m-r:14px; --m-pr:18px; --m-display:"Nunito", system-ui, sans-serif; --m-body:"Nunito", system-ui, sans-serif; --m-hsize:34px; --m-hw:800; --m-track:-.02em; --m-shadow:0 14px 30px -16px rgba(59,91,253,.5); }
+.mock.e .m-voice { justify-content: center; padding: 14px; }
+.mock.e .bars { height: 26px; gap: 3px; } .mock.e .bars i { width: 4px; }
+.mock.e .bars i:nth-child(1){height:10px}.mock.e .bars i:nth-child(2){height:22px}.mock.e .bars i:nth-child(3){height:14px}.mock.e .bars i:nth-child(4){height:26px}.mock.e .bars i:nth-child(5){height:12px}.mock.e .bars i:nth-child(6){height:18px}
+/* F personality */
+.mock.f { --m-bg:#fff8d6; --m-fg:#151515; --m-muted:#4c4a3d; --m-line:#151515; --m-panel:#ffffff; --m-accent:#151515; --m-accent-fg:#ffe45c; --m-accent-ink:#b0390f; --m-voice-bg:#ffe45c; --m-r:4px; --m-pr:4px; --m-display:"Geist Mono", ui-monospace, monospace; --m-body:"Geist Mono", ui-monospace, monospace; --m-hsize:22px; --m-hw:500; --m-track:-.02em; --m-shadow:4px 4px 0 #151515; }
+.mock.f .m-sub { font-size: 12.5px; max-width: 46ch; }
+.mock.f .m-h s { color: var(--m-muted); }
+
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+.tablewrap { overflow-x: auto; margin-top: 14px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 500 12px/1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
+.pickbox { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--pick); border-radius: 10px; padding: 20px; margin-top: 16px; }
+footer { padding: 28px 0 60px; color: var(--soft); font-size: 13.5px; border-top: 1px solid var(--rule); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="kicker">Landing page research · 20 Dec 2026</div>
+  <h1>Six vibes for the landing page</h1>
+  <div class="col">
+    <p class="lede">I looked at 20 live sites: startups people point to for clean design, and the interview-prep products we will sit next to. They fall into six looks. Each one below has a small mock of our own first screen drawn in that style, the real sites that use it, and what it would cost us.</p>
+  </div>
+  <nav class="jump" aria-label="Sections">
+    <a href="#category">The category</a>
+    <a href="#a">A Warm paper</a>
+    <a href="#b">B Dark precision</a>
+    <a href="#c">C Blueprint</a>
+    <a href="#d">D Quiet white</a>
+    <a href="#e">E Friendly</a>
+    <a href="#f">F Personality</a>
+    <a href="#pick">My pick</a>
+    <a href="#decide">What to decide</a>
+  </nav>
+</header>
+
+<section id="category">
+  <div class="col">
+    <h2>What the interview-prep category looks like today</h2>
+    <p>Our neighbours split into two camps, and neither looks like the startups you have in mind.</p>
+  </div>
+  <div class="facts">
+    <div class="fact"><h3>Prep platforms look like generic SaaS</h3><p>Hello Interview, NeetCode, Aced (the new name for Exponent) and Yoodli all use a white page, a purple or teal button, a centred headline and a wide menu of courses. Competent and forgettable.</p></div>
+    <div class="fact"><h3>The polished ones sell cheating</h3><p>Final Round AI and Cluely have the most designed pages in the space, and both pitch live answers during a real interview. A polished page for honest practice is an open spot.</p></div>
+    <div class="fact"><h3>Nobody shows the interview itself</h3><p>Most heroes are a headline and a sign-up button. None of them shows a voice interviewer reacting to code on the first screen. That is the thing we have.</p></div>
+    <div class="fact"><h3>We can skip the sign-up wall</h3><p>The app is free with no sign-in, so our main button can start an interview directly. interviewing.io opens with "Continue with Google". Ours can open with the product.</p></div>
+  </div>
+  <div class="shots">
+    <figure class="shot"><a href="https://www.hellointerview.com"><img src="shots/hellointerview.jpg" alt="Hello Interview home page" loading="lazy"></a><figcaption><b>Hello Interview</b> · teal, centred, safe</figcaption></figure>
+    <figure class="shot"><a href="https://interviewing.io"><img src="shots/interviewingio.jpg" alt="interviewing.io home page" loading="lazy"></a><figcaption><b>interviewing.io</b> · mono type, yellow, wordy</figcaption></figure>
+    <figure class="shot"><a href="https://www.finalroundai.com"><img src="shots/finalround.jpg" alt="Final Round AI home page" loading="lazy"></a><figcaption><b>Final Round AI</b> · cream, serif, orange</figcaption></figure>
+    <figure class="shot"><a href="https://cluely.com"><img src="shots/cluely.jpg" alt="Cluely home page" loading="lazy"></a><figcaption><b>Cluely</b> · pale blue haze, sale banner</figcaption></figure>
+  </div>
+  <p class="cap">Not pictured: neetcode.io, aced.io and yoodli.ai, whose first screens were mid-animation when captured.</p>
+</section>
+
+<!-- A -->
+<section id="a">
+  <div class="vibe-head"><span class="letter">A</span><h2>Warm paper</h2></div>
+  <div class="col"><p>Cream background, a serif headline, one earthy button, and the product shown as a soft card. It reads calm and human, closer to a notebook than a tool.</p></div>
+  <div class="vibe-grid">
+    <div>
+      <div class="mock a">
+        <div class="m-nav"><span class="m-logo">Bridge</span><span>How it works</span><span>Problems</span><span class="m-btn">Start an interview</span></div>
+        <div class="m-body">
+          <div>
+            <h3 class="m-h">Practice the interview, <em>out loud.</em></h3>
+            <p class="m-sub">An interviewer that talks with you, watches you code, and tells you afterwards exactly what happened.</p>
+            <div class="m-cta"><span class="m-btn">Start an interview</span><span class="m-small">Free. No sign-in.</span></div>
+          </div>
+          <div class="m-panel">
+            <pre class="m-code"><i>1</i>  def merge(intervals):
+<i>2</i>      intervals.sort()
+<i>3</i>      out = [intervals[<b>0</b>]]</pre>
+            <div class="m-voice"><span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></span>What if two intervals just touch?</div>
+            <div class="m-note"><b>12:41</b>You caught the empty list before running.</div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Mock of our first screen in this style. Name and copy are placeholders.</p>
+    </div>
+    <div class="notes"><dl>
+      <div><dt>Seen on</dt><dd><a href="https://www.granola.ai">Granola</a>, <a href="https://wisprflow.ai">Wispr Flow</a>, <a href="https://www.finalroundai.com">Final Round AI</a></dd></div>
+      <div><dt>Why it fits</dt><dd>Our first principle is "practice, not proctoring". This look lowers the pulse of someone who is nervous about interviews. The app already sits on a warm off-white, so the page and product would match with no rework.</dd></div>
+      <div><dt>Risk</dt><dd>It has become the default look for consumer AI products. Final Round AI already uses cream, serif and orange in our own space, so we would need a different accent and a hero they cannot copy.</dd></div>
+    </dl></div>
+  </div>
+  <div class="shots">
+    <figure class="shot"><a href="https://www.granola.ai"><img src="shots/granola.jpg" alt="Granola home page" loading="lazy"></a><figcaption><b>Granola</b> · slab serif, olive button, live notepad</figcaption></figure>
+    <figure class="shot"><a href="https://wisprflow.ai"><img src="shots/wispr.jpg" alt="Wispr Flow home page" loading="lazy"></a><figcaption><b>Wispr Flow</b> · italic serif, a voice product like ours</figcaption></figure>
+  </div>
+</section>
+
+<!-- B -->
+<section id="b">
+  <div class="vibe-head"><span class="letter">B</span><h2>Dark precision</h2></div>
+  <div class="col"><p>Near-black page, tight white type, a quiet button, and a large product screenshot rising from the bottom edge. This is the look most people mean by "YC dev tool".</p></div>
+  <div class="vibe-grid">
+    <div>
+      <div class="mock b stack">
+        <div class="m-nav"><span class="m-logo">Bridge</span><span>How it works</span><span>Problems</span><span class="m-btn">Start</span></div>
+        <div class="m-body">
+          <div>
+            <h3 class="m-h">The mock interview that talks back</h3>
+            <p class="m-sub">Voice interviewer. Live code. A report tied to the moments that mattered.</p>
+            <div class="m-cta"><span class="m-btn">Start an interview</span><span class="m-btn ghost">See a sample report</span></div>
+          </div>
+          <div class="m-panel">
+            <pre class="m-code"><i>1</i>  def merge(intervals):
+<i>2</i>      intervals.sort()
+<i>3</i>      out = [intervals[<b>0</b>]]
+<i>4</i>      for start, end in intervals[<b>1</b>:]:</pre>
+            <div class="m-voice"><span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></span>What if two intervals just touch?</div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Mock of our first screen in this style.</p>
+    </div>
+    <div class="notes"><dl>
+      <div><dt>Seen on</dt><dd><a href="https://linear.app">Linear</a>, <a href="https://resend.com">Resend</a>, <a href="https://cursor.com">Cursor</a>, <a href="https://www.mintlify.com">Mintlify</a></dd></div>
+      <div><dt>Why it fits</dt><dd>Engineers trust it on sight, and a code editor looks at home on a dark page. It signals "serious tool" faster than any other look.</dd></div>
+      <div><dt>Risk</dt><dd>The app itself is light, so the page would promise a product that looks different once you click through. It is also the most copied look of the six, and a dark, exacting page can feel like a test to a nervous student.</dd></div>
+    </dl></div>
+  </div>
+  <div class="shots">
+    <figure class="shot"><a href="https://linear.app"><img src="shots/linear.jpg" alt="Linear home page" loading="lazy"></a><figcaption><b>Linear</b> · left-aligned headline, product below</figcaption></figure>
+    <figure class="shot"><a href="https://resend.com"><img src="shots/resend.jpg" alt="Resend home page" loading="lazy"></a><figcaption><b>Resend</b> · dark with a serif, three words</figcaption></figure>
+    <figure class="shot"><a href="https://cursor.com"><img src="shots/cursor.jpg" alt="Cursor home page" loading="lazy"></a><figcaption><b>Cursor</b> · almost nothing on the page</figcaption></figure>
+    <figure class="shot"><a href="https://www.mintlify.com"><img src="shots/mintlify.jpg" alt="Mintlify home page" loading="lazy"></a><figcaption><b>Mintlify</b> · dark with a green accent</figcaption></figure>
+  </div>
+</section>
+
+<!-- C -->
+<section id="c">
+  <div class="vibe-head"><span class="letter">C</span><h2>Blueprint</h2></div>
+  <div class="col"><p>Pale grey page with visible grid lines, small uppercase monospace labels, square corners and one loud accent. It looks like an engineer's drawing, and it is the newest of the six.</p></div>
+  <div class="vibe-grid">
+    <div>
+      <div class="mock c">
+        <div class="m-nav"><span class="m-logo">Bridge</span><span>How it works</span><span>Problems</span><span class="m-btn">Start</span></div>
+        <div class="m-body">
+          <div>
+            <h3 class="m-h">Interview practice, <mark>with receipts.</mark></h3>
+            <p class="m-sub">Every piece of feedback points to the minute it happened.</p>
+            <div class="m-cta"><span class="m-btn">Start an interview</span><span class="m-small">[ free / no sign-in ]</span></div>
+          </div>
+          <div class="m-panel">
+            <pre class="m-code"><i>1</i>  def merge(intervals):
+<i>2</i>      intervals.sort()
+<i>3</i>      out = [intervals[<b>0</b>]]</pre>
+            <div class="m-voice"><span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></span>What if two just touch?</div>
+            <div class="m-note"><b>12:41</b>Caught the empty list before running.</div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Mock of our first screen in this style.</p>
+    </div>
+    <div class="notes"><dl>
+      <div><dt>Seen on</dt><dd><a href="https://www.greptile.com">Greptile</a>, <a href="https://www.browserbase.com">Browserbase</a></dd></div>
+      <div><dt>Why it fits</dt><dd>It suits our strongest claim, that feedback comes with evidence: timestamps and code references look native here. Nobody in interview prep looks like this, so we would be recognisable from one screenshot.</dd></div>
+      <div><dt>Risk</dt><dd>It can read cold and clinical, which works against "we help when you are stuck". The loud accent needs a careful hand or the page looks like a warning sign.</dd></div>
+    </dl></div>
+  </div>
+  <div class="shots">
+    <figure class="shot"><a href="https://www.greptile.com"><img src="shots/greptile.jpg" alt="Greptile home page" loading="lazy"></a><figcaption><b>Greptile</b> · margin rules, mono menu, cut-corner buttons</figcaption></figure>
+    <figure class="shot"><a href="https://www.browserbase.com"><img src="shots/browserbase.jpg" alt="Browserbase home page" loading="lazy"></a><figcaption><b>Browserbase</b> · orange highlight, dithered art</figcaption></figure>
+  </div>
+</section>
+
+<!-- D -->
+<section id="d">
+  <div class="vibe-head"><span class="letter">D</span><h2>Quiet white</h2></div>
+  <div class="col"><p>Plain white, one sentence in medium-sized type, a black button, and a great deal of empty space. The confidence comes from how little is on the page.</p></div>
+  <div class="vibe-grid">
+    <div>
+      <div class="mock d">
+        <div class="m-nav"><span class="m-logo">Bridge</span><span>How it works</span><span>Problems</span><span class="m-btn">Start an interview</span></div>
+        <div class="m-body">
+          <div>
+            <h3 class="m-h">A real interview, without the stakes.</h3>
+            <p class="m-sub">Talk through a problem with an interviewer that listens, watches your code and follows up.</p>
+            <div class="m-cta"><span class="m-btn">Start an interview</span></div>
+          </div>
+          <div class="m-panel">
+            <div class="m-voice"><span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></span>What if two intervals just touch?</div>
+            <div class="m-note" style="border-top:0;padding-top:0"><b>12:41</b>You caught the empty list before running.</div>
+            <div class="m-note"><b>19:03</b>Complexity answer was right, reasoning skipped the sort.</div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Mock of our first screen in this style.</p>
+    </div>
+    <div class="notes"><dl>
+      <div><dt>Seen on</dt><dd><a href="https://www.mercor.com">Mercor</a>, <a href="https://www.sesame.com">Sesame</a>, <a href="https://attio.com">Attio</a></dd></div>
+      <div><dt>Why it fits</dt><dd>It is the fastest to build well and the hardest to get wrong. It ages slowly, and it leaves room for whatever the product becomes when behavioural and system design arrive.</dd></div>
+      <div><dt>Risk</dt><dd>With nothing else on the page, the one sentence and the one product image carry everything. If either is ordinary, the page looks unfinished and close to the generic prep sites above.</dd></div>
+    </dl></div>
+  </div>
+  <div class="shots">
+    <figure class="shot"><a href="https://www.mercor.com"><img src="shots/mercor.jpg" alt="Mercor home page" loading="lazy"></a><figcaption><b>Mercor</b> · a sentence instead of a slogan</figcaption></figure>
+    <figure class="shot"><a href="https://www.sesame.com"><img src="shots/sesame.jpg" alt="Sesame home page" loading="lazy"></a><figcaption><b>Sesame</b> · voice AI, one image, small type</figcaption></figure>
+  </div>
+</section>
+
+<!-- E -->
+<section id="e">
+  <div class="vibe-head"><span class="letter">E</span><h2>Friendly consumer</h2></div>
+  <div class="col"><p>Rounded shapes, a bright primary colour, big soft type and the voice waveform as the star. It treats practice as a habit, the way a language app does.</p></div>
+  <div class="vibe-grid">
+    <div>
+      <div class="mock e">
+        <div class="m-nav"><span class="m-logo">Bridge</span><span>How it works</span><span>Problems</span><span class="m-btn">Start free</span></div>
+        <div class="m-body">
+          <div>
+            <h3 class="m-h">Say it out loud. Get better at it.</h3>
+            <p class="m-sub">Ten minutes with an interviewer who never gets tired of your questions.</p>
+            <div class="m-cta"><span class="m-btn">Start an interview</span></div>
+          </div>
+          <div class="m-panel">
+            <div class="m-voice"><span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+            <div style="font-size:13px;font-weight:800;text-align:center">"Walk me through your idea first."</div>
+            <div class="m-note" style="text-align:center">Warm-up problem · Python</div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Mock of our first screen in this style.</p>
+    </div>
+    <div class="notes"><dl>
+      <div><dt>Seen on</dt><dd><a href="https://www.speak.com">Speak</a>, <a href="https://yoodli.ai">Yoodli</a>, <a href="https://neetcode.io">NeetCode</a></dd></div>
+      <div><dt>Why it fits</dt><dd>Students are the first audience, and this is the least intimidating of the six. Speak is the closest product to ours in shape: you learn by talking to an AI, and its page sells exactly that.</dd></div>
+      <div><dt>Risk</dt><dd>It can look like a toy next to the seriousness of a job search, and working engineers may not see themselves in it. It also sits close to the purple and blue sameness of the prep platforms.</dd></div>
+    </dl></div>
+  </div>
+  <div class="shots">
+    <figure class="shot"><a href="https://www.speak.com"><img src="shots/speak.jpg" alt="Speak home page" loading="lazy"></a><figcaption><b>Speak</b> · waveform card over a photo of people</figcaption></figure>
+  </div>
+</section>
+
+<!-- F -->
+<section id="f">
+  <div class="vibe-head"><span class="letter">F</span><h2>Personality</h2></div>
+  <div class="col"><p>The design is deliberately odd and the writing does the selling: long, blunt, funny. It breaks the "very clean" brief, so treat it as the wildcard.</p></div>
+  <div class="vibe-grid">
+    <div>
+      <div class="mock f stack">
+        <div class="m-nav"><span class="m-logo">bridge</span><span>how it works</span><span>problems</span><span class="m-btn">start</span></div>
+        <div class="m-body">
+          <div>
+            <h3 class="m-h">You have solved 300 problems alone in silence. The interview is <s>alone</s> <s>in silence</s> neither.</h3>
+            <p class="m-sub">So practise the part you have been skipping: explaining yourself to someone who keeps asking why.</p>
+            <div class="m-cta"><span class="m-btn">Start an interview</span><span class="m-small">free, no sign-in, no streaks</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Mock of our first screen in this style.</p>
+    </div>
+    <div class="notes"><dl>
+      <div><dt>Seen on</dt><dd><a href="https://posthog.com">PostHog</a>, <a href="https://interviewing.io">interviewing.io</a></dd></div>
+      <div><dt>Why it fits</dt><dd>The audience is engineers, who share good copy with each other. A page with a point of view travels further than a pretty one.</dd></div>
+      <div><dt>Risk</dt><dd>It needs a strong, consistent writer, and it is the easiest to do badly. It is also not what you asked for.</dd></div>
+    </dl></div>
+  </div>
+  <div class="shots">
+    <figure class="shot"><a href="https://posthog.com"><img src="shots/posthog.jpg" alt="PostHog home page" loading="lazy"></a><figcaption><b>PostHog</b> · the whole site is a pretend desktop</figcaption></figure>
+  </div>
+</section>
+
+<section id="pick">
+  <div class="col">
+    <h2>My pick: A, with C's details</h2>
+    <p>Warm paper as the base, and the engineer's touches from Blueprint on top: small monospace labels, timestamps, and a hero that is the product itself.</p>
+  </div>
+  <div class="pickbox col">
+    <ul>
+      <li><b>It matches the product.</b> The app is already light and warm, so nothing changes when someone clicks through.</li>
+      <li><b>It matches the promise.</b> Calm for the nervous student, precise for the engineer who wants evidence.</li>
+      <li><b>It separates us from Final Round AI.</b> They own cream with orange. A cooler accent (deep green or ink blue) and a working interview on the first screen make ours read differently.</li>
+      <li><b>Runner-up: D, Quiet white.</b> Choose it if you want the fastest route to a page that looks finished.</li>
+    </ul>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Vibe</th><th>Clean, YC feel</th><th>Stands out in our category</th><th>Kind to a nervous student</th><th>Matches the app today</th></tr></thead>
+      <tbody>
+        <tr><td>A Warm paper</td><td>Yes</td><td>Partly (Final Round)</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>B Dark precision</td><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
+        <tr><td>C Blueprint</td><td>Yes</td><td>Yes, most</td><td>Partly</td><td>Partly</td></tr>
+        <tr><td>D Quiet white</td><td>Yes, most</td><td>Partly</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>E Friendly</td><td>Partly</td><td>No</td><td>Yes, most</td><td>Partly</td></tr>
+        <tr><td>F Personality</td><td>No</td><td>Yes</td><td>Partly</td><td>No</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="cap">These ratings are my judgement from the screenshots, not measurements.</p>
+</section>
+
+<section id="decide">
+  <div class="col">
+    <h2>What holds whichever vibe we pick</h2>
+    <ul>
+      <li><b>Show the interview on the first screen.</b> Granola, Linear, Speak and Mintlify all put the working product beside or under the headline. For us that is the editor, the interviewer's voice and one timestamped note.</li>
+      <li><b>One main button, and it starts an interview.</b> No sign-up step exists, so the page should not invent one.</li>
+      <li><b>A short headline.</b> The best ones here run three to eight words: "Email for developers", "Don't type, just speak."</li>
+      <li><b>A short menu.</b> The strong pages have three to five links. The prep platforms have eight or more.</li>
+      <li><b>Say plainly that this is practice.</b> The polished pages near us sell cheating. One honest line sets us apart.</li>
+    </ul>
+    <h2 style="margin-top:28px">What I need from you</h2>
+    <ul>
+      <li>Which vibe, or which two to mix.</li>
+      <li>The name on the page. The browser tab says "Bridge Interviewer"; the mocks use "Bridge".</li>
+      <li>Whether the hero should be a still picture of an interview, or a short one you can actually talk to.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  Sites viewed on 20 Dec 2026: linear.app, granola.ai, posthog.com, resend.com, speak.com, wisprflow.ai, cursor.com, mintlify.com, attio.com, browserbase.com, cluely.com, sesame.com, greptile.com, hellointerview.com, interviewing.io, aced.io, finalroundai.com, neetcode.io, yoodli.ai, mercor.com. Screenshots are of each site's first screen and belong to their owners.
+</footer>
+
+</div>
+</body>
+</html>
