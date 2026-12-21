@@ -6,6 +6,7 @@ import { InterviewSession, type InterviewSessionDoc } from "../models/interviewS
 import { chooseProblem } from "../problems";
 import { appendEvent } from "./events";
 import { greetInText } from "./conversation";
+import { notePartRun } from "./parts";
 import { describeRun, runTests } from "./runs";
 import { loadOwned, toDto } from "./sessions";
 
@@ -60,6 +61,8 @@ export async function startInterview(ctx: ServerContext, userId: string, id: str
         channel: request.channel,
         engine,
         phase: firstPhase,
+        partIndex: 0,
+        parts: [{ startedAt: now, passedAt: null, announced: false, hintsUsed: 0, run: null }],
         startedAt: now,
         deadlineAt: new Date(now.getTime() + ctx.limits.interviewMinutes * 60_000),
         "director.lastActivityAt": now,
@@ -164,6 +167,7 @@ export async function runCode(
       { _id: session._id, userId },
       { $set: { latestRun: result, "director.lastActivityAt": finished } },
     );
+    await notePartRun(session, result, finished);
     await appendEvent(session, "test-run", { ...summarizeRun(result), summary: describeRun(result) }, finished);
     return result;
   } finally {
@@ -181,6 +185,7 @@ async function runWithFallback(
     return await runTests(ctx.runner, {
       sessionId: session._id.toString(),
       problemId: session.problemId!,
+      partIndex: session.partIndex ?? 0,
       language: session.language!,
       code,
       kind,
@@ -194,6 +199,7 @@ async function runWithFallback(
 function summarizeRun(run: TestRunResult) {
   return {
     kind: run.kind,
+    part: run.part ?? 0,
     passed: run.passed,
     total: run.total,
     loadError: run.loadError,
@@ -228,11 +234,13 @@ export async function endInterview(
       const final = await runTests(ctx.runner, {
         sessionId: doc._id.toString(),
         problemId: doc.problemId,
+        partIndex: doc.partIndex ?? 0,
         language: doc.language,
         code: doc.latestCode,
         kind: "final",
       });
       await InterviewSession.updateOne({ _id: doc._id }, { $set: { latestRun: final } });
+      await notePartRun(doc, final, now);
       await appendEvent(doc, "test-run", { ...summarizeRun(final), summary: describeRun(final) }, now);
       doc = { ...doc, latestRun: final };
     } catch (error) {

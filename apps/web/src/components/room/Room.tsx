@@ -1,5 +1,5 @@
 import { getMode, type SessionDto, type TestRunResult } from "@interviewer/shared";
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { ErrorText } from "@/components/ui/field";
 import { useCodeSync } from "@/hooks/useCodeSync";
@@ -38,6 +38,33 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
   const [running, setRunning] = useState<"examples" | "hidden" | null>(null);
   const [ending, setEnding] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // When the interviewer moves on to a new part: add that part's starting
+  // function below the code already written, clear the old results and say so
+  // on screen. The earlier solution is never replaced.
+  const parts = problem.parts;
+  const part = parts[parts.length - 1]!;
+  const seenPart = useRef(part.index);
+  const problemBox = useRef<HTMLDivElement>(null);
+  const [announce, setAnnounce] = useState<number | null>(null);
+  const latestCode = useRef(code);
+  useEffect(() => {
+    latestCode.current = code;
+  }, [code]);
+  useEffect(() => {
+    const isNew = part.index > seenPart.current;
+    seenPart.current = part.index;
+    // Also on load: a reload right after the switch must not lose the new function.
+    const now = latestCode.current;
+    if (part.index > 0 && !now.includes(part.functionName)) setCode(`${now.trimEnd()}\n\n\n${part.starterCode[language]}`);
+    if (!isNew) return;
+    setRun(null);
+    setAnnounce(part.index);
+    problemBox.current?.scrollTo({ top: 0 });
+    const timer = window.setTimeout(() => setAnnounce(null), 8000);
+    return () => window.clearTimeout(timer);
+  }, [language, part, setCode]);
+  const partLabel = part.index > 0 ? `part ${part.index + 1} ` : "";
 
   const runTests = async (kind: "examples" | "hidden") => {
     setRunning(kind);
@@ -87,9 +114,14 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
         </div>
       </div>
       {error && <ErrorText>{error}</ErrorText>}
+      {announce !== null && (
+        <div role="status" data-testid="part-banner" className="rounded-lg border border-sky-200 bg-sky-50 px-4 py-2 text-sm text-sky-900">
+          <span className="font-semibold">Part {announce + 1}.</span> The problem on the left has a new part, and a starting function for it is at the bottom of your code. Your earlier solution is unchanged.
+        </div>
+      )}
       <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr]">
-        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto rounded-xl border border-stone-200 bg-white p-4">
-          <ProblemPanel problem={problem} />
+        <div ref={problemBox} className="flex min-h-0 flex-col gap-4 overflow-y-auto rounded-xl border border-stone-200 bg-white p-4">
+          <ProblemPanel problem={problem} passed={session.parts.map((p) => p.passed)} />
           {interviewer?.({ code, flushCode: flush })}
         </div>
         <div className="flex min-h-0 flex-col gap-3">
@@ -99,10 +131,10 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
           <div className="flex min-h-0 flex-[2] flex-col rounded-xl border border-stone-200 bg-white">
             <div className="flex items-center gap-2 border-b border-stone-200 p-2">
               <Button size="sm" variant="outline" disabled={!!running || ending} onClick={() => void runTests("examples")}>
-                {running === "examples" ? "Running…" : "Run examples"}
+                {running === "examples" ? "Running…" : `Run ${partLabel}examples`}
               </Button>
               <Button size="sm" disabled={!!running || ending} onClick={() => void runTests("hidden")}>
-                {running === "hidden" ? "Running…" : "Run hidden tests"}
+                {running === "hidden" ? "Running…" : `Run ${partLabel}hidden tests`}
               </Button>
               <span className="ml-auto text-xs text-stone-500">Hidden tests include large inputs.</span>
             </div>

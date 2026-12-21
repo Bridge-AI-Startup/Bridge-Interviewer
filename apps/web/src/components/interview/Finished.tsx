@@ -205,7 +205,9 @@ function Timeline({ events, active, onSeek }: { events: EventDto[]; active: stri
                 ? `Hint ${d.level}${d.by === "candidate" ? " (you asked)" : ""}`
                 : e.type === "code-snapshot"
                   ? `Code saved (${String(d.lines)} lines)`
-                : `Phase: ${String(d.to)}`;
+                  : e.type === "part-change"
+                    ? `Moved on to part ${Number(d.to) + 1}: ${String(d.title)}`
+                    : `Phase: ${String(d.to)}`;
         return (
           <li key={e.id} id={`event-${e.id}`} className={cn("flex gap-2 rounded px-2 py-1", active === e.id && "bg-amber-100", e.type !== "transcript" && "text-stone-500")}>
             <button type="button" className="shrink-0 font-mono text-xs underline" onClick={() => onSeek(e.id, e.t)}>

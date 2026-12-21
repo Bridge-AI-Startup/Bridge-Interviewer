@@ -68,6 +68,12 @@ const workTool = await clientTool(
   { reason: { type: "string", description: "What you want to check, in a few words." } },
   [],
 );
+const nextPartTool = await clientTool(
+  "next_part",
+  "Move the candidate on to the next prepared part of the problem. Their screen switches to it, and you get the new part back to introduce. Call it only after the current part's hidden tests have all passed and you have discussed it. Don't ask the candidate first, and don't describe the next part before calling: you don't know it until this returns.",
+  { reason: { type: "string", description: "Why now, in a few words." } },
+  [],
+);
 
 const conversation = {
   max_duration_seconds: 2700,
@@ -102,7 +108,7 @@ const thinking = await agent("Practice interviewer", process.env.ELEVENLABS_AGEN
         prompt: "You are a technical interviewer. Wait for instructions.",
         llm: agentLlm,
         reasoning_effort: "low",
-        tool_ids: [hintTool, workTool],
+        tool_ids: [hintTool, workTool, nextPartTool],
         // Lets the agent stay quiet when the system tells it something that can wait.
         built_in_tools: { skip_turn: { name: "skip_turn", description: "", params: { system_tool_type: "skip_turn" } } },
       },

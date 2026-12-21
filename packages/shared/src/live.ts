@@ -28,6 +28,8 @@ export interface Move {
 export interface LiveState {
   status: SessionStatus;
   phase: string | null;
+  /** The part the candidate is on. When it grows, the browser reloads the problem. */
+  partIndex: number;
   deadlineAt: string | null;
   serverNow: string;
   pendingMove: Move | null;
@@ -38,6 +40,13 @@ export interface LiveState {
 }
 
 export const MAX_HINTS = 3;
+
+/** What the interviewer gets back when it asks to move to the next part. */
+export interface NextPartResult {
+  advanced: boolean;
+  /** For the interviewer: the new part to introduce, or why it can't move on yet. */
+  text: string;
+}
 
 export interface HintResult {
   level: number | null;

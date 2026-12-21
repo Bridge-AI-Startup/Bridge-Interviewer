@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LANGUAGES } from "@interviewer/shared";
-import { chooseProblem, expectedOutput, PROBLEMS, STARTER_PROBLEM_ID, toPublicProblem } from "../src/problems";
+import { chooseProblem, expectedOutput, getPart, partCount, PROBLEMS, STARTER_PROBLEM_ID, toPublicProblem } from "../src/problems";
 import { matches } from "../src/runner/compare";
 import { LocalRunner } from "../src/runner/local";
 
@@ -30,24 +30,49 @@ describe("problem bank", () => {
     expect(text).not.toContain("seen.setdefault");
   });
 
+  it("gives every problem at least one follow-up part, each with its own function", () => {
+    for (const p of PROBLEMS) {
+      expect(partCount(p), p.id).toBeGreaterThanOrEqual(2);
+      const names = Array.from({ length: partCount(p) }, (_, i) => getPart(p, i).functionName.python);
+      expect(new Set(names).size, p.id).toBe(names.length);
+      for (const part of p.followUps ?? []) {
+        expect(part.hints).toHaveLength(3);
+        expect(part.whatsNew.length).toBeGreaterThan(10);
+      }
+    }
+  });
+
+  it("shows the browser only the parts reached so far", () => {
+    const problem = PROBLEMS.find((p) => p.id === STARTER_PROBLEM_ID)!;
+    expect(toPublicProblem(problem, "python").parts).toHaveLength(1);
+    const two = toPublicProblem(problem, "python", 1);
+    expect(two.parts.map((p) => p.functionName)).toEqual(["largest_number", "second_largest"]);
+    expect(two.parts[1]!.starterCode.python).toContain("def second_largest(nums):");
+    expect(JSON.stringify(two)).not.toContain("largest_k");
+    expect(JSON.stringify(two)).not.toContain(problem.followUps![0]!.hints[2]);
+  });
+
   for (const problem of PROBLEMS) {
-    for (const language of LANGUAGES) {
-      it(`${problem.id}: the ${language} reference passes every test`, async () => {
-        const cases = [...problem.examples.map((e) => e.args), ...problem.tests];
-        const out = await runner.run({
-          sessionId: "t",
-          language,
-          code: problem.reference[language],
-          functionName: problem.functionName[language],
-          cases,
-        });
-        expect(out.loadError).toBeNull();
-        expect(out.results).toHaveLength(cases.length);
-        out.results.forEach((r, i) => {
-          expect(r.status, `case ${i}: ${r.error ?? ""}`).toBe("ok");
-          expect(matches(problem.compare, expectedOutput(problem, cases[i]!), r.value), `case ${i}`).toBe(true);
-        });
-      }, 60_000);
+    for (let index = 0; index < partCount(problem); index++) {
+      const part = getPart(problem, index);
+      for (const language of LANGUAGES) {
+        it(`${problem.id} part ${index + 1}: the ${language} reference passes every test`, async () => {
+          const cases = [...part.examples.map((e) => e.args), ...part.tests];
+          const out = await runner.run({
+            sessionId: "t",
+            language,
+            code: part.reference[language],
+            functionName: part.functionName[language],
+            cases,
+          });
+          expect(out.loadError).toBeNull();
+          expect(out.results).toHaveLength(cases.length);
+          out.results.forEach((r, i) => {
+            expect(r.status, `case ${i}: ${r.error ?? ""}`).toBe("ok");
+            expect(matches(part.compare, expectedOutput(part, cases[i]!), r.value), `case ${i}`).toBe(true);
+          });
+        }, 60_000);
+      }
     }
   }
 });

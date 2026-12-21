@@ -3,11 +3,13 @@ import express, { type Request, type Response } from "express";
 import helmet from "helmet";
 import { isValidObjectId } from "mongoose";
 import type { ServerContext } from "../context";
-import { interviewerBrief, workText } from "../interviewer/record";
+import { SYSTEM_NOTE_PREFIX } from "@interviewer/shared";
+import { interviewerBrief, NEXT_PART_MARKER, workText } from "../interviewer/record";
 import { resumeSection } from "../interviewer/prompts";
 import type { ChatMessage } from "../llm";
 import { InterviewSession, type InterviewSessionDoc } from "../models/interviewSession";
 import { transcriptLines } from "./conversation";
+import { advancePart } from "./parts";
 
 /**
  * Voice design "server": ElevenLabs listens and speaks, and asks this route
@@ -74,22 +76,78 @@ export function toReplyMessages(incoming: IncomingMessage[], record: string): Ch
   return messages;
 }
 
-async function* replyWords(ctx: ServerContext, session: InterviewSessionDoc, incoming: IncomingMessage[]): AsyncIterable<string> {
+/**
+ * Passes a reply through, watching for the marker that means "move to the next
+ * part". Text before the marker is passed on; the marker and anything after it
+ * are not. Returns whether the marker was seen.
+ */
+export async function* untilMarker(pieces: AsyncIterable<string>, seen: { marker: boolean; said: string }): AsyncIterable<string> {
+  let held = "";
+  for await (const piece of pieces) {
+    held += piece;
+    const at = held.indexOf(NEXT_PART_MARKER);
+    if (at >= 0) {
+      seen.marker = true;
+      held = held.slice(0, at);
+      break;
+    }
+    // Keep back any ending that could still turn into the marker.
+    let keep = 0;
+    for (let n = Math.min(held.length, NEXT_PART_MARKER.length - 1); n > 0; n--) {
+      if (NEXT_PART_MARKER.startsWith(held.slice(-n))) {
+        keep = n;
+        break;
+      }
+    }
+    const out = held.slice(0, held.length - keep);
+    held = held.slice(held.length - keep);
+    if (out) {
+      seen.said += out;
+      yield out;
+    }
+  }
+  const rest = held.trimEnd();
+  if (rest.trim()) {
+    seen.said += rest;
+    yield rest;
+  }
+}
+
+async function* replyWords(
+  ctx: ServerContext,
+  session: InterviewSessionDoc,
+  incoming: IncomingMessage[],
+  stillWanted: () => boolean,
+): AsyncIterable<string> {
   if (!ctx.llm) {
     yield "Thanks. Keep going and talk me through your thinking as you work.";
     return;
   }
-  const now = ctx.now();
+  const llm = ctx.llm;
   // After a dropped call ElevenLabs starts a new conversation, so what was said before comes from our record.
   const earlier = (session.voiceTokens ?? 0) > 1 ? resumeSection(await transcriptLines(session._id.toString(), 30)) : "";
-  const input = {
-    role: "conversation" as const,
-    system: interviewerBrief(session, "server", now) + earlier,
-    messages: toReplyMessages(incoming, workText(session, now)),
-    maxTokens: MAX_REPLY_TOKENS,
+  const write = (doc: InterviewSessionDoc, note: string | null): AsyncIterable<string> => {
+    const now = ctx.now();
+    const messages = toReplyMessages(incoming, workText(doc, now));
+    if (note) messages[messages.length - 1]!.content += `\n${SYSTEM_NOTE_PREFIX} ${note}`;
+    const input = { role: "conversation" as const, system: interviewerBrief(doc, "server", now) + earlier, messages, maxTokens: MAX_REPLY_TOKENS };
+    if (llm.chatStream) return llm.chatStream(input);
+    return (async function* () {
+      yield await llm.chat(input);
+    })();
   };
-  if (ctx.llm.chatStream) yield* ctx.llm.chatStream(input);
-  else yield await ctx.llm.chat(input);
+
+  const seen = { marker: false, said: "" };
+  yield* untilMarker(write(session, null), seen);
+  if (!seen.marker) return;
+  // ElevenLabs asks for replies it may never speak. Only move the candidate on for one it is still waiting for.
+  if (!stillWanted()) return;
+
+  const moved = await advancePart(ctx, session);
+  const already = seen.said.trim() ? ` You have just said: "${seen.said.trim()}" Carry on from there without repeating it.` : "";
+  const note = `${moved.text}${already} Do not write ${NEXT_PART_MARKER} in this reply.`;
+  if (seen.said.trim() && !/\s$/.test(seen.said)) yield " ";
+  yield* untilMarker(write(moved.session, note), { marker: false, said: "" });
 }
 
 function chunk(id: string, delta: Record<string, unknown>, finish: string | null = null): string {
@@ -117,8 +175,12 @@ async function handle(ctx: ServerContext, secret: string, req: Request, res: Res
   const started = Date.now();
   let firstAt: number | null = null;
   let words = "";
+  let open = true;
+  res.on("close", () => {
+    open = false;
+  });
   try {
-    for await (const piece of replyWords(ctx, session, req.body.messages ?? [])) {
+    for await (const piece of replyWords(ctx, session, req.body.messages ?? [], () => open)) {
       if (!piece) continue;
       firstAt ??= Date.now();
       res.write(chunk(replyId, words ? { content: piece } : { role: "assistant", content: piece }));

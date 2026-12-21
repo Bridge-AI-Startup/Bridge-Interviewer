@@ -1,4 +1,4 @@
-import type { Difficulty, Language, PublicProblem } from "@interviewer/shared";
+import type { Difficulty, Language, PublicPart, PublicProblem } from "@interviewer/shared";
 import { balancedBracketsProblem, largestNumberProblem, longestRunProblem, pairSumProblem } from "./easy";
 import { shortestWindowProblem, trappedWaterProblem, windowMaximumsProblem } from "./hard";
 import {
@@ -7,11 +7,12 @@ import {
   mergeIntervalsProblem,
   productsExceptSelfProblem,
 } from "./medium";
-import type { ProblemDef } from "./types";
+import { FOLLOW_UPS } from "./followups";
+import type { PartDef, ProblemDef } from "./types";
 
-export type { Compare, ProblemDef } from "./types";
+export type { Compare, FollowUpDef, PartDef, ProblemDef } from "./types";
 
-export const PROBLEMS: readonly ProblemDef[] = [
+const BASE_PROBLEMS: readonly ProblemDef[] = [
   pairSumProblem,
   balancedBracketsProblem,
   longestRunProblem,
@@ -25,10 +26,23 @@ export const PROBLEMS: readonly ProblemDef[] = [
   largestNumberProblem,
 ];
 
+export const PROBLEMS: readonly ProblemDef[] = BASE_PROBLEMS.map((p) => ({ ...p, followUps: FOLLOW_UPS[p.id] ?? [] }));
+
 export function getProblem(id: string): ProblemDef {
   const problem = PROBLEMS.find((p) => p.id === id);
   if (!problem) throw new Error(`Unknown problem: ${id}`);
   return problem;
+}
+
+/** How many parts a problem has, counting the problem itself. */
+export const partCount = (problem: ProblemDef): number => 1 + (problem.followUps?.length ?? 0);
+
+/** Part 0 is the problem itself; part 1 is its first follow-up. */
+export function getPart(problem: ProblemDef, index: number): PartDef {
+  if (index <= 0) return problem;
+  const part = problem.followUps?.[index - 1];
+  if (!part) throw new Error(`Problem ${problem.id} has no part ${index + 1}`);
+  return part;
 }
 
 /** The warm-up problem: very easy, so a first interview is about getting used to the format. */
@@ -40,14 +54,14 @@ export const STARTER_PROBLEM_ID = largestNumberProblem.id;
  * ones they haven't seen.
  */
 export function chooseProblem(difficulty: Difficulty, seenIds: string[], random = Math.random): ProblemDef {
-  if (!seenIds.includes(STARTER_PROBLEM_ID)) return largestNumberProblem;
+  if (!seenIds.includes(STARTER_PROBLEM_ID)) return getProblem(STARTER_PROBLEM_ID);
   const pool = PROBLEMS.filter((p) => p.difficulty === difficulty && p.id !== STARTER_PROBLEM_ID);
   const fresh = pool.filter((p) => !seenIds.includes(p.id));
   const options = fresh.length > 0 ? fresh : pool;
   return options[Math.floor(random() * options.length)]!;
 }
 
-export function expectedOutput(problem: ProblemDef, args: unknown[]): unknown {
+export function expectedOutput(problem: Pick<PartDef, "solve">, args: unknown[]): unknown {
   // structuredClone: solve must never see (or change) the stored inputs.
   return (problem.solve as (...a: unknown[]) => unknown)(...structuredClone(args));
 }
@@ -60,7 +74,7 @@ function formatValue(value: unknown, language: Language): string {
   return json;
 }
 
-export function formatInput(problem: ProblemDef, args: unknown[], language: Language = "javascript"): string {
+export function formatInput(problem: Pick<PartDef, "params">, args: unknown[], language: Language = "javascript"): string {
   return problem.params.map((name, i) => `${name} = ${formatValue(args[i], language)}`).join(", ");
 }
 
@@ -68,24 +82,44 @@ export function formatOutput(value: unknown, language: Language = "javascript"):
   return formatValue(value, language);
 }
 
-export function starterCode(problem: ProblemDef, language: Language): string {
-  const name = problem.functionName[language];
-  const params = problem.params.join(", ");
-  if (language === "python") return `def ${name}(${params}):\n    # Write your solution here\n    pass\n`;
-  return `function ${name}(${params}) {\n  // Write your solution here\n}\n`;
+export function starterCode(part: Pick<PartDef, "functionName" | "params">, language: Language, partIndex = 0): string {
+  const name = part.functionName[language];
+  const params = part.params.join(", ");
+  const note = partIndex > 0 ? `Part ${partIndex + 1}: write your solution here` : "Write your solution here";
+  if (language === "python") return `def ${name}(${params}):\n    # ${note}\n    pass\n`;
+  return `function ${name}(${params}) {\n  // ${note}\n}\n`;
 }
 
-export function toPublicProblem(problem: ProblemDef, language: Language): PublicProblem {
+function formatExamples(part: PartDef, language: Language) {
+  return part.examples.map((e) => ({
+    input: formatInput(part, e.args, language),
+    output: formatOutput(expectedOutput(part, e.args), language),
+    ...(e.explanation ? { explanation: e.explanation } : {}),
+  }));
+}
+
+function toPublicPart(part: PartDef, index: number, language: Language): PublicPart {
+  return {
+    index,
+    title: part.title,
+    whatsNew: part.whatsNew ?? null,
+    statement: part.statement,
+    examples: formatExamples(part, language),
+    functionName: part.functionName[language],
+    starterCode: { python: starterCode(part, "python", index), javascript: starterCode(part, "javascript", index) },
+  };
+}
+
+/** `reached` is the current part's index: later parts are never sent to the browser. */
+export function toPublicProblem(problem: ProblemDef, language: Language, reached = 0): PublicProblem {
+  const last = Math.min(Math.max(reached, 0), partCount(problem) - 1);
   return {
     id: problem.id,
     title: problem.title,
     difficulty: problem.difficulty,
     statement: problem.statement,
-    examples: problem.examples.map((e) => ({
-      input: formatInput(problem, e.args, language),
-      output: formatOutput(expectedOutput(problem, e.args), language),
-      ...(e.explanation ? { explanation: e.explanation } : {}),
-    })),
+    examples: formatExamples(problem, language),
     starterCode: { python: starterCode(problem, "python"), javascript: starterCode(problem, "javascript") },
+    parts: Array.from({ length: last + 1 }, (_, i) => toPublicPart(getPart(problem, i), i, language)),
   };
 }

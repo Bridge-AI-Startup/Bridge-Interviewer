@@ -7,7 +7,7 @@ import type { ServerContext } from "./context";
 import { asyncHandler, errorHandler, notFound } from "./errors";
 import { addTranscript, getTranscript, postMessage, switchToText, voiceToken } from "./services/conversation";
 import { listEvents } from "./services/events";
-import { ackMove, getLive, getWork, requestHint } from "./services/live";
+import { ackMove, getLive, getWork, nextPart, requestHint } from "./services/live";
 import { addChunk, deleteInterview, finishByRequest, MAX_CHUNK_BYTES, recordingLink, startRecording, streamMedia } from "./services/recording";
 import { retryReport } from "./services/report";
 import { endByRequest, runCode, saveCode, startInterview } from "./services/interview";
@@ -168,6 +168,14 @@ export function createApp({ verifyToken, isDatabaseReady, webOrigin, ctx }: AppD
     signedIn,
     asyncHandler(async (req, res) => {
       res.json({ work: await getWork(ctx, uid(req), sid(req)) });
+    }),
+  );
+
+  app.post(
+    "/api/sessions/:id/next-part",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json(await nextPart(ctx, uid(req), sid(req)));
     }),
   );
 

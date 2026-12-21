@@ -5,6 +5,7 @@ import type {
   EventDto,
   HintResult,
   LiveState,
+  NextPartResult,
   SessionDto,
   StartSessionRequest,
   TestRunResult,
@@ -91,6 +92,8 @@ export const api = {
   live: (id: string) => apiRequest<{ live: LiveState }>(`${session(id)}/live`).then((r) => r.live),
   /** The record as the interviewer reads it: current code, latest run and the clock. */
   work: (id: string) => apiRequest<{ work: string }>(`${session(id)}/work`).then((r) => r.work),
+  /** The interviewer asks to move on to the next part of the problem. */
+  nextPart: (id: string) => apiRequest<{ result: NextPartResult; session: SessionDto }>(`${session(id)}/next-part`, { method: "POST", body: {} }),
   ackMove: (id: string, moveId: string, delivered: boolean) =>
     apiRequest<{ applied: boolean }>(`${session(id)}/moves/${encodeURIComponent(moveId)}/ack`, { method: "POST", body: { delivered } }),
   hint: (id: string, reason = "") =>

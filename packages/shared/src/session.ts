@@ -42,6 +42,10 @@ export interface SessionDto {
   channel: Channel | null;
   engine: Engine | null;
   phase: string | null;
+  /** The part the candidate is on: 0 for the problem itself. */
+  partIndex: number;
+  /** One entry per part reached: whether its hidden tests have passed. */
+  parts: { passed: boolean }[];
   startedAt: string | null;
   endedAt: string | null;
   deadlineAt: string | null;

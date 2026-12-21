@@ -20,7 +20,16 @@ const CODE_CHANGE_DELAY_MS = 600;
 const FULL_COPY_EVERY = 12;
 const MAX_CODE_CONTEXT = 6000;
 
-export function Live({ session, onEnded }: { session: SessionDto; onEnded: (s: SessionDto) => void }) {
+export function Live({
+  session,
+  onEnded,
+  onChange,
+}: {
+  session: SessionDto;
+  onEnded: (s: SessionDto) => void;
+  /** The interview moved on (a new part, or a part passed): show the fresh copy. */
+  onChange: (s: SessionDto) => void;
+}) {
   const [channel, setChannel] = useState(session.channel ?? "text");
   const [lines, setLines] = useState<TranscriptEntry[]>([]);
   const { live, offsetMs, refresh } = useLiveState(session.id);
@@ -41,12 +50,19 @@ export function Live({ session, onEnded }: { session: SessionDto; onEnded: (s: S
     if (live && live.status !== "in-progress") api.getSession(session.id).then(onEnded, () => undefined);
   }, [live, onEnded, session.id]);
 
+  // The interviewer moved on to a new part: load it, so the screen changes as they introduce it.
+  const partIndex = live?.partIndex ?? session.partIndex;
+  useEffect(() => {
+    if (live?.status === "in-progress" && partIndex > session.partIndex) api.getSession(session.id).then(onChange, () => undefined);
+  }, [live?.status, onChange, partIndex, session.id, session.partIndex]);
+
   const addLines = useCallback((more: TranscriptEntry[]) => setLines((prev) => [...prev, ...more]), []);
   const recording = useRecording(session.id);
   const stopRecording = recording.stop;
   const shared = {
     session,
     onEnded,
+    onChange,
     phase: live?.phase ?? session.phase,
     serverOffsetMs: offsetMs,
     headerExtras: session.recording.consent ? <RecordingControl recording={recording} /> : null,
@@ -109,6 +125,7 @@ function codeContext(code: string) {
 interface VoiceLiveProps {
   session: SessionDto;
   onEnded: (s: SessionDto) => void;
+  onChange: (s: SessionDto) => void;
   phase: string | null;
   serverOffsetMs: number;
   headerExtras: React.ReactNode;
@@ -121,7 +138,7 @@ interface VoiceLiveProps {
   onSwitchToText: () => Promise<void>;
 }
 
-function VoiceLive({ session, lines, addLines, pendingMove, hintsUsed, refreshLive, onSwitchToText, stopRecording, ...room }: VoiceLiveProps) {
+function VoiceLive({ session, lines, addLines, pendingMove, hintsUsed, refreshLive, onSwitchToText, stopRecording, onChange, ...room }: VoiceLiveProps) {
   const [hintError, setHintError] = useState<string | null>(null);
   // Which design this interview uses: "agent" (agent-led), "server" (server-led) or null (the original).
   const engine = session.engine;
@@ -149,8 +166,16 @@ function VoiceLive({ session, lines, addLines, pendingMove, hintsUsed, refreshLi
           ? `Hint ${hint.level} of ${MAX_HINTS}. Offer it as a guiding question in your own words, never word for word, and never give the full solution: ${hint.text}`
           : hint.text;
       },
+      // Agent-led: the agent moves the candidate on to the next part. The screen
+      // switches here, and the agent gets the new part back to introduce.
+      next_part: async () => {
+        await flushRef.current?.().catch(() => undefined);
+        const { result, session: fresh } = await api.nextPart(session.id);
+        if (result.advanced) onChange(fresh);
+        return result.text;
+      },
     }),
-    [refreshLive, session.id],
+    [onChange, refreshLive, session.id],
   );
   const voice = useInterviewVoice(session.id, {
     onLine: (line) => addLines([{ ...line, id: `local-${Date.now()}-${Math.random()}`, t: 0 }]),
