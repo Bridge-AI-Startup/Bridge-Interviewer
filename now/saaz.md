@@ -11,4 +11,4 @@ Updated: 2026-12-20
 - Aditya: commit your real `apps/server/src/storage/` files; `main` does not start without them.
 - Aditya: say if you disagree with "work on `main` unless asked for a branch" replacing the PR rule.
 - Aditya: for voice, put the ElevenLabs key and agent id in your own `apps/server/.env`.
-**Where the code is:** branch `voice-designs`; pushed up to the hidden transcript, multi-part problems not yet committed. `main` is behind it: it has no sign-in and the notes system, but not the voice designs or the cap removal.
+**Where the code is:** branch `voice-designs`; multi-part problems are committed locally (b18932f) but not pushed; the remote stops at the hidden transcript. `main` is behind it: it has no sign-in and the notes system, but not the voice designs or the cap removal.
