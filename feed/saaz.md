@@ -173,3 +173,7 @@
 2026-12-20 leaning: the Framer copy replaces the current site on bridge-jobs.com once it is ready (work in a duplicate, then swap the domain), since Saaz describes the practice interviewer as a pivot; the "For employers" link is dropped. Not yet confirmed by Saaz
   why: one site and one plan; a page under the old homepage or two live sites would keep selling the hiring product
   open: whether any employer conversations are live; if so keep the hiring pitch as one /hiring page
+
+2026-12-20 decision: the hiring pitch is dropped; the adapted Framer copy replaces the current bridge-jobs.com site, with no employer page or link kept
+  why: Saaz: the practice interviewer is a pivot away from the hiring product
+  replaces: 2026-12-20 leaning: the Framer copy replaces the current site
