@@ -197,3 +197,7 @@
 2026-12-20 finding: the full proposal for the LeetCode extension and problem import is in docs/leetcode-extension.html. Nothing is built. Suggested order: stored problems, importer with six sandbox checks, a "paste a LeetCode link" box in the web app, then the extension (part 1 judged by LeetCode, later parts by our sandbox)
   why: Saaz asked for the design written out in full; the first three steps need no extension and carry most of the quality risk
   open: six decisions are listed in the document, the first being what exactly LeetCode agreed to; seven technical points are untested (reading LeetCode's editor and verdicts, microphone and sign-in inside a side panel)
+
+2026-12-20 finding: the Framer copy "Bridge Landing (copy)" no longer carries the hiring wording on Home; an AI edited it directly and nothing is published
+  why: Saaz said "Carry on" after the first pass. Nav: SIGNALS is now FEEDBACK and BOOK A DEMO is "Start an interview". Closing banner: "Say your next answer out loud first." with "Start an interview". Tab labels: Hints, Communication, Approach, Testing, Solution. Headline second half is grey again
+  open: both "Start an interview" buttons (nav and banner) still link to the old Calendly page and the hero button has no link, because the app has no public address yet; the SHORTS nav button, the demo video, the Bridge logo block and the /challenge and /notes pages are untouched; phone and tablet were only looked at zoomed out; the Hero mock's code lines lack indentation
