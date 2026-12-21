@@ -105,3 +105,6 @@
   note: the start screen still shows the chosen difficulty (for example "Medium") for that first interview. Local on `voice-designs`, not pushed yet
 2026-12-19 decision: a voice interview no longer shows the running transcript on screen; it is still saved and used for the report. Text chat is unchanged
   why: Saaz asked for it removed
+
+2026-12-20 decision: the interviewer no longer opens with "tell me about yourself"; it greets, points at the problem and asks how the candidate understands it
+  why: Saaz wants to get straight to the problem when testing
