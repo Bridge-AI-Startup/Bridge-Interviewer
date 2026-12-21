@@ -108,3 +108,14 @@
 
 2026-12-20 decision: the interviewer no longer opens with "tell me about yourself"; it greets, points at the problem and asks how the candidate understands it
   why: Saaz wants to get straight to the problem when testing
+
+2026-12-20 finding: first spoken interviews in both voice designs worked and Saaz finds them hard to tell apart (Agent-led on Largest Number, 11 min; Server-led on Pair Sum, 30 min). The data does not separate them either: different problems and lengths, one run each
+  why: Server-led first words were mostly 0.5 to 1.3 s (worst 2.3 s); both read the code correctly by line number. Agent-led spoke one near-duplicate reply when a nudge landed right after its answer, and the "hidden tests passed" nudge fired 5 times. Server-led call dropped and reconnected twice (one was a dev-server restart, one unexplained)
+
+2026-12-20 finding: the interviewer invents follow-up variants, asks the candidate to code them, then judges the code against the original problem; the tests, the failed-run nudge and the report only know the original
+  why: in the Server-led run it said "write the all-pairs one now", then "the tests are for the original problem, which is the version we're actually being graded on", then called the result wasteful; the report docked it too. The prompt line "If they finish early, go deeper" and the 40-minute budget push it to fill time
+
+2026-12-20 leaning: fix follow-ups with authored multi-part problems (each part has its own statement and tests, unlocked when the previous part passes) plus a rule that invented what-ifs are talked through, not coded over the passing solution; let interviews end early
+  why: proposed by the AI after Saaz raised dynamic or multi-part problems; not yet agreed
+
+2026-12-20 finding: both designs often ask two questions in one turn; Saaz asked "what was the other question?" three times across the two runs

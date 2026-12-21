@@ -1,10 +1,11 @@
 # Saaz, now
-Updated: 2026-12-19
+Updated: 2026-12-20
 
 **Working on:** two things in separate chats. (1) Rethinking the interview from first principles: two voice designs built side by side, "Agent-led" (the ElevenLabs agent thinks) and "Server-led" (our server writes every reply), with a switch on the start screen. (2) This shared-notes system.
-**Next:** not stated. Both voice designs are built and neither has been tried in a spoken interview.
+**Next:** decide how follow-up questions work (leaning: authored multi-part problems, talk-only what-ifs, interviews may end early). Both voice designs have now had one spoken interview each and both worked.
 **Open questions:**
-- Agent-led or Server-led? To be decided by trying real spoken interviews; what counts as better is not written down yet.
+- Agent-led or Server-led? One spoken run each did not separate them; needs the same problem in both, and a written idea of what counts as better.
+- How should follow-ups work when the tests and report only know the original problem? Decided by Saaz picking between talk-only, authored parts, or problems changed live.
 - Is a separate director still needed, or only event triggers?
 **Open asks:**
 - Aditya: pull `main` once so your Claude Code sessions start syncing.
