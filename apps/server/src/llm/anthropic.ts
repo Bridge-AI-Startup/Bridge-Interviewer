@@ -55,6 +55,21 @@ export class AnthropicLlm implements Llm {
     return text;
   }
 
+  async *chatStream({ role, system, messages, maxTokens }: Parameters<Llm["chat"]>[0]): AsyncIterable<string> {
+    const stream = this.client.beta.messages.stream({
+      ...FALLBACK,
+      model: this.model(role),
+      max_tokens: maxTokens,
+      // The instructions are the same for a whole interview, so later replies read them from cache.
+      system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
+      messages,
+      output_config: { effort: EFFORT[role] },
+    });
+    for await (const event of stream) {
+      if (event.type === "content_block_delta" && event.delta.type === "text_delta") yield event.delta.text;
+    }
+  }
+
   async json<T>({ role, system, prompt, schema, maxTokens }: Parameters<Llm["json"]>[0] & { schema: import("zod").ZodType<T> }): Promise<T> {
     const response = await this.client.beta.messages.parse({
       ...FALLBACK,

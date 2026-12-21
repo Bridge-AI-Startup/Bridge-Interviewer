@@ -20,12 +20,7 @@ const ConfigSchema = z
     FIREBASE_AUTH_EMULATOR_HOST: optionalString,
     WEB_ORIGIN: z.string().url().default("http://localhost:5173"),
 
-    // Limits for the free beta.
-    INTERVIEWS_PER_USER: positiveInt(3),
     INTERVIEW_MINUTES: positiveInt(40),
-    DAILY_INTERVIEW_LIMIT: positiveInt(200),
-    /** Comma-separated Firebase uids with no per-person cap, for the team. */
-    UNLIMITED_USER_IDS: optionalString,
 
     // Running code.
     CODE_RUNNER: z.preprocess(emptyToUndefined, z.enum(["e2b", "local"]).optional()),
@@ -41,6 +36,12 @@ const ConfigSchema = z
     // Voice.
     ELEVENLABS_API_KEY: optionalString,
     ELEVENLABS_AGENT_ID: optionalString,
+    /** The agent whose replies this server writes (voice design "server"). */
+    ELEVENLABS_SERVER_AGENT_ID: optionalString,
+    /** ElevenLabs sends this when it asks the server for a reply. */
+    VOICE_LLM_SECRET: optionalString,
+    /** Its own port, so only this one route has to be reachable from the internet. */
+    VOICE_LLM_PORT: z.preprocess(emptyToUndefined, z.coerce.number().int().positive().default(4010)),
 
     // Recordings.
     STORAGE_DIR: z.preprocess(emptyToUndefined, z.string().default("storage")),

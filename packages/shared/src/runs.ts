@@ -15,6 +15,8 @@ export interface CaseResult {
 
 export interface TestRunResult {
   kind: RunKind;
+  /** Which part's tests ran: 0 for the problem itself, 1 for its first follow-up. */
+  part?: number;
   passed: number;
   total: number;
   /** Set when the code could not load at all, for example a syntax error. */
@@ -26,7 +28,8 @@ export interface TestRunResult {
 
 /** A short, factual line about a run, for the evidence log and the interviewer. */
 export function describeRun(run: TestRunResult): string {
-  const label = run.kind === "examples" ? "example tests" : run.kind === "hidden" ? "hidden tests" : "final tests";
+  const kind = run.kind === "examples" ? "example tests" : run.kind === "hidden" ? "hidden tests" : "final tests";
+  const label = run.part ? `part ${run.part + 1} ${kind}` : kind;
   if (run.loadError) return `Ran ${label}: the code did not load (${run.loadError}).`;
   const failed = run.cases.filter((c) => c.status !== "passed");
   const kinds = [...new Set(failed.map((c) => c.status))];

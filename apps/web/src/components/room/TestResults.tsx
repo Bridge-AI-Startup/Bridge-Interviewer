@@ -16,7 +16,8 @@ const STATUS_STYLE: Record<CaseResult["status"], string> = {
 };
 
 export function TestResults({ run }: { run: TestRunResult }) {
-  const label = run.kind === "examples" ? "Examples" : run.kind === "hidden" ? "Hidden tests" : "Final tests";
+  const kind = run.kind === "examples" ? "Examples" : run.kind === "hidden" ? "Hidden tests" : "Final tests";
+  const label = run.part ? `Part ${run.part + 1} ${kind.toLowerCase()}` : kind;
   return (
     <div className="space-y-3 text-sm" data-testid="test-results">
       <p className="font-medium">

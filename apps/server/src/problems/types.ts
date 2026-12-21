@@ -2,10 +2,14 @@ import type { Difficulty, Language } from "@interviewer/shared";
 
 export type Compare = "exact" | "unordered" | "unordered-groups";
 
-export interface ProblemDef {
-  id: string;
+/**
+ * One coded step of a problem: its own statement, function and tests. Part 1
+ * is the problem itself; later parts are its prepared follow-ups.
+ */
+export interface PartDef {
   title: string;
-  difficulty: Difficulty;
+  /** For a follow-up: one line saying what changed from the part before. */
+  whatsNew?: string;
   /** Markdown. Original wording: never copied from other sites. */
   statement: string;
   /** Parameter names, the same in every language. */
@@ -23,6 +27,18 @@ export interface ProblemDef {
   complexity: { time: string; space: string };
   /** Reference solutions, used only by tests to check the harness. */
   reference: Record<Language, string>;
+}
+
+export type FollowUpDef = PartDef & { whatsNew: string };
+
+export interface ProblemDef extends PartDef {
+  id: string;
+  difficulty: Difficulty;
+  /**
+   * Prepared, harder follow-ups, in order. The same for every candidate: the
+   * interviewer moves to the next one once the current part's hidden tests pass.
+   */
+  followUps?: FollowUpDef[];
 }
 
 /** Small deterministic random generator, so large tests are the same every run. */

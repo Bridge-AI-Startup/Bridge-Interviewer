@@ -13,7 +13,7 @@ test("text mode: the interviewer greets and replies", async ({ page }) => {
   await page.getByRole("button", { name: "Start interview" }).click();
 
   const transcript = page.getByTestId("transcript");
-  await expect(transcript).toContainText("tell me a little about yourself");
+  await expect(transcript).toContainText("tell me how you understand it");
   await page.getByLabel("Message to the interviewer").fill("I'm a backend engineer who mostly writes Go and Python.");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(transcript).toContainText("backend engineer");

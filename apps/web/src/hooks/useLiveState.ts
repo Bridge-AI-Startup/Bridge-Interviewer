@@ -2,7 +2,7 @@ import type { LiveState } from "@interviewer/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 
-const POLL_MS = 4000;
+const POLL_MS = 2000;
 
 /**
  * Polls the server's view of the interview: phase, clock, hints and the

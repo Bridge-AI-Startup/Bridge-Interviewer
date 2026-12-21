@@ -34,7 +34,27 @@ const interviewSessionSchema = new Schema(
 
     problemId: { type: String, default: null },
     channel: { type: String, enum: ["voice", "text", null], default: null },
+    /** Voice design: see Engine in the shared package. Null is the original. */
+    engine: { type: String, enum: ["agent", "server", null], default: null },
     phase: { type: String, default: null },
+    /** The part the candidate is on (0 is the problem itself), and what happened in each part reached. */
+    partIndex: { type: Number, default: 0 },
+    parts: {
+      type: [
+        {
+          _id: false,
+          startedAt: { type: Date, default: null },
+          /** When this part's hidden tests first all passed. */
+          passedAt: { type: Date, default: null },
+          /** The interviewer has been told this part passed. */
+          announced: { type: Boolean, default: false },
+          hintsUsed: { type: Number, default: 0 },
+          /** The run that passed it, or the final run if it never passed. */
+          run: { type: Schema.Types.Mixed, default: null },
+        },
+      ],
+      default: [],
+    },
     startedAt: { type: Date, default: null },
     deadlineAt: { type: Date, default: null },
     endedAt: { type: Date, default: null },
@@ -42,6 +62,10 @@ const interviewSessionSchema = new Schema(
 
     latestCode: { type: String, default: null },
     latestRun: { type: Schema.Types.Mixed, default: null },
+    /** When latestCode last changed, and when it was last written to the evidence log. */
+    codeChangedAt: { type: Date, default: null },
+    snapshotAt: { type: Date, default: null },
+    snapshotDue: { type: Boolean, default: false },
     runCount: { type: Number, default: 0 },
     runLockedUntil: { type: Date, default: null },
     voiceTokens: { type: Number, default: 0 },
@@ -76,12 +100,6 @@ const interviewSessionSchema = new Schema(
       data: { type: Schema.Types.Mixed, default: null },
       error: { type: String, default: null },
       startedAt: { type: Date, default: null },
-    },
-
-    quota: {
-      reserved: { type: Boolean, default: false },
-      refunded: { type: Boolean, default: false },
-      day: { type: String, default: null },
     },
   },
   { timestamps: true },

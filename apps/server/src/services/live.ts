@@ -6,16 +6,20 @@ import { HttpError } from "../errors";
 import { decide, sanitize, scriptedDecision, SILENCE_MS, type DirectorDecision } from "../interviewer/director";
 import { InterviewEvent } from "../models/interviewEvent";
 import { InterviewSession, type InterviewSessionDoc } from "../models/interviewSession";
-import { getProblem } from "../problems";
+import { workText } from "../interviewer/record";
 import { interviewerReply, toLine, transcriptLines } from "./conversation";
 import { appendEvent } from "./events";
-import { endIfExpired, type EndHook } from "./interview";
-import { loadOwned } from "./sessions";
+import { endIfExpired, logPendingSnapshot, type EndHook } from "./interview";
+import { advancePart, currentPart } from "./parts";
+import { loadOwned, toDto } from "./sessions";
 
 export const MOVE_TTL_MS = 3 * 60_000;
 export const DIRECTOR_GAP_MS = 45_000;
 export const TEN_MINUTE_WARNING_MS = 10 * 60_000;
 export const WRAP_UP_MS = 3 * 60_000;
+/** The new voice designs: how long the candidate is idle before a check-in, and the least time between nudges. */
+export const STALL_MS = 2 * 60_000;
+export const NUDGE_GAP_MS = 60_000;
 
 const AckBody = z.strictObject({ delivered: z.boolean() });
 const HintBody = z.strictObject({ reason: z.string().max(300).default("") });
@@ -40,6 +44,7 @@ async function liveState(ctx: ServerContext, session: InterviewSessionDoc): Prom
   return {
     status: session.status,
     phase: session.phase ?? null,
+    partIndex: session.partIndex ?? 0,
     deadlineAt: session.deadlineAt?.toISOString() ?? null,
     serverNow: ctx.now().toISOString(),
     pendingMove: fresh && move ? { id: move.id, kind: move.kind as Move["kind"], say: move.say, phase: move.phase ?? null, hintLevel: move.hintLevel ?? null, urgent: move.urgent ?? false } : null,
@@ -115,7 +120,7 @@ async function takeHint(ctx: ServerContext, session: InterviewSessionDoc, by: st
   );
   if (!updated) return null;
   const level = (updated as unknown as InterviewSessionDoc).hintsUsed;
-  const text = getProblem(session.problemId!).hints[level - 1]!;
+  const text = currentPart(updated as unknown as InterviewSessionDoc).def.hints[level - 1]!;
   await appendEvent(session, "hint", { level, text, by }, ctx.now());
   return { level, text };
 }
@@ -125,7 +130,7 @@ async function deliverInText(ctx: ServerContext, session: InterviewSessionDoc, m
   let note = move.say;
   if (move.kind === "hint") {
     const level = (session.hintsUsed ?? 0) + 1;
-    const text = getProblem(session.problemId!).hints[level - 1];
+    const text = currentPart(session).def.hints[level - 1];
     if (text) note = `${move.say} Offer this hint as a guiding question, in your own words: ${text}`;
   }
   const reply = await interviewerReply(ctx, session, note);
@@ -141,6 +146,8 @@ async function deliverInText(ctx: ServerContext, session: InterviewSessionDoc, m
 export async function tick(ctx: ServerContext, session: InterviewSessionDoc, onEnd?: EndHook): Promise<InterviewSessionDoc> {
   if (await endIfExpired(ctx, session, onEnd)) return reload(session._id);
   if (session.status !== "in-progress" || !session.deadlineAt) return session;
+
+  await logPendingSnapshot(ctx, session);
 
   const now = ctx.now();
   const left = session.deadlineAt.getTime() - now.getTime();
@@ -176,6 +183,8 @@ export async function tick(ctx: ServerContext, session: InterviewSessionDoc, onE
   const pending = session.director?.pendingMove;
   if (pending && now.getTime() - pending.createdAt.getTime() < MOVE_TTL_MS) return session;
 
+  if (session.engine) return nudgeByRules(ctx, session, now);
+
   const lastRun = session.director?.lastRunAt;
   if (lastRun && now.getTime() - lastRun.getTime() < DIRECTOR_GAP_MS) return session;
 
@@ -198,6 +207,64 @@ export async function tick(ctx: ServerContext, session: InterviewSessionDoc, onE
     if (decision) await offerDecision(ctx, session, decision);
   });
   return reload(session._id);
+}
+
+/**
+ * The new voice designs have no director. The server only notices moments an
+ * interviewer would react to and passes on the fact; the interviewer decides
+ * what, if anything, to say.
+ */
+async function nudgeByRules(ctx: ServerContext, session: InterviewSessionDoc, now: Date): Promise<InterviewSessionDoc> {
+  const last = session.director?.lastRunAt ?? session.startedAt ?? now;
+  const sinceLast = now.getTime() - last.getTime();
+  const run = await InterviewEvent.findOne({ sessionId: session._id.toString(), type: "test-run", createdAt: { $gt: last } })
+    .sort({ createdAt: -1 })
+    .lean<{ data: { passed: number; total: number; kind: string; summary: string; part?: number } }>();
+
+  let say: string | null = null;
+  let reason = "";
+  if (run) {
+    const { passed, total, kind, summary } = run.data;
+    const part = currentPart(session);
+    const state = session.parts?.[part.index];
+    if (passed === total && kind === "hidden") {
+      // Said once per part: running the same passing tests again is not news.
+      if (state && !state.announced && (run.data.part ?? 0) === part.index) {
+        await InterviewSession.updateOne({ _id: session._id }, { $set: { [`parts.${part.index}.announced`]: true } });
+        const then = part.hasNext
+          ? "then move on to the next part, which is prepared. Don't ask whether they want it."
+          : "then wrap up: this is the last part, and finishing early is fine.";
+        say = `Part ${part.index + 1}'s hidden tests all pass. When there's a natural opening, cover how they tested it and its time and space complexity if you haven't yet, ${then}`;
+        reason = "hidden tests passed";
+      }
+    } else if (passed < total && sinceLast >= NUDGE_GAP_MS) {
+      say = `The candidate just ran their code and it didn't fully pass. ${summary} If they seem unsure why, ask a question that helps them find the cause themselves; don't name the bug. If they're already on it, stay quiet.`;
+      reason = "tests failed";
+    }
+  } else {
+    const idle = now.getTime() - (session.director?.lastActivityAt ?? session.startedAt ?? now).getTime();
+    if (idle >= STALL_MS && sinceLast >= STALL_MS) {
+      say = `The candidate hasn't typed, run anything or spoken for about ${Math.round(idle / 60_000)} minutes. Check in gently: ask what they're thinking about, or invite them to talk through where they are.`;
+      reason = "stalled";
+    }
+  }
+  if (!say) return session;
+
+  await InterviewSession.updateOne({ _id: session._id }, { $set: { "director.lastRunAt": now } });
+  await offerMove(ctx, session, { kind: "say", say, phase: null, hintLevel: null, urgent: false }, reason);
+  return reload(session._id);
+}
+
+/** The interviewer asks to move the candidate to the next part (the agent's next_part tool). */
+export async function nextPart(ctx: ServerContext, userId: string, id: string) {
+  const session = await loadOwned(userId, id);
+  const result = await advancePart(ctx, session);
+  return { result: { advanced: result.advanced, text: result.text }, session: toDto(result.session) };
+}
+
+/** The record, for the agent's look_at_work tool. */
+export async function getWork(ctx: ServerContext, userId: string, id: string): Promise<string> {
+  return workText(await loadOwned(userId, id), ctx.now());
 }
 
 async function offerDecision(ctx: ServerContext, session: InterviewSessionDoc, decision: DirectorDecision) {

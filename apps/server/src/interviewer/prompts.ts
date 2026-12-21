@@ -75,7 +75,7 @@ Common mistakes: ${problem.commonMistakes.join(" ")}`;
 }
 
 export function firstMessage(problemTitle: string, minutes: number): string {
-  return `Hi, thanks for joining. We've got about ${minutes} minutes for a coding problem today. The problem, ${problemTitle}, is on your screen, but before we dive in, could you tell me a little about yourself?`;
+  return `Hi, thanks for joining. We've got about ${minutes} minutes for a coding problem today. The problem, ${problemTitle}, is on your screen. Take a moment to read it, then tell me how you understand it.`;
 }
 
 export const RESUME_FIRST_MESSAGE = "Sorry, it looks like we got cut off for a moment. Let's pick up where we left off.";

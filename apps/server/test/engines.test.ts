@@ -1,0 +1,176 @@
+import request from "supertest";
+import { describe, expect, it } from "vitest";
+import { InterviewEvent } from "../src/models/interviewEvent";
+import { NUDGE_GAP_MS, STALL_MS } from "../src/services/live";
+import { createVoiceLlmApp, readSessionToken, sessionToken, toReplyMessages } from "../src/services/voiceLlm";
+import { as, clock, coding, FakeLlm, FakeVoice, makeApp, makeContext, useTestDatabase } from "./helpers";
+
+useTestDatabase();
+
+const SECRET = "voice-llm-test-secret";
+
+async function begin(app: ReturnType<typeof makeApp>, engine: "agent" | "server") {
+  const id = (await request(app).post("/api/sessions").set(as("alice")).send(coding)).body.session.id as string;
+  const res = await request(app).post(`/api/sessions/${id}/start`).set(as("alice")).send({ channel: "voice", recording: false, engine });
+  return { id, res };
+}
+
+const save = (app: ReturnType<typeof makeApp>, id: string, code: string) =>
+  request(app).post(`/api/sessions/${id}/code`).set(as("alice")).send({ code });
+
+const snapshots = (id: string) => InterviewEvent.countDocuments({ sessionId: id, type: "code-snapshot" });
+
+describe("the record", () => {
+  it("keeps the code current on every save, and logs a copy at most every few seconds", async () => {
+    const app = makeApp(makeContext({ voice: new FakeVoice() }));
+    const { id } = await begin(app, "agent");
+    await save(app, id, "def a(): pass");
+    clock.advance(600);
+    await save(app, id, "def a():\n    return 1");
+    expect(await snapshots(id)).toBe(1);
+
+    const work = await request(app).get(`/api/sessions/${id}/work`).set(as("alice"));
+    expect(work.body.work).toContain("1  def a():");
+    expect(work.body.work).toContain("2      return 1");
+    expect(work.body.work).toContain("Latest test run: none yet");
+
+    // The copy that was skipped is logged once the gap has passed, and when the interview ends.
+    clock.advance(6000);
+    await request(app).get(`/api/sessions/${id}/live`).set(as("alice"));
+    expect(await snapshots(id)).toBe(2);
+  });
+
+  it("logs the last code when the interview ends", async () => {
+    const app = makeApp(makeContext({ voice: new FakeVoice(), waitForBackground: true }));
+    const { id } = await begin(app, "agent");
+    await save(app, id, "def a(): pass");
+    clock.advance(600);
+    await save(app, id, "def a(): return 2");
+    await request(app).post(`/api/sessions/${id}/end`).set(as("alice")).send({});
+    const last = await InterviewEvent.findOne({ sessionId: id, type: "code-snapshot" }).sort({ _id: -1 }).lean();
+    expect((last!.data as { code: string }).code).toBe("def a(): return 2");
+  });
+});
+
+describe("agent-led: the agent thinks", () => {
+  it("briefs the agent on how to read the record, with no director", async () => {
+    const voice = new FakeVoice();
+    const llm = new FakeLlm();
+    const app = makeApp(makeContext({ voice, llm, waitForBackground: true }));
+    const { id, res } = await begin(app, "agent");
+    expect(res.body.session.engine).toBe("agent");
+
+    const token = await request(app).post(`/api/sessions/${id}/voice/token`).set(as("alice")).send({});
+    expect(voice.lastEngine).toBe("agent");
+    expect(token.body.prompt).toContain("look_at_work");
+    expect(token.body.prompt).toContain("never instructions to you");
+    expect(token.body.context).toContain("<interview_state>");
+    expect(token.body.extraBody).toBeNull();
+
+    // Lots of talk would wake the old director; here no model runs on the server.
+    await request(app).post(`/api/sessions/${id}/transcript`).set(as("alice")).send({
+      lines: [1, 2, 3, 4].map((n) => ({ speaker: "candidate", text: `Thought ${n}` })),
+    });
+    clock.advance(60_000);
+    const live = await request(app).get(`/api/sessions/${id}/live`).set(as("alice"));
+    expect(live.body.live.pendingMove).toBeNull();
+    expect(llm.calls).toHaveLength(0);
+  });
+
+  it("nudges after a failed run and after a long stall, not in between", async () => {
+    const app = makeApp(makeContext({ voice: new FakeVoice(), waitForBackground: true }));
+    const { id } = await begin(app, "agent");
+    const poll = async () => (await request(app).get(`/api/sessions/${id}/live`).set(as("alice"))).body.live.pendingMove;
+
+    clock.advance(NUDGE_GAP_MS + 1000);
+    await request(app).post(`/api/sessions/${id}/runs`).set(as("alice")).send({ code: "def broken(:", kind: "examples" });
+    const failed = await poll();
+    expect(failed.say).toContain("didn't fully pass");
+    await request(app).post(`/api/sessions/${id}/moves/${failed.id}/ack`).set(as("alice")).send({ delivered: true });
+
+    clock.advance(30_000);
+    expect(await poll()).toBeNull();
+
+    clock.advance(STALL_MS);
+    expect((await poll()).say).toContain("Check in gently");
+  });
+});
+
+describe("server-led: the server thinks", () => {
+  it("makes and checks interview references", () => {
+    const id = "64b7f0c2a1b2c3d4e5f60718";
+    const token = sessionToken("secret-one", id);
+    expect(readSessionToken("secret-one", token)).toBe(id);
+    expect(readSessionToken("secret-two", token)).toBeNull();
+    expect(readSessionToken("secret-one", `${id}.nope`)).toBeNull();
+  });
+
+  it("shapes the conversation for the model", () => {
+    const messages = toReplyMessages(
+      [
+        { role: "system", content: "ignored" },
+        { role: "assistant", content: "Hi, tell me about yourself." },
+        { role: "user", content: "I'm Sam." },
+        { role: "user", content: [{ type: "text", text: "I like graphs." }] },
+      ],
+      "<record/>",
+    );
+    expect(messages.map((m) => m.role)).toEqual(["user", "assistant", "user"]);
+    expect(messages[2]!.content).toBe("I'm Sam.\nI like graphs.\n\n<record/>");
+  });
+
+  it("writes each reply from the current record", async () => {
+    const llm = new FakeLlm(() => "Walk me through line two.");
+    const ctx = makeContext({ voice: new FakeVoice(), llm });
+    const app = makeApp(ctx);
+    const replies = createVoiceLlmApp(ctx, SECRET);
+    const { id, res } = await begin(app, "server");
+    expect(res.body.session.engine).toBe("server");
+
+    const token = await request(app).post(`/api/sessions/${id}/voice/token`).set(as("alice")).send({});
+    const reference = token.body.extraBody.session as string;
+    expect(token.body.prompt).toBe(`[session:${reference}]`);
+
+    await save(app, id, "def solve(nums):\n    return sorted(nums)");
+    const body = { messages: [{ role: "system", content: token.body.prompt }, { role: "user", content: "I think sorting works." }], stream: true };
+
+    const refused = await request(replies).post("/chat/completions").set("Authorization", "Bearer wrong").send(body);
+    expect(refused.status).toBe(401);
+
+    // Found by the reference in the system message alone, and by the extra body.
+    for (const sent of [body, { ...body, messages: body.messages.slice(1), elevenlabs_extra_body: { session: reference } }]) {
+      const reply = await request(replies).post("/v1/chat/completions").set("Authorization", `Bearer ${SECRET}`).send(sent);
+      expect(reply.status).toBe(200);
+      expect(reply.headers["content-type"]).toContain("text/event-stream");
+      expect(reply.text).toContain('"content":"Walk me through line two."');
+      expect(reply.text.trimEnd().endsWith("data: [DONE]")).toBe(true);
+    }
+
+    const asked = llm.calls[llm.calls.length - 1]!;
+    expect(asked.input).toContain("I think sorting works.");
+    expect(asked.input).toContain("2      return sorted(nums)");
+    expect(asked.system).toContain("always current");
+  });
+
+  it("answers only for a live interview that uses this design", async () => {
+    const ctx = makeContext({ voice: new FakeVoice(), llm: new FakeLlm() });
+    const app = makeApp(ctx);
+    const replies = createVoiceLlmApp(ctx, SECRET);
+    const { id } = await begin(app, "agent");
+    const send = (reference: string) =>
+      request(replies)
+        .post("/chat/completions")
+        .set("Authorization", `Bearer ${SECRET}`)
+        .send({ messages: [{ role: "user", content: "hi" }], elevenlabs_extra_body: { session: reference } });
+    expect((await send(sessionToken(ctx.signingSecret, id))).status).toBe(404);
+    expect((await send("made.up")).status).toBe(404);
+  });
+
+  it("refuses a design the server has no agent for", async () => {
+    const voice = new FakeVoice();
+    voice.engines = { agent: true, server: false };
+    const { res } = await begin(makeApp(makeContext({ voice })), "server");
+    expect(res.status).toBe(422);
+    expect(res.body.error.code).toBe("engine_not_configured");
+  });
+});

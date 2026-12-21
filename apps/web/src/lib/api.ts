@@ -1,15 +1,17 @@
 import type {
   ApiErrorBody,
   CreateSessionRequest,
+  Engine,
   EventDto,
   HintResult,
   LiveState,
+  NextPartResult,
   SessionDto,
   StartSessionRequest,
   TestRunResult,
   TranscriptEntry,
   TranscriptLine,
-  UsageDto,
+  SettingsDto,
 } from "@interviewer/shared";
 import { auth } from "./firebase";
 
@@ -63,7 +65,7 @@ async function apiRequest<T>(
 const session = (id: string) => `/sessions/${encodeURIComponent(id)}`;
 
 export const api = {
-  usage: () => apiRequest<{ usage: UsageDto }>("/usage").then((r) => r.usage),
+  settings: () => apiRequest<{ settings: SettingsDto }>("/settings").then((r) => r.settings),
   listSessions: () => apiRequest<{ sessions: SessionDto[] }>("/sessions").then((r) => r.sessions),
   getSession: (id: string) => apiRequest<{ session: SessionDto }>(session(id)).then((r) => r.session),
   createSession: (body: CreateSessionRequest) =>
@@ -82,12 +84,16 @@ export const api = {
   sendMessage: (id: string, text: string) =>
     apiRequest<{ lines: TranscriptEntry[] }>(`${session(id)}/messages`, { method: "POST", body: { text } }).then((r) => r.lines),
   voiceToken: (id: string, resume: boolean) =>
-    apiRequest<{ token: string; prompt: string; firstMessage: string; context: string }>(`${session(id)}/voice/token`, {
+    apiRequest<{ token: string; engine: Engine | null; prompt: string; firstMessage: string; context: string; extraBody: Record<string, unknown> | null }>(`${session(id)}/voice/token`, {
       method: "POST",
       body: { resume },
     }),
   switchToText: (id: string) => apiRequest<{ channel: "text" }>(`${session(id)}/channel/text`, { method: "POST", body: {} }),
   live: (id: string) => apiRequest<{ live: LiveState }>(`${session(id)}/live`).then((r) => r.live),
+  /** The record as the interviewer reads it: current code, latest run and the clock. */
+  work: (id: string) => apiRequest<{ work: string }>(`${session(id)}/work`).then((r) => r.work),
+  /** The interviewer asks to move on to the next part of the problem. */
+  nextPart: (id: string) => apiRequest<{ result: NextPartResult; session: SessionDto }>(`${session(id)}/next-part`, { method: "POST", body: {} }),
   ackMove: (id: string, moveId: string, delivered: boolean) =>
     apiRequest<{ applied: boolean }>(`${session(id)}/moves/${encodeURIComponent(moveId)}/ack`, { method: "POST", body: { delivered } }),
   hint: (id: string, reason = "") =>

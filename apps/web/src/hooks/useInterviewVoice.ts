@@ -7,6 +7,7 @@ export type VoiceStatus = "idle" | "connecting" | "live" | "reconnecting" | "fai
 
 const RECONNECT_DELAYS_MS = [1000, 2000, 4000, 8000, 15000];
 const FLUSH_MS = 3000;
+const SPEAKING_SCORE = 0.5;
 
 type ClientTools = Record<string, (params: Record<string, unknown>) => Promise<string>>;
 
@@ -19,7 +20,16 @@ type ClientTools = Record<string, (params: Record<string, unknown>) => Promise<s
  */
 export function useInterviewVoice(
   sessionId: string,
-  { onLine, clientTools = {} }: { onLine: (line: Pick<TranscriptLine, "speaker" | "text">) => void; clientTools?: ClientTools },
+  {
+    onLine,
+    clientTools = {},
+    onSpeechStart,
+  }: {
+    onLine: (line: Pick<TranscriptLine, "speaker" | "text">) => void;
+    clientTools?: ClientTools;
+    /** The candidate has just started to speak: the moment to make sure the interviewer's picture is current. */
+    onSpeechStart?: () => void;
+  },
 ) {
   const [status, setStatus] = useState<VoiceStatus>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -30,9 +40,12 @@ export function useInterviewVoice(
   const pendingContext = useRef<string | null>(null);
   const toolsRef = useRef(clientTools);
   const onLineRef = useRef(onLine);
+  const onSpeechStartRef = useRef(onSpeechStart);
+  const speaking = useRef(false);
   useEffect(() => {
     toolsRef.current = clientTools;
     onLineRef.current = onLine;
+    onSpeechStartRef.current = onSpeechStart;
   });
 
   const flush = useCallback(async () => {
@@ -70,6 +83,13 @@ export function useInterviewVoice(
       buffer.current.push(line);
       onLineRef.current(line);
     },
+    // A score from the microphone, many times a second. Rising past the
+    // middle means the candidate started speaking.
+    onVadScore: ({ vadScore }) => {
+      const now = vadScore > SPEAKING_SCORE;
+      if (now && !speaking.current) onSpeechStartRef.current?.();
+      speaking.current = now;
+    },
     onDisconnect: (details) => {
       if (stopped.current || details.reason === "user") return;
       scheduleReconnect();
@@ -105,6 +125,7 @@ export function useInterviewVoice(
         connectionType: "webrtc",
         overrides: { agent: { prompt: { prompt: session.prompt }, firstMessage: session.firstMessage } },
         clientTools: tools,
+        ...(session.extraBody ? { customLlmExtraBody: session.extraBody } : {}),
       });
     } catch (err) {
       setError(errorMessage(err, "Couldn't connect the voice call."));
@@ -136,11 +157,15 @@ export function useInterviewVoice(
     [],
   );
 
-  /** Silent context about the candidate's screen. */
+  /** Silent context about the candidate's screen. Returns false when the call isn't live; the text is then sent on connect. */
   const sendContext = useCallback(
     (text: string) => {
-      if (status === "live") conversation.sendContextualUpdate(text);
-      else pendingContext.current = text;
+      if (status === "live") {
+        conversation.sendContextualUpdate(text);
+        return true;
+      }
+      pendingContext.current = text;
+      return false;
     },
     [conversation, status],
   );

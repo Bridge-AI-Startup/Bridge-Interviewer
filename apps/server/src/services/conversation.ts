@@ -15,6 +15,7 @@ import {
   resumeSection,
   workContext,
 } from "../interviewer/prompts";
+import { interviewerBrief, workText } from "../interviewer/record";
 import type { ChatMessage } from "../llm";
 import { InterviewEvent, type InterviewEventDoc } from "../models/interviewEvent";
 import { InterviewSession, type InterviewSessionDoc } from "../models/interviewSession";
@@ -22,6 +23,7 @@ import { getProblem } from "../problems";
 import { appendEvent } from "./events";
 import { endIfExpired, type EndHook } from "./interview";
 import { loadOwned } from "./sessions";
+import { sessionToken } from "./voiceLlm";
 
 export const MAX_VOICE_TOKENS = 25;
 
@@ -65,7 +67,7 @@ export async function addTranscript(ctx: ServerContext, userId: string, id: stri
   return { saved: saved.length };
 }
 
-/** Mints a voice token. The cap was enforced when the interview started. */
+/** Mints a voice token. */
 export async function voiceToken(ctx: ServerContext, userId: string, id: string, body: unknown, onEnd?: EndHook) {
   const { resume } = TokenBody.parse(body ?? {});
   if (!ctx.voice) throw new HttpError(503, "voice_not_configured", "Voice isn't set up on this server. Use text mode.");
@@ -79,19 +81,32 @@ export async function voiceToken(ctx: ServerContext, userId: string, id: string,
   if (!counted) throw new HttpError(429, "too_many_reconnects", "Too many voice reconnects. Switch to text to continue.");
 
   const now = ctx.now();
+  const engine = session.engine ?? null;
   const history = resume ? await transcriptLines(session._id.toString(), 30) : [];
   let token: string;
   try {
-    token = await ctx.voice.mintToken();
+    token = await ctx.voice.mintToken(engine);
   } catch (error) {
     console.error("[voice] token failed:", error);
     throw new HttpError(503, "voice_unavailable", "Voice is unavailable right now. Try again, or switch to text.");
   }
+  const first = resume && history.length > 0 ? RESUME_FIRST_MESSAGE : firstMessage(getProblem(session.problemId!).title, ctx.limits.interviewMinutes);
+  if (engine === "server") {
+    // ElevenLabs only carries the words. The server writes each reply from the
+    // record, and finds the interview by this signed reference.
+    const reference = sessionToken(ctx.signingSecret, session._id.toString());
+    return { token, engine, prompt: `[session:${reference}]`, firstMessage: first, context: "", extraBody: { session: reference } };
+  }
+  if (engine === "agent") {
+    return { token, engine, prompt: interviewerBrief(session, "agent", now) + resumeSection(history), firstMessage: first, context: workText(session, now), extraBody: null };
+  }
   return {
     token,
+    engine,
     prompt: interviewerPrompt(session, "voice", now) + resumeSection(history),
-    firstMessage: resume && history.length > 0 ? RESUME_FIRST_MESSAGE : firstMessage(getProblem(session.problemId!).title, ctx.limits.interviewMinutes),
+    firstMessage: first,
     context: workContext(session.latestCode ?? null, (session.latestRun as TestRunResult | null) ?? null),
+    extraBody: null,
   };
 }
 

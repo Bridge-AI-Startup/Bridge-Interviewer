@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { DIFFICULTIES, LANGUAGES, MODE_IDS, type ModeDefinition } from "./modes";
-import type { Channel } from "./live";
+import { ENGINES, type Channel, type Engine } from "./live";
 import type { PublicProblem } from "./problems";
 import type { Report, ReportStatus } from "./report";
 import type { TestRunResult } from "./runs";
@@ -24,6 +24,8 @@ export type RecordingStatus = (typeof RECORDING_STATUSES)[number];
 export const StartSessionRequest = z.strictObject({
   channel: z.enum(["voice", "text"]),
   recording: z.boolean(),
+  /** Voice only. Left out, the original design is used. */
+  engine: z.enum(ENGINES).optional(),
 });
 export type StartSessionRequest = z.infer<typeof StartSessionRequest>;
 
@@ -38,7 +40,12 @@ export interface SessionDto {
   problem: PublicProblem | null;
   problemTitle: string | null;
   channel: Channel | null;
+  engine: Engine | null;
   phase: string | null;
+  /** The part the candidate is on: 0 for the problem itself. */
+  partIndex: number;
+  /** One entry per part reached: whether its hidden tests have passed. */
+  parts: { passed: boolean }[];
   startedAt: string | null;
   endedAt: string | null;
   deadlineAt: string | null;
@@ -50,11 +57,11 @@ export interface SessionDto {
   report: { status: ReportStatus; data: Report | null; error: string | null };
 }
 
-export interface UsageDto {
-  interviewsUsed: number;
-  interviewsLimit: number;
+export interface SettingsDto {
   minutesPerInterview: number;
   voiceAvailable: boolean;
+  /** Which voice designs this server can run. */
+  engines: Record<Engine, boolean>;
 }
 
 /**

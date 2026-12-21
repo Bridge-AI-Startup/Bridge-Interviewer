@@ -8,15 +8,28 @@ import { useInterviewVoice } from "@/hooks/useInterviewVoice";
 import { useLiveState } from "@/hooks/useLiveState";
 import { useRecording } from "@/hooks/useRecording";
 import { api, errorMessage } from "@/lib/api";
+import { describeChange, fullCopy } from "@/lib/codeChange";
 import { HintButton } from "./HintButton";
 import { RecordingControl } from "./RecordingControl";
 import { TextInterviewer } from "./TextInterviewer";
-import { TranscriptView } from "./TranscriptView";
 
 const CODE_CONTEXT_DELAY_MS = 8000;
+/** Agent-led: tell the agent what changed at each short pause in typing. */
+const CODE_CHANGE_DELAY_MS = 600;
+/** Agent-led: after this many change notes, send a full copy so the agent's picture can't drift. */
+const FULL_COPY_EVERY = 12;
 const MAX_CODE_CONTEXT = 6000;
 
-export function Live({ session, onEnded }: { session: SessionDto; onEnded: (s: SessionDto) => void }) {
+export function Live({
+  session,
+  onEnded,
+  onChange,
+}: {
+  session: SessionDto;
+  onEnded: (s: SessionDto) => void;
+  /** The interview moved on (a new part, or a part passed): show the fresh copy. */
+  onChange: (s: SessionDto) => void;
+}) {
   const [channel, setChannel] = useState(session.channel ?? "text");
   const [lines, setLines] = useState<TranscriptEntry[]>([]);
   const { live, offsetMs, refresh } = useLiveState(session.id);
@@ -37,12 +50,19 @@ export function Live({ session, onEnded }: { session: SessionDto; onEnded: (s: S
     if (live && live.status !== "in-progress") api.getSession(session.id).then(onEnded, () => undefined);
   }, [live, onEnded, session.id]);
 
+  // The interviewer moved on to a new part: load it, so the screen changes as they introduce it.
+  const partIndex = live?.partIndex ?? session.partIndex;
+  useEffect(() => {
+    if (live?.status === "in-progress" && partIndex > session.partIndex) api.getSession(session.id).then(onChange, () => undefined);
+  }, [live?.status, onChange, partIndex, session.id, session.partIndex]);
+
   const addLines = useCallback((more: TranscriptEntry[]) => setLines((prev) => [...prev, ...more]), []);
   const recording = useRecording(session.id);
   const stopRecording = recording.stop;
   const shared = {
     session,
     onEnded,
+    onChange,
     phase: live?.phase ?? session.phase,
     serverOffsetMs: offsetMs,
     headerExtras: session.recording.consent ? <RecordingControl recording={recording} /> : null,
@@ -105,6 +125,7 @@ function codeContext(code: string) {
 interface VoiceLiveProps {
   session: SessionDto;
   onEnded: (s: SessionDto) => void;
+  onChange: (s: SessionDto) => void;
   phase: string | null;
   serverOffsetMs: number;
   headerExtras: React.ReactNode;
@@ -117,10 +138,26 @@ interface VoiceLiveProps {
   onSwitchToText: () => Promise<void>;
 }
 
-function VoiceLive({ session, lines, addLines, pendingMove, hintsUsed, refreshLive, onSwitchToText, stopRecording, ...room }: VoiceLiveProps) {
+function VoiceLive({ session, lines, addLines, pendingMove, hintsUsed, refreshLive, onSwitchToText, stopRecording, onChange, ...room }: VoiceLiveProps) {
   const [hintError, setHintError] = useState<string | null>(null);
+  // Which design this interview uses: "agent" (agent-led), "server" (server-led) or null (the original).
+  const engine = session.engine;
+  const flushRef = useRef<(() => Promise<void>) | null>(null);
+  const latestCode = useRef<string | null>(null);
+  /** Agent-led: the code as the agent last saw it. */
+  const agentCode = useRef<string | null>(null);
+  const notesSinceFull = useRef(0);
+  const speechStart = useRef<() => void>(() => undefined);
   const clientTools = useMemo(
     () => ({
+      // Agent-led: the agent asks for the record before it talks about the code.
+      look_at_work: async () => {
+        await flushRef.current?.().catch(() => undefined);
+        const work = await api.work(session.id);
+        agentCode.current = latestCode.current;
+        notesSinceFull.current = 0;
+        return work;
+      },
       // Called by the agent when the candidate asks for a hint out loud.
       request_hint: async (params: Record<string, unknown>) => {
         const { hint } = await api.hint(session.id, String(params.reason ?? ""));
@@ -129,12 +166,21 @@ function VoiceLive({ session, lines, addLines, pendingMove, hintsUsed, refreshLi
           ? `Hint ${hint.level} of ${MAX_HINTS}. Offer it as a guiding question in your own words, never word for word, and never give the full solution: ${hint.text}`
           : hint.text;
       },
+      // Agent-led: the agent moves the candidate on to the next part. The screen
+      // switches here, and the agent gets the new part back to introduce.
+      next_part: async () => {
+        await flushRef.current?.().catch(() => undefined);
+        const { result, session: fresh } = await api.nextPart(session.id);
+        if (result.advanced) onChange(fresh);
+        return result.text;
+      },
     }),
-    [refreshLive, session.id],
+    [onChange, refreshLive, session.id],
   );
   const voice = useInterviewVoice(session.id, {
     onLine: (line) => addLines([{ ...line, id: `local-${Date.now()}-${Math.random()}`, t: 0 }]),
     clientTools,
+    onSpeechStart: () => speechStart.current(),
   });
   const lastSentCode = useRef<string | null>(null);
   const codeTimer = useRef<number | undefined>(undefined);
@@ -151,8 +197,48 @@ function VoiceLive({ session, lines, addLines, pendingMove, hintsUsed, refreshLi
     }
   }, [isSpeaking, pendingMove, refreshLive, sendNote, session.id, status]);
 
+  const live = status === "live";
+
+  /** Agent-led: tells the agent what changed since it last saw the code. */
+  const sendCode = useCallback(() => {
+    window.clearTimeout(codeTimer.current);
+    const code = latestCode.current;
+    if (!live || code == null || code === agentCode.current) return;
+    const change =
+      agentCode.current != null && notesSinceFull.current < FULL_COPY_EVERY ? describeChange(agentCode.current, code) : null;
+    if (!sendContext(change ?? fullCopy(code))) return;
+    notesSinceFull.current = change ? notesSinceFull.current + 1 : 0;
+    agentCode.current = code;
+  }, [live, sendContext]);
+
+  // Agent-led: a call that has just connected starts from a full copy.
+  useEffect(() => {
+    if (engine !== "agent" || !live) return;
+    agentCode.current = null;
+    sendCode();
+  }, [engine, live, sendCode]);
+
+  // When the candidate starts to speak, bring the interviewer's picture up to
+  // date before they finish the sentence: the agent's copy (agent-led) and the
+  // server's record (both designs).
+  useEffect(() => {
+    speechStart.current = () => {
+      if (!engine) return;
+      if (engine === "agent") sendCode();
+      void flushRef.current?.().catch(() => undefined);
+    };
+  }, [engine, sendCode]);
+
   const watchCode = useCallback(
     (code: string) => {
+      latestCode.current = code;
+      // Server-led: the server reads the record itself for every reply.
+      if (engine === "server") return;
+      if (engine === "agent") {
+        window.clearTimeout(codeTimer.current);
+        codeTimer.current = window.setTimeout(sendCode, CODE_CHANGE_DELAY_MS);
+        return;
+      }
       if (code === lastSentCode.current) return;
       window.clearTimeout(codeTimer.current);
       codeTimer.current = window.setTimeout(() => {
@@ -160,11 +246,13 @@ function VoiceLive({ session, lines, addLines, pendingMove, hintsUsed, refreshLi
         sendContext(codeContext(code));
       }, CODE_CONTEXT_DELAY_MS);
     },
-    [sendContext],
+    [engine, sendCode, sendContext],
   );
   useEffect(() => () => window.clearTimeout(codeTimer.current), []);
 
-  const onRun = (run: TestRunResult) => sendContext(`<latest_test_run>${describeRun(run)}</latest_test_run>`);
+  const onRun = (run: TestRunResult) => {
+    if (engine !== "server") sendContext(`<latest_test_run>${describeRun(run)}</latest_test_run>`);
+  };
 
   const askForHint = async () => {
     setHintError(null);
@@ -189,8 +277,8 @@ function VoiceLive({ session, lines, addLines, pendingMove, hintsUsed, refreshLi
         await voice.stop();
         await stopRecording();
       }}
-      interviewer={({ code }) => (
-        <VoicePanel voice={voice} lines={lines} code={code} watchCode={watchCode} onSwitchToText={onSwitchToText}>
+      interviewer={({ code, flushCode }) => (
+        <VoicePanel voice={voice} lines={lines} code={code} watchCode={watchCode} flushCode={flushCode} flushRef={flushRef} onSwitchToText={onSwitchToText}>
           <HintButton used={hintsUsed} max={MAX_HINTS} onHint={askForHint} />
           {hintError && <p className="text-sm text-stone-600">{hintError}</p>}
         </VoicePanel>
@@ -213,6 +301,8 @@ function VoicePanel({
   lines,
   code,
   watchCode,
+  flushCode,
+  flushRef,
   onSwitchToText,
   children,
 }: {
@@ -220,12 +310,17 @@ function VoicePanel({
   lines: TranscriptEntry[];
   code: string;
   watchCode: (code: string) => void;
+  flushCode: () => Promise<void>;
+  flushRef: React.MutableRefObject<(() => Promise<void>) | null>;
   onSwitchToText: () => Promise<void>;
   children?: React.ReactNode;
 }) {
   useEffect(() => {
     watchCode(code);
   }, [code, watchCode]);
+  useEffect(() => {
+    flushRef.current = flushCode;
+  }, [flushCode, flushRef]);
   const firstTime = lines.length === 0;
   return (
     <section aria-label="Interviewer" className="flex flex-col gap-3 border-t border-stone-200 pt-4">
@@ -256,8 +351,8 @@ function VoicePanel({
           Switch to text chat instead
         </Button>
       )}
+      {/* No running transcript here: a spoken interview is heard, not read. It is still saved for the report. */}
       <div className="flex flex-wrap items-center gap-2">{children}</div>
-      <TranscriptView lines={lines} />
     </section>
   );
 }

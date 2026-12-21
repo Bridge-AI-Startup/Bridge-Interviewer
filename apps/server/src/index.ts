@@ -12,6 +12,7 @@ import { generateReport, sweepStuckReports } from "./services/report";
 import { LocalStorage } from "./storage/local";
 import { S3Storage } from "./storage/s3";
 import { randomBytes } from "node:crypto";
+import { createVoiceLlmApp } from "./services/voiceLlm";
 import { ElevenLabsVoice } from "./voice/elevenlabs";
 
 const config = loadConfig();
@@ -24,12 +25,7 @@ if (runnerKind === "local") {
 }
 
 const ctx: ServerContext = {
-  limits: {
-    interviewsPerUser: config.INTERVIEWS_PER_USER,
-    interviewMinutes: config.INTERVIEW_MINUTES,
-    dailyInterviewLimit: config.DAILY_INTERVIEW_LIMIT,
-    unlimitedUserIds: (config.UNLIMITED_USER_IDS ?? "").split(",").map((s) => s.trim()).filter(Boolean),
-  },
+  limits: { interviewMinutes: config.INTERVIEW_MINUTES },
   runner:
     runnerKind === "e2b"
       ? new E2BRunner(config.E2B_API_KEY!, (config.INTERVIEW_MINUTES + 10) * 60_000)
@@ -37,7 +33,12 @@ const ctx: ServerContext = {
   llm: createLlm(config),
   voice:
     config.ELEVENLABS_API_KEY && config.ELEVENLABS_AGENT_ID
-      ? new ElevenLabsVoice(config.ELEVENLABS_API_KEY, config.ELEVENLABS_AGENT_ID)
+      ? new ElevenLabsVoice(
+          config.ELEVENLABS_API_KEY,
+          config.ELEVENLABS_AGENT_ID,
+          // Needs the secret too: without it the reply route stays closed.
+          config.VOICE_LLM_SECRET ? (config.ELEVENLABS_SERVER_AGENT_ID ?? null) : null,
+        )
       : null,
   storage: config.S3_BUCKET ? new S3Storage(config.S3_BUCKET, config.S3_REGION) : new LocalStorage(config.STORAGE_DIR),
   // Development falls back to a random secret: media links stop working after a restart.
@@ -64,6 +65,14 @@ const server = app.listen(config.PORT, () => {
   console.log(`[server] listening on :${config.PORT} (${config.NODE_ENV}, ${signIn}, runner ${runnerKind}, llm ${ctx.llm?.provider ?? "none"}, voice ${ctx.voice ? "on" : "off"})`);
 });
 
+// ElevenLabs calls this for each reply in the "server" voice design. It has its
+// own port so that only this one route needs to be reachable from the internet.
+const voiceLlm = config.VOICE_LLM_SECRET
+  ? createVoiceLlmApp(ctx, config.VOICE_LLM_SECRET).listen(config.VOICE_LLM_PORT, () => {
+      console.log(`[server] voice replies on :${config.VOICE_LLM_PORT} (design "server" ${ctx.voice?.engines.server ? "ready" : "needs ELEVENLABS_SERVER_AGENT_ID"})`);
+    })
+  : null;
+
 // The time limit holds even if the browser closes: end overdue interviews.
 // Also deletes recordings past the retention period and unsticks reports.
 let sweeps = 0;
@@ -79,6 +88,7 @@ async function shutdown(signal: string) {
   console.log(`[server] ${signal} received, shutting down`);
   clearInterval(sweeper);
   server.close();
+  voiceLlm?.close();
   await mongoose.disconnect();
   process.exit(0);
 }

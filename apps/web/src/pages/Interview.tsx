@@ -47,7 +47,7 @@ export function InterviewPage() {
       ) : session.status === "created" ? (
         <Preflight session={session} onStarted={setSession} />
       ) : live ? (
-        <Live key={session.id} session={session} onEnded={setSession} />
+        <Live key={session.id} session={session} onEnded={setSession} onChange={setSession} />
       ) : (
         <Finished session={session} onChange={setSession} />
       )}

@@ -1,6 +1,20 @@
 import type { Difficulty, Language } from "./modes";
 
-/** What the browser may see about a problem. Hidden tests and hints stay on the server. */
+/** One part of a problem, as the browser may see it. Hidden tests and hints stay on the server. */
+export interface PublicPart {
+  /** 0 for the problem itself, 1 for its first follow-up, and so on. */
+  index: number;
+  title: string;
+  /** For a follow-up: one line saying what changed from the part before. */
+  whatsNew: string | null;
+  statement: string;
+  examples: { input: string; output: string; explanation?: string }[];
+  /** The function this part asks for, in the interview's language. */
+  functionName: string;
+  starterCode: Record<Language, string>;
+}
+
+/** What the browser may see about a problem: only the parts reached so far. */
 export interface PublicProblem {
   id: string;
   title: string;
@@ -8,4 +22,6 @@ export interface PublicProblem {
   statement: string;
   examples: { input: string; output: string; explanation?: string }[];
   starterCode: Record<Language, string>;
+  /** Parts reached so far, in order. The last one is the current part. */
+  parts: PublicPart[];
 }
