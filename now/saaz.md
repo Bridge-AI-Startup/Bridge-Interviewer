@@ -11,4 +11,4 @@ Updated: 2026-12-20
 - Aditya: commit your real `apps/server/src/storage/` files; `main` does not start without them.
 - Aditya: say if you disagree with "work on `main` unless asked for a branch" replacing the PR rule.
 - Aditya: for voice, put the ElevenLabs key and agent id in your own `apps/server/.env`.
-**Where the code is:** branch `voice-designs`; pushed, including multi-part problems (b18932f). `main` is behind it: it has no sign-in and the notes system, but not the voice designs or the cap removal.
+**Where the code is:** `main`, pushed (merge 336b0fa): it now has both voice designs, no free-interview cap and multi-part problems. Branch `voice-designs` is at the same point and stays for follow-up fixes.

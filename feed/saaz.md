@@ -184,3 +184,9 @@
   why: people practise on the real site; generating tests and follow-ups keeps the multi-part interview for any problem
   replaces: 2026-12-20 leaning: the AI's order for LeetCode tie-ins
 2026-12-20 finding: the AI's sketch for it: one import step turns a LeetCode problem into the same shape as our own (`PartDef`), generated once per problem, checked against LeetCode's example answers and saved so everyone gets the same tests and follow-ups; the extension is then a side panel that reads the problem and editor from the page and sends the same events the web app sends. Needs `solve` to become stored code run in the sandbox, since today it is a TypeScript function
+
+2026-12-20 decision: `voice-designs` is merged into `main` and pushed (336b0fa), before the spoken part switch has been tried
+  why: no conflicts, the merged files equal the tested branch, nothing is deployed and nobody else had touched `main`; keeping the branch apart only added distance
+
+2026-12-20 ask: Aditya, after pulling `main`: voice needs your own `apps/server/.env` values. Agent-led: `ELEVENLABS_API_KEY`, `ELEVENLABS_AGENT_ID`. Server-led also: `VOICE_LLM_SECRET`, `ELEVENLABS_SERVER_AGENT_ID` and a public tunnel to port 4010. Without them the app falls back to text chat
+
