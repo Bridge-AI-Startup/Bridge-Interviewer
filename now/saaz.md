@@ -6,7 +6,7 @@ Updated: 2026-12-20
 **Open questions:**
 - Agent-led or Server-led? One spoken run each did not separate them; needs the same problem in both, and a written idea of what counts as better.
 - Is a separate director still needed, or only event triggers?
-- Landing page: a page on the existing Framer site or a separate copy on its own domain? Decides the app's address for the Start button.
+- Landing page: does the Framer copy replace bridge-jobs.com outright (the AI's suggestion, since this is a pivot)? Depends on whether any employer conversations are still live.
 **Open asks:**
 - Aditya: pull `main` once so your Claude Code sessions start syncing.
 - Aditya: commit your real `apps/server/src/storage/` files; `main` does not start without them.

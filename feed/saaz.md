@@ -169,3 +169,7 @@
   why: Saaz's idea; it gives the exact existing look with no rebuild and keeps marketing edits out of app deploys. The AI agreed
   rejected: rebuilding the Bridge look in apps/web (the AI's earlier plan; more work for the same result)
   replaces: 2026-12-20 leaning: build the landing page by adapting the look
+
+2026-12-20 leaning: the Framer copy replaces the current site on bridge-jobs.com once it is ready (work in a duplicate, then swap the domain), since Saaz describes the practice interviewer as a pivot; the "For employers" link is dropped. Not yet confirmed by Saaz
+  why: one site and one plan; a page under the old homepage or two live sites would keep selling the hiring product
+  open: whether any employer conversations are live; if so keep the hiring pitch as one /hiring page
