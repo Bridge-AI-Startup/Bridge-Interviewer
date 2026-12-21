@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bridge site, adapted</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#fbfbf8}
+a{color:#21201c}a:hover{color:#000}
+.mono{font-family:"Geist Mono",ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.04em}
+.pill{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;text-decoration:none;font-size:14px}
+pre{margin:0;font:400 12.5px/1.75 "Geist Mono",ui-monospace,Menlo,monospace;overflow-x:auto}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #21201c; background: #fbfbf8">
+<div style="max-width: 1112px; margin: 0 auto; padding: 0 24px">
+
+<nav style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; padding: 22px 0">
+<a href="#top" style="display: flex; align-items: center; gap: 10px; text-decoration: none; font-size: 17px; margin-right: auto">
+<svg aria-hidden="true" width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="#21201c" stroke-width="1.6" stroke-linejoin="round"><path d="M1 15V4c4-2 8-2 12 1 4-3 8-3 12-1v11c-4-2-8-2-12 1-4-3-8-3-12-1Z"/><path d="M13 5v11"/></svg>
+Bridge</a>
+<a class="mono" href="#how" style="font-size: 14px; text-decoration: none">How it works</a>
+<a class="mono" href="#report" style="font-size: 14px; text-decoration: none">The report</a>
+<a class="mono" href="#facts" style="font-size: 14px; text-decoration: none">Details</a>
+<a class="mono pill" href="https://bridge-jobs.com" style="background: #efefec; margin-left: auto">For employers</a>
+<a class="mono pill" href="#start" style="background: #21201c; color: #fbfbf8">Start an interview</a>
+</nav>
+
+<header id="top" style="display: flex; flex-wrap: wrap; gap: 48px; align-items: center; padding: 56px 0 72px">
+<div style="flex: 1 1 420px; min-width: 0">
+<h1 style="margin: 0; font-size: clamp(38px, 5vw, 58px); line-height: 1.06; letter-spacing: -0.03em; font-weight: 500">Interviews Are Spoken. <span style="color: #6b6a64">Your Practice Isn't.</span></h1>
+<p style="margin: 24px 0 32px; font-size: 20px; line-height: 1.4; max-width: 440px">Bridge is an interviewer you can talk to. It gives you a problem, watches you code, asks why, and tells you afterwards what happened.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<a id="start" class="mono pill" href="#start" style="background: #21201c; color: #fbfbf8">Start an interview</a>
+<span style="font-size: 14px; color: #6b6a64">Free. No sign-in.</span>
+</div>
+</div>
+
+<div style="flex: 1.15 1 460px; min-width: 0; border: 1px solid #e4e3dc; border-radius: 22px; overflow: hidden; background: #f6f7f9">
+<div style="display: flex; background: #16161b; color: #e8e8ee">
+<div style="flex: 1 1 0; min-width: 0; padding: 18px 20px; border-right: 1px solid #2a2a33">
+<div class="mono" style="font-size: 10.5px; color: #8f8fa0; margin-bottom: 10px">merge_slots.py</div>
+<pre><span style="color:#6f6f80">1</span>  <span style="color:#c4a7ff">def</span> merge_slots(slots):
+<span style="color:#6f6f80">2</span>      <span style="color:#c4a7ff">if not</span> slots:
+<span style="color:#6f6f80">3</span>          <span style="color:#c4a7ff">return</span> []
+<span style="color:#6f6f80">4</span>      slots.sort()
+<span style="color:#6f6f80">5</span>      out = [slots[<span style="color:#f0b866">0</span>]]
+<span style="color:#6f6f80">6</span>      <span style="color:#c4a7ff">for</span> start, end <span style="color:#c4a7ff">in</span> slots[<span style="color:#f0b866">1</span>:]:
+<span style="color:#6f6f80">7</span>          <span style="color:#c4a7ff">if</span> start &lt;= out[-<span style="color:#f0b866">1</span>][<span style="color:#f0b866">1</span>]:</pre>
+</div>
+<div style="width: 150px; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px">
+<div class="mono" style="font-size: 10.5px; color: #8f8fa0">Interviewer</div>
+<svg role="img" aria-label="The interviewer is speaking" width="96" height="36" viewBox="0 0 96 36" fill="#8fd3b0"><rect x="0" y="13" width="5" height="10" rx="2.5"/><rect x="11" y="6" width="5" height="24" rx="2.5"/><rect x="22" y="10" width="5" height="16" rx="2.5"/><rect x="33" y="0" width="5" height="36" rx="2.5"/><rect x="44" y="8" width="5" height="20" rx="2.5"/><rect x="55" y="12" width="5" height="12" rx="2.5"/><rect x="66" y="4" width="5" height="28" rx="2.5"/><rect x="77" y="11" width="5" height="14" rx="2.5"/><rect x="88" y="15" width="5" height="6" rx="2.5"/></svg>
+<div style="font-size: 12.5px; line-height: 1.45; color: #c9c9d4">Speaking. Your mic is on.</div>
+</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid #e6e8ec">
+<span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 50%; background: #21201c; display: inline-flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 12 12" fill="#fff"><path d="M3 1.5v9l7.5-4.5z"/></svg></span>
+<span class="mono" style="font-size: 15px; font-variant-numeric: tabular-nums">12:41 <span style="color: #6b6a64">/ 40:00</span></span>
+</div>
+
+<div style="padding: 18px 20px 22px">
+<div class="mono" style="font-size: 11px; color: #5d6470; margin-bottom: 10px">Your interview, minute by minute</div>
+<div style="display: flex; gap: 4px; height: 26px; padding: 4px; background: #eceef1; border-radius: 9px">
+<div style="flex: 3; background: #7ea3f1; border-radius: 6px"></div>
+<div style="flex: 5; background: #e9b565; border-radius: 6px"></div>
+<div style="flex: 9; background: #a58cf0; border-radius: 6px"></div>
+<div style="flex: 2; background: #86c9a6; border-radius: 6px; outline: 2px solid #21201c; outline-offset: 1px"></div>
+<div style="flex: 7; background: #a58cf0; border-radius: 6px"></div>
+<div style="flex: 6"></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 12.5px; color: #3c4350">
+<span><span aria-hidden="true" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#7ea3f1;margin-right:6px"></span>Asks questions</span>
+<span><span aria-hidden="true" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#e9b565;margin-right:6px"></span>Explains the plan</span>
+<span><span aria-hidden="true" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#a58cf0;margin-right:6px"></span>Writes code</span>
+<span><span aria-hidden="true" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#86c9a6;margin-right:6px"></span>Checks edge cases</span>
+</div>
+<div style="margin-top: 16px; background: #fff; border: 1px solid #e6e8ec; border-radius: 12px; padding: 16px 18px">
+<div class="mono" style="font-size: 11px; color: #2f7a55">Checks edge cases</div>
+<div style="font-size: 16px; font-weight: 600; margin: 8px 0 6px">Caught the empty list before running anything</div>
+<div style="font-size: 13.5px; line-height: 1.5; color: #3c4350">You stopped after line 5, said that an empty list would crash, and added the guard on lines 2 and 3 without being asked.</div>
+<div class="mono" style="font-size: 12px; color: #5d6470; margin-top: 10px">12:41 to 13:20</div>
+</div>
+</div>
+</div>
+</header>
+</div>
+
+<section id="how" style="background: #f5f5f0; border-top: 1px solid #e4e3dc; border-bottom: 1px solid #e4e3dc">
+<div style="max-width: 1112px; margin: 0 auto; padding: 80px 24px; display: flex; flex-wrap: wrap; gap: 40px 72px">
+<div style="flex: 1 1 300px; min-width: 0">
+<h2 style="margin: 0; font-size: 38px; line-height: 1.1; letter-spacing: -0.025em; font-weight: 500">How it works</h2>
+<p style="margin: 14px 0 0; font-size: 18px; line-height: 1.45; max-width: 340px">One interview, up to forty minutes, in your browser.</p>
+</div>
+<div style="flex: 2 1 480px; min-width: 0">
+<div style="display: flex; gap: 24px; padding: 22px 0; border-top: 1px solid #d9d8d0">
+<div class="mono" style="flex: none; width: 150px; font-size: 12.5px; color: #6b6a64; padding-top: 4px">At the start</div>
+<div><div style="font-size: 20px; font-weight: 500">The interviewer gives you a problem, out loud</div><div style="font-size: 15.5px; line-height: 1.5; color: #55544e; margin-top: 6px">Everyone begins with a warm-up. The problems are written by us, not copied from a question bank.</div></div>
+</div>
+<div style="display: flex; gap: 24px; padding: 22px 0; border-top: 1px solid #d9d8d0">
+<div class="mono" style="flex: none; width: 150px; font-size: 12.5px; color: #6b6a64; padding-top: 4px">While you code</div>
+<div><div style="font-size: 20px; font-weight: 500">You talk, it listens and reads your code</div><div style="font-size: 15.5px; line-height: 1.5; color: #55544e; margin-top: 6px">Write Python or JavaScript and run it. Expect questions about your choices, the way a person would ask them.</div></div>
+</div>
+<div style="display: flex; gap: 24px; padding: 22px 0; border-top: 1px solid #d9d8d0">
+<div class="mono" style="flex: none; width: 150px; font-size: 12.5px; color: #6b6a64; padding-top: 4px">If you get stuck</div>
+<div><div style="font-size: 20px; font-weight: 500">It gives you a hint</div><div style="font-size: 15.5px; line-height: 1.5; color: #55544e; margin-top: 6px">This is practice. Nobody is watching for mistakes, and nothing is sent to an employer.</div></div>
+</div>
+<div id="report" style="display: flex; gap: 24px; padding: 22px 0; border-top: 1px solid #d9d8d0; border-bottom: 1px solid #d9d8d0">
+<div class="mono" style="flex: none; width: 150px; font-size: 12.5px; color: #6b6a64; padding-top: 4px">Afterwards</div>
+<div><div style="font-size: 20px; font-weight: 500">A report where every point has a timestamp</div><div style="font-size: 15.5px; line-height: 1.5; color: #55544e; margin-top: 6px">Each piece of feedback points to the minute it happened. Where there is no evidence, the report says so.</div></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="facts" style="max-width: 1112px; margin: 0 auto; padding: 72px 24px 40px">
+<div style="display: flex; flex-wrap: wrap; gap: 28px 56px">
+<div style="flex: 1 1 180px"><div class="mono" style="font-size: 12px; color: #6b6a64">Price</div><div style="font-size: 22px; margin-top: 8px; letter-spacing: -0.01em">Free</div></div>
+<div style="flex: 1 1 180px"><div class="mono" style="font-size: 12px; color: #6b6a64">Account</div><div style="font-size: 22px; margin-top: 8px; letter-spacing: -0.01em">None needed</div></div>
+<div style="flex: 1 1 180px"><div class="mono" style="font-size: 12px; color: #6b6a64">Languages</div><div style="font-size: 22px; margin-top: 8px; letter-spacing: -0.01em">Python, JavaScript</div></div>
+<div style="flex: 1 1 180px"><div class="mono" style="font-size: 12px; color: #6b6a64">Recording</div><div style="font-size: 22px; margin-top: 8px; letter-spacing: -0.01em">Optional, deleted after 30 days</div></div>
+</div>
+</section>
+
+<section style="max-width: 1112px; margin: 0 auto; padding: 56px 24px 64px">
+<div style="background: #21201c; color: #fbfbf8; border-radius: 22px; padding: 64px 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 28px">
+<h2 style="flex: 1 1 380px; margin: 0; font-size: clamp(30px, 4vw, 42px); line-height: 1.1; letter-spacing: -0.025em; font-weight: 500">Say your next answer out loud first.</h2>
+<a class="mono pill" href="#start" style="background: #fbfbf8; color: #21201c">Start an interview</a>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 28px; padding-top: 28px; font-size: 14px; color: #6b6a64">
+<span style="margin-right: auto">Bridge</span>
+<a href="https://bridge-jobs.com" style="color: #55544e">Hiring? See Bridge for employers</a>
+<a href="#privacy" style="color: #55544e">Privacy</a>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2050}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
