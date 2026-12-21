@@ -147,3 +147,14 @@
 
 2026-12-20 leaning: the AI recommends warm paper (cream, serif headline) with engineer details (mono labels, timestamps) and a non-orange accent, with plain white as runner-up; Saaz has not chosen
   why: matches the app's existing light warm look and "practice, not proctoring"; Final Round AI already uses cream with orange, so the accent must differ
+
+2026-12-20 finding: multi-part problems are built on branch `voice-designs`, not yet committed. All 11 problems have a prepared part 2 (the warm-up has 3 parts); the interviewer moves on by voice (Agent-led: `next_part` tool; Server-led: `[[next_part]]` marker) and the screen switches with it. How it works is in state/architecture.md and docs/two-voice-designs.html
+  why: checks and 145 tests pass and the screen switch was tried by hand, but no spoken interview has used it yet
+
+2026-12-20 decision: once part 1 passes and a later part is reached, an unfinished later part does not lower the correctness score; the feedback says how far they got
+  why: follow-ups are extra reach, and a student who gets further should not score lower than one who stopped
+  rejected: scoring the final part's tests alone (the AI's first version would have given 1/5 for reaching part 3)
+
+2026-12-20 next: Saaz tries a spoken interview in each design to see whether the interviewer moves to part 2 at the right moment
+  replaces: 2026-12-20 next: build multi-part problems
+

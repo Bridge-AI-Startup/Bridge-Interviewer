@@ -161,6 +161,37 @@ streams the reply from the conversation model, and logs how long the first
 words took. Needs `VOICE_LLM_SECRET`, `ELEVENLABS_SERVER_AGENT_ID` and, in
 development, a public tunnel to that port.
 
+## Multi-part problems (added 2026-12-20)
+
+A problem is part 1 plus prepared follow-up parts (`problems/followups.ts`,
+`FOLLOW_UPS` by problem id; `getPart`, `partCount`). Each part has its own
+statement, function name, examples, hidden tests, hints and reference. Every
+candidate gets the same parts in order; nothing is generated live.
+
+- The session holds `partIndex` and `parts[]` (`startedAt`, `passedAt`,
+  `announced`, `hintsUsed`, `run`). Tests run against the current part
+  (`services/runs.ts`); `notePartRun` marks a part passed on its first full
+  hidden pass. The browser and the interviewer only ever see parts reached.
+- `advancePart` in `services/parts.ts` is the one place a part changes. It
+  refuses unless the current part has passed, a next part exists and at
+  least 5 minutes are left; it resets hints, clears the latest run and logs
+  a `part-change` event. The server never edits the candidate's code.
+- The interviewer triggers it by voice, with no button. Agent-led: the
+  `next_part` client tool calls `POST /api/sessions/:id/next-part` and gets
+  the new part back. Server-led: the model replies `[[next_part]]`;
+  `voiceLlm.ts` strips it (`untilMarker`), advances, and writes a second
+  reply introducing the part. A request ElevenLabs has dropped never
+  advances.
+- The browser sees `live.partIndex` grow, refetches the session, appends the
+  new part's starter function below the code, shows a banner, opens the new
+  part's tab and relabels the run buttons (`Room.tsx`, `ProblemPanel.tsx`).
+- The hidden-pass nudge fires once per part and tells the interviewer to
+  move on (or wrap up on the last part). Follow-ups the interviewer invents
+  are talk-only and never judged against the code.
+- Report: the prompt lists every part reached; correctness is 5 once part 1
+  passed and a later part was reached, with the summary saying how far.
+- Text chat does not use parts yet: its interviewer prompt knows only part 1.
+
 ## Recording and report
 
 - Recording is optional and asked at the start. The browser records the
