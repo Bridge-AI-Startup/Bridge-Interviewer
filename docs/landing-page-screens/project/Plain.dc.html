@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quieter, toward D</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#fff}
+a{color:#111214}a:hover{color:#000}
+.mono{font-family:"Geist Mono",ui-monospace,Menlo,monospace}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;text-decoration:none;font-size:15px;font-weight:500}
+pre{margin:0;font:400 13px/1.8 "Geist Mono",ui-monospace,Menlo,monospace;overflow-x:auto}
+</style>
+</helmet>
+<div style="font-family: Geist, system-ui, sans-serif; color: #111214; background: #fff">
+<div style="max-width: 1160px; margin: 0 auto; padding: 0 24px">
+
+<nav style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding: 20px 0; font-size: 15px">
+<a href="#top" style="display: flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 600; font-size: 17px; margin-right: auto">
+<svg aria-hidden="true" width="24" height="17" viewBox="0 0 26 18" fill="none" stroke="#111214" stroke-width="1.8" stroke-linejoin="round"><path d="M1 15V4c4-2 8-2 12 1 4-3 8-3 12-1v11c-4-2-8-2-12 1-4-3-8-3-12-1Z"/><path d="M13 5v11"/></svg>
+Bridge</a>
+<a href="#room" style="text-decoration: none; color: #55585e">The interview</a>
+<a href="#details" style="text-decoration: none; color: #55585e">Details</a>
+<a href="https://bridge-jobs.com" style="text-decoration: none; color: #55585e">For employers</a>
+<a class="btn" href="#start" style="background: #111214; color: #fff">Start an interview</a>
+</nav>
+
+<header id="top" style="display: flex; flex-wrap: wrap; gap: 40px 96px; align-items: flex-end; padding: 96px 0 64px">
+<div style="flex: 1.3 1 460px; min-width: 0">
+<h1 style="margin: 0; font-size: clamp(32px, 4.2vw, 50px); line-height: 1.12; letter-spacing: -0.03em; font-weight: 500"><span style="font-weight: 600">Bridge</span> is a practice interviewer. It talks with you, watches you code, and tells you what happened.</h1>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 32px">
+<a id="start" class="btn" href="#start" style="background: #111214; color: #fff">Start an interview</a>
+<span style="font-size: 14.5px; color: #5f6368">Free. No sign-in. Works in your browser.</span>
+</div>
+</div>
+<div style="flex: 1 1 300px; min-width: 0">
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-top: 1px solid #e6e7e9">
+<div><div style="font-size: 19px; font-weight: 500">Coding</div><div style="font-size: 14.5px; color: #5f6368; margin-top: 3px">Python and JavaScript, with follow-up parts</div></div>
+<div class="mono" style="font-size: 12.5px; color: #17663f; padding-top: 5px; white-space: nowrap">Open now</div>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-top: 1px solid #e6e7e9">
+<div><div style="font-size: 19px; font-weight: 500; color: #5f6368">Behavioral</div><div style="font-size: 14.5px; color: #5f6368; margin-top: 3px">Telling your own stories clearly</div></div>
+<div class="mono" style="font-size: 12.5px; color: #5f6368; padding-top: 5px; white-space: nowrap">Later</div>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-top: 1px solid #e6e7e9; border-bottom: 1px solid #e6e7e9">
+<div><div style="font-size: 19px; font-weight: 500; color: #5f6368">System design</div><div style="font-size: 14.5px; color: #5f6368; margin-top: 3px">Sketching and defending a design</div></div>
+<div class="mono" style="font-size: 12.5px; color: #5f6368; padding-top: 5px; white-space: nowrap">Later</div>
+</div>
+</div>
+</header>
+
+<section id="room" style="border: 1px solid #dcdee1; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 60px -40px rgba(17, 18, 20, .35)">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 12px 18px; border-bottom: 1px solid #e6e7e9; background: #fafafa; font-size: 14px">
+<span style="font-weight: 500; margin-right: auto">Merge meeting slots <span style="color: #5f6368; font-weight: 400">· Part 1 of 2</span></span>
+<span class="mono" style="font-size: 13px; font-variant-numeric: tabular-nums; color: #55585e">12:41 / 40:00</span>
+<span style="border: 1px solid #dcdee1; border-radius: 6px; padding: 6px 12px; font-size: 13.5px; background: #fff">Finish interview</span>
+</div>
+<div style="display: flex; flex-wrap: wrap">
+<div style="flex: 1 1 260px; min-width: 0; padding: 24px; border-right: 1px solid #e6e7e9">
+<div class="mono" style="font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: #5f6368">Problem</div>
+<p style="margin: 12px 0 0; font-size: 15px; line-height: 1.6">A calendar holds meeting slots as <span class="mono" style="font-size: 13px">[start, end]</span> pairs. Some of them overlap.</p>
+<p style="margin: 12px 0 0; font-size: 15px; line-height: 1.6">Return the smallest list of slots that covers the same times.</p>
+<div class="mono" style="margin-top: 18px; font-size: 12.5px; line-height: 1.8; color: #3d4046; background: #f5f5f6; border-radius: 8px; padding: 12px 14px">[[9, 11], [10, 12], [14, 15]]<br>returns [[9, 12], [14, 15]]</div>
+</div>
+<div style="flex: 2 1 400px; min-width: 0; padding: 24px; border-right: 1px solid #e6e7e9">
+<pre><span style="color:#9a9da3">1</span>  <span style="color:#7a3fc4">def</span> merge_slots(slots):
+<span style="color:#9a9da3">2</span>      <span style="color:#7a3fc4">if not</span> slots:
+<span style="color:#9a9da3">3</span>          <span style="color:#7a3fc4">return</span> []
+<span style="color:#9a9da3">4</span>      slots.sort()
+<span style="color:#9a9da3">5</span>      out = [slots[<span style="color:#a3540a">0</span>]]
+<span style="color:#9a9da3">6</span>      <span style="color:#7a3fc4">for</span> start, end <span style="color:#7a3fc4">in</span> slots[<span style="color:#a3540a">1</span>:]:
+<span style="color:#9a9da3">7</span>          <span style="color:#7a3fc4">if</span> start &lt;= out[-<span style="color:#a3540a">1</span>][<span style="color:#a3540a">1</span>]:
+<span style="color:#9a9da3">8</span>              out[-<span style="color:#a3540a">1</span>][<span style="color:#a3540a">1</span>] = max(out[-<span style="color:#a3540a">1</span>][<span style="color:#a3540a">1</span>], end)
+<span style="color:#9a9da3">9</span>          <span style="color:#7a3fc4">else</span>:<span style="display:inline-block;width:2px;height:15px;background:#111214;vertical-align:-3px;margin-left:2px"></span></pre>
+<div style="display: flex; align-items: center; gap: 12px; margin-top: 22px; padding-top: 16px; border-top: 1px solid #e6e7e9">
+<span style="background: #111214; color: #fff; border-radius: 6px; padding: 7px 14px; font-size: 13.5px">Run</span>
+<span class="mono" style="font-size: 12.5px; color: #5f6368">2 of 5 tests pass</span>
+</div>
+</div>
+<div style="flex: 1 1 220px; min-width: 0; padding: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px">
+<div class="mono" style="font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: #5f6368">Interviewer</div>
+<svg role="img" aria-label="The interviewer is speaking" width="132" height="44" viewBox="0 0 132 44" fill="#111214"><rect x="0" y="17" width="6" height="10" rx="3"/><rect x="14" y="9" width="6" height="26" rx="3"/><rect x="28" y="13" width="6" height="18" rx="3"/><rect x="42" y="0" width="6" height="44" rx="3"/><rect x="56" y="10" width="6" height="24" rx="3"/><rect x="70" y="15" width="6" height="14" rx="3"/><rect x="84" y="5" width="6" height="34" rx="3"/><rect x="98" y="13" width="6" height="18" rx="3"/><rect x="112" y="18" width="6" height="8" rx="3"/><rect x="126" y="20" width="6" height="4" rx="3"/></svg>
+<div style="font-size: 15px; line-height: 1.5">Speaking</div>
+<div style="font-size: 13.5px; line-height: 1.5; color: #5f6368">Just talk. Your microphone is on, and you can interrupt.</div>
+</div>
+</div>
+</section>
+<p style="margin: 14px 0 0; font-size: 13.5px; color: #5f6368">The interview room. Problem on the left, your code in the middle, the interviewer on the right.</p>
+
+<section id="details" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px 64px; padding: 96px 0 40px">
+<div><h2 style="margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -0.01em">It reacts to you</h2><p style="margin: 10px 0 0; font-size: 16px; line-height: 1.6; color: #44474d">The interviewer follows your code and your reasoning as you go, asks about your choices, and gives a hint when you are stuck.</p></div>
+<div><h2 style="margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -0.01em">The report cites moments</h2><p style="margin: 10px 0 0; font-size: 16px; line-height: 1.6; color: #44474d">Every piece of feedback points to a timestamp in your interview. With no evidence, it says so and does not guess.</p></div>
+<div><h2 style="margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -0.01em">It is only practice</h2><p style="margin: 10px 0 0; font-size: 16px; line-height: 1.6; color: #44474d">No employer sees it. Screen recording is optional, and recordings are deleted after 30 days.</p></div>
+</section>
+
+<section style="padding: 64px 0 56px; border-top: 1px solid #e6e7e9; margin-top: 40px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px">
+<h2 style="flex: 1 1 380px; margin: 0; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.12; letter-spacing: -0.03em; font-weight: 500">Your next interview will be out loud. Rehearse it that way.</h2>
+<a class="btn" href="#start" style="background: #111214; color: #fff">Start an interview</a>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 72px; font-size: 14px; color: #5f6368">
+<span style="margin-right: auto">Bridge</span>
+<a href="https://bridge-jobs.com" style="color: #55585e">Bridge for employers</a>
+<a href="#privacy" style="color: #55585e">Privacy</a>
+</div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2050}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
