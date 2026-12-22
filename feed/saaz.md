@@ -235,3 +235,8 @@
 2026-12-22 finding: the Framer copy's hero component (Hero.tsx) is rewritten as a 15-second loop and saved, unpublished: you type lines 6-8 of merge_slots, the interviewer's caption asks about line 7, you fix `<` to `<=`, three tests pass, and a report card citing 12:44 fills in
   why: Saaz picked "captions over code" from four sketches and said "Build A as a loop". The old coloured region boxes and the minute-by-minute bar are gone
   checked: desktop width in Framer's preview, three points in the loop. Not checked: tablet and phone widths, whether the waveform bars visibly move
+
+2026-12-22 decision: spoken interviews have no hint button, hint tool or hint count. The interviewer has the three prepared hints for the current part in its private notes and decides itself when to help. Built, not committed
+  why: Saaz: "we shouldnt have an ask hint button, it should just be integrated into the model... doesnt need to have a seperate mechanism"
+  cost: feedback has no "hint N given" entries for spoken interviews; the feedback writer reads the help from the interviewer's lines. In Agent-led the hints are now in instructions that pass through the browser
+  left: text chat still has its Hint button and the `/hints` route (it runs on the old design). Not checked in a spoken interview

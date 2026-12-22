@@ -123,7 +123,7 @@ a { color: var(--accent); }
   <text x="145" y="213" text-anchor="middle" class="th">listens · thinks · speaks</text>
   <rect x="20" y="292" width="250" height="60" rx="8" class="n"/>
   <text x="145" y="318" text-anchor="middle" class="tb">Our server</text>
-  <text x="145" y="337" text-anchor="middle" class="tm">record · nudge rules · hints</text>
+  <text x="145" y="337" text-anchor="middle" class="tm">record · nudge rules · board</text>
   <line x1="145" y1="106" x2="145" y2="166" class="w" marker-start="url(#g1)" marker-end="url(#g1)"/>
   <text x="157" y="132" class="t">audio both ways,</text>
   <text x="157" y="148" class="t">change notes, nudges</text>
@@ -203,7 +203,6 @@ a { color: var(--accent); }
 Time: 12 minutes in, about 28 left.
 Last edit to the code: 8 seconds ago.
 Latest test run: (summary, or "none yet")
-Hints used: 0 of 3.
 &lt;/interview_state&gt;
 &lt;candidate_code language="python"&gt;
  1  def two_sum(nums, target):
@@ -212,7 +211,7 @@ Hints used: 0 of 3.
 <ul>
   <li>Code carries line numbers so the interviewer can say "on line twelve".</li>
   <li>"Last edit" reads as "just now", "N seconds ago" or "N minutes ago".</li>
-  <li>The hint text and the solution are never in the record.</li>
+  <li>The solution is never in the record. The prepared hints are in the interviewer's instructions, not the record.</li>
 </ul>
 <h3>Also shared</h3>
 <ul>
@@ -318,8 +317,7 @@ Hints used: 0 of 3.
 </div>
 <div class="tablewrap"><table>
 <tr><th>Tool</th><th>What the agent is told</th><th>What happens</th></tr>
-<tr><td><code>look_at_work</code></td><td>"Look at the candidate's screen: their full current code with line numbers, the latest test run, hints used and the time left. Call it before saying anything specific about their code, and whenever you are unsure what they have now."</td><td>The browser saves the code, fetches the record from our server, and returns it. It also marks the agent as up to date.</td></tr>
-<tr><td><code>request_hint</code></td><td>"Get the next hint for the candidate from the interview system. Call it only when the candidate asks for a hint or has been stuck for a while and agrees to one. Paraphrase the returned hint as a guiding question; never read it word for word."</td><td>The server hands out the next of three prepared hints and counts it.</td></tr>
+<tr><td><code>look_at_work</code></td><td>"Look at the candidate's screen: their full current code with line numbers, the latest test run, the board and the time left. Call it before saying anything specific about their code, and whenever you are unsure what they have now."</td><td>The browser saves the code, fetches the record from our server, and returns it. It also marks the agent as up to date.</td></tr>
 <tr><td><code>next_part</code></td><td>"Move the candidate on to the next prepared part of the problem. Their screen switches to it, and you get the new part back to introduce. Call it only after the current part's hidden tests have all passed and you have discussed it. Don't ask the candidate first, and don't describe the next part before calling: you don't know it until this returns."</td><td>The browser saves the code and asks the server to move on. The server checks the rules, switches the part and returns the new part's statement and private notes, or a refusal with the reason.</td></tr>
 <tr><td><code>show_on_board</code></td><td>"Write on the board beside the candidate's code, replacing what you wrote before. Use it whenever you would otherwise say brackets, symbols, code or a specific input out loud: put the example on the board, then talk about it. Keep it to one small example in a few short lines of plain text, with spaces between characters. Never put a solution or code that solves the problem on it."</td><td>The browser sends the text to the server, which tidies it, saves it and logs it. The board on screen updates and lights up for a few seconds.</td></tr>
 <tr><td><code>skip_turn</code></td><td>ElevenLabs' built-in tool; no wording of ours.</td><td>The agent stays silent for this turn. Used when a nudge arrives at a bad moment.</td></tr>
@@ -416,7 +414,7 @@ Hints used: 0 of 3.
 </table></div>
 <div class="note">A mismatch to fix after testing: the failed-run note says "if they're already on it, stay quiet", but the server-led design has no way to stay quiet, so it will always say something there.</div>
 <div class="col">
-<p>The Hint button on screen works the same way in both designs: "The candidate pressed the hint button. Give hint N of 3 as a guiding question in your own words: (hint text)".</p>
+<p>There is no Hint button and no hint tool (removed 22 Dec 2026). The interviewer has the three prepared hints for the current part in its private notes and decides itself when to help. See <a href="#prompts">Prompts</a>.</p>
 </div>
 
 <h2 id="parts">Multi-part problems</h2>
@@ -488,7 +486,7 @@ Hints used: 0 of 3.
 </ul>
 
 <h3>What the interviewer knows</h3>
-<p>Only the parts reached so far, in both the statement and the private notes. It is told a further part exists but not what it is, so it cannot give it away or describe it wrongly. Hints are per part: three for each.</p>
+<p>Only the parts reached so far, in both the statement and the private notes. It is told a further part exists but not what it is, so it cannot give it away or describe it wrongly. Each part has its own three prepared hints in the interviewer's notes.</p>
 
 <h3>Feedback</h3>
 <p>Tests run against the part the candidate is on. The feedback writer is given every part reached and whether each passed, and is told to judge each piece of code against the part it was written for. Once part 1 has passed, an unfinished later part does not lower the correctness score; the summary says how far they got.</p>
@@ -607,7 +605,7 @@ The problem is prepared in parts. The candidate's screen shows only the parts re
 - Ask exactly one question per turn, then stop and let them think. Never put two questions in the same turn. Silence while someone codes is normal; a good interviewer doesn't fill it.
 - Talk about what they actually wrote or said, specifically. "Walk me through the loop on line twelve" beats "how's it going".
 - Never give the solution, dictate code, or confirm an approach is optimal before they've reasoned about it. When they're stuck, ask a question that points at the next thing to notice.
-- If they ask for a hint, {HINT LINE}.
+- When they ask for help, or have plainly been stuck for a while, help the way a good interviewer does. First ask what they've tried. Then give the smallest push that gets them moving, as a question in your own words. Your private notes list prepared hints from smallest to largest: use the first one they haven't effectively had, and only go further if they're still stuck after trying. One hint per turn, and never the last one first.
 - Be warm and calm. Judge clarity of thinking, never accent, speed or how much they talk.
 - Don't end the interview yourself. The interview system tells you when time is nearly up.
 
@@ -637,12 +635,13 @@ Examples:
 # Private notes for the current part (never read these out)
 Expected approach: {expected approach}
 Target complexity: {time} time, {space} space.
-Common mistakes: {common mistakes}</pre>
+Common mistakes: {common mistakes}
+Hints, smallest first (put them in your own words, as questions):
+{the three prepared hints for the current part}</pre>
 
 <div class="col"><h3>The two swapped parts</h3></div>
 <div class="tablewrap"><table>
 <tr><th></th><th>Agent-led</th><th>Server-led</th></tr>
-<tr><td>Hint line</td><td>"call the request_hint tool and put what it returns in your own words, as a guiding question"</td><td>"ask what they've tried and nudge with a question; the Hint button on their screen gives you a prepared hint to pass on"</td></tr>
 <tr><td>Board line</td><td>"Call the show_on_board tool with the text, then speak."</td><td>"Start your reply with the text between [[board]] and [[/board]], then your spoken words. What is between the markers is shown on their screen and never spoken."</td></tr>
 <tr><td>Where you see the board</td><td>"look_at_work returns &lt;board&gt;"</td><td>"&lt;board&gt; at the end of each message is"</td></tr>
 <tr><td>Minutes left</td><td>Stated once, as of the moment the call connects</td><td>Left out so the instructions stay identical and cacheable; the record carries the time</td></tr>
@@ -676,7 +675,7 @@ Messages that start with "[interviewer note]" come from the interview system, no
 <tr><td>Can its picture be out of date</td><td>Yes, if a note is missed or misread and it doesn't look up</td><td>Only by the save delay (0.5 s, or none once you speak)</td></tr>
 <tr><td>Extra delay per reply</td><td>None beyond ElevenLabs' own</td><td>One hop to us and back: 0.8 to 2.0 s to first words measured locally</td></tr>
 <tr><td>Staying silent on a nudge</td><td>Yes, with <code>skip_turn</code></td><td>No</td></tr>
-<tr><td>Hints asked for out loud</td><td>Agent calls <code>request_hint</code></td><td>Not available; the Hint button works</td></tr>
+<tr><td>Hints</td><td>The agent decides, from the prepared hints in its notes</td><td>The same: the model decides, from the same notes</td></tr>
 <tr><td>Where the prompt lives</td><td>Sent to ElevenLabs</td><td>Stays on our server</td></tr>
 <tr><td>Memory growth during a call</td><td>Grows with every note sent</td><td>One record per reply; old ones are not kept</td></tr>
 <tr><td>What it needs to run</td><td>ElevenLabs key and agent</td><td>Also a public address for port 4010, a second agent and a shared secret</td></tr>
@@ -706,7 +705,7 @@ Messages that start with "[interviewer note]" come from the interview system, no
   <li>The part switch on screen, from part 1 to 3 of the warm-up, with the server's move triggered by hand: banner, new statement, new function, relabelled buttons, and feedback that judged each part separately.</li>
   <li>The board (22 Dec): 150 server tests pass, five of them for the board in both designs. On screen, a write made through the server appeared within about two seconds, the notes saved and survived a reload, and the record showed both halves.</li>
   <li>The start screen shows the design picker with both designs available.</li>
-  <li>The agent-led agent reads back from ElevenLabs as: Sonnet 5.5, four tools since the board was added, 30-second turn timeout.</li>
+  <li>The agent-led agent reads back from ElevenLabs as: Sonnet 5.5, three tools (look_at_work, next_part, show_on_board), 30-second turn timeout.</li>
   <li>A server-led reply requested through the tunnel quoted a marker word and its line number from code saved a moment earlier.</li>
 </ul>
 <h3>Not checked</h3>
@@ -724,11 +723,20 @@ Messages that start with "[interviewer note]" come from the interview system, no
 <ul>
   <li>Paste detection and keystroke-level history. The record has current code and timings only.</li>
   <li>A push channel for nudges. The browser polls every 2 seconds.</li>
-  <li>Voice-requested hints and silence on nudges in the server-led design.</li>
+  <li>Silence on nudges in the server-led design.</li>
+  <li>A hint button, a hint tool and a hint count in spoken interviews (removed 22 Dec). Text chat still has its button.</li>
   <li>Parts in text chat. The text interviewer is not told about parts, so a text interview stays on part 1.</li>
   <li>The interviewer typing into the candidate's code. It would collide with their typing and change the code that is run and judged.</li>
   <li>A free-drawing whiteboard, and the board in text chat.</li>
   <li>Follow-ups generated during the interview, and different follow-ups for different candidates.</li>
+</ul>
+<h3>Changed on 22 Dec: hints</h3>
+<ul>
+  <li>Before: a Hint button on screen, a <code>request_hint</code> tool in Agent-led, three hints per part handed out by the server one at a time, and a count shown to the interviewer and logged for feedback.</li>
+  <li>Now: the interviewer has the three prepared hints in its private notes and helps by its own judgement when asked or when the candidate is plainly stuck. No button, tool or count.</li>
+  <li>Cost: feedback no longer has a "hint 2 given" entry to cite. The feedback writer is told to read how much help was needed from the interviewer's own lines.</li>
+  <li>Cost: in Agent-led the instructions pass through the browser, so the prepared hints are now visible to someone who looks at the page's network traffic. The expected approach was already there.</li>
+  <li>Not checked in a spoken interview: whether the interviewer holds back, or gives hints too early now that it has them.</li>
 </ul>
 <h3>Found along the way</h3>
 <ul>
