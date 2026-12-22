@@ -284,3 +284,6 @@
   why: Saaz: "Park voice for now"; no recording exists yet
 2026-12-22 finding: gap card in the Framer copy simplified for quick reading at Saaz's request: three moments instead of four, one line per row on the silent side, larger text and larger skill chips; same overall height. Saved, unpublished, checked at desktop width only
 2026-12-22 leaning: Saaz is fine with the landing page's clean black-and-white look being different from "very ai looking study tools". AI agrees and advises keeping it
+2026-12-22 decision: the "three things it does" section keeps the three-card layout of the old "How it works" section (Saaz: "Build Layout 1")
+  rejected: one wide row per thing (AI's second layout; makes the page much longer)
+2026-12-22 finding: the three card components in the Framer copy were rewritten: Custom.tsx is "it talks with you" (a three-line exchange), Envi.tsx is "it watches your code" (a line lights up, then the question about it), Timeline.tsx is "it shows you what to work on" (three report lines with 1 to 5 scores, then one takeaway). Export names and the Start Delay control are unchanged. Saved, unpublished, checked at desktop width only. The section heading and the three card titles are Framer text layers and still say the old "How it works" wording; Saaz changes those
