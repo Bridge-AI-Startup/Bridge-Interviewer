@@ -279,3 +279,4 @@
   why: Saaz picked the two-records idea and added: "its not just a report but its that it allows u to talk while coding which is one of the key skills, helping you like a real interview"
   rejected: six rubric areas with scores for this spot (AI's idea; may be used in the report section instead)
 2026-12-22 finding: Problem2.tsx in the Framer copy was rewritten to that design (four moments 02:10, 12:44, 19:40, 33:12; hovering a row lights the same minute on both sides; it cycles by itself). It replaces the table with 0 to 100 scores. Saved, unpublished, checked at desktop width in Framer's preview only. Moments and lines are invented examples
+2026-12-22 finding: hero demo card in the Framer copy made taller at Saaz's request (code text 13px on 26px lines, roomier bar and caption; about 80px taller, now roughly 465px at desktop width). Saved, unpublished, checked at desktop width only
