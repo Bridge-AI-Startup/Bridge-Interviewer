@@ -447,9 +447,12 @@ const STEPS = [
 export default function Walkthrough({
     backdrop = "https://framerusercontent.com/images/if0J6eRLya5VvqDzYm4XCds48.png?width=1200&height=904",
     startHref = "#",
+    bare = false,
 }: {
     backdrop?: string
     startHref?: string
+    /** true: no backdrop panel, only the frosted frame (the page supplies the backdrop) */
+    bare?: boolean
 }) {
     const [step, setStep] = useState(0)
     const [run, setRun] = useState(0) // bumps to reset a step
@@ -470,7 +473,7 @@ export default function Walkthrough({
     return (
         <div className="bw-root">
             <style>{CSS}</style>
-            <div className="bw-panel" style={{ backgroundImage: `url(${backdrop}), ${FOG}` }}>
+            <div className={bare ? "bw-bare" : "bw-panel"} style={bare ? undefined : { backgroundImage: `url(${backdrop}), ${FOG}` }}>
                 <div className="bw-frame">
                     <div className="bw-steps">
                         {STEPS.map((s, i) => (
