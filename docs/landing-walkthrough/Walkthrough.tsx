@@ -615,7 +615,7 @@ const CSS = `
 .bw-ln.hot{background:rgba(79,70,229,.07);box-shadow:inset 2px 0 0 #4f46e5}
 .bw-ln.ok{background:rgba(21,128,61,.07);box-shadow:inset 2px 0 0 #15803d}
 .bw-no{width:40px;flex:none;text-align:right;padding-right:14px;color:#c4c7cf;user-select:none}
-.bw-src{display:inline-flex;align-items:center}
+.bw-src{display:inline;white-space:pre}
 .bw-src .bw-turn{margin-left:18px}
 .bw-k{color:#8b5cf6}.bw-n{color:#3b82f6}.bw-f{color:#0f766e}.bw-c{color:#a3a8b3}
 .bw-op{font-family:inherit!important;font-weight:700;line-height:19px;padding:0 6px!important;margin:0 -1px;border:1px solid #4f46e5!important;border-radius:5px;color:#4f46e5!important;background:#fff!important;animation:bw-pulse 1.4s ease-out infinite}
