@@ -470,7 +470,7 @@ export default function Walkthrough({
     return (
         <div className="bw-root">
             <style>{CSS}</style>
-            <div className="bw-panel" style={{ backgroundImage: `url(${backdrop})` }}>
+            <div className="bw-panel" style={{ backgroundImage: `url(${backdrop}), ${FOG}` }}>
                 <div className="bw-frame">
                     <div className="bw-steps">
                         {STEPS.map((s, i) => (
@@ -526,13 +526,16 @@ export default function Walkthrough({
     )
 }
 
+const FOG =
+    "radial-gradient(90% 70% at 12% 0%, rgba(120,140,152,.9), transparent 62%), radial-gradient(80% 90% at 100% 100%, rgba(196,216,216,.95), transparent 60%), linear-gradient(135deg, #8c9da8, #b4c8ca)"
+
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Geist+Mono:wght@400;500&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
 .bw-root{container-type:inline-size;width:100%;font-family:"DM Sans",system-ui,sans-serif;color:#21201c;-webkit-font-smoothing:antialiased}
 .bw-root *{box-sizing:border-box}
-.bw-root button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
-.bw-root p{margin:0}
+.bw-root :where(button){font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.bw-root :where(p){margin:0}
 
 .bw-panel{border-radius:32px;padding:56px;background:#9fb4b8 center/cover no-repeat}
 .bw-frame{display:grid;grid-template-columns:270px 1fr;gap:14px;padding:14px;border-radius:24px;
@@ -553,7 +556,7 @@ const CSS = `
 .bw-step.on .bw-steptag i{background:#4f46e5;border-color:#4f46e5}
 .bw-step.done .bw-steptag i{background:#a5a5ad}
 .bw-steptitle{font-size:16px;font-weight:600;letter-spacing:-.2px;line-height:1.25}
-.bw-steptext{font-size:12.5px;line-height:1.45;color:#4a4a52;display:grid;grid-template-rows:0fr;overflow:hidden;max-height:0;transition:max-height .3s}
+.bw-steptext{font-size:12.5px;line-height:1.45;color:#4a4a52;overflow:hidden;max-height:0;transition:max-height .3s}
 .bw-step.on .bw-steptext{max-height:80px}
 .bw-restart{margin-top:auto;padding:14px 0 6px;align-self:flex-start}
 .bw-link{font-size:12px;color:#4a4a52;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(0,0,0,.25)}
