@@ -201,3 +201,7 @@
 2026-12-20 finding: the Framer copy "Bridge Landing (copy)" no longer carries the hiring wording on Home; an AI edited it directly and nothing is published
   why: Saaz said "Carry on" after the first pass. Nav: SIGNALS is now FEEDBACK and BOOK A DEMO is "Start an interview". Closing banner: "Say your next answer out loud first." with "Start an interview". Tab labels: Hints, Communication, Approach, Testing, Solution. Headline second half is grey again
   open: both "Start an interview" buttons (nav and banner) still link to the old Calendly page and the hero button has no link, because the app has no public address yet; the SHORTS nav button, the demo video, the Bridge logo block and the /challenge and /notes pages are untouched; phone and tablet were only looked at zoomed out; the Hero mock's code lines lack indentation
+
+2026-12-22 leaning: give the interviewer two on-screen actions: write an example on a shared board next to the code, and highlight lines of the student's code with a short note that is not part of the file. Nothing is built
+  why: in Saaz's balanced-brackets interview (Server-led) the voice garbled the string "{[]}", then read it out as "curly open, square open..." twice; Saaz found it hard to follow and typed brackets into the code editor to keep track, which broke the final run with a syntax error
+  rejected: the interviewer typing comments into the student's code file (an AI raised the objection: it collides with the student's typing and changes the code that gets run and judged)
