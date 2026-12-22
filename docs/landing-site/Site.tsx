@@ -21,8 +21,12 @@ function useSmoothScroll() {
         if (reduced() || window.matchMedia("(pointer: coarse)").matches) return
         let target = window.scrollY, cur = target, raf = 0, running = false
         const clamp = (y: number) => Math.max(0, Math.min(document.documentElement.scrollHeight - window.innerHeight, y))
-        const tick = () => {
-            cur += (target - cur) * 0.09
+        let last = 0
+        const tick = (now: number) => {
+            // eased by elapsed time, so it feels the same at 60 and 120 frames a second
+            const dt = last ? Math.min(100, now - last) : 16
+            last = now
+            cur += (target - cur) * (1 - Math.exp(-dt / 170))
             if (Math.abs(target - cur) < 0.4) {
                 cur = target
                 running = false
@@ -33,6 +37,7 @@ function useSmoothScroll() {
         const kick = () => {
             if (running) return
             running = true
+            last = 0
             raf = requestAnimationFrame(tick)
         }
         const wheel = (e: WheelEvent) => {
