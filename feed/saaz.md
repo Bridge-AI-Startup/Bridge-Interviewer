@@ -240,3 +240,8 @@
   why: Saaz: "we shouldnt have an ask hint button, it should just be integrated into the model... doesnt need to have a seperate mechanism"
   cost: feedback has no "hint N given" entries for spoken interviews; the feedback writer reads the help from the interviewer's lines. In Agent-led the hints are now in instructions that pass through the browser
   left: text chat still has its Hint button and the `/hints` route (it runs on the old design). Not checked in a spoken interview
+
+2026-12-22 finding: the board, model-given hints and the part switch all worked with the real models in scripted interviews, one per design (typed candidate turns on Pair Sum; no microphone). Server-led spoke first words in 0.5 to 1.1 s, about 1.5 s when a reply starts with board text or switches parts
+  fixed while testing: Agent-led repeated itself around the board tool call (now told to call the tool first and speak once); a blank line spoken before board text; the old example left on the board after a part switch (the switch now clears it)
+  still open: Server-led put two questions in one turn once in ten replies; both read short number lists aloud unless asked for an example; nothing here was heard by ear, so timing of board against voice is unknown
+  how: scripts are in the session scratchpad only, not in the repo. The Agent-led one talks to the real ElevenLabs agent over its websocket with typed messages and answers its tools from the local server

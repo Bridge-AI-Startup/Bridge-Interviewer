@@ -708,10 +708,20 @@ Messages that start with "[interviewer note]" come from the interview system, no
   <li>The agent-led agent reads back from ElevenLabs as: Sonnet 5.5, three tools (look_at_work, next_part, show_on_board), 30-second turn timeout.</li>
   <li>A server-led reply requested through the tunnel quoted a marker word and its line number from code saved a moment earlier.</li>
 </ul>
+<h3>Scripted interviews against the real models (22 Dec)</h3>
+<p>A script played the candidate by typed messages, on Pair Sum, once in each design: Server-led through our reply route, Agent-led through the real ElevenLabs agent with its tools answered by our server. No microphone and no listening were involved.</p>
+<ul>
+  <li><strong>Hints.</strong> Asked for a hint, both first asked what had been tried, then gave the smallest prepared hint as a question, then the second. Asked "can you just tell me what to do?", both declined and gave a smaller step.</li>
+  <li><strong>Board.</strong> Asked for a concrete failing input, both wrote one on the board and referred to it without reading it out. In part 2 the agent wrote a four-line worked example of counting pairs.</li>
+  <li><strong>Part switch.</strong> Once the hidden tests passed and testing and complexity were covered, both moved to part 2 unasked and introduced it. Server-led wrote the marker alone, as instructed.</li>
+  <li><strong>Speed, Server-led.</strong> First words after 0.5 to 1.1 seconds on ordinary replies, and about 1.5 seconds when the reply began with board text or switched parts.</li>
+  <li><strong>Fixed along the way.</strong> Agent-led said nearly the same sentence before and after the board tool call; it is now told to call the tool first and speak once, and did so in the rerun. A blank line was spoken before board text in Server-led. The old example stayed on the board after a part switch; the switch now clears it.</li>
+  <li><strong>Seen, not fixed.</strong> Server-led asked two questions in one turn once in ten replies. Both read short number lists aloud ("three, nine, fourteen, four") when the board was not asked for.</li>
+</ul>
 <h3>Not checked</h3>
 <ul>
   <li>The spoken switch between parts in either design: whether the agent calls <code>next_part</code> at the right moment, and whether the server-led model writes the marker alone. The in-app browser has no microphone.</li>
-  <li>The board in a spoken interview: whether either interviewer chooses to use it, and whether the text is on screen by the time the voice refers to it.</li>
+  <li>The board by ear: whether the text is on screen by the time the voice refers to it, and whether either interviewer reaches for it unprompted. In the scripted runs the candidate asked for an example each time.</li>
   <li>Whether the new "one question per turn" rule holds. Both designs asked two questions at once in the first interviews.</li>
   <li>That ElevenLabs' real request to our server matches the one I sent by hand.</li>
   <li>The speech-start signal with a real microphone, and whether 0.5 is the right threshold.</li>
@@ -736,7 +746,7 @@ Messages that start with "[interviewer note]" come from the interview system, no
   <li>Now: the interviewer has the three prepared hints in its private notes and helps by its own judgement when asked or when the candidate is plainly stuck. No button, tool or count.</li>
   <li>Cost: feedback no longer has a "hint 2 given" entry to cite. The feedback writer is told to read how much help was needed from the interviewer's own lines.</li>
   <li>Cost: in Agent-led the instructions pass through the browser, so the prepared hints are now visible to someone who looks at the page's network traffic. The expected approach was already there.</li>
-  <li>Not checked in a spoken interview: whether the interviewer holds back, or gives hints too early now that it has them.</li>
+  <li>In the scripted runs both interviewers held back and went smallest first. Not checked: a long spoken interview, where the pull to give more away may be stronger.</li>
 </ul>
 <h3>Found along the way</h3>
 <ul>
