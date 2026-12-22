@@ -10,7 +10,7 @@ npm workspaces. TypeScript everywhere, run without a compile step.
 |---|---|
 | `packages/shared` | Interview mode definitions, Zod request schemas, shared types. Imported as TypeScript source |
 | `apps/server` | Express 4 API on tsx, Mongoose, Firebase token checks, E2B |
-| `apps/web` | React 18 and Vite 8, Tailwind 4, React Router 7, no sign-in screen (guest identity, below). `/`, `/history`, `/privacy`. The interview page is lazy-loaded |
+| `apps/web` | React 18 and Vite 8, Tailwind 4, React Router 7, no sign-in screen (guest identity, below). `/` is the landing page (`src/pages/landing`: its own CSS in a style tag, WebGL backdrops, Start buttons that create a medium coding interview), `/practice` is the mode cards and your interviews, plus `/history`, `/privacy`. The interview page is lazy-loaded |
 | `e2e` | Playwright browser test of the full flow |
 
 ## Interview modes

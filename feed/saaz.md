@@ -306,3 +306,11 @@
   open: where it lives (a route in the app, or its own static site) and when; Start buttons link nowhere; worth carrying over from Framer per the AI: the fog photo behind the hero, the report card with one takeaway, Aileron for subheads, a second example so line 7 is not shown three times
   replaces: 2026-12-22 decision: the landing page stays the Framer copy
   replaces: 2026-12-22 decision: how the landing page gets made: Saaz and the AI brainstorm
+2026-12-22 decision: the landing page lives in the app at `/`, not on its own static site; the start screen (mode cards, your interviews) is at `/practice`
+  why: Saaz: "Move it into the app". Start then opens a real interview in one click on the same address
+  rejected: a separate static site (AI listed it; Start would jump to a second address)
+2026-12-22 finding: the landing page is in the app, uncommitted on `main`: `apps/web/src/pages/landing/` (Landing.tsx, Walkthrough.tsx, code.tsx, useStart.ts), route and link changes in App.tsx, AppShell.tsx, Interview.tsx, Finished.tsx, fonts and title in index.html, e2e helpers now open `/practice`, new e2e/landing.spec.ts. Every Start button creates a coding, medium, first-language interview. `npm run check` passes
+  checked: in the running app at 1280 wide: the page, a Start click reaching the interview setup screen, and `/practice`
+  not checked: e2e (not run), phone widths in the app, how the eased scrolling feels
+  open: the logo image still loads from the old Framer site's address and should become a file in `apps/web/public`; the shelf's cards are not clickable; interview lines on the page are invented examples; the app's own header still says "Bridge Interviewer" in the old style
+  for Aditya: anything that linked to `/` expecting the mode cards should link to `/practice`

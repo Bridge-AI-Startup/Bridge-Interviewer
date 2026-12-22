@@ -16,8 +16,7 @@ Both people's sessions load this list. When the user says "next", take their top
 ## Saaz
 
 - **Test both voice designs on the same problem.** Ready. Done when both runs are scored the same way.
-- **Make the coded landing page the real one.** Ready. Source is `.ctx/docs/landing-site/Site.tsx`; it is a standalone file, not in the app yet. Done when it is live where visitors land.
-- **Point "Start an interview" at the app.** Waits on the deploy. The coded page's Start buttons link nowhere yet.
+- **Land the landing page.** In progress. It is in the app at `/` (`apps/web/src/pages/landing`), uncommitted on `main`; `npm run check` passes. Changes: `App.tsx`, `AppShell.tsx`, `Finished.tsx`, `Interview.tsx`, `index.html`, e2e helpers. Done when it is committed and Saaz has looked at it.
 
 ## Waiting on both
 
