@@ -44,7 +44,7 @@ Error generating stack: `+o.message+`
 .bw-room{background:rgba(255,255,255,.94);border:1px solid rgba(0,0,0,.06);border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.04);display:flex;flex-direction:column;min-width:0;overflow:hidden}
 .bw-bar{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px;border-bottom:1px solid rgba(0,0,0,.07)}
 .bw-dot{width:7px;height:7px;border-radius:50%;background:#4f46e5}
-.bw-name{font-size:14px;font-weight:600}
+.bw-name{font-size:14px;font-weight:600;white-space:nowrap}
 .bw-clock{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:11px;color:#9ca3af}
 .bw-body{height:438px;display:flex;flex-direction:column;animation:bw-in .35s ease both}
 @keyframes bw-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -138,6 +138,7 @@ Error generating stack: `+o.message+`
   .bw-line{grid-template-columns:1fr;gap:4px}
   .bw-who{flex-direction:row;gap:8px}
   .bw-pick{margin-left:0}
+  .bw-bar .bw-label{display:none}
   .bw-editor{font-size:11px;overflow-x:auto}
   .bw-src .bw-turn{display:none}
   .bw-tests{flex-wrap:wrap;height:auto;padding:10px 16px}
