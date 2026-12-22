@@ -231,3 +231,7 @@
 
 2026-12-22 finding: docs/two-voice-designs.html now has a section on the board (why, how each design writes to it, what the server does with a write, what is and isn't checked), and the artifact is republished
   why: Saaz asked for the artifact to be updated after the board was built
+
+2026-12-22 finding: the Framer copy's hero component (Hero.tsx) is rewritten as a 15-second loop and saved, unpublished: you type lines 6-8 of merge_slots, the interviewer's caption asks about line 7, you fix `<` to `<=`, three tests pass, and a report card citing 12:44 fills in
+  why: Saaz picked "captions over code" from four sketches and said "Build A as a loop". The old coloured region boxes and the minute-by-minute bar are gone
+  checked: desktop width in Framer's preview, three points in the loop. Not checked: tablet and phone widths, whether the waveform bars visibly move
