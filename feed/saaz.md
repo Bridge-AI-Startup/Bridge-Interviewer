@@ -261,3 +261,6 @@
 2026-12-22 leaning: decide whether to keep the optional screen and voice recording (the "Record my screen and voice for replay" tick on the start screen), and if kept, how it should work. Not decided, nothing changed in code
   why: Saaz raised it as the next thing to settle; no reason given yet
 2026-12-22 ask: Aditya, Saaz suggests you might take the recording question: keep it or remove it, and if kept how it should work. Tentative ("maybe adi can work on this"), say if you want it
+2026-12-22 finding: hero in the Framer copy no longer has the grey placeholder report card. The area under the room is now only the one-line test strip; after the tests pass, the report card slides up over the caption and test strip. Saved, unpublished, checked at desktop width in Framer's preview only
+  why: Saaz: "the blank your report part is a waste of space"
+2026-12-22 leaning: three options for the whole landing page shown to Saaz. A: keep every section and repair each. B: the page follows the hero's one interview by timestamp (warm-up, the question at 12:44, a hint when stuck, the report). C: short page (hero, facts row, full example report, closing banner; no how-it-works or video). AI recommends B. Not decided
