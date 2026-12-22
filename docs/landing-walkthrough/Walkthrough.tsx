@@ -27,7 +27,7 @@ const CODE = [
     "    return merged",
 ]
 
-const TESTS = ["overlapping", "touching", "already sorted"]
+const TESTS = ["overlap", "touching", "sorted"]
 
 const reduced = () =>
     typeof window !== "undefined" &&
@@ -625,12 +625,12 @@ const CSS = `
 .bw-caption .bw-line{width:100%}
 .bw-caption .bw-said{font-size:14.5px}
 .bw-tests{display:flex;align-items:center;gap:14px;height:52px;padding:0 16px;border-top:1px solid rgba(0,0,0,.07);flex:none}
-.bw-testlist{display:flex;gap:14px;min-width:0}
+.bw-testlist{display:flex;gap:14px;min-width:0;flex:none}
 .bw-test{display:inline-flex;align-items:center;gap:6px;font-family:"JetBrains Mono",monospace;font-size:10.5px;color:#9ca3af;white-space:nowrap}
 .bw-test i{width:6px;height:6px;border-radius:50%;border:1px solid #c4c7cf}
 .bw-test.pass{color:#15803d}.bw-test.pass i{background:#15803d;border-color:#15803d}
 .bw-test.fail{color:#dc2626}.bw-test.fail i{background:#dc2626;border-color:#dc2626}
-.bw-result{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;white-space:nowrap}
+.bw-result{margin-left:auto;flex:none;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;white-space:nowrap}
 .bw-result.pass{color:#15803d}.bw-result.fail{color:#dc2626}
 .bw-tests .bw-btn{margin-left:auto}
 .bw-tests .bw-result + .bw-btn{margin-left:0}
