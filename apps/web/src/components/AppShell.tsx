@@ -8,7 +8,7 @@ export function AppShell({ children, wide = false }: { children: ReactNode; wide
     <div className="min-h-screen">
       <header className="border-b border-stone-200 bg-white">
         <div className={cn("mx-auto flex h-14 items-center justify-between px-4", wide ? "max-w-none" : "max-w-5xl")}>
-          <Link to="/" className="font-semibold">
+          <Link to="/practice" className="font-semibold">
             {APP_NAME}
           </Link>
           <nav className="flex items-center gap-3 text-sm text-stone-600">

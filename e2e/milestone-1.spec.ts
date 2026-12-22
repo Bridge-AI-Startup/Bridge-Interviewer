@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("a visitor starts a coding interview without signing in", async ({ page, browser }) => {
-  await page.goto("/");
+  await page.goto("/practice");
   await expect(page.getByRole("heading", { name: "Practice an interview" })).toBeVisible();
   await expect(page.getByText("No interviews yet")).toBeVisible();
   await expect(page.getByText(/sign (in|up|out)/i)).toHaveCount(0);
@@ -28,7 +28,7 @@ test("a visitor starts a coding interview without signing in", async ({ page, br
   // The interview stays private: another browser is a different guest.
   const other = await browser.newContext();
   const otherPage = await other.newPage();
-  await otherPage.goto("/");
+  await otherPage.goto("/practice");
   await expect(otherPage.getByText("No interviews yet")).toBeVisible();
   await otherPage.goto(interviewUrl);
   await expect(otherPage.getByRole("heading", { name: "Interview not available" })).toBeVisible();
