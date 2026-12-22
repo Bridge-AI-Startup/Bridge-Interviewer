@@ -258,3 +258,6 @@
   replaces: 2026-12-22 leaning: room layout
 
 2026-12-22 finding: why the interviewer questioned correct code: the candidate said "return largest" while still typing it, and the reply was written from code still ending in the starter's `pass`. Fixed: the browser saves every 0.4 s while code changes, and a Server-led reply waits for a 0.9 s gap in saves (2 s at most). Also fixed: feedback is told how the interview ended; two wording rules for the interviewer (name the thing in full; open question before pointing at a line). Agent-led has no such wait: it relies on the new instruction and on look_at_work
+2026-12-22 leaning: decide whether to keep the optional screen and voice recording (the "Record my screen and voice for replay" tick on the start screen), and if kept, how it should work. Not decided, nothing changed in code
+  why: Saaz raised it as the next thing to settle; no reason given yet
+2026-12-22 ask: Aditya, Saaz suggests you might take the recording question: keep it or remove it, and if kept how it should work. Tentative ("maybe adi can work on this"), say if you want it

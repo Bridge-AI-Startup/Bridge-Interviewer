@@ -7,7 +7,9 @@ Updated: 2026-12-22
 - Agent-led or Server-led? One spoken run each did not separate them; needs the same problem in both, and a written idea of what counts as better.
 - Is a separate director still needed, or only event triggers?
 - Build the LeetCode extension and import? Saaz likes it; decided by reading docs/leetcode-extension.html and writing down what LeetCode agreed to.
+- Keep the optional screen and voice recording, or remove it? If kept, how should it work? Decided by what the video adds to the report over the transcript, code timeline and test runs, against its cost (screen-share prompt, storage, ffmpeg). Maybe Aditya's to work out.
 **Open asks:**
+- Aditya (tentative): take the recording question: keep or remove, and how it should work if kept.
 - Aditya: pull `main` once so your Claude Code sessions start syncing.
 - Aditya: commit your real `apps/server/src/storage/` files; `main` does not start without them.
 - Aditya: say if you disagree with "work on `main` unless asked for a branch" replacing the PR rule.
