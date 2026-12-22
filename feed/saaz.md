@@ -280,3 +280,5 @@
   rejected: six rubric areas with scores for this spot (AI's idea; may be used in the report section instead)
 2026-12-22 finding: Problem2.tsx in the Framer copy was rewritten to that design (four moments 02:10, 12:44, 19:40, 33:12; hovering a row lights the same minute on both sides; it cycles by itself). It replaces the table with 0 to 100 scores. Saved, unpublished, checked at desktop width in Framer's preview only. Moments and lines are invented examples
 2026-12-22 finding: hero demo card in the Framer copy made taller at Saaz's request (code text 13px on 26px lines, roomier bar and caption; about 80px taller, now roughly 465px at desktop width). Saved, unpublished, checked at desktop width only
+2026-12-22 decision: voice on the landing hero is parked. If it comes back, it is a small speaker icon in the demo card's top bar playing a real interview recording, not generated voices
+  why: Saaz: "Park voice for now"; no recording exists yet
