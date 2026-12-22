@@ -110,6 +110,8 @@ Expected approach: ${part.expectedApproach} Target complexity: ${part.complexity
 
 ${parts}
 
+${endLine(session)}
+
 Help given: in a spoken interview there is no hint button. When the candidate was stuck, the interviewer helped in its own words, so its lines in the evidence log show how much help was needed. Take that into account, but cite only what the candidate said or wrote in response.
 
 Rubric (score each id):
@@ -118,6 +120,17 @@ ${rubric.map((r) => `- ${r.id}: ${r.name}. ${r.description}`).join("\n")}
 Evidence log:
 ${evidence.join("\n")}`;
   return { system, prompt };
+}
+
+/** How the interview ended, so the feedback never says "time ran out" when the candidate stopped early. */
+export function endLine(session: InterviewSessionDoc): string {
+  const minutes = (from?: Date | null, to?: Date | null) => (from && to ? Math.max(0, Math.round((to.getTime() - from.getTime()) / 60_000)) : null);
+  const lasted = minutes(session.startedAt, session.endedAt);
+  const unused = minutes(session.endedAt, session.deadlineAt);
+  const length = lasted === null ? "" : ` It lasted about ${lasted} minutes.`;
+  if (session.endReason === "time") return `How it ended: the time ran out.${length}`;
+  if (session.endReason === "technical") return `How it ended: a technical problem cut it short.${length} Don't hold unfinished work against the candidate.`;
+  return `How it ended: the candidate chose to end it${unused ? ` with about ${unused} minutes unused` : ""}.${length} Never say that time ran out. Unfinished work was left by choice: say it wasn't finished, without guessing why.`;
 }
 
 const normalize = (text: string) =>

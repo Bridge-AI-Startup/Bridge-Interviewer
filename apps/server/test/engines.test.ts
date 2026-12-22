@@ -211,3 +211,35 @@ describe("hints", () => {
     expect(await InterviewEvent.countDocuments({ sessionId: id, type: "hint" })).toBe(0);
   });
 });
+
+describe("fixes from the first spoken interview with the board", () => {
+  it("a reply waits for typing to pause, up to a limit", async () => {
+    const { onceTypingPauses } = await import("../src/services/voiceLlm");
+    const { InterviewSession } = await import("../src/models/interviewSession");
+    const doc = await InterviewSession.create({ userId: "u", mode: "coding", difficulty: "easy", codeChangedAt: clock.now() });
+    const session = doc.toObject() as never;
+    // Tests don't wait at all.
+    let began = Date.now();
+    await onceTypingPauses(makeContext(), session);
+    expect(Date.now() - began).toBeLessThan(100);
+    // Saves still arriving: waits, but never longer than the limit.
+    began = Date.now();
+    await onceTypingPauses(makeContext({ typingWaitMs: 250 }), session);
+    expect(Date.now() - began).toBeGreaterThanOrEqual(240);
+    expect(Date.now() - began).toBeLessThan(700);
+    // Typing stopped a while ago: no wait.
+    clock.advance(5000);
+    began = Date.now();
+    await onceTypingPauses(makeContext({ typingWaitMs: 2000 }), session);
+    expect(Date.now() - began).toBeLessThan(100);
+  });
+
+  it("feedback is told how the interview ended", async () => {
+    const { endLine } = await import("../src/interviewer/report");
+    const at = (m: number) => new Date(Date.UTC(2026, 0, 1, 12, m));
+    const early = endLine({ startedAt: at(0), endedAt: at(12), deadlineAt: at(40), endReason: "finished" } as never);
+    expect(early).toContain("chose to end it with about 28 minutes unused");
+    expect(early).toContain("Never say that time ran out");
+    expect(endLine({ startedAt: at(0), endedAt: at(40), deadlineAt: at(40), endReason: "time" } as never)).toContain("the time ran out");
+  });
+});

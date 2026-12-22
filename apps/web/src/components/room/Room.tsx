@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ErrorText } from "@/components/ui/field";
 import { useCodeSync } from "@/hooks/useCodeSync";
 import { api, errorMessage } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import { Board } from "./Board";
 import { CodeEditor } from "./CodeEditor";
 import { PhaseSteps } from "./PhaseSteps";
@@ -16,6 +17,8 @@ export interface RoomProps {
   onEnded: (session: SessionDto) => void;
   /** The interviewer panel: voice or text conversation. */
   interviewer?: (tools: RoomTools) => ReactNode;
+  /** Put the interviewer's controls in the top bar (a voice call needs only its status and Mute) instead of under the problem. */
+  interviewerInHeader?: boolean;
   phase?: string | null;
   serverOffsetMs?: number;
   /** Called after each run, so the interviewer can react. */
@@ -33,13 +36,17 @@ export interface RoomTools {
   flushCode: () => Promise<void>;
 }
 
-export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onRun, headerExtras, beforeEnd, board }: RoomProps) {
+export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onRun, headerExtras, beforeEnd, board, interviewerInHeader }: RoomProps) {
   const problem = session.problem!;
   const language = session.language!;
   const { code, setCode, flush, clearBackup } = useCodeSync(session.id, session.latestCode, problem.starterCode[language]);
   const [run, setRun] = useState<TestRunResult | null>(session.latestRun);
   const [running, setRunning] = useState<"examples" | "hidden" | null>(null);
   const [ending, setEnding] = useState(false);
+  // The spoken designs: the problem and the board sit on the left, and test results are a
+  // one-line bar under the code that opens when a run has something to look at.
+  const spoken = Boolean(session.engine);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // When the interviewer moves on to a new part: add that part's starting
@@ -75,6 +82,7 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
     try {
       const result = await api.runCode(session.id, code, kind);
       setRun(result);
+      setDetailsOpen(Boolean(result.loadError) || result.passed < result.total);
       onRun?.(result);
     } catch (err) {
       setError(errorMessage(err, "Couldn't run your code."));
@@ -102,6 +110,7 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
     [beforeEnd, clearBackup, flush, onEnded, session.id],
   );
   const onExpire = useCallback(() => void end(false), [end]);
+  const showDetails = detailsOpen && run !== null;
 
   return (
     <div className="flex h-[calc(100vh-5.5rem)] flex-col gap-3">
@@ -109,6 +118,7 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
         {/* The new voice designs have no fixed phases: the interviewer follows where the candidate is. */}
         {session.engine ? <span /> : <PhaseSteps mode={getMode(session.mode)} current={phase ?? session.phase} />}
         <div className="flex items-center gap-3">
+          {interviewerInHeader && interviewer?.({ code, flushCode: flush })}
           {headerExtras}
           {session.deadlineAt && <Timer deadlineAt={session.deadlineAt} offsetMs={serverOffsetMs} onExpire={onExpire} />}
           <Button variant="outline" size="sm" disabled={ending} onClick={() => void end(true)}>
@@ -123,32 +133,49 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
         </div>
       )}
       <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr]">
-        <div ref={problemBox} className="flex min-h-0 flex-col gap-4 overflow-y-auto rounded-xl border border-stone-200 bg-white p-4">
-          <ProblemPanel problem={problem} passed={session.parts.map((p) => p.passed)} />
-          {interviewer?.({ code, flushCode: flush })}
+        <div className="flex min-h-0 flex-col gap-3">
+          <div ref={problemBox} className={cn("flex min-h-0 flex-col gap-4 overflow-y-auto rounded-xl border border-stone-200 bg-white p-4", spoken ? "flex-[5]" : "flex-1")}>
+            <ProblemPanel problem={problem} passed={session.parts.map((p) => p.passed)} />
+            {!interviewerInHeader && interviewer?.({ code, flushCode: flush })}
+          </div>
+          {/* The spoken designs: somewhere for examples that are hard to follow by ear, next to the problem they belong to. */}
+          {spoken && (
+            <div className="flex min-h-0 flex-[4] flex-col">
+              <Board sessionId={session.id} shown={board?.shown ?? session.board.shown} version={board?.version ?? session.board.version} initialNotes={session.board.notes} readOnly={ending} />
+            </div>
+          )}
         </div>
         <div className="flex min-h-0 flex-col gap-3">
           <div className="min-h-0 flex-[3]">
             <CodeEditor language={language} value={code} onChange={setCode} readOnly={ending} />
           </div>
-          <div className={session.engine ? "grid min-h-0 flex-[2] gap-3 md:grid-cols-[3fr_2fr]" : "flex min-h-0 flex-[2] flex-col"}>
-            <div className="flex min-h-0 flex-1 flex-col rounded-xl border border-stone-200 bg-white">
-              <div className="flex flex-wrap items-center gap-2 border-b border-stone-200 p-2">
-                <Button size="sm" variant="outline" className="shrink-0 whitespace-nowrap" disabled={!!running || ending} onClick={() => void runTests("examples")}>
-                  {running === "examples" ? "Running…" : `Run ${partLabel}examples`}
-                </Button>
-                <Button size="sm" className="shrink-0 whitespace-nowrap" disabled={!!running || ending} onClick={() => void runTests("hidden")}>
-                  {running === "hidden" ? "Running…" : `Run ${partLabel}hidden tests`}
-                </Button>
+          <div className={cn("flex flex-col rounded-xl border border-stone-200 bg-white", !spoken ? "min-h-0 flex-[2]" : showDetails ? "max-h-[45%] min-h-0 shrink-0" : "shrink-0")}>
+            <div className={cn("flex flex-wrap items-center gap-2 p-2", (!spoken || showDetails) && "border-b border-stone-200")}>
+              <Button size="sm" variant="outline" className="shrink-0 whitespace-nowrap" disabled={!!running || ending} onClick={() => void runTests("examples")}>
+                {running === "examples" ? "Running…" : `Run ${partLabel}examples`}
+              </Button>
+              <Button size="sm" className="shrink-0 whitespace-nowrap" disabled={!!running || ending} onClick={() => void runTests("hidden")}>
+                {running === "hidden" ? "Running…" : `Run ${partLabel}hidden tests`}
+              </Button>
+              {spoken ? (
+                <>
+                  <span data-testid="run-summary" role="status" className={cn("ml-auto text-sm", !run ? "text-stone-500" : run.loadError || run.passed < run.total ? "font-medium text-amber-800" : "font-medium text-emerald-700")}>
+                    {run ? (run.loadError ? "Your code didn't load" : `${run.passed} of ${run.total} passed`) : "Not run yet"}
+                  </span>
+                  {run && (
+                    <Button size="sm" variant="ghost" className="shrink-0" aria-expanded={showDetails} onClick={() => setDetailsOpen(!showDetails)}>
+                      {showDetails ? "Hide details" : "Show details"}
+                    </Button>
+                  )}
+                </>
+              ) : (
                 <span className="ml-auto text-xs text-stone-500">Hidden tests include large inputs.</span>
-              </div>
+              )}
+            </div>
+            {(!spoken || showDetails) && (
               <div className="min-h-0 flex-1 overflow-y-auto p-3">
                 {run ? <TestResults run={run} /> : <p className="text-sm text-stone-500">Run your code to see results here.</p>}
               </div>
-            </div>
-            {/* The spoken designs: somewhere for examples that are hard to follow by ear. */}
-            {session.engine && (
-              <Board sessionId={session.id} shown={board?.shown ?? session.board.shown} version={board?.version ?? session.board.version} initialNotes={session.board.notes} readOnly={ending} />
             )}
           </div>
         </div>

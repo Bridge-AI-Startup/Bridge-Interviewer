@@ -22,6 +22,27 @@ import { advancePart } from "./parts";
 
 // Room for a few spoken sentences plus a small example for the board.
 const MAX_REPLY_TOKENS = 450;
+// A candidate often says a line as they type it, and stops talking before they stop typing.
+// A reply written at that instant would be about half a line. So while saves are still
+// arriving, the reply waits for a short pause in them, up to a limit.
+const TYPING_QUIET_MS = 900;
+const TYPING_MAX_WAIT_MS = 2000;
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** The session once the candidate's typing has paused (or the wait ran out). */
+export async function onceTypingPauses(ctx: ServerContext, session: InterviewSessionDoc): Promise<InterviewSessionDoc> {
+  const limit = ctx.typingWaitMs ?? TYPING_MAX_WAIT_MS;
+  const began = Date.now();
+  let doc = session;
+  for (;;) {
+    const quiet = doc.codeChangedAt ? ctx.now().getTime() - doc.codeChangedAt.getTime() : Infinity;
+    const left = limit - (Date.now() - began);
+    if (quiet >= TYPING_QUIET_MS || left <= 0) return doc;
+    await sleep(Math.min(TYPING_QUIET_MS - quiet + 20, left, 300));
+    doc = (await InterviewSession.findById(session._id).lean<InterviewSessionDoc>()) ?? doc;
+  }
+}
+
 const FALLBACK_LINE = "Sorry, give me one second. Could you say that again?";
 
 const sign = (secret: string, id: string) => createHmac("sha256", secret).update(`voice-llm:${id}`).digest("hex").slice(0, 32);
@@ -219,7 +240,8 @@ async function handle(ctx: ServerContext, secret: string, req: Request, res: Res
     open = false;
   });
   try {
-    for await (const piece of replyWords(ctx, session, req.body.messages ?? [], () => open)) {
+    const settled = await onceTypingPauses(ctx, session);
+    for await (const piece of replyWords(ctx, settled, req.body.messages ?? [], () => open)) {
       if (!piece) continue;
       firstAt ??= Date.now();
       res.write(chunk(replyId, words ? { content: piece } : { role: "assistant", content: piece }));

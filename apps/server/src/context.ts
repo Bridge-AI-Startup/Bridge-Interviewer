@@ -24,4 +24,6 @@ export interface ServerContext {
   now: () => Date;
   /** Tests set this so director work finishes before the request returns. */
   waitForBackground?: boolean;
+  /** Server-led: the longest a reply waits for the candidate's typing to pause. Tests set 0. */
+  typingWaitMs?: number;
 }

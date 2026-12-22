@@ -44,6 +44,7 @@ export function makeContext(overrides: Partial<ServerContext> = {}): ServerConte
     signingSecret: "test-secret-test-secret-test-secret",
     retentionDays: 30,
     now: clock.now,
+    typingWaitMs: 0,
     ...overrides,
   };
   ctx.afterEnd ??= async (session) => {

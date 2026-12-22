@@ -60,7 +60,7 @@ export function Board({
       aria-label="Board"
       data-testid="board"
       className={cn(
-        "flex min-h-0 flex-col rounded-xl border bg-white transition-colors",
+        "flex min-h-0 flex-1 flex-col rounded-xl border bg-white transition-colors",
         fresh ? "border-sky-400" : "border-stone-200",
       )}
     >
@@ -107,7 +107,7 @@ export function Board({
             timer.current = window.setTimeout(save, SAVE_DELAY_MS);
           }}
           onBlur={save}
-          className="min-h-[72px] flex-1 resize-none rounded-lg border border-stone-200 px-3 py-2 font-mono text-sm outline-none focus:border-stone-400"
+          className="min-h-[56px] flex-1 resize-none rounded-lg border border-stone-200 px-3 py-2 font-mono text-sm outline-none focus:border-stone-400"
         />
       </div>
     </section>

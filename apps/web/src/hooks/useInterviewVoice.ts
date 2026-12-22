@@ -149,13 +149,13 @@ export function useInterviewVoice(
     await flush();
   }, [conversation, flush]);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    stopped.current = false;
+    return () => {
       stopped.current = true;
       window.clearTimeout(retryTimer.current);
-    },
-    [],
-  );
+    };
+  }, []);
 
   /** Silent context about the candidate's screen. Returns false when the call isn't live; the text is then sent on connect. */
   const sendContext = useCallback(

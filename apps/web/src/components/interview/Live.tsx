@@ -3,11 +3,11 @@ import { describeRun, MAX_HINTS, type SessionDto, type TestRunResult, type Trans
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Room } from "@/components/room/Room";
 import { Button } from "@/components/ui/button";
-import { ErrorText } from "@/components/ui/field";
 import { useInterviewVoice } from "@/hooks/useInterviewVoice";
 import { useLiveState } from "@/hooks/useLiveState";
 import { useRecording } from "@/hooks/useRecording";
 import { api } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import { describeChange, fullCopy } from "@/lib/codeChange";
 import { HintButton } from "./HintButton";
 import { RecordingControl } from "./RecordingControl";
@@ -75,7 +75,6 @@ export function Live({
       <ConversationProvider>
         <VoiceLive
           {...shared}
-          lines={lines}
           addLines={addLines}
           pendingMove={live?.pendingMove ?? null}
           refreshLive={refresh}
@@ -131,14 +130,13 @@ interface VoiceLiveProps {
   board?: { shown: string; version: number };
   headerExtras: React.ReactNode;
   stopRecording: () => Promise<void>;
-  lines: TranscriptEntry[];
   addLines: (lines: TranscriptEntry[]) => void;
   pendingMove: import("@interviewer/shared").Move | null;
   refreshLive: () => Promise<unknown>;
   onSwitchToText: () => Promise<void>;
 }
 
-function VoiceLive({ session, lines, addLines, pendingMove, refreshLive, onSwitchToText, stopRecording, onChange, ...room }: VoiceLiveProps) {
+function VoiceLive({ session, addLines, pendingMove, refreshLive, onSwitchToText, stopRecording, onChange, ...room }: VoiceLiveProps) {
   // Which design this interview uses: "agent" (agent-led), "server" (server-led) or null (the original).
   const engine = session.engine;
   const flushRef = useRef<(() => Promise<void>) | null>(null);
@@ -258,15 +256,16 @@ function VoiceLive({ session, lines, addLines, pendingMove, refreshLive, onSwitc
         await voice.stop();
         await stopRecording();
       }}
+      interviewerInHeader
       interviewer={({ code, flushCode }) => (
-        <VoicePanel voice={voice} lines={lines} code={code} watchCode={watchCode} flushCode={flushCode} flushRef={flushRef} onSwitchToText={onSwitchToText} />
+        <VoicePanel voice={voice} code={code} watchCode={watchCode} flushCode={flushCode} flushRef={flushRef} onSwitchToText={onSwitchToText} />
       )}
     />
   );
 }
 
 const STATUS_TEXT = {
-  idle: "Not connected",
+  idle: "Joining the call…",
   connecting: "Connecting…",
   live: "Live",
   reconnecting: "Reconnecting…",
@@ -276,7 +275,6 @@ const STATUS_TEXT = {
 
 function VoicePanel({
   voice,
-  lines,
   code,
   watchCode,
   flushCode,
@@ -284,7 +282,6 @@ function VoicePanel({
   onSwitchToText,
 }: {
   voice: ReturnType<typeof useInterviewVoice>;
-  lines: TranscriptEntry[];
   code: string;
   watchCode: (code: string) => void;
   flushCode: () => Promise<void>;
@@ -297,37 +294,48 @@ function VoicePanel({
   useEffect(() => {
     flushRef.current = flushCode;
   }, [flushCode, flushRef]);
-  const firstTime = lines.length === 0;
+  // The call joins by itself: pressing Start was the go-ahead. Asking to resume is safe the
+  // first time too (with nothing said yet the interviewer opens as usual), and after a reload it
+  // picks the conversation back up. If the browser blocks it, the button below is the way in.
+  const joined = useRef(false);
+  const { status, retry } = voice;
+  useEffect(() => {
+    if (joined.current || status !== "idle") return;
+    joined.current = true;
+    void retry();
+  });
   return (
-    <section aria-label="Interviewer" className="flex flex-col gap-3 border-t border-stone-200 pt-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold">
-          Interviewer{" "}
-          <span className="ml-2 rounded-full bg-stone-100 px-2 py-0.5 text-xs font-normal text-stone-600" data-testid="voice-status">
-            {STATUS_TEXT[voice.status]}
-            {voice.status === "live" && (voice.isSpeaking ? " · speaking" : " · listening")}
-          </span>
-        </h2>
-        <div className="flex gap-2">
-          {voice.status === "live" && (
-            <Button size="sm" variant="outline" onClick={() => voice.setMuted(!voice.isMuted)}>
-              {voice.isMuted ? "Unmute" : "Mute"}
-            </Button>
-          )}
-          {(voice.status === "idle" || voice.status === "failed") && (
-            <Button size="sm" onClick={() => void (voice.status === "idle" && firstTime ? voice.connect() : voice.retry())}>
-              {voice.status === "idle" ? (firstTime ? "Join the call" : "Rejoin the call") : "Retry"}
-            </Button>
-          )}
-        </div>
-      </div>
-      {voice.error && <ErrorText>{voice.error}</ErrorText>}
-      {voice.status === "failed" && (
-        <Button size="sm" variant="ghost" onClick={() => void voice.stop().then(onSwitchToText)}>
-          Switch to text chat instead
+    <section aria-label="Interviewer" className="flex flex-wrap items-center justify-end gap-2">
+      {voice.error && (
+        <span role="alert" title={voice.error} className="max-w-xs truncate text-xs text-red-700">
+          {/permission|not ?allowed/i.test(voice.error) ? "Allow the microphone for this site, then rejoin" : voice.error}
+        </span>
+      )}
+      <span
+        data-testid="voice-status"
+        className={cn(
+          "rounded-full px-2.5 py-1 text-xs",
+          status === "live" ? (voice.isSpeaking ? "bg-sky-100 text-sky-800" : "bg-emerald-100 text-emerald-800") : status === "failed" ? "bg-red-100 text-red-800" : "bg-stone-100 text-stone-600",
+        )}
+      >
+        {status === "live" ? (voice.isMuted ? "You're muted" : voice.isSpeaking ? "Interviewer speaking" : "Listening") : STATUS_TEXT[status]}
+      </span>
+      {status === "live" && (
+        <Button size="sm" variant="outline" onClick={() => voice.setMuted(!voice.isMuted)}>
+          {voice.isMuted ? "Unmute" : "Mute"}
         </Button>
       )}
-      {/* No running transcript here: a spoken interview is heard, not read. It is still saved for the report. */}
+      {status === "failed" && (
+        <Button size="sm" onClick={() => void retry()}>
+          Rejoin the call
+        </Button>
+      )}
+      {status === "failed" && (
+        <Button size="sm" variant="ghost" onClick={() => void voice.stop().then(onSwitchToText)}>
+          Switch to text
+        </Button>
+      )}
+      {/* No running transcript: a spoken interview is heard, not read. It is still saved for the report. */}
     </section>
   );
 }
