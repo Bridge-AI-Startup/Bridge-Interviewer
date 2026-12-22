@@ -251,3 +251,10 @@
   not tried: Agent-led by voice with the board
 
 2026-12-22 leaning: room layout. Saaz wants the call to join by itself on Start and the "Join the call" panel gone; the board felt slightly small. AI recommends moving the board under the problem in the left column and shrinking test results to a one-line bar that expands. Not decided, not built
+
+2026-12-22 decision: room layout B. The call joins by itself when the room opens; its status and Mute are in the top bar; the board is under the problem on the left; test results are a one-line bar under the code that opens when a run fails. Built, not committed, not tried by voice
+  why: Saaz: the board was slightly small and the "Join the call" panel was wasted space
+  rejected: board in its own right-hand column (AI's option; code too narrow on a laptop); only swapping board and test sizes (AI's option; board still short)
+  replaces: 2026-12-22 leaning: room layout
+
+2026-12-22 finding: why the interviewer questioned correct code: the candidate said "return largest" while still typing it, and the reply was written from code still ending in the starter's `pass`. Fixed: the browser saves every 0.4 s while code changes, and a Server-led reply waits for a 0.9 s gap in saves (2 s at most). Also fixed: feedback is told how the interview ended; two wording rules for the interviewer (name the thing in full; open question before pointing at a line). Agent-led has no such wait: it relies on the new instruction and on look_at_work

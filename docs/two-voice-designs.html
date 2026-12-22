@@ -718,6 +718,14 @@ Messages that start with "[interviewer note]" come from the interview system, no
   <li><strong>Fixed along the way.</strong> Agent-led said nearly the same sentence before and after the board tool call; it is now told to call the tool first and speak once, and did so in the rerun. A blank line was spoken before board text in Server-led. The old example stayed on the board after a part switch; the switch now clears it.</li>
   <li><strong>Seen, not fixed.</strong> Server-led asked two questions in one turn once in ten replies. Both read short number lists aloud ("three, nine, fourteen, four") when the board was not asked for.</li>
 </ul>
+<h3>First spoken interview with the board, and what changed after it (22 Dec)</h3>
+<p>Server-led, Largest Number, 12.5 minutes, reached part 3. The interviewer used the board twice without being asked and both part switches came at the right moment. Four problems were seen and addressed:</p>
+<ul>
+  <li><strong>It questioned correct code.</strong> The candidate said "return largest" while still typing it, so the reply was written from code that still ended in the starter's <code>pass</code>. Now the browser saves every 0.4 seconds while code is changing (before, only at a pause), and a Server-led reply waits until no save has arrived for 0.9 seconds, for at most 2 seconds. Both interviewers are also told that an unfinished line right after an edit is not a mistake.</li>
+  <li><strong>A confusing question and a leading one.</strong> Two new rules: name the thing you mean in full, and ask the open question before pointing at a line.</li>
+  <li><strong>Feedback said "time ran out".</strong> The feedback writer is now told how the interview ended and how long it lasted.</li>
+</ul>
+<p>The room layout changed too: the call joins by itself when the room opens, its status and Mute sit in the top bar, the board sits under the problem on the left, and test results are a one-line bar under the code that opens when a run fails. None of these changes has been tried in a spoken interview yet.</p>
 <h3>Not checked</h3>
 <ul>
   <li>The spoken switch between parts in either design: whether the agent calls <code>next_part</code> at the right moment, and whether the server-led model writes the marker alone. The in-app browser has no microphone.</li>

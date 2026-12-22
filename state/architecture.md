@@ -260,3 +260,9 @@ A panel beside the code in the two spoken designs (not in text chat). The interv
 ## Hints in spoken interviews (changed 2026-12-22)
 
 The two spoken designs have no hint button, no `request_hint` tool and no hint count. `interviewerBrief` in `interviewer/record.ts` lists the current part's three prepared hints in the private notes, smallest first, and tells the interviewer to help by its own judgement. No `hint` events are logged for spoken interviews; the report prompt says to read the help from the interviewer's lines. Text chat is unchanged: it keeps its Hint button, `POST /api/sessions/:id/hints` and the count.
+
+## Typing and replies, room layout (changed 2026-12-22)
+
+- `useCodeSync` saves code every 0.4 s while it is changing, not only at a pause. Server-led: `onceTypingPauses` in `services/voiceLlm.ts` holds a reply until no save has arrived for 0.9 s, at most 2 s (`ctx.typingWaitMs`, 0 in tests), so a reply is not written from a half-typed line.
+- The feedback prompt includes `endLine(session)`: how the interview ended and how long it lasted.
+- Voice room: the call joins by itself when the room opens (`VoicePanel` in `Live.tsx`, shown in the top bar through `Room`'s `interviewerInHeader`). In the spoken designs the board sits under the problem on the left and test results are a one-line bar under the code that opens when a run fails.
