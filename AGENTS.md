@@ -29,9 +29,15 @@ by itself through `scripts/ctx.sh`. Do not add it to this file or to the code.
 - Record decisions, rejected options and asks in your feed in `.ctx/` as you
   go. Tools other than Claude Code: run `scripts/ctx.sh` before and after
   working. Git hooks also sync the notes on every commit, pull and push.
-- Before building a proposal, the user's or yours, check it against
-  `.ctx/state/decisions/index.md`. If it conflicts, stop and say so. Keep that
-  list and `.ctx/state/tasks.md` current by the rules at the top of each.
+- Before building a proposal, the user's or yours, or reversing something, check
+  it against `.ctx/state/decisions/index.md`. That list leaves out small,
+  replaced and rejected decisions, so also search the full history for the topic,
+  trying a few different words:
+  `grep -rinE -A4 "word|other word" .ctx/feed .ctx/state .ctx/archive`.
+  Tell the user what was decided or rejected before, and why. If it conflicts,
+  stop and ask. Don't read whole feeds.
+- Keep the decision list and `.ctx/state/tasks.md` current by the rules at the
+  top of each.
 - When the user says "next", start their top task that isn't waiting on anything.
 
 ## Commands

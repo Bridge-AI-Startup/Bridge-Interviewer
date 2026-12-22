@@ -1,6 +1,7 @@
 # Decisions in force
 
 Every session loads this list. Check new ideas and changes against it. If one conflicts, stop and tell the user before building.
+Small, replaced and rejected decisions are not here either, so also search the notes for the topic, as `AGENTS.md` says.
 Reasons and rejected options are not here. When a line affects your work, look up its date in the feed named at the end, or open the file named there.
 
 - **Only big decisions:** add a line only if it would change what someone builds. The rest stay in the feed.
