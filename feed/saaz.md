@@ -245,3 +245,9 @@
   fixed while testing: Agent-led repeated itself around the board tool call (now told to call the tool first and speak once); a blank line spoken before board text; the old example left on the board after a part switch (the switch now clears it)
   still open: Server-led put two questions in one turn once in ten replies; both read short number lists aloud unless asked for an example; nothing here was heard by ear, so timing of board against voice is unknown
   how: scripts are in the session scratchpad only, not in the repo. The Agent-led one talks to the real ElevenLabs agent over its websocket with typed messages and answers its tools from the local server
+
+2026-12-22 finding: first spoken interview with the board and model-given hints (Server-led, Largest Number, 12.5 min, reached part 3). Saaz: "it actually went really well". The interviewer used the board twice without being asked, and both part switches came at the right moment
+  problems seen: it once questioned correct code ("what will it return as written right now?") right after the candidate finished typing, probably from a copy about a second old; one confusing question ("the second value"); it named the slice on line 4 instead of asking; the report said "time ran out" when the candidate ended early
+  not tried: Agent-led by voice with the board
+
+2026-12-22 leaning: room layout. Saaz wants the call to join by itself on Start and the "Join the call" panel gone; the board felt slightly small. AI recommends moving the board under the problem in the left column and shrinking test results to a one-line bar that expands. Not decided, not built
