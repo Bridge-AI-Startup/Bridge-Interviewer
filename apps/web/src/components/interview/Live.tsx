@@ -7,7 +7,7 @@ import { ErrorText } from "@/components/ui/field";
 import { useInterviewVoice } from "@/hooks/useInterviewVoice";
 import { useLiveState } from "@/hooks/useLiveState";
 import { useRecording } from "@/hooks/useRecording";
-import { api, errorMessage } from "@/lib/api";
+import { api } from "@/lib/api";
 import { describeChange, fullCopy } from "@/lib/codeChange";
 import { HintButton } from "./HintButton";
 import { RecordingControl } from "./RecordingControl";
@@ -65,6 +65,7 @@ export function Live({
     onChange,
     phase: live?.phase ?? session.phase,
     serverOffsetMs: offsetMs,
+    board: live?.board,
     headerExtras: session.recording.consent ? <RecordingControl recording={recording} /> : null,
   };
   const hintsUsed = live?.hintsUsed ?? session.hintsUsed;
@@ -77,7 +78,6 @@ export function Live({
           lines={lines}
           addLines={addLines}
           pendingMove={live?.pendingMove ?? null}
-          hintsUsed={hintsUsed}
           refreshLive={refresh}
           stopRecording={stopRecording}
           onSwitchToText={async () => {
@@ -128,18 +128,17 @@ interface VoiceLiveProps {
   onChange: (s: SessionDto) => void;
   phase: string | null;
   serverOffsetMs: number;
+  board?: { shown: string; version: number };
   headerExtras: React.ReactNode;
   stopRecording: () => Promise<void>;
   lines: TranscriptEntry[];
   addLines: (lines: TranscriptEntry[]) => void;
   pendingMove: import("@interviewer/shared").Move | null;
-  hintsUsed: number;
   refreshLive: () => Promise<unknown>;
   onSwitchToText: () => Promise<void>;
 }
 
-function VoiceLive({ session, lines, addLines, pendingMove, hintsUsed, refreshLive, onSwitchToText, stopRecording, onChange, ...room }: VoiceLiveProps) {
-  const [hintError, setHintError] = useState<string | null>(null);
+function VoiceLive({ session, lines, addLines, pendingMove, refreshLive, onSwitchToText, stopRecording, onChange, ...room }: VoiceLiveProps) {
   // Which design this interview uses: "agent" (agent-led), "server" (server-led) or null (the original).
   const engine = session.engine;
   const flushRef = useRef<(() => Promise<void>) | null>(null);
@@ -158,16 +157,12 @@ function VoiceLive({ session, lines, addLines, pendingMove, hintsUsed, refreshLi
         notesSinceFull.current = 0;
         return work;
       },
-      // Called by the agent when the candidate asks for a hint out loud.
-      request_hint: async (params: Record<string, unknown>) => {
-        const { hint } = await api.hint(session.id, String(params.reason ?? ""));
+      // Agent-led: the agent writes an example on the board instead of reading symbols aloud.
+      show_on_board: async (params: Record<string, unknown>) => {
+        const result = await api.showOnBoard(session.id, String(params.text ?? ""));
         void refreshLive();
-        return hint.level
-          ? `Hint ${hint.level} of ${MAX_HINTS}. Offer it as a guiding question in your own words, never word for word, and never give the full solution: ${hint.text}`
-          : hint.text;
+        return result.text;
       },
-      // Agent-led: the agent moves the candidate on to the next part. The screen
-      // switches here, and the agent gets the new part back to introduce.
       next_part: async () => {
         await flushRef.current?.().catch(() => undefined);
         const { result, session: fresh } = await api.nextPart(session.id);
@@ -254,20 +249,6 @@ function VoiceLive({ session, lines, addLines, pendingMove, hintsUsed, refreshLi
     if (engine !== "server") sendContext(`<latest_test_run>${describeRun(run)}</latest_test_run>`);
   };
 
-  const askForHint = async () => {
-    setHintError(null);
-    try {
-      const { hint } = await api.hint(session.id, "pressed the hint button");
-      await refreshLive();
-      const note = hint.level
-        ? `The candidate pressed the hint button. Give hint ${hint.level} of ${MAX_HINTS} as a guiding question in your own words: ${hint.text}`
-        : hint.text;
-      if (!sendNote(note)) setHintError(hint.level ? `Hint: ${hint.text}` : hint.text);
-    } catch (err) {
-      setHintError(errorMessage(err, "Couldn't get a hint."));
-    }
-  };
-
   return (
     <Room
       session={session}
@@ -278,10 +259,7 @@ function VoiceLive({ session, lines, addLines, pendingMove, hintsUsed, refreshLi
         await stopRecording();
       }}
       interviewer={({ code, flushCode }) => (
-        <VoicePanel voice={voice} lines={lines} code={code} watchCode={watchCode} flushCode={flushCode} flushRef={flushRef} onSwitchToText={onSwitchToText}>
-          <HintButton used={hintsUsed} max={MAX_HINTS} onHint={askForHint} />
-          {hintError && <p className="text-sm text-stone-600">{hintError}</p>}
-        </VoicePanel>
+        <VoicePanel voice={voice} lines={lines} code={code} watchCode={watchCode} flushCode={flushCode} flushRef={flushRef} onSwitchToText={onSwitchToText} />
       )}
     />
   );
@@ -304,7 +282,6 @@ function VoicePanel({
   flushCode,
   flushRef,
   onSwitchToText,
-  children,
 }: {
   voice: ReturnType<typeof useInterviewVoice>;
   lines: TranscriptEntry[];
@@ -313,7 +290,6 @@ function VoicePanel({
   flushCode: () => Promise<void>;
   flushRef: React.MutableRefObject<(() => Promise<void>) | null>;
   onSwitchToText: () => Promise<void>;
-  children?: React.ReactNode;
 }) {
   useEffect(() => {
     watchCode(code);
@@ -352,7 +328,6 @@ function VoicePanel({
         </Button>
       )}
       {/* No running transcript here: a spoken interview is heard, not read. It is still saved for the report. */}
-      <div className="flex flex-wrap items-center gap-2">{children}</div>
     </section>
   );
 }

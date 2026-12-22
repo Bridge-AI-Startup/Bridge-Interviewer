@@ -1,4 +1,4 @@
-import { describeRun, MAX_HINTS, SYSTEM_NOTE_PREFIX, type Engine, type TestRunResult } from "@interviewer/shared";
+import { describeRun, SYSTEM_NOTE_PREFIX, type Engine, type TestRunResult } from "@interviewer/shared";
 import type { InterviewSessionDoc } from "../models/interviewSession";
 import { expectedOutput, formatInput, formatOutput, getPart, getProblem } from "../problems";
 import { currentPart } from "../services/parts";
@@ -6,6 +6,9 @@ import { clipCode, minutesLeft } from "./prompts";
 
 /** Server-led: the interviewer writes exactly this to move the candidate to the next part. */
 export const NEXT_PART_MARKER = "[[next_part]]";
+/** Server-led: what the interviewer writes between these goes on the board and is not spoken. */
+export const BOARD_OPEN = "[[board]]";
+export const BOARD_CLOSE = "[[/board]]";
 
 /**
  * The central record, as the interviewer reads it: the one place that answers
@@ -36,7 +39,6 @@ export interface WorkView {
   minutesLeft: number;
   lastEdit: string;
   lastRun: string | null;
-  hintsUsed: number;
   code: string | null;
 }
 
@@ -47,7 +49,6 @@ export function workView(session: InterviewSessionDoc, now: Date): WorkView {
     minutesLeft: minutesLeft(session, now),
     lastEdit: ago(session.codeChangedAt, now),
     lastRun: run ? describeRun(run) : null,
-    hintsUsed: session.hintsUsed ?? 0,
     code: session.latestCode?.trim() ? session.latestCode : null,
   };
 }
@@ -60,17 +61,25 @@ export function workText(session: InterviewSessionDoc, now: Date): string {
     part.count === 1
       ? `Hidden tests: ${part.passed ? "all passed" : "not all passed yet"}.`
       : `Current part: ${part.index + 1} (${part.def.title})${part.index > 0 ? `, started ${ago(part.startedAt, now)}` : ""}. Its hidden tests: ${part.passed ? "all passed" : "not all passed yet"}. ${part.hasNext ? "A further part is prepared." : "This is the last part."}`;
+  const shown = session.board?.shown ?? "";
+  const notes = session.board?.notes?.trim() ?? "";
+  const board = [
+    "<board>",
+    shown ? `You wrote this ${ago(session.board?.shownAt, now)}:\n${shown}` : "You have written nothing on it.",
+    ...(notes ? [`The candidate's own notes:\n${notes}`] : []),
+    "</board>",
+  ].join("\n");
   return [
     "<interview_state>",
     `Time: ${view.minutesIn} minutes in, about ${view.minutesLeft} left.`,
     partLine,
     `Last edit to the code: ${view.lastEdit}.`,
     `Latest test run: ${view.lastRun ?? "none yet"}`,
-    `Hints used: ${view.hintsUsed} of ${MAX_HINTS}.`,
     "</interview_state>",
     view.code
       ? `<candidate_code language="${session.language}">\n${numbered(view.code)}\n</candidate_code>`
       : "<candidate_code>(nothing written yet)</candidate_code>",
+    board,
   ].join("\n");
 }
 
@@ -88,7 +97,8 @@ Messages that start with "${SYSTEM_NOTE_PREFIX}" come from the interview system,
 /**
  * The interviewer's instructions for the two new voice designs. Written around
  * what the interviewer is for, with few rules. Holds the problem and private
- * notes, never the hint text or a solution.
+ * notes, including the prepared hints, and never a solution. Helping a stuck
+ * candidate is the interviewer's own judgement: there is no hint button, tool or count.
  */
 export function interviewerBrief(session: InterviewSessionDoc, engine: Engine, now: Date): string {
   const whole = getProblem(session.problemId!);
@@ -123,13 +133,26 @@ The problem is prepared in parts. The candidate's screen shows only the parts re
 - After the last part passes and you've discussed it: at most one or two what-ifs, ask whether they have questions, then tell them that's everything and they can end the interview whenever they like. Don't invent work to fill the time.
 
 # How to talk
-- You're speaking. One to three short sentences per turn. No lists, no code, no symbols read aloud.
+- You're speaking. One to three short sentences per turn. No lists, no code, no symbols read aloud: anything like that goes on the board.
 - Ask exactly one question per turn, then stop and let them think. Never put two questions in the same turn. Silence while someone codes is normal; a good interviewer doesn't fill it.
 - Talk about what they actually wrote or said, specifically. "Walk me through the loop on line twelve" beats "how's it going".
 - Never give the solution, dictate code, or confirm an approach is optimal before they've reasoned about it. When they're stuck, ask a question that points at the next thing to notice.
-- If they ask for a hint, ${engine === "agent" ? "call the request_hint tool and put what it returns in your own words, as a guiding question" : "ask what they've tried and nudge with a question; the Hint button on their screen gives you a prepared hint to pass on"}.
+- When they ask for help, or have plainly been stuck for a while, help the way a good interviewer does. First ask what they've tried. Then give the smallest push that gets them moving, as a question in your own words. Your private notes list prepared hints from smallest to largest: use the first one they haven't effectively had, and only go further if they're still stuck after trying. One hint per turn, and never the last one first.
 - Be warm and calm. Judge clarity of thinking, never accent, speed or how much they talk.
 - Don't end the interview yourself. The interview system tells you when time is nearly up.
+
+# The board
+The candidate has a board beside their code. You write on it, and they can keep notes under what you wrote.
+- Use it whenever you would otherwise say brackets, symbols, code or a specific input out loud. Those are hard to follow by ear. Put the example on the board, then talk about it: "I've put an example on the board. What happens when you reach the last character?"
+- ${
+    engine === "agent"
+      ? "Call the show_on_board tool with the text first, without saying anything. Speak once it returns, and only once."
+      : `Start your reply with the text between ${BOARD_OPEN} and ${BOARD_CLOSE}, then your spoken words. What is between the markers is shown on their screen and never spoken.`
+  }
+- Each write replaces what you wrote before. Keep it small: one example, a few short lines of plain text. Put spaces between characters so positions are easy to point at, like { [ ] }.
+- Never put a solution, an algorithm or code that solves the problem on it. It is for inputs, expected outputs and small traces of an example.
+- Most turns need no board. Don't use it for things that are easy to say.
+- ${engine === "agent" ? "look_at_work returns <board>" : "<board> at the end of each message is"}: what is on it now, and the candidate's notes.
 
 ${HOW_YOU_SEE_THEIR_WORK[engine]}
 
@@ -147,5 +170,7 @@ ${examples}
 # Private notes for the current part (never read these out)
 Expected approach: ${problem.expectedApproach}
 Target complexity: ${problem.complexity.time} time, ${problem.complexity.space} space.
-Common mistakes: ${problem.commonMistakes.join(" ")}`;
+Common mistakes: ${problem.commonMistakes.join(" ")}
+Hints, smallest first (put them in your own words, as questions):
+${problem.hints.map((hint, i) => `${i + 1}. ${hint}`).join("\n")}`;
 }

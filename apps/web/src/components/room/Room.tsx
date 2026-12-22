@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ErrorText } from "@/components/ui/field";
 import { useCodeSync } from "@/hooks/useCodeSync";
 import { api, errorMessage } from "@/lib/api";
+import { Board } from "./Board";
 import { CodeEditor } from "./CodeEditor";
 import { PhaseSteps } from "./PhaseSteps";
 import { ProblemPanel } from "./ProblemPanel";
@@ -21,6 +22,8 @@ export interface RoomProps {
   onRun?: (run: TestRunResult) => void;
   /** Extra controls in the header, such as recording status. */
   headerExtras?: ReactNode;
+  /** What the interviewer has on the board now, when it is newer than the session's copy. */
+  board?: { shown: string; version: number };
   /** Called before ending, to stop voice and recording first. */
   beforeEnd?: () => Promise<void>;
 }
@@ -30,7 +33,7 @@ export interface RoomTools {
   flushCode: () => Promise<void>;
 }
 
-export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onRun, headerExtras, beforeEnd }: RoomProps) {
+export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onRun, headerExtras, beforeEnd, board }: RoomProps) {
   const problem = session.problem!;
   const language = session.language!;
   const { code, setCode, flush, clearBackup } = useCodeSync(session.id, session.latestCode, problem.starterCode[language]);
@@ -128,19 +131,25 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
           <div className="min-h-0 flex-[3]">
             <CodeEditor language={language} value={code} onChange={setCode} readOnly={ending} />
           </div>
-          <div className="flex min-h-0 flex-[2] flex-col rounded-xl border border-stone-200 bg-white">
-            <div className="flex items-center gap-2 border-b border-stone-200 p-2">
-              <Button size="sm" variant="outline" disabled={!!running || ending} onClick={() => void runTests("examples")}>
-                {running === "examples" ? "Running…" : `Run ${partLabel}examples`}
-              </Button>
-              <Button size="sm" disabled={!!running || ending} onClick={() => void runTests("hidden")}>
-                {running === "hidden" ? "Running…" : `Run ${partLabel}hidden tests`}
-              </Button>
-              <span className="ml-auto text-xs text-stone-500">Hidden tests include large inputs.</span>
+          <div className={session.engine ? "grid min-h-0 flex-[2] gap-3 md:grid-cols-[3fr_2fr]" : "flex min-h-0 flex-[2] flex-col"}>
+            <div className="flex min-h-0 flex-1 flex-col rounded-xl border border-stone-200 bg-white">
+              <div className="flex flex-wrap items-center gap-2 border-b border-stone-200 p-2">
+                <Button size="sm" variant="outline" className="shrink-0 whitespace-nowrap" disabled={!!running || ending} onClick={() => void runTests("examples")}>
+                  {running === "examples" ? "Running…" : `Run ${partLabel}examples`}
+                </Button>
+                <Button size="sm" className="shrink-0 whitespace-nowrap" disabled={!!running || ending} onClick={() => void runTests("hidden")}>
+                  {running === "hidden" ? "Running…" : `Run ${partLabel}hidden tests`}
+                </Button>
+                <span className="ml-auto text-xs text-stone-500">Hidden tests include large inputs.</span>
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto p-3">
+                {run ? <TestResults run={run} /> : <p className="text-sm text-stone-500">Run your code to see results here.</p>}
+              </div>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto p-3">
-              {run ? <TestResults run={run} /> : <p className="text-sm text-stone-500">Run your code to see results here.</p>}
-            </div>
+            {/* The spoken designs: somewhere for examples that are hard to follow by ear. */}
+            {session.engine && (
+              <Board sessionId={session.id} shown={board?.shown ?? session.board.shown} version={board?.version ?? session.board.version} initialNotes={session.board.notes} readOnly={ending} />
+            )}
           </div>
         </div>
       </div>

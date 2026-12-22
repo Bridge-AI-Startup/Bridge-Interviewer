@@ -36,6 +36,7 @@ export function toDto(doc: InterviewSessionDoc): SessionDto {
     latestCode: doc.latestCode ?? null,
     latestRun: (doc.latestRun as TestRunResult | null) ?? null,
     hintsUsed: doc.hintsUsed ?? 0,
+    board: { shown: doc.board?.shown ?? "", version: doc.board?.version ?? 0, notes: doc.board?.notes ?? "" },
     recording: {
       consent: doc.recording?.consent ?? false,
       status: doc.recording?.status ?? "off",

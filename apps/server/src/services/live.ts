@@ -45,6 +45,7 @@ async function liveState(ctx: ServerContext, session: InterviewSessionDoc): Prom
     status: session.status,
     phase: session.phase ?? null,
     partIndex: session.partIndex ?? 0,
+    board: { shown: session.board?.shown ?? "", version: session.board?.version ?? 0 },
     deadlineAt: session.deadlineAt?.toISOString() ?? null,
     serverNow: ctx.now().toISOString(),
     pendingMove: fresh && move ? { id: move.id, kind: move.kind as Move["kind"], say: move.say, phase: move.phase ?? null, hintLevel: move.hintLevel ?? null, urgent: move.urgent ?? false } : null,

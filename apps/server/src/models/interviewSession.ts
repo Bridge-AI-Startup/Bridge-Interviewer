@@ -70,6 +70,13 @@ const interviewSessionSchema = new Schema(
     runLockedUntil: { type: Date, default: null },
     voiceTokens: { type: Number, default: 0 },
     hintsUsed: { type: Number, default: 0 },
+    /** The panel beside the code: the interviewer's latest example and the candidate's notes. */
+    board: {
+      shown: { type: String, default: "" },
+      shownAt: { type: Date, default: null },
+      version: { type: Number, default: 0 },
+      notes: { type: String, default: "" },
+    },
 
     director: {
       pendingMove: { type: moveSchema, default: null },

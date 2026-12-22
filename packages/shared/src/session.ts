@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { DIFFICULTIES, LANGUAGES, MODE_IDS, type ModeDefinition } from "./modes";
+import type { BoardDto } from "./board";
 import { ENGINES, type Channel, type Engine } from "./live";
 import type { PublicProblem } from "./problems";
 import type { Report, ReportStatus } from "./report";
@@ -53,6 +54,7 @@ export interface SessionDto {
   latestCode: string | null;
   latestRun: TestRunResult | null;
   hintsUsed: number;
+  board: BoardDto;
   recording: { consent: boolean; status: RecordingStatus; offsetMs: number | null; durationMs: number | null };
   report: { status: ReportStatus; data: Report | null; error: string | null };
 }

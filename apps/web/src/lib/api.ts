@@ -1,5 +1,6 @@
 import type {
   ApiErrorBody,
+  BoardResult,
   CreateSessionRequest,
   Engine,
   EventDto,
@@ -94,6 +95,10 @@ export const api = {
   work: (id: string) => apiRequest<{ work: string }>(`${session(id)}/work`).then((r) => r.work),
   /** The interviewer asks to move on to the next part of the problem. */
   nextPart: (id: string) => apiRequest<{ result: NextPartResult; session: SessionDto }>(`${session(id)}/next-part`, { method: "POST", body: {} }),
+  /** The interviewer writes on the board beside the code. */
+  showOnBoard: (id: string, text: string) =>
+    apiRequest<{ result: BoardResult }>(`${session(id)}/board`, { method: "POST", body: { text } }).then((r) => r.result),
+  saveBoardNotes: (id: string, notes: string) => apiRequest<{ saved: boolean }>(`${session(id)}/board/notes`, { method: "POST", body: { notes } }),
   ackMove: (id: string, moveId: string, delivered: boolean) =>
     apiRequest<{ applied: boolean }>(`${session(id)}/moves/${encodeURIComponent(moveId)}/ack`, { method: "POST", body: { delivered } }),
   hint: (id: string, reason = "") =>

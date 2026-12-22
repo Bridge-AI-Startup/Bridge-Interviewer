@@ -54,8 +54,11 @@ describe("moving between parts", () => {
     const id = await begin(app, "agent");
     expect((await run(app, id, one)).body.run.passed).toBe(8);
 
+    await request(app).post(`/api/sessions/${id}/board`).set(as("alice")).send({ text: "4 9 2" });
     const moved = await next(app, id);
     expect(moved.body.result.advanced).toBe(true);
+    // The example on the board was for the finished part, so it is cleared.
+    expect((await live(app, id)).board).toEqual({ shown: "", version: 2 });
     expect(moved.body.result.text).toContain("Part 2: Second Largest");
     expect(moved.body.result.text).toContain("second_largest(nums)");
     expect(moved.body.result.text).not.toContain("largest_k");

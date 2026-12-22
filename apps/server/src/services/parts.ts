@@ -100,7 +100,9 @@ export async function advancePart(ctx: ServerContext, session: InterviewSessionD
   const moved = await InterviewSession.findOneAndUpdate(
     { _id: session._id, status: "in-progress", partIndex: part.index, [`parts.${part.index}.passedAt`]: { $type: "date" } },
     {
-      $set: { partIndex: next, hintsUsed: 0, latestRun: null, "director.lastActivityAt": now },
+      // The interviewer's example on the board belonged to the part just finished; the candidate's notes stay.
+      $set: { partIndex: next, hintsUsed: 0, latestRun: null, "director.lastActivityAt": now, "board.shown": "", "board.shownAt": null },
+      $inc: { "board.version": 1 },
       $push: { parts: { startedAt: now, passedAt: null, announced: false, hintsUsed: 0, run: null } },
     },
     { returnDocument: "after", lean: true },

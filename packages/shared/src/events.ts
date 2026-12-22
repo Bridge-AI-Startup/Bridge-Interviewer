@@ -5,6 +5,7 @@ export const EVENT_TYPES = [
   "hint",
   "phase-change",
   "part-change",
+  "board",
   "note",
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];

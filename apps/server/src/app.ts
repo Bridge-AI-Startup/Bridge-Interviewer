@@ -7,6 +7,7 @@ import type { ServerContext } from "./context";
 import { asyncHandler, errorHandler, notFound } from "./errors";
 import { addTranscript, getTranscript, postMessage, switchToText, voiceToken } from "./services/conversation";
 import { listEvents } from "./services/events";
+import { saveBoardNotes, showBoard } from "./services/board";
 import { ackMove, getLive, getWork, nextPart, requestHint } from "./services/live";
 import { addChunk, deleteInterview, finishByRequest, MAX_CHUNK_BYTES, recordingLink, startRecording, streamMedia } from "./services/recording";
 import { retryReport } from "./services/report";
@@ -176,6 +177,22 @@ export function createApp({ verifyToken, isDatabaseReady, webOrigin, ctx }: AppD
     signedIn,
     asyncHandler(async (req, res) => {
       res.json(await nextPart(ctx, uid(req), sid(req)));
+    }),
+  );
+
+  app.post(
+    "/api/sessions/:id/board",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json(await showBoard(ctx, uid(req), sid(req), req.body));
+    }),
+  );
+
+  app.post(
+    "/api/sessions/:id/board/notes",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json(await saveBoardNotes(uid(req), sid(req), req.body));
     }),
   );
 

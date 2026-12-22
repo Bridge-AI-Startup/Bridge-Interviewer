@@ -174,3 +174,40 @@ describe("server-led: the server thinks", () => {
     expect(res.body.error.code).toBe("engine_not_configured");
   });
 });
+
+describe("hints", () => {
+  it("are part of the interviewer's own notes, with no tool, button or count", async () => {
+    const { getPart, getProblem, STARTER_PROBLEM_ID } = await import("../src/problems");
+    const hints = getPart(getProblem(STARTER_PROBLEM_ID), 0).hints;
+    for (const engine of ["agent", "server"] as const) {
+      const app = makeApp(makeContext({ voice: new FakeVoice() }));
+      const { id } = await begin(app, engine);
+      const token = await request(app).post(`/api/sessions/${id}/voice/token`).set(as("alice")).send({});
+      const work = (await request(app).get(`/api/sessions/${id}/work`).set(as("alice"))).body.work as string;
+      if (engine === "agent") {
+        for (const hint of hints) expect(token.body.prompt).toContain(hint);
+        expect(token.body.prompt).toContain("Hints, smallest first");
+        expect(token.body.prompt).not.toContain("request_hint");
+        expect(token.body.prompt).not.toContain("Hint button");
+      }
+      expect(work).not.toContain("Hints used");
+    }
+  });
+
+  it("server-led: every reply is written with the prepared hints at hand", async () => {
+    const { getPart, getProblem, STARTER_PROBLEM_ID } = await import("../src/problems");
+    const llm = new FakeLlm(() => "What have you tried so far?");
+    const ctx = makeContext({ voice: new FakeVoice(), llm });
+    const app = makeApp(ctx);
+    const { id } = await begin(app, "server");
+    const token = await request(app).post(`/api/sessions/${id}/voice/token`).set(as("alice")).send({});
+    await request(createVoiceLlmApp(ctx, SECRET))
+      .post("/chat/completions")
+      .set("Authorization", `Bearer ${SECRET}`)
+      .send({ messages: [{ role: "user", content: "Can I get a hint?" }], elevenlabs_extra_body: token.body.extraBody });
+    const system = llm.calls.at(-1)!.system;
+    expect(system).toContain(getPart(getProblem(STARTER_PROBLEM_ID), 0).hints[0]);
+    expect(system).not.toContain("Hint button");
+    expect(await InterviewEvent.countDocuments({ sessionId: id, type: "hint" })).toBe(0);
+  });
+});

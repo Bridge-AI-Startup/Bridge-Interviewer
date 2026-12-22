@@ -66,6 +66,8 @@ export function packEvidence(events: EventDto[]): { lines: string[]; packed: Pac
       line = `${ref} [${mmss(e.t)}] Phase: ${d.to}`;
     } else if (e.type === "part-change") {
       line = `${ref} [${mmss(e.t)}] The interviewer moved the candidate on to part ${Number(d.to) + 1}: ${d.title}`;
+    } else if (e.type === "board") {
+      line = `${ref} [${mmss(e.t)}] The interviewer wrote on the board (not citable):\n${d.text}`;
     } else if (e.type === "code-snapshot" && keep.has(e.id)) {
       const code = String(d.code ?? "");
       citable = code;
@@ -108,7 +110,7 @@ Expected approach: ${part.expectedApproach} Target complexity: ${part.complexity
 
 ${parts}
 
-Hints given: see the evidence log.
+Help given: in a spoken interview there is no hint button. When the candidate was stuck, the interviewer helped in its own words, so its lines in the evidence log show how much help was needed. Take that into account, but cite only what the candidate said or wrote in response.
 
 Rubric (score each id):
 ${rubric.map((r) => `- ${r.id}: ${r.name}. ${r.description}`).join("\n")}

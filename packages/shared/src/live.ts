@@ -1,3 +1,4 @@
+import type { BoardDto } from "./board";
 import type { SessionStatus } from "./session";
 
 export type Channel = "voice" | "text";
@@ -30,6 +31,8 @@ export interface LiveState {
   phase: string | null;
   /** The part the candidate is on. When it grows, the browser reloads the problem. */
   partIndex: number;
+  /** What the interviewer has on the board now. */
+  board: Pick<BoardDto, "shown" | "version">;
   deadlineAt: string | null;
   serverNow: string;
   pendingMove: Move | null;

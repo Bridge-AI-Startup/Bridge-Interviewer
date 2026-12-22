@@ -56,15 +56,10 @@ async function clientTool(name: string, description: string, properties: Record<
   return created.id;
 }
 
-const hintTool = await clientTool(
-  "request_hint",
-  "Get the next hint for the candidate from the interview system. Call it only when the candidate asks for a hint or has been stuck for a while and agrees to one. Paraphrase the returned hint as a guiding question; never read it word for word.",
-  { reason: { type: "string", description: "Why a hint is needed, in a few words." } },
-  ["reason"],
-);
+// Hints have no tool: the interviewer has the prepared hints in its notes and helps by its own judgement.
 const workTool = await clientTool(
   "look_at_work",
-  "Look at the candidate's screen: their full current code with line numbers, the latest test run, hints used and the time left. Call it before saying anything specific about their code, and whenever you are unsure what they have now.",
+  "Look at the candidate's screen: their full current code with line numbers, the latest test run, the board and the time left. Call it before saying anything specific about their code, and whenever you are unsure what they have now.",
   { reason: { type: "string", description: "What you want to check, in a few words." } },
   [],
 );
@@ -73,6 +68,12 @@ const nextPartTool = await clientTool(
   "Move the candidate on to the next prepared part of the problem. Their screen switches to it, and you get the new part back to introduce. Call it only after the current part's hidden tests have all passed and you have discussed it. Don't ask the candidate first, and don't describe the next part before calling: you don't know it until this returns.",
   { reason: { type: "string", description: "Why now, in a few words." } },
   [],
+);
+const boardTool = await clientTool(
+  "show_on_board",
+  "Write on the board beside the candidate's code, replacing what you wrote before. Use it whenever you would otherwise say brackets, symbols, code or a specific input out loud: put the example on the board, then talk about it. Keep it to one small example in a few short lines of plain text, with spaces between characters. Never put a solution or code that solves the problem on it.",
+  { text: { type: "string", description: "Exactly what to show, as plain text. Line breaks are kept." } },
+  ["text"],
 );
 
 const conversation = {
@@ -108,7 +109,7 @@ const thinking = await agent("Practice interviewer", process.env.ELEVENLABS_AGEN
         prompt: "You are a technical interviewer. Wait for instructions.",
         llm: agentLlm,
         reasoning_effort: "low",
-        tool_ids: [hintTool, workTool, nextPartTool],
+        tool_ids: [workTool, nextPartTool, boardTool],
         // Lets the agent stay quiet when the system tells it something that can wait.
         built_in_tools: { skip_turn: { name: "skip_turn", description: "", params: { system_tool_type: "skip_turn" } } },
       },
