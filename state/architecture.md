@@ -244,3 +244,15 @@ The server needs no `.env` in development. Production settings are listed in
 `apps/server/.env.example` and `apps/web/.env.example`.
 `apps/web/.env.development` is committed on purpose: it holds only demo values
 for the emulator.
+
+## The board (added 2026-12-22)
+
+A panel beside the code in the two spoken designs (not in text chat). The interviewer writes examples on it instead of reading symbols aloud; the candidate keeps notes under it. Nothing on it is run or tested, and the interviewer never edits the candidate's code.
+
+- Stored on the session as `board`: `shown` (the interviewer's latest text; each write replaces the last), `shownAt`, `version` (grows by one per write) and `notes` (the candidate's). Limits and `tidyBoard` are in `packages/shared/src/board.ts`; the logic is in `apps/server/src/services/board.ts`.
+- Agent-led: client tool `show_on_board({text})` → browser → `POST /api/sessions/:id/board`.
+- Server-led: the model starts its reply with `[[board]]…[[/board]]`. `untilMarker` in `services/voiceLlm.ts` keeps that text out of the speech and saves it, but only while ElevenLabs is still waiting for that reply.
+- The browser learns of a write from `live.board` (the 2-second poll); `Room.tsx` shows `Board.tsx` next to the test results and highlights it for a few seconds.
+- Candidate notes: `POST /api/sessions/:id/board/notes`, saved shortly after each pause in typing.
+- The interviewer sees both halves in `<board>` at the end of the record (`workText`), so through `look_at_work` in Agent-led and on every reply in Server-led.
+- Each interviewer write is a `board` event: shown in the feedback timeline and given to the report as context that can't be cited.

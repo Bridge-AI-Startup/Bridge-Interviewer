@@ -212,3 +212,11 @@
   replaces: 2026-12-20 decision: Saaz will make the landing page in Framer
 2026-12-22 finding: landing page code is uncommitted on the `voice-designs` checkout next to another chat's board work: new `apps/web/src/pages/Landing.tsx`, `components/interview/ScoreCard.tsx` (moved out of Finished.tsx), `e2e/landing.spec.ts`; in-app links and e2e helpers now point to `/practice`
   open: no audio sample of the interviewer on the page yet; the example report is an invented Pair Sum interview; e2e not run here (Playwright's browser is not installed on Saaz's Mac); the Framer copy is left as is, unpublished
+
+2026-12-22 finding: the board is built in both voice designs, not committed. The interviewer writes examples on a panel beside the code (Agent-led: tool `show_on_board`; Server-led: `[[board]]…[[/board]]` at the start of a reply), and the candidate has notes under it that the interviewer can read. See "The board" in state/architecture.md
+  why: Saaz said "Build the board" after the balanced-brackets interview where spoken brackets were hard to follow
+  checked: server tests (150 pass, 5 new), type checks, and by hand in the browser with the write made through the API. Not checked: a spoken interview, so whether either interviewer actually chooses to use the board is unknown
+  not built: highlighting lines of the candidate's code, and marking or stepping a position in a board example
+  replaces: 2026-12-22 leaning: give the interviewer two on-screen
+2026-12-22 finding: another of Saaz's chats is adding a landing page in the same checkout (apps/web/src/pages/Landing.tsx, App.tsx, AppShell.tsx, index.html, e2e). `npm run lint` fails on Landing.tsx line 54 (setState in an effect), so `npm run check` does not pass until that chat fixes it
+  why: seen while checking the board; those files were left alone
