@@ -12,4 +12,4 @@ Updated: 2026-12-22
 - Aditya: commit your real `apps/server/src/storage/` files; `main` does not start without them.
 - Aditya: say if you disagree with "work on `main` unless asked for a branch" replacing the PR rule.
 - Aditya: for voice, put the ElevenLabs key and agent id in your own `apps/server/.env`.
-**Where the code is:** `voice-designs`, commit ab716bf, not pushed. Uncommitted: the layout and fixes above, plus the app version of the landing page from another chat. `main` and the pushed `voice-designs` are at f4ea94c.
+**Where the code is:** `main` and `voice-designs` are both at 2feb4fe locally (board, hints by the interviewer, room layout, fixes), not pushed; GitHub is at f4ea94c. Uncommitted in the working tree: the app version of the landing page from another chat.
