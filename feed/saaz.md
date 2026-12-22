@@ -282,3 +282,5 @@
 2026-12-22 finding: hero demo card in the Framer copy made taller at Saaz's request (code text 13px on 26px lines, roomier bar and caption; about 80px taller, now roughly 465px at desktop width). Saved, unpublished, checked at desktop width only
 2026-12-22 decision: voice on the landing hero is parked. If it comes back, it is a small speaker icon in the demo card's top bar playing a real interview recording, not generated voices
   why: Saaz: "Park voice for now"; no recording exists yet
+2026-12-22 finding: gap card in the Framer copy simplified for quick reading at Saaz's request: three moments instead of four, one line per row on the silent side, larger text and larger skill chips; same overall height. Saved, unpublished, checked at desktop width only
+2026-12-22 leaning: Saaz is fine with the landing page's clean black-and-white look being different from "very ai looking study tools". AI agrees and advises keeping it
