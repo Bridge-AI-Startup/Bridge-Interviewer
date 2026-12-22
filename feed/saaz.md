@@ -275,3 +275,7 @@
   replaces: 2026-12-22 leaning: three options for the whole landing page
 2026-12-22 rejected: a "Play with sound" button and audio on the landing hero (AI's idea, after Saaz liked "the hero with the 20 seconds"). Saaz, after seeing a sketch: "i dont like the idea of a play with sound button, seems unecessary". The hero stays the silent captioned loop that is already in the Framer copy; the rest of the structure (gap, three things it does, closing banner) holds
   replaces: 2026-12-22 decision: landing page structure is "the argument" with a hero you can hear (only the audio part; no audio source is needed now)
+2026-12-22 decision: the gap section on the landing page shows the same attempt twice: "On your own, in silence" beside "Bridge, out loud", minute by minute. The Bridge side shows the conversation itself (interviewer's question, your answer) and the skills practised, with the report as a small mention
+  why: Saaz picked the two-records idea and added: "its not just a report but its that it allows u to talk while coding which is one of the key skills, helping you like a real interview"
+  rejected: six rubric areas with scores for this spot (AI's idea; may be used in the report section instead)
+2026-12-22 finding: Problem2.tsx in the Framer copy was rewritten to that design (four moments 02:10, 12:44, 19:40, 33:12; hovering a row lights the same minute on both sides; it cycles by itself). It replaces the table with 0 to 100 scores. Saved, unpublished, checked at desktop width in Framer's preview only. Moments and lines are invented examples
