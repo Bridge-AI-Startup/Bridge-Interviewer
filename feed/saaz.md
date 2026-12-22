@@ -268,3 +268,8 @@
 2026-12-22 decision: how the landing page gets made: Saaz and the AI brainstorm, the AI makes elements (code components, copy), and Saaz puts the page together in Framer himself
   why: Saaz: "we are gonna brainstorm and u help me make elements but imma do it in framer"
   rejected: the AI building the one-interview flow in the Framer copy (AI's offer; Saaz: "nah")
+2026-12-22 decision: landing page structure is "the argument" with a hero you can hear: hero (about 20 seconds of a real exchange with sound and a moving transcript), then the gap (silent practice vs spoken), then three things it does (talks, watches your code, writes the report) each with its own element, then the closing banner
+  why: Saaz: "I like the argument structure except the hero witht he 20 seconds sounds good as well"
+  rejected: one interview by timestamp, report first, the page as the start screen (AI's options; not picked)
+  left: where the hero's audio comes from (a real recording or generated voices) is not decided
+  replaces: 2026-12-22 leaning: three options for the whole landing page
