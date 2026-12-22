@@ -5,7 +5,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["**/dist/**", "**/node_modules/**", "bridge-assessements/**", "playwright-report/**", "test-results/**"] },
+  { ignores: ["**/dist/**", "**/node_modules/**", "bridge-assessements/**", ".ctx/**", "playwright-report/**", "test-results/**"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
