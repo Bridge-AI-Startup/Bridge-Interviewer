@@ -1,0 +1,4 @@
+#!/bin/sh
+# Sync the shared notes after a pull, whatever tool ran it.
+[ -f scripts/ctx.sh ] && sh scripts/ctx.sh --quiet </dev/null
+exit 0

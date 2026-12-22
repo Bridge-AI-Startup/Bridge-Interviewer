@@ -8,7 +8,9 @@ interviews come first. Behavioral and system design come later.
 
 1. Read `.ctx/README.md` and follow it. If `.ctx/` is missing, run
    `scripts/ctx.sh --start` once to create it.
-2. To build a milestone, follow `.ctx/state/prompts/build.md`.
+2. Read the decision list and the task list. Claude Code loads both by itself.
+   Any other tool: run `scripts/ctx.sh --start`, which prints them.
+3. To build a milestone, follow `.ctx/state/prompts/build.md`.
 
 All shared project knowledge lives in `.ctx/` (git branch `ctx`), which syncs
 by itself through `scripts/ctx.sh`. Do not add it to this file or to the code.
@@ -25,7 +27,12 @@ by itself through `scripts/ctx.sh`. Do not add it to this file or to the code.
 - Work on `main` unless asked for a branch. Run `npm run check` before
   pushing. Do not push or deploy without asking.
 - Record decisions, rejected options and asks in your feed in `.ctx/` as you
-  go. Tools without hooks: run `scripts/ctx.sh` before and after working.
+  go. Tools other than Claude Code: run `scripts/ctx.sh` before and after
+  working. Git hooks also sync the notes on every commit, pull and push.
+- Before building a proposal, the user's or yours, check it against
+  `.ctx/state/decisions/index.md`. If it conflicts, stop and say so. Keep that
+  list and `.ctx/state/tasks.md` current by the rules at the top of each.
+- When the user says "next", start their top task that isn't waiting on anything.
 
 ## Commands
 

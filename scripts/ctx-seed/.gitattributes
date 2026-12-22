@@ -1,0 +1,3 @@
+# Both people edit these lists, so keep both sides' lines instead of conflicting.
+state/decisions/index.md merge=union
+state/tasks.md merge=union

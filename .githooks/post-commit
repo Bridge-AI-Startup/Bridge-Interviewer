@@ -1,0 +1,4 @@
+#!/bin/sh
+# Sync the shared notes whenever code is committed, whatever tool made the commit.
+[ -f scripts/ctx.sh ] && sh scripts/ctx.sh --quiet </dev/null
+exit 0

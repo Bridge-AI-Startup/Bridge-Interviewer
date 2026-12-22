@@ -1,0 +1,41 @@
+# Decisions in force
+
+Every session loads this list. Check new ideas and changes against it. If one conflicts, stop and tell the user before building.
+Reasons and rejected options are not here. When a line affects your work, look up its date in the feed named at the end, or open the file named there.
+
+- **Only big decisions:** add a line only if it would change what someone builds. The rest stay in the feed.
+- **Replaced ones come off:** swap the old line for the new one in the same turn you log the decision. The feed keeps the history.
+- **At most 50 lines:** past that, keep only project-wide rules here and move the rest to `areas/<area>.md` beside this file, with a line here pointing to each.
+
+## Whole project
+
+- Goal: help someone get better at technical interviews by doing a realistic one on demand, then showing what to work on. Anything that doesn't serve that can go. (saaz 2026-12-18)
+- It is for candidates. The hiring product and its pitch are dropped. (saaz 2026-12-20)
+- Practice, not proctoring: never accuse, and help when someone is stuck. (state/product.md)
+- Coding interviews ship first. Behavioral and system design stay "planned", and the server refuses to start them. `packages/shared/src/modes` (2026-12-16-coding-first.md)
+- No sign-in screen: each browser is an anonymous Firebase guest. The server still checks tokens and ownership. `apps/web/src/lib/auth.tsx`, `apps/server/src/auth` (saaz 2026-12-17)
+- No usage cap for now, but a spending limit must come back before any public deploy. (saaz 2026-12-18)
+- Local development and tests use the Firebase emulator, never a sign-in bypass. (2026-12-16-sign-in-emulator.md)
+- Stay on React 18, React Router 7 and TypeScript 6.0. (2026-12-16-dependency-versions.md)
+
+## Interviewer and voice
+
+- Two voice designs, Agent-led and Server-led, run side by side until one is picked. Keep both working. `apps/server/src/interviewer`, `apps/server/src/services/voiceLlm.ts` (saaz 2026-12-18)
+- Voice runs on our own private ElevenLabs agents. Text chat is the fallback, and the LLM provider can be swapped. `apps/server/src/llm` (2026-12-16-voice-and-llm-providers.md)
+- Spoken interviews have no hint button, tool or count. The interviewer has the prepared hints and decides when to help. Text chat keeps its button. (saaz 2026-12-22)
+- The interviewer opens with the problem, not "tell me about yourself". (saaz 2026-12-20)
+- The running transcript is hidden during a spoken interview, but still saved for the report. (saaz 2026-12-19)
+- Room layout: the call joins by itself, the board sits under the problem, and test results are a one-line bar under the code. `apps/web/src/components/room` (saaz 2026-12-22)
+
+## Problems and running code
+
+- Every problem has prepared, harder follow-up parts, the same for everyone. Follow-ups the interviewer makes up are only talked through. `apps/server/src/problems` (saaz 2026-12-20)
+- The interviewer moves to the next part itself, by voice, with no button. `apps/server/src/services/parts.ts` (saaz 2026-12-20)
+- A person's first interview is always the warm-up problem, whatever difficulty they pick. (saaz 2026-12-19)
+- Code runs in an E2B sandbox and the server compares results. Expected answers never enter the sandbox. `apps/server/src/runner` (2026-12-16-code-runner.md)
+
+## Report and landing page
+
+- Feedback cites real moments from the interview, or says there isn't enough evidence. `apps/server/src/services/report.ts` (state/architecture.md)
+- Once part 1 passes and a later part is reached, an unfinished later part doesn't lower the correctness score. (saaz 2026-12-20)
+- The landing page is a Framer copy of bridge-jobs.com that Saaz puts together, not a page in the app. The hero has no sound. (saaz 2026-12-22)

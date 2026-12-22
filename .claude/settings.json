@@ -9,7 +9,8 @@
       {
         "hooks": [
           { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/sync-main.sh", "timeout": 20 },
-          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/ctx.sh --start", "timeout": 20 }
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/ctx.sh --start --only lists", "timeout": 20 },
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/ctx.sh --start --only notes", "timeout": 20 }
         ]
       }
     ],
