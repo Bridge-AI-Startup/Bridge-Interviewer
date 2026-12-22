@@ -205,3 +205,10 @@
 2026-12-22 leaning: give the interviewer two on-screen actions: write an example on a shared board next to the code, and highlight lines of the student's code with a short note that is not part of the file. Nothing is built
   why: in Saaz's balanced-brackets interview (Server-led) the voice garbled the string "{[]}", then read it out as "curly open, square open..." twice; Saaz found it hard to follow and typed brackets into the code editor to keep track, which broke the final run with a syntax error
   rejected: the interviewer typing comments into the student's code file (an AI raised the objection: it collides with the student's typing and changes the code that gets run and judged)
+
+2026-12-22 decision: the landing page is built in the app, not Framer: `/` is now the landing page and the old start screen (mode cards, your interviews) moved to `/practice`
+  why: Saaz asked an AI to critique the adapted Framer copy; it was shaped like a sales pitch to employers, everything on it was a hand-made mock, and its Start button would jump to another site. In the app the page uses the real report cards and Start opens an interview in one click (coding, medium, Python)
+  rejected: keeping the Framer copy and cutting it down (an AI offered it; mocks stay fake, two sites)
+  replaces: 2026-12-20 decision: Saaz will make the landing page in Framer
+2026-12-22 finding: landing page code is uncommitted on the `voice-designs` checkout next to another chat's board work: new `apps/web/src/pages/Landing.tsx`, `components/interview/ScoreCard.tsx` (moved out of Finished.tsx), `e2e/landing.spec.ts`; in-app links and e2e helpers now point to `/practice`
+  open: no audio sample of the interviewer on the page yet; the example report is an invented Pair Sum interview; e2e not run here (Playwright's browser is not installed on Saaz's Mac); the Framer copy is left as is, unpublished
