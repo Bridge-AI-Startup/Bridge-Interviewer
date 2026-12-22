@@ -16,7 +16,6 @@ Both people's sessions load this list. When the user says "next", take their top
 ## Saaz
 
 - **Test both voice designs on the same problem.** Ready. Done when both runs are scored the same way.
-- **Land the landing page.** In progress. It is in the app at `/` (`apps/web/src/pages/landing`), uncommitted on `main`; `npm run check` passes. Changes: `App.tsx`, `AppShell.tsx`, `Finished.tsx`, `Interview.tsx`, `index.html`, e2e helpers. Done when it is committed and Saaz has looked at it.
 
 ## Waiting on both
 

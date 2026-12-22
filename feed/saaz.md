@@ -314,3 +314,5 @@
   not checked: e2e (not run), phone widths in the app, how the eased scrolling feels
   open: the logo image still loads from the old Framer site's address and should become a file in `apps/web/public`; the shelf's cards are not clickable; interview lines on the page are invented examples; the app's own header still says "Bridge Interviewer" in the old style
   for Aditya: anything that linked to `/` expecting the mode cards should link to `/practice`
+2026-12-22 finding: the landing page at `/` and the move of the start screen to `/practice` are committed on `main` as 4277c3c, not pushed (Saaz: "Commit to main"). `npm run check` passed before the commit; e2e was not run
+  for Aditya: after it is pushed, pull `main`; `/` is the landing page and the mode cards are at `/practice`
