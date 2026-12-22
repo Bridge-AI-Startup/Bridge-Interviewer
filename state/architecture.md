@@ -256,3 +256,7 @@ A panel beside the code in the two spoken designs (not in text chat). The interv
 - Candidate notes: `POST /api/sessions/:id/board/notes`, saved shortly after each pause in typing.
 - The interviewer sees both halves in `<board>` at the end of the record (`workText`), so through `look_at_work` in Agent-led and on every reply in Server-led.
 - Each interviewer write is a `board` event: shown in the feedback timeline and given to the report as context that can't be cited.
+
+## Hints in spoken interviews (changed 2026-12-22)
+
+The two spoken designs have no hint button, no `request_hint` tool and no hint count. `interviewerBrief` in `interviewer/record.ts` lists the current part's three prepared hints in the private notes, smallest first, and tells the interviewer to help by its own judgement. No `hint` events are logged for spoken interviews; the report prompt says to read the help from the interviewer's lines. Text chat is unchanged: it keeps its Hint button, `POST /api/sessions/:id/hints` and the count.
