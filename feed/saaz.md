@@ -228,3 +228,6 @@
 2026-12-22 decision: the landing page stays the Framer copy; its section order is kept and individual components get fixed, starting with a rethink of the hero
   why: Saaz said the overall structure is good and only some components need fixing. The hero's coloured boxes (Problem, Your code, Interviewer, Test runs) were drawn for the old product's screen detection, which this product does not have
   replaces: 2026-12-22 decision: the landing page is built in the app, not Framer
+
+2026-12-22 finding: docs/two-voice-designs.html now has a section on the board (why, how each design writes to it, what the server does with a write, what is and isn't checked), and the artifact is republished
+  why: Saaz asked for the artifact to be updated after the board was built
