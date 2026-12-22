@@ -273,3 +273,5 @@
   rejected: one interview by timestamp, report first, the page as the start screen (AI's options; not picked)
   left: where the hero's audio comes from (a real recording or generated voices) is not decided
   replaces: 2026-12-22 leaning: three options for the whole landing page
+2026-12-22 rejected: a "Play with sound" button and audio on the landing hero (AI's idea, after Saaz liked "the hero with the 20 seconds"). Saaz, after seeing a sketch: "i dont like the idea of a play with sound button, seems unecessary". The hero stays the silent captioned loop that is already in the Framer copy; the rest of the structure (gap, three things it does, closing banner) holds
+  replaces: 2026-12-22 decision: landing page structure is "the argument" with a hero you can hear (only the audio part; no audio source is needed now)
