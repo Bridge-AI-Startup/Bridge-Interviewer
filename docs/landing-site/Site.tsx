@@ -10,6 +10,66 @@ const { useState, useEffect, useRef } = React
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 /* ------------------------------------------------------------------ */
+/* Smooth scrolling: the wheel sets a target and the page eases to it. */
+/* Off for touch screens and for people who ask for reduced motion.    */
+/* ------------------------------------------------------------------ */
+
+let smoothTo = (y: number) => window.scrollTo({ top: y, behavior: "smooth" })
+
+function useSmoothScroll() {
+    useEffect(() => {
+        if (reduced() || window.matchMedia("(pointer: coarse)").matches) return
+        let target = window.scrollY, cur = target, raf = 0, running = false
+        const clamp = (y: number) => Math.max(0, Math.min(document.documentElement.scrollHeight - window.innerHeight, y))
+        const tick = () => {
+            cur += (target - cur) * 0.09
+            if (Math.abs(target - cur) < 0.4) {
+                cur = target
+                running = false
+            }
+            window.scrollTo(0, cur)
+            if (running) raf = requestAnimationFrame(tick)
+        }
+        const kick = () => {
+            if (running) return
+            running = true
+            raf = requestAnimationFrame(tick)
+        }
+        const wheel = (e: WheelEvent) => {
+            // leave pinch-zoom and sideways swipes (the problem shelf) alone
+            if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
+            e.preventDefault()
+            target = clamp(target + (e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY))
+            kick()
+        }
+        // keyboard, scrollbar and find-in-page still move the page themselves
+        const sync = () => {
+            if (!running) target = cur = window.scrollY
+        }
+        const click = (e: MouseEvent) => {
+            const a = (e.target as HTMLElement).closest('a[href^="#"]')
+            const el = a && document.querySelector(a.getAttribute("href")!)
+            if (!el) return
+            e.preventDefault()
+            smoothTo(el.id === "top" ? 0 : el.getBoundingClientRect().top + window.scrollY - 76)
+        }
+        smoothTo = (y) => {
+            target = clamp(y)
+            kick()
+        }
+        window.addEventListener("wheel", wheel, { passive: false })
+        window.addEventListener("scroll", sync, { passive: true })
+        document.addEventListener("click", click)
+        return () => {
+            cancelAnimationFrame(raf)
+            window.removeEventListener("wheel", wheel)
+            window.removeEventListener("scroll", sync)
+            document.removeEventListener("click", click)
+        }
+    }, [])
+}
+
+/* ------------------------------------------------------------------ */
 /* Live backdrops. One fragment shader, four looks:                    */
 /* 0 grey-teal fog, 1 dusk mountains, 2 dark swirl, 3 pale lilac fog   */
 /* ------------------------------------------------------------------ */
@@ -345,7 +405,7 @@ function Twice() {
     const jump = (i: number) => {
         const b = wrap.current!.getBoundingClientRect()
         const total = b.height - window.innerHeight
-        window.scrollTo({ top: window.scrollY + b.top + (total * (i + 0.25)) / N, behavior: "smooth" })
+        smoothTo(window.scrollY + b.top + (total * (i + 0.25)) / N)
     }
     return (
         <section className="s-twice" ref={wrap} id="how">
@@ -498,6 +558,7 @@ function Shelf() {
 
 function Site() {
     const [scrolled, setScrolled] = useState(false)
+    useSmoothScroll()
     useEffect(() => {
         const on = () => setScrolled(window.scrollY > 8)
         window.addEventListener("scroll", on, { passive: true })
@@ -517,9 +578,7 @@ function Site() {
             <header className={"s-nav" + (scrolled ? " scrolled" : "")}>
                 <div className="s-wrap s-navin">
                     <a className="s-logo" href="#top">
-                        <svg width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="currentColor" strokeWidth="1.8">
-                            <path d="M1 16V5c4-3 8-3 12 0v11M25 16V5c-4-3-8-3-12 0M1 16c4-2.4 8-2.4 12 0c4-2.4 8-2.4 12 0" />
-                        </svg>
+                        <img src="https://framerusercontent.com/images/UFr3uGghDApSRbn5twlDfd17UAI.png?width=500&height=500" alt="" width="36" height="36" />
                         Bridge
                     </a>
                     <nav>
@@ -594,7 +653,7 @@ function Site() {
 }
 
 const CSS = `
-html{scroll-behavior:smooth}
+@media(pointer:coarse){html{scroll-behavior:smooth}}
 body{margin:0;background:#fcfcfa;color:#21201c;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit;text-decoration:none}
 .s-wrap{max-width:1212px;margin:0 auto;padding:0 48px;box-sizing:border-box}
@@ -614,7 +673,8 @@ p.w,div.w{display:block}
 .s-nav{position:fixed;inset:0 0 auto;z-index:20;transition:background .3s,box-shadow .3s}
 .s-nav.scrolled{background:rgba(252,252,250,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(0,0,0,.06)}
 .s-navin{display:flex;align-items:center;height:68px;gap:36px}
-.s-logo{display:flex;align-items:center;gap:10px;font-size:19px;margin-right:auto}
+.s-logo{display:flex;align-items:center;gap:8px;font-size:18px;margin-right:auto}
+.s-logo img{display:block;width:36px;height:36px;object-fit:cover}
 .s-nav nav{display:flex;gap:28px}
 .s-nav nav a{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12.5px;letter-spacing:.42px;text-transform:uppercase;color:rgba(33,32,28,.7);transition:color .2s}
 .s-nav nav a:hover{color:#21201c}
