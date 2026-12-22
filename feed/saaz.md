@@ -224,3 +224,7 @@
 2026-12-22 leaning: Saaz likes the Framer landing page better than the one built in the app, after seeing both; which one ships is not decided
   why: Saaz said "acc i like the framer one better" and asked for a critique of it. An AI then viewed it in Framer's preview and agreed its hero is stronger than the app page's
   open: the app page at `/` is still in the working tree, uncommitted. Main faults found in the Framer page: the comparison table shows 0-100 interview scores the product does not give, "free, no sign-in" is never stated, the old hiring demo video and SHORTS/NOTES links remain, and Start buttons still go to Calendly
+
+2026-12-22 decision: the landing page stays the Framer copy; its section order is kept and individual components get fixed, starting with a rethink of the hero
+  why: Saaz said the overall structure is good and only some components need fixing. The hero's coloured boxes (Problem, Your code, Interviewer, Test runs) were drawn for the old product's screen detection, which this product does not have
+  replaces: 2026-12-22 decision: the landing page is built in the app, not Framer
