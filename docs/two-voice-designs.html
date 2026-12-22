@@ -101,7 +101,7 @@ a { color: var(--accent); }
   <p class="lede col">Both designs keep one live record of the interview on our server. They differ in one thing: which machine writes the interviewer's words. In the agent-led design it is the ElevenLabs agent. In the server-led design it is our server.</p>
   <p class="meta">Branch <code>voice-designs</code> · written 19 Dec 2026, updated 20 Dec 2026 · each design has had one spoken interview · multi-part problems are built but not yet committed, and the spoken switch between parts has not been tried</p>
   <nav class="toc" aria-label="Sections">
-    <a href="#glance">At a glance</a><a href="#shared">Shared parts</a><a href="#design-b">Agent-led</a><a href="#design-c">Server-led</a><a href="#nudges">Nudges</a><a href="#parts">Multi-part problems</a><a href="#prompts">Prompts</a><a href="#compare">Comparison</a><a href="#open">Untested and left out</a><a href="#files">Files and setup</a>
+    <a href="#glance">At a glance</a><a href="#shared">Shared parts</a><a href="#design-b">Agent-led</a><a href="#design-c">Server-led</a><a href="#nudges">Nudges</a><a href="#parts">Multi-part problems</a><a href="#board">The board</a><a href="#prompts">Prompts</a><a href="#compare">Comparison</a><a href="#open">Untested and left out</a><a href="#files">Files and setup</a>
   </nav>
 </header>
 
@@ -163,6 +163,7 @@ a { color: var(--accent); }
   <li><strong>Agent-led</strong> keeps ElevenLabs' fast turn-taking and lets the agent stay silent, but the agent only knows the code it has been sent or has looked up.</li>
   <li><strong>Server-led</strong> reads your current code on every reply and keeps the prompt on our server, but adds a network hop and cannot stay silent when nudged.</li>
   <li><strong>Both</strong> now run problems in prepared parts: when a part passes its hidden tests the interviewer moves on by voice and the screen switches with it. See <a href="#parts">Multi-part problems</a>.</li>
+  <li><strong>Both</strong> now have a board beside the code: the interviewer writes examples on it instead of reading symbols aloud, and the candidate keeps notes under it. See <a href="#board">The board</a>.</li>
   <li>The original design (agent plus a director AI) still exists in the code for text chat; the start screen no longer offers it for voice.</li>
 </ul>
 </div>
@@ -320,6 +321,7 @@ Hints used: 0 of 3.
 <tr><td><code>look_at_work</code></td><td>"Look at the candidate's screen: their full current code with line numbers, the latest test run, hints used and the time left. Call it before saying anything specific about their code, and whenever you are unsure what they have now."</td><td>The browser saves the code, fetches the record from our server, and returns it. It also marks the agent as up to date.</td></tr>
 <tr><td><code>request_hint</code></td><td>"Get the next hint for the candidate from the interview system. Call it only when the candidate asks for a hint or has been stuck for a while and agrees to one. Paraphrase the returned hint as a guiding question; never read it word for word."</td><td>The server hands out the next of three prepared hints and counts it.</td></tr>
 <tr><td><code>next_part</code></td><td>"Move the candidate on to the next prepared part of the problem. Their screen switches to it, and you get the new part back to introduce. Call it only after the current part's hidden tests have all passed and you have discussed it. Don't ask the candidate first, and don't describe the next part before calling: you don't know it until this returns."</td><td>The browser saves the code and asks the server to move on. The server checks the rules, switches the part and returns the new part's statement and private notes, or a refusal with the reason.</td></tr>
+<tr><td><code>show_on_board</code></td><td>"Write on the board beside the candidate's code, replacing what you wrote before. Use it whenever you would otherwise say brackets, symbols, code or a specific input out loud: put the example on the board, then talk about it. Keep it to one small example in a few short lines of plain text, with spaces between characters. Never put a solution or code that solves the problem on it."</td><td>The browser sends the text to the server, which tidies it, saves it and logs it. The board on screen updates and lights up for a few seconds.</td></tr>
 <tr><td><code>skip_turn</code></td><td>ElevenLabs' built-in tool; no wording of ours.</td><td>The agent stays silent for this turn. Used when a nudge arrives at a bad moment.</td></tr>
 </table></div>
 
@@ -507,6 +509,81 @@ Hints used: 0 of 3.
 </table></div>
 <div class="note">Each follow-up's answer was checked against a slow, independent solution on 3,000 random inputs, and its Python and JavaScript reference solutions pass every test. None has been tried by a person yet, so difficulty and wording are untested.</div>
 
+<h2 id="board">The board</h2>
+<div class="col">
+<p>Added 22 Dec 2026, after a Server-led interview on Balanced Brackets. The interviewer wrote the example <code>"{[]}"</code> in its reply; the voice garbled it, and it then read the example out as "curly open, square open, square close, curly close" twice. The candidate could not follow, and started typing brackets into the code editor to keep track, which broke the final test run with a syntax error.</p>
+<ul>
+  <li>The board is a panel next to the test results, in the two spoken designs only.</li>
+  <li>The top half is the interviewer's. Each write replaces the one before, and the panel lights up for four seconds with "The interviewer wrote here".</li>
+  <li>The bottom half is the candidate's notes. The interviewer can read them.</li>
+  <li>Nothing on the board is run or tested, and the interviewer never edits the candidate's code.</li>
+</ul>
+</div>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 960 250" role="img" aria-label="How each design writes on the board. Agent-led: the agent calls the show_on_board tool, the browser sends the text to the server, the server tidies and saves it, and the board updates at once. Server-led: the model starts its reply with text between board markers, the server keeps that text out of the speech and saves it, and the browser's poll shows it within two seconds.">
+  <defs><marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ah"/></marker></defs>
+  <text x="10" y="22" class="tb">Agent-led</text>
+  <rect x="10" y="34" width="170" height="64" rx="8" class="n"/>
+  <text x="95" y="61" text-anchor="middle" class="tb">Needs an example</text><text x="95" y="80" text-anchor="middle" class="tm">hard to say out loud</text>
+  <line x1="182" y1="66" x2="202" y2="66" class="w" marker-end="url(#b1)"/>
+  <rect x="204" y="34" width="170" height="64" rx="8" class="hot"/>
+  <text x="289" y="61" text-anchor="middle" class="tb">Agent calls a tool</text><text x="289" y="80" text-anchor="middle" class="th">show_on_board</text>
+  <line x1="376" y1="66" x2="396" y2="66" class="w" marker-end="url(#b1)"/>
+  <rect x="398" y="34" width="170" height="64" rx="8" class="n"/>
+  <text x="483" y="61" text-anchor="middle" class="tb">Browser sends it</text><text x="483" y="80" text-anchor="middle" class="tm">to our server</text>
+  <line x1="570" y1="66" x2="590" y2="66" class="w" marker-end="url(#b1)"/>
+  <rect x="592" y="34" width="170" height="64" rx="8" class="n"/>
+  <text x="677" y="61" text-anchor="middle" class="tb">Server tidies, saves</text><text x="677" y="80" text-anchor="middle" class="tm">and logs the write</text>
+  <line x1="764" y1="66" x2="784" y2="66" class="w" marker-end="url(#b1)"/>
+  <rect x="786" y="34" width="164" height="64" rx="8" class="n"/>
+  <text x="868" y="61" text-anchor="middle" class="tb">Board updates</text><text x="868" y="80" text-anchor="middle" class="tm">then the agent speaks</text>
+  <text x="10" y="150" class="tb">Server-led</text>
+  <rect x="10" y="162" width="170" height="64" rx="8" class="n"/>
+  <text x="95" y="189" text-anchor="middle" class="tb">Needs an example</text><text x="95" y="208" text-anchor="middle" class="tm">hard to say out loud</text>
+  <line x1="182" y1="194" x2="202" y2="194" class="w" marker-end="url(#b1)"/>
+  <rect x="204" y="162" width="170" height="64" rx="8" class="hot"/>
+  <text x="289" y="189" text-anchor="middle" class="tb">Reply starts with</text><text x="289" y="208" text-anchor="middle" class="th">[[board]] … [[/board]]</text>
+  <line x1="376" y1="194" x2="396" y2="194" class="w" marker-end="url(#b1)"/>
+  <rect x="398" y="162" width="170" height="64" rx="8" class="n"/>
+  <text x="483" y="189" text-anchor="middle" class="tb">Server takes it out</text><text x="483" y="208" text-anchor="middle" class="tm">of the spoken words</text>
+  <line x1="570" y1="194" x2="590" y2="194" class="w" marker-end="url(#b1)"/>
+  <rect x="592" y="162" width="170" height="64" rx="8" class="n"/>
+  <text x="677" y="189" text-anchor="middle" class="tb">Server tidies, saves</text><text x="677" y="208" text-anchor="middle" class="tm">if still waited for</text>
+  <line x1="764" y1="194" x2="784" y2="194" class="w" marker-end="url(#b1)"/>
+  <rect x="786" y="162" width="164" height="64" rx="8" class="n"/>
+  <text x="868" y="189" text-anchor="middle" class="tb">Board updates</text><text x="868" y="208" text-anchor="middle" class="tm">at the next 2 s poll</text>
+</svg>
+</div>
+<figcaption>The violet box is how the interviewer writes. After it, both designs save through the same code on our server.</figcaption>
+</figure>
+<div class="col">
+<h3>What is stored</h3>
+<p>Four values on the interview: the interviewer's current text, when it was written, a counter that goes up by one per write, and the candidate's notes. The counter is how the screen tells a new write from one it has already shown.</p>
+
+<h3>What the server does with a write</h3>
+<ul>
+  <li>Removes code-fence lines and trailing spaces, and cuts the text to 12 lines and 600 characters.</li>
+  <li>Ignores an empty write, and a write identical to what is already there.</li>
+  <li>Saves it, raises the counter, and adds a "board" entry to the evidence log.</li>
+  <li>Tells the interviewer it is up, and to refer to it out loud without reading the symbols.</li>
+</ul>
+
+<h3>Server-led: keeping board text out of the voice</h3>
+<p>The reply is streamed to ElevenLabs word by word, so the server cannot wait for the whole reply before deciding what is speech. It holds back any ending that could still turn into a marker, passes on everything else, and once it sees <code>[[board]]</code> it collects text silently until <code>[[/board]]</code>. A reply cut off inside the board is treated as board text and never spoken. The same pass still watches for <code>[[next_part]]</code>.</p>
+<p>As with the part switch, a reply ElevenLabs has already dropped does not write to the board. The check is whether the request is still open at the moment the board text is complete, so a reply dropped just after that could leave an example on the board that is never spoken about.</p>
+
+<h3>How the interviewer sees the board</h3>
+<p>The record now ends with a <code>&lt;board&gt;</code> block: what the interviewer wrote and how long ago, and the candidate's notes. Server-led gets it with every reply. Agent-led gets it when it calls <code>look_at_work</code>; the notes are not sent as silent updates.</p>
+
+<h3>The candidate's notes</h3>
+<p>Saved 0.6 seconds after each pause in typing, and when the box loses focus. They are not in the evidence log and are not used for feedback.</p>
+
+<h3>Feedback</h3>
+<p>Each interviewer write appears in the timeline as "Interviewer wrote on the board". The feedback writer sees it as context it may not cite, the same as the interviewer's spoken lines.</p>
+</div>
+<div class="note">Not built: highlighting lines of the candidate's code with a note, and marking or stepping a position in a board example. The board came first because it is the part that fixes the interview that prompted it, and it has not yet been tried in a spoken interview.</div>
+
 <h2 id="prompts">The prompts</h2>
 <div class="col">
 <p>Both designs use one set of instructions with two parts swapped. Text in <code>{braces}</code> is filled in per interview.</p>
@@ -526,13 +603,22 @@ The problem is prepared in parts. The candidate's screen shows only the parts re
 - After the last part passes and you've discussed it: at most one or two what-ifs, ask whether they have questions, then tell them that's everything and they can end the interview whenever they like. Don't invent work to fill the time.
 
 # How to talk
-- You're speaking. One to three short sentences per turn. No lists, no code, no symbols read aloud.
+- You're speaking. One to three short sentences per turn. No lists, no code, no symbols read aloud: anything like that goes on the board.
 - Ask exactly one question per turn, then stop and let them think. Never put two questions in the same turn. Silence while someone codes is normal; a good interviewer doesn't fill it.
 - Talk about what they actually wrote or said, specifically. "Walk me through the loop on line twelve" beats "how's it going".
 - Never give the solution, dictate code, or confirm an approach is optimal before they've reasoned about it. When they're stuck, ask a question that points at the next thing to notice.
 - If they ask for a hint, {HINT LINE}.
 - Be warm and calm. Judge clarity of thinking, never accent, speed or how much they talk.
 - Don't end the interview yourself. The interview system tells you when time is nearly up.
+
+# The board
+The candidate has a board beside their code. You write on it, and they can keep notes under what you wrote.
+- Use it whenever you would otherwise say brackets, symbols, code or a specific input out loud. Those are hard to follow by ear. Put the example on the board, then talk about it: "I've put an example on the board. What happens when you reach the last character?"
+- {BOARD LINE}
+- Each write replaces what you wrote before. Keep it small: one example, a few short lines of plain text. Put spaces between characters so positions are easy to point at, like { [ ] }.
+- Never put a solution, an algorithm or code that solves the problem on it. It is for inputs, expected outputs and small traces of an example.
+- Most turns need no board. Don't use it for things that are easy to say.
+- {WHERE YOU SEE THE BOARD}: what is on it now, and the candidate's notes.
 
 {HOW YOU SEE THEIR WORK}
 
@@ -557,6 +643,8 @@ Common mistakes: {common mistakes}</pre>
 <div class="tablewrap"><table>
 <tr><th></th><th>Agent-led</th><th>Server-led</th></tr>
 <tr><td>Hint line</td><td>"call the request_hint tool and put what it returns in your own words, as a guiding question"</td><td>"ask what they've tried and nudge with a question; the Hint button on their screen gives you a prepared hint to pass on"</td></tr>
+<tr><td>Board line</td><td>"Call the show_on_board tool with the text, then speak."</td><td>"Start your reply with the text between [[board]] and [[/board]], then your spoken words. What is between the markers is shown on their screen and never spoken."</td></tr>
+<tr><td>Where you see the board</td><td>"look_at_work returns &lt;board&gt;"</td><td>"&lt;board&gt; at the end of each message is"</td></tr>
 <tr><td>Minutes left</td><td>Stated once, as of the moment the call connects</td><td>Left out so the instructions stay identical and cacheable; the record carries the time</td></tr>
 </table></div>
 
@@ -616,13 +704,15 @@ Messages that start with "[interviewer note]" come from the interview system, no
   <li>Lint, type checks, 145 server tests and the build pass. Six of the tests cover moving between parts in both designs.</li>
   <li>One spoken interview in each design (20 Dec). Both worked and both quoted code by line number. Server-led spoke its first words in 0.5 to 1.3 seconds for most replies.</li>
   <li>The part switch on screen, from part 1 to 3 of the warm-up, with the server's move triggered by hand: banner, new statement, new function, relabelled buttons, and feedback that judged each part separately.</li>
+  <li>The board (22 Dec): 150 server tests pass, five of them for the board in both designs. On screen, a write made through the server appeared within about two seconds, the notes saved and survived a reload, and the record showed both halves.</li>
   <li>The start screen shows the design picker with both designs available.</li>
-  <li>The agent-led agent reads back from ElevenLabs as: Sonnet 5.5, three tools, 30-second turn timeout.</li>
+  <li>The agent-led agent reads back from ElevenLabs as: Sonnet 5.5, four tools since the board was added, 30-second turn timeout.</li>
   <li>A server-led reply requested through the tunnel quoted a marker word and its line number from code saved a moment earlier.</li>
 </ul>
 <h3>Not checked</h3>
 <ul>
   <li>The spoken switch between parts in either design: whether the agent calls <code>next_part</code> at the right moment, and whether the server-led model writes the marker alone. The in-app browser has no microphone.</li>
+  <li>The board in a spoken interview: whether either interviewer chooses to use it, and whether the text is on screen by the time the voice refers to it.</li>
   <li>Whether the new "one question per turn" rule holds. Both designs asked two questions at once in the first interviews.</li>
   <li>That ElevenLabs' real request to our server matches the one I sent by hand.</li>
   <li>The speech-start signal with a real microphone, and whether 0.5 is the right threshold.</li>
@@ -636,6 +726,8 @@ Messages that start with "[interviewer note]" come from the interview system, no
   <li>A push channel for nudges. The browser polls every 2 seconds.</li>
   <li>Voice-requested hints and silence on nudges in the server-led design.</li>
   <li>Parts in text chat. The text interviewer is not told about parts, so a text interview stays on part 1.</li>
+  <li>The interviewer typing into the candidate's code. It would collide with their typing and change the code that is run and judged.</li>
+  <li>A free-drawing whiteboard, and the board in text chat.</li>
   <li>Follow-ups generated during the interview, and different follow-ups for different candidates.</li>
 </ul>
 <h3>Found along the way</h3>
@@ -650,7 +742,9 @@ Messages that start with "[interviewer note]" come from the interview system, no
 <div class="tablewrap"><table>
 <tr><th>File</th><th>What it holds</th></tr>
 <tr><td><code>apps/server/src/interviewer/record.ts</code></td><td>The record text and the instructions</td></tr>
-<tr><td><code>apps/server/src/services/voiceLlm.ts</code></td><td>Server-led: the reply route, the signed reference, message assembly, the <code>[[next_part]]</code> marker</td></tr>
+<tr><td><code>apps/server/src/services/voiceLlm.ts</code></td><td>Server-led: the reply route, the signed reference, message assembly, the <code>[[next_part]]</code> and <code>[[board]]</code> markers</td></tr>
+<tr><td><code>apps/server/src/services/board.ts</code>, <code>packages/shared/src/board.ts</code></td><td>Saving a board write and the candidate's notes; the size limits and tidying</td></tr>
+<tr><td><code>apps/web/src/components/room/Board.tsx</code></td><td>The board panel</td></tr>
 <tr><td><code>apps/server/src/problems/followups.ts</code></td><td>The prepared follow-up parts for all 11 problems</td></tr>
 <tr><td><code>apps/server/src/services/parts.ts</code></td><td>Which part an interview is on, and the check before moving on</td></tr>
 <tr><td><code>apps/web/src/components/room/Room.tsx</code>, <code>ProblemPanel.tsx</code></td><td>The banner, part tabs, new function and relabelled buttons</td></tr>
