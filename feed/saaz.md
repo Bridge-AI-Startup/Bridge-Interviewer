@@ -220,3 +220,7 @@
   replaces: 2026-12-22 leaning: give the interviewer two on-screen
 2026-12-22 finding: another of Saaz's chats is adding a landing page in the same checkout (apps/web/src/pages/Landing.tsx, App.tsx, AppShell.tsx, index.html, e2e). `npm run lint` fails on Landing.tsx line 54 (setState in an effect), so `npm run check` does not pass until that chat fixes it
   why: seen while checking the board; those files were left alone
+
+2026-12-22 leaning: Saaz likes the Framer landing page better than the one built in the app, after seeing both; which one ships is not decided
+  why: Saaz said "acc i like the framer one better" and asked for a critique of it. An AI then viewed it in Framer's preview and agreed its hero is stronger than the app page's
+  open: the app page at `/` is still in the working tree, uncommitted. Main faults found in the Framer page: the comparison table shows 0-100 interview scores the product does not give, "free, no sign-in" is never stated, the old hiring demo video and SHORTS/NOTES links remain, and Start buttons still go to Calendly
