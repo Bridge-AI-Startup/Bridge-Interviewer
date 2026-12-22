@@ -10,13 +10,15 @@
     "apps/*"
   ],
   "scripts": {
+    "prepare": "git config core.hooksPath >/dev/null || git config core.hooksPath .githooks || true",
     "dev": "concurrently -k -n auth,server,web -c gray,blue,green \"npm:dev:auth\" \"npm:dev:server\" \"npm:dev:web\"",
     "dev:auth": "firebase emulators:start --only auth --project demo-interviewer",
     "dev:server": "npm run dev -w @interviewer/server",
     "dev:web": "npm run dev -w @interviewer/web",
     "lint": "eslint .",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present",
+    "test": "npm run test:notes && npm run test --workspaces --if-present",
+    "test:notes": "node --test scripts/ctx.test.mjs",
     "test:e2e": "playwright test",
     "build": "npm run build -w @interviewer/web",
     "check": "npm run lint && npm run typecheck && npm test && npm run build"

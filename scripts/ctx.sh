@@ -1,31 +1,44 @@
 #!/bin/sh
 # Syncs the shared notes branch (`ctx`) with GitHub and tells the AI what is
 # new: the other person's notes, and notes from your own other chats.
-# Run by hooks in .claude/settings.json; safe by hand.
+# Run by Claude Code hooks (.claude/settings.json) and by git hooks for every
+# other tool (.githooks/, turned on by `npm install`); safe by hand.
 # The notes live in .ctx/ (git-ignored). Rules are in .ctx/README.md.
 #
-#   --start       session start: print the rules, everyone's "now" page and
-#                 the other person's recent notes
+#   --start       session start: print the decision and task lists, the rules,
+#                 everyone's "now" page and the other person's recent notes
+#   --only PART   with --start, print only "lists" or "notes". Claude Code cuts
+#                 a hook's output at 10,000 characters, so each gets its own hook
 #   --remind      add a one-line reminder to write notes this turn
 #   --throttle N  do nothing if this session synced under N seconds ago
 #   --json        wrap output for a PostToolUse hook
 #   --quiet       sync only, print nothing, and leave "seen" where it was so
-#                 the next call still reports what arrived
+#                 the next call still reports what arrived. Does nothing on a
+#                 machine that has no .ctx/ yet
 
 BRANCH=ctx
+MAX_DECISIONS=50 # lines in state/decisions/index.md
+MAX_OUTPUT=9500  # characters, to stay under Claude Code's cut-off
+
+# Git sets GIT_DIR and friends for its hooks. They would point every command
+# below at the code repo instead of .ctx/.
+unset $(git rev-parse --local-env-vars 2>/dev/null)
+export GIT_TERMINAL_PROMPT=0
+
 common=$(cd "$(dirname "$0")" && git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || exit 0
 root=$(dirname "$common")
 dir="$root/.ctx"
 me=$(git -C "$root" config ctx.name || git -C "$root" config user.name | awk '{print tolower($1)}')
 [ -n "$me" ] || exit 0
 
-start="" remind="" throttle="" json="" quiet=""
+start="" remind="" throttle="" json="" quiet="" only=""
 while [ $# -gt 0 ]; do
   case $1 in
     --start) start=1 ;;
     --remind) remind=1 ;;
     --json) json=1 ;;
     --quiet) quiet=1 ;;
+    --only) only=$2; shift ;;
     --throttle) throttle=$2; shift ;;
   esac
   shift
@@ -54,26 +67,89 @@ if [ -n "$throttle" ] && [ -z "$wrote" ] && [ -f "$seen_file" ]; then
   [ $((now - last)) -lt "$throttle" ] && exit 0
 fi
 
+[ -n "$quiet" ] && [ ! -e "$dir/.git" ] && exit 0
+
+# Several hooks can fire at once, so only one sync runs at a time. A lock older
+# than a minute or two was left by a sync that died.
+lock="$common/ctx-lock"
+[ -n "$(find "$lock" -maxdepth 0 -mmin +1 2>/dev/null)" ] && rmdir "$lock" 2>/dev/null
+tries=0 locked=1 problem=""
+until mkdir "$lock" 2>/dev/null; do
+  tries=$((tries + 1))
+  [ "$tries" -gt 10 ] && locked="" && problem="another sync is stuck, so these notes may be out of date" && break
+  sleep 1
+done
+[ -n "$locked" ] && trap 'rmdir "$lock" 2>/dev/null' EXIT
+trap 'exit 0' HUP INT TERM
+
+fetch() {
+  git -C "$root" fetch --quiet origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" 2>/dev/null
+}
+
 # First use on this machine: check the branch out into .ctx/.
 if [ ! -e "$dir/.git" ]; then
-  git -C "$root" fetch --quiet origin "$BRANCH" 2>/dev/null || exit 0
-  git -C "$root" worktree prune
-  git -C "$root" worktree add --quiet -B "$BRANCH" "$dir" "origin/$BRANCH" 2>/dev/null || exit 0
+  fetch && git -C "$root" worktree prune &&
+    git -C "$root" worktree add --quiet -B "$BRANCH" "$dir" "origin/$BRANCH" 2>/dev/null || {
+    echo "Shared notes: could not download them into .ctx/. Tell the user."
+    exit 0
+  }
 fi
 cd "$dir" || exit 0
 [ -f "feed/$me.md" ] || { mkdir -p feed; echo "# $me" > "feed/$me.md"; }
 
-# Publish my notes, then take everyone else's.
-committed=""
-if [ -n "$(git status --porcelain)" ]; then
-  git add -A && git commit --quiet -m "notes: $me" && committed=1
-fi
-git pull --quiet --rebase origin "$BRANCH" 2>/dev/null || git rebase --abort 2>/dev/null
-[ -n "$committed" ] && [ -n "$wrote" ] && git rev-parse HEAD >> "$mine_file"
-if [ -n "$(git rev-list "origin/$BRANCH..HEAD" 2>/dev/null)" ]; then
-  git push --quiet origin "HEAD:$BRANCH" 2>/dev/null
-fi
+# Take everyone else's notes, putting mine on top.
+take() {
+  if ! fetch; then
+    problem="could not reach GitHub, so new notes may be missing and yours are not shared yet"
+  elif ! git rebase --quiet "origin/$BRANCH" >/dev/null 2>&1; then
+    git rebase --abort 2>/dev/null
+    # Another chat wrote a note during this sync. The next sync takes both.
+    [ -n "$(git status --porcelain)" ] && return 1
+    problem="your notes conflict with GitHub's and are not shared. Fix it in $dir with: git rebase origin/$BRANCH"
+  else
+    problem=""
+    return 0
+  fi
+  return 1
+}
 
+unpushed() { [ -n "$(git rev-list "origin/$BRANCH..HEAD" 2>/dev/null)" ]; }
+
+# Publish my notes, then take everyone else's.
+publish() {
+  committed=""
+  if [ -n "$(git status --porcelain)" ]; then
+    git add -A && git commit --quiet -m "notes: $me" && committed=1
+  fi
+  if take; then
+    # Create the shared lists if the notes branch lacks them. Read from main, so
+    # an unmerged branch can't change the notes.
+    git ls-tree -r --name-only origin/main:scripts/ctx-seed 2>/dev/null | while read -r f; do
+      [ -e "$f" ] && continue
+      mkdir -p "$(dirname "$f")"
+      git show "origin/main:scripts/ctx-seed/$f" > "$f" && git add "$f"
+    done
+    git diff --cached --quiet || git commit --quiet -m "notes: add the shared lists"
+    # The other person may push between our pull and push, so try twice.
+    if unpushed && ! git push --quiet origin "HEAD:$BRANCH" 2>/dev/null; then
+      take && ! git push --quiet origin "HEAD:$BRANCH" 2>/dev/null &&
+        problem="GitHub refused your notes, so they are not shared. Check that you can push to $BRANCH"
+    fi
+  fi
+  [ -n "$committed" ] && [ -n "$wrote" ] && git rev-parse HEAD >> "$mine_file"
+}
+
+if [ -d "$(git rev-parse --git-path rebase-merge)" ]; then
+  # Committing now would publish half-fixed conflicts.
+  problem="a rebase is unfinished in $dir, so syncing is paused. Finish it, or run: git rebase --abort"
+elif [ -n "$locked" ]; then
+  publish
+  rmdir "$lock" 2>/dev/null
+  trap - EXIT
+fi
+[ -n "$problem" ] && problem="Shared notes problem: $problem. Tell the user."
+
+[ -n "$quiet" ] && [ -n "$problem" ] && echo "$problem" >&2
 [ -n "$quiet" ] && exit 0
 head=$(git rev-parse HEAD)
 seen=$(cat "$seen_file" 2>/dev/null)
@@ -86,20 +162,50 @@ show_now() { # $1 = file, $2 = label
   cat "$1"
 }
 
-out=$(
-  if [ -n "$start" ]; then
+show_lists() {
+  index=state/decisions/index.md
+  if [ -f "$index" ]; then
+    echo "Decisions already made ($dir/$index):"
+    cat "$index"
+    # Count decisions, which sit under the "##" headings, not the rules on top.
+    count=$(sed -n '/^## /,$p' "$index" | grep -c '^- ')
+    [ "$count" -gt "$MAX_DECISIONS" ] &&
+      echo && echo "The decision list has $count lines and the limit is $MAX_DECISIONS. Before other work, shorten it as its own rules say."
+  fi
+  [ -f state/tasks.md ] && echo && echo "Task list ($dir/state/tasks.md):" && cat state/tasks.md
+}
+
+show_notes() {
+  notes=$(
     echo "Shared notes are in $dir (you are '$me'). Rules:"
     cat README.md
     for f in now/*.md; do
       [ -e "$f" ] || continue
       show_now "$f" "Where $(basename "$f" .md) is now:"
     done
-    for f in feed/*.md; do
-      [ "$f" = "feed/$me.md" ] && continue
-      echo
-      echo "Latest notes from $(basename "$f" .md):"
-      tail -n 15 "$f"
+  )
+  printf '%s\n' "$notes"
+  # Recent notes get whatever room is left, newest kept.
+  room=$((MAX_OUTPUT - $(printf %s "$notes" | wc -c)))
+  for f in feed/*.md; do
+    [ "$f" = "feed/$me.md" ] && continue
+    recent=$(tail -n 15 "$f")
+    while [ "$(printf %s "$recent" | wc -c)" -gt "$room" ] && [ -n "$recent" ]; do
+      recent=$(printf '%s\n' "$recent" | sed 1d)
     done
+    echo
+    echo "Latest notes from $(basename "$f" .md) (all of them: $dir/$f):"
+    [ -n "$recent" ] && printf '%s\n' "$recent"
+    room=$((room - $(printf %s "$recent" | wc -c) - 150))
+  done
+}
+
+out=$(
+  [ -n "$problem" ] && [ -z "$json" ] && echo "$problem"
+  if [ -n "$start" ]; then
+    [ "$only" = notes ] || show_lists
+    [ -n "$only" ] || echo
+    [ "$only" = lists ] || show_notes
   elif [ -n "$seen" ] && [ "$seen" != "$head" ] && git cat-file -e "$seen" 2>/dev/null; then
     # The other person.
     for f in feed/*.md; do
@@ -129,13 +235,13 @@ out=$(
     changed=$(git diff --name-only "$seen" "$head" -- state README.md)
     [ -n "$changed" ] && echo "Shared pages changed in $dir:" && echo "$changed" | sed 's/^/- /'
   fi
-  [ -n "$remind" ] && echo "Shared notes: before this turn ends, if it produced a decision, a rejected option, a change of direction, a finding or an ask that the other person would act on, append it to $dir/feed/$me.md, and if what $me is working on, the next step, an open question or an open ask changed, rewrite $dir/now/$me.md (formats in $dir/README.md). Otherwise write nothing."
+  [ -n "$remind" ] && echo "Shared notes: before this turn ends, if it produced a decision, a rejected option, a change of direction, a finding or an ask that the other person would act on, append it to $dir/feed/$me.md, and if what $me is working on, the next step, an open question or an open ask changed, rewrite $dir/now/$me.md (formats in $dir/README.md). If it was a big decision, also update $dir/state/decisions/index.md, and if a task started, got blocked or finished, $dir/state/tasks.md. Otherwise write nothing."
 )
 [ -n "$out" ] || exit 0
 
 if [ -n "$json" ]; then
   printf %s "$out" | node -e 'process.stdout.write(JSON.stringify({hookSpecificOutput:{hookEventName:"PostToolUse",additionalContext:require("fs").readFileSync(0,"utf8")}}))'
 else
-  echo "$out"
+  printf '%s\n' "$out"
 fi
 exit 0

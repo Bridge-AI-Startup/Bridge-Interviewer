@@ -1,0 +1,4 @@
+#!/bin/sh
+# Sync the shared notes before a push, whatever tool runs it. Never blocks the push.
+[ -f scripts/ctx.sh ] && sh scripts/ctx.sh --quiet </dev/null
+exit 0
