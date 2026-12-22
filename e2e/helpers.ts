@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 /** Opens the app. There is no sign-in: each browser context is its own guest. */
 export async function openApp(page: Page) {
-  await page.goto("/");
+  await page.goto("/practice");
   await expect(page.getByRole("heading", { name: "Practice an interview" })).toBeVisible();
 }
 

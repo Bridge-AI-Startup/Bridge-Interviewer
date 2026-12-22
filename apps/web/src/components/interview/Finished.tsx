@@ -57,7 +57,7 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
     if (!window.confirm("Delete this interview, its report and its recording? This can't be undone.")) return;
     try {
       await api.deleteSession(session.id);
-      navigate("/");
+      navigate("/practice");
     } catch (err) {
       setError(errorMessage(err, "Couldn't delete the interview."));
     }
@@ -86,7 +86,7 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
           </p>
         </div>
         <div className="flex gap-2">
-          <Link to="/">
+          <Link to="/practice">
             <Button variant="outline">Practice again</Button>
           </Link>
           <Button variant="ghost" onClick={() => void remove()}>
