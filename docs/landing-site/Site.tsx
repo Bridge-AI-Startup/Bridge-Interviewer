@@ -48,7 +48,7 @@ void main(){
     } else if(mode<2.5){
       c=mix(vec3(.085,.085,.08),vec3(.15,.19,.19),f);
       float band=smoothstep(.44,.58,f)*smoothstep(.74,.58,f);
-      c+=vec3(.80,.48,.58)*band*band*.55+vec3(.30,.58,.58)*pow(w,3.)*.55;
+      c+=vec3(.80,.48,.58)*pow(band,4.)*.32+vec3(.30,.58,.58)*pow(w,3.)*.45;
     } else {
       c=mix(vec3(.76,.74,.86),vec3(.95,.90,.92),smoothstep(.25,.75,f));
       c=mix(c,vec3(.80,.84,.92),w*.5);
@@ -85,7 +85,7 @@ function Shader({ mode, scroll }: { mode: number; scroll?: React.MutableRefObjec
         gl.uniform1f(U("mode"), mode)
 
         // fog is soft, so it can render small; the mountains need sharp ridges
-        const dpr = mode === 1 ? Math.min(window.devicePixelRatio || 1, 2) : 0.6
+        const dpr = mode === 1 ? Math.min(window.devicePixelRatio || 1, 2) : 1
         let raf = 0, visible = false, mx = 0, my = 0, tx = 0, ty = 0
         const t0 = performance.now() - mode * 40000
         const draw = () => {
@@ -452,7 +452,7 @@ function Shelf() {
         setGrabbing(false)
         if (!d) return
         // let it coast
-        let v = d.v
+        let v = Math.max(-40, Math.min(40, d.v))
         const coast = () => {
             if (Math.abs(v) < 0.4 || drag.current || !ref.current) return
             ref.current.scrollLeft -= v
@@ -686,7 +686,7 @@ p.w,div.w{display:block}
 .p-shelf{display:flex;gap:16px;margin-top:44px;padding:8px max(48px,calc((100vw - 1116px)/2)) 28px;overflow-x:auto;scrollbar-width:none;cursor:grab;user-select:none}
 .p-shelf::-webkit-scrollbar{display:none}
 .p-shelf.grabbing{cursor:grabbing}
-.p-card{flex:none;width:286px;height:330px;box-sizing:border-box;padding:22px;border-radius:24px;background:#fff;border:1px solid rgba(0,0,0,.07);display:flex;flex-direction:column;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+.p-card{flex:none;width:286px;height:290px;box-sizing:border-box;padding:22px;border-radius:24px;background:#fff;border:1px solid rgba(0,0,0,.07);display:flex;flex-direction:column;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
 .p-card:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 18px 40px rgba(0,0,0,.08)}
 .p-card:nth-child(even):hover{transform:translateY(-6px) rotate(.6deg)}
 .p-no{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:#9ca3af}
