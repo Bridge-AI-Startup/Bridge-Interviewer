@@ -265,3 +265,6 @@
   why: Saaz: "the blank your report part is a waste of space"
 2026-12-22 leaning: three options for the whole landing page shown to Saaz. A: keep every section and repair each. B: the page follows the hero's one interview by timestamp (warm-up, the question at 12:44, a hint when stuck, the report). C: short page (hero, facts row, full example report, closing banner; no how-it-works or video). AI recommends B. Not decided
 2026-12-22 finding: Saaz found the option sketches "too ai generated" and reminded that the page is in Framer. A sketch of the one-interview flow was redrawn in the Framer site's own style (hero, then four timestamped moments 00:00 / 12:44 / 21:30 / 40:00 down one rule, then the closing banner). Shown in chat only; nothing built, flow not chosen yet
+2026-12-22 decision: how the landing page gets made: Saaz and the AI brainstorm, the AI makes elements (code components, copy), and Saaz puts the page together in Framer himself
+  why: Saaz: "we are gonna brainstorm and u help me make elements but imma do it in framer"
+  rejected: the AI building the one-interview flow in the Framer copy (AI's offer; Saaz: "nah")
