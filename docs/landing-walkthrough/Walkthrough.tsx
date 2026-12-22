@@ -312,7 +312,7 @@ function Code({
             </div>
             <div className="bw-tests">
                 <span className="bw-label">Tests</span>
-                <div className="bw-testlist">
+                <div className={"bw-testlist" + (passedAll ? " dots" : "")}>
                     {TESTS.map((name, i) => {
                         const reported = ran !== null && i < ran
                         const fail = reported && !ranFixed && i === 1
@@ -630,6 +630,8 @@ const CSS = `
 .bw-test i{width:6px;height:6px;border-radius:50%;border:1px solid #c4c7cf}
 .bw-test.pass{color:#15803d}.bw-test.pass i{background:#15803d;border-color:#15803d}
 .bw-test.fail{color:#dc2626}.bw-test.fail i{background:#dc2626;border-color:#dc2626}
+.bw-testlist.dots{gap:6px}.bw-testlist.dots .bw-test{font-size:0;gap:0}
+.bw-btn{flex:none}
 .bw-result{margin-left:auto;flex:none;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;white-space:nowrap}
 .bw-result.pass{color:#15803d}.bw-result.fail{color:#dc2626}
 .bw-tests .bw-btn{margin-left:auto}
