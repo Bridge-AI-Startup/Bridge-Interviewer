@@ -39,4 +39,4 @@ Reasons and rejected options are not here. When a line affects your work, look u
 
 - Feedback cites real moments from the interview, or says there isn't enough evidence. `apps/server/src/services/report.ts` (state/architecture.md)
 - Once part 1 passes and a later part is reached, an unfinished later part doesn't lower the correctness score. (saaz 2026-12-20)
-- The landing page is a Framer copy of bridge-jobs.com that Saaz puts together, not a page in the app. The hero has no sound. (saaz 2026-12-22)
+- The landing page is the coded page in `.ctx/docs/landing-site/` (`Site.tsx`), in the Framer site's look. It replaces the Framer copy. Where it is hosted is not decided. The hero has no sound. (saaz 2026-12-22)

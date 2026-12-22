@@ -16,8 +16,8 @@ Both people's sessions load this list. When the user says "next", take their top
 ## Saaz
 
 - **Test both voice designs on the same problem.** Ready. Done when both runs are scored the same way.
-- **Put the landing page together in Framer.** In progress. No code in this repo. Done when it's published.
-- **Point "Start an interview" at the app.** Waits on the deploy. Two buttons still open the old Calendly page.
+- **Make the coded landing page the real one.** Ready. Source is `.ctx/docs/landing-site/Site.tsx`; it is a standalone file, not in the app yet. Done when it is live where visitors land.
+- **Point "Start an interview" at the app.** Waits on the deploy. The coded page's Start buttons link nowhere yet.
 
 ## Waiting on both
 

@@ -300,3 +300,9 @@
 2026-12-22 leaning: Saaz prefers the coded try-out page (docs/landing-site/) to the Framer copy: "lowk im liking this more than the framer", "I rlly do mess w this". Not yet said to replace the Framer page, so the Framer decision still stands on record until he says so
   added to the try-out at his request: eased wheel scrolling (hand-written, no library; off on touch screens and for reduced motion) and the real logo image from bridge-jobs.com in place of a drawn stand-in
   not checked: how the easing feels (the preview pane ran at about 3 frames a second) and how the logo looks (the preview had no network)
+2026-12-22 decision: the coded landing page in docs/landing-site/ replaces the Framer copy as the real landing page
+  why: Saaz, asked directly whether it should replace the Framer one: "Yes, replace Framer". Earlier the same hour: "lowk im liking this more than the framer"
+  rejected: keeping Framer and borrowing pieces from the coded page (not what Saaz chose)
+  open: where it lives (a route in the app, or its own static site) and when; Start buttons link nowhere; worth carrying over from Framer per the AI: the fog photo behind the hero, the report card with one takeaway, Aileron for subheads, a second example so line 7 is not shown three times
+  replaces: 2026-12-22 decision: the landing page stays the Framer copy
+  replaces: 2026-12-22 decision: how the landing page gets made: Saaz and the AI brainstorm
