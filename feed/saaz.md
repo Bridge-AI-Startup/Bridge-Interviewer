@@ -381,3 +381,8 @@
   rejected: a hero driven only by scroll (AI's advice, for the reasons above)
   what it is: the card is now worked out from one time value (`heroAt` in `Landing.tsx`), driven by a clock or by scroll
   checked: in the browser pane it advanced by itself at the top, held still at each scroll position, reached the report by 62% of the hero's scroll, ran backwards on scrolling up and resumed at the top; `npm run check` passed
+2026-12-22 decision: the landing page's example exchange is cut from eight turns to four (plan, answer, the line 7 catch, the fix): 15 seconds of audio and 400vh of scroll, down from 28 seconds and 620vh. Uncommitted on `main`
+  why: Saaz said it was a little too long; the "why sort first" and "what does it cost" pairs were the ones a visitor loses least by
+  note: clips 3, 4, 7 and 8 in `apps/web/public/landing/` are no longer played; they are still there
+2026-12-22 finding: the hero's waveform and the interviewer's mark now animate all the time (Saaz asked), including while scroll holds the card
+2026-12-22 leaning: Saaz says the "Now you try" section isn't speaking to him. The AI's read: it is the third showing of the same line 7 exchange and a pretend demo when the real one is a free click away, while the page never shows the report the hero promises. AI suggests replacing it with the report from the exchange just heard. Not decided
