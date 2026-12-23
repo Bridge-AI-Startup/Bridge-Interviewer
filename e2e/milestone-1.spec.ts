@@ -6,12 +6,11 @@ test("a visitor starts a coding interview without signing in", async ({ page, br
   await expect(page.getByText("No interviews yet")).toBeVisible();
   await expect(page.getByText(/sign (in|up|out)/i)).toHaveCount(0);
 
-  // Planned modes are visible but cannot be started.
+  // Modes that can't be started yet are not shown.
   for (const name of ["Behavioral", "System design"]) {
-    const card = page.getByLabel(`${name} interview`);
-    await expect(card.getByText("Coming soon")).toBeVisible();
-    await expect(card.getByRole("button")).toHaveCount(0);
+    await expect(page.getByLabel(`${name} interview`)).toHaveCount(0);
   }
+  await expect(page.getByText("Coming soon")).toHaveCount(0);
 
   const coding = page.getByLabel("Coding interview");
   await coding.getByLabel("Difficulty").selectOption("hard");

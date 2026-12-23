@@ -8,6 +8,8 @@ import { ErrorText } from "@/components/ui/field";
 import { api, errorMessage } from "@/lib/api";
 
 const RECENT = 5;
+// Only what can be started today. Modes still being built are not advertised.
+const LIVE_MODES = MODES.filter((mode) => mode.status === "live");
 
 export function HomePage() {
   const [sessions, setSessions] = useState<SessionDto[] | null>(null);
@@ -19,20 +21,22 @@ export function HomePage() {
 
   return (
     <AppShell>
-      <h1 className="text-2xl font-semibold">Practice an interview</h1>
-      <p className="mb-6 mt-1 text-stone-600">
-        The interviewer talks with you, watches you work and gives feedback afterwards.
-      </p>
-      <div className="grid gap-4 md:grid-cols-3">
-        {MODES.map((mode) => (
+      <div className="rise">
+        <h1 className="text-[clamp(34px,4.6vw,52px)] leading-[1.06] tracking-[-.02em]">Practice an interview</h1>
+        <p className="mt-3 max-w-xl text-lg leading-snug text-ink/80">
+          The interviewer talks with you, watches you work and gives feedback afterwards.
+        </p>
+      </div>
+      <div className="rise mt-9 space-y-5" style={{ animationDelay: "120ms" }}>
+        {LIVE_MODES.map((mode) => (
           <ModeCard key={mode.id} mode={mode} />
         ))}
       </div>
 
-      <div className="mb-3 mt-12 flex items-baseline justify-between">
-        <h2 className="text-lg font-semibold">Your interviews</h2>
+      <div className="mb-4 mt-16 flex items-baseline justify-between">
+        <h2 className="text-2xl">Your interviews</h2>
         {sessions && sessions.length > RECENT && (
-          <Link to="/history" className="text-sm text-stone-600 hover:text-stone-900">
+          <Link to="/history" className="label transition-colors hover:text-ink">
             See all {sessions.length}
           </Link>
         )}

@@ -76,11 +76,11 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
   const report = session.report.data;
 
   return (
-    <div className="mt-4 space-y-6">
+    <div className="rise mt-6 space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold capitalize">{describeSession(session)}</h1>
-          <p className="text-sm text-stone-600">
+          <h1 className="text-[clamp(30px,4vw,44px)] capitalize leading-[1.08] tracking-[-.02em]">{describeSession(session)}</h1>
+          <p className="mt-2 text-[15px] text-ink/60">
             {!started ? "This interview was never started." : `${session.problemTitle} · ${session.endedAt ? new Date(session.endedAt).toLocaleString() : ""}`}
             {session.endReason === "time" && " · ended when time ran out"}
           </p>
@@ -97,23 +97,24 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
       {error && <ErrorText>{error}</ErrorText>}
 
       {started && (
-        <Card className="space-y-4" data-testid="report">
-          <h2 className="text-lg font-semibold">Feedback</h2>
+        <div className="frame">
+        <Card className="space-y-5 p-7" data-testid="report">
+          <h2 className="label">Feedback</h2>
           {session.report.status === "ready" && report ? (
             <>
-              {report.summary && <p className="text-stone-800">{report.summary}</p>}
-              <div className="grid gap-3 md:grid-cols-2">
+              {report.summary && <p className="max-w-3xl font-display text-[19px] font-medium leading-[1.4] tracking-[-.01em]">{report.summary}</p>}
+              <div className="grid gap-x-10 md:grid-cols-2">
                 {report.scores.map((score) => (
                   <ScoreCard key={score.rubricId} score={score} name={mode.rubric.find((r) => r.id === score.rubricId)?.name ?? score.rubricId} onSeek={seek} />
                 ))}
               </div>
               {report.practiceNext.length > 0 && (
                 <div>
-                  <h3 className="mb-2 font-medium">What to practice next</h3>
-                  <ol className="list-decimal space-y-1 pl-5 text-sm">
+                  <h3 className="label mb-3">What to practice next</h3>
+                  <ol className="list-decimal space-y-1.5 pl-5 text-[15px] marker:font-mono marker:text-xs marker:text-accent">
                     {report.practiceNext.map((item, i) => (
                       <li key={i}>
-                        <span className="font-medium">{item.title}.</span> <span className="text-stone-600">{item.why}</span>
+                        <span className="font-medium text-accent">{item.title}.</span> <span className="text-ink/60">{item.why}</span>
                       </li>
                     ))}
                   </ol>
@@ -128,21 +129,22 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
               </Button>
             </div>
           ) : (
-            <p className="text-sm text-stone-600" role="status">
+            <p className="chip chip-pulse text-accent" role="status">
               Writing your feedback. This usually takes under a minute…
             </p>
           )}
         </Card>
+        </div>
       )}
 
       {started && (
         <div className="grid gap-6 lg:grid-cols-2">
           <Card className="space-y-3">
-            <h2 className="text-lg font-semibold">Replay</h2>
+            <h2 className="label">Replay</h2>
             {videoUrl ? (
-              <video ref={video} src={videoUrl} controls preload="metadata" className="w-full rounded-lg bg-black" data-testid="replay" />
+              <video ref={video} src={videoUrl} controls preload="metadata" className="w-full rounded-[10px] bg-black" data-testid="replay" />
             ) : (
-              <p className="text-sm text-stone-600">
+              <p className="text-sm text-ink/60">
                 {session.recording.status === "processing" || session.recording.status === "recording"
                   ? "Processing the recording…"
                   : session.recording.status === "deleted"
@@ -155,7 +157,7 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
             {session.latestRun && <TestResults run={session.latestRun} />}
           </Card>
           <Card className="space-y-3">
-            <h2 className="text-lg font-semibold">Timeline</h2>
+            <h2 className="label">Timeline</h2>
             <Timeline events={events} active={active} onSeek={seek} />
           </Card>
         </div>
@@ -166,20 +168,20 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
 
 function ScoreCard({ score, name, onSeek }: { score: ScoreEntry; name: string; onSeek: (id: string, t: number) => void }) {
   return (
-    <div className="rounded-lg border border-stone-200 p-3" data-testid={`score-${score.rubricId}`}>
+    <div className="hairline border-t py-4" data-testid={`score-${score.rubricId}`}>
       <div className="flex items-center justify-between">
-        <h3 className="font-medium">{name}</h3>
-        <span className={cn("rounded px-2 py-0.5 text-sm", score.score === null ? "bg-stone-100 text-stone-500" : score.score >= 4 ? "bg-emerald-100 text-emerald-800" : score.score === 3 ? "bg-amber-100 text-amber-900" : "bg-red-100 text-red-800")}>
+        <h3 className="font-sans text-[9px] font-semibold uppercase tracking-[1.2px] text-ink/55">{name}</h3>
+        <span className={cn("font-mono text-[13px] font-bold", score.score === null ? "text-[11px] font-normal text-ink/45" : score.score >= 4 ? "text-pass" : score.score === 3 ? "text-amber-700" : "text-red-600")}>
           {score.score === null ? "Not enough evidence" : `${score.score}/5`}
         </span>
       </div>
-      <p className="mt-1 text-sm text-stone-700">{score.summary}</p>
+      <p className="mt-1.5 text-sm font-medium leading-[1.4] text-neutral-900">{score.summary}</p>
       {score.citations.length > 0 && (
         <ul className="mt-2 space-y-1">
           {score.citations.map((c, i) => (
             <li key={i}>
-              <button type="button" className="text-left text-xs text-stone-600 hover:text-stone-900" onClick={() => onSeek(c.eventId, c.t)}>
-                <span className="font-mono text-stone-900 underline">{mmss(c.t)}</span> “{c.quote}”
+              <button type="button" className="cursor-pointer text-left text-[12.5px] text-ink/60 transition-colors hover:text-ink" onClick={() => onSeek(c.eventId, c.t)}>
+                <span className="mr-1 font-mono text-[11px] text-accent">{mmss(c.t)}</span> “{c.quote}”
               </button>
             </li>
           ))}
@@ -191,7 +193,7 @@ function ScoreCard({ score, name, onSeek }: { score: ScoreEntry; name: string; o
 
 function Timeline({ events, active, onSeek }: { events: EventDto[]; active: string | null; onSeek: (id: string, t: number) => void }) {
   const shown = events.filter((e) => e.type !== "note");
-  if (shown.length === 0) return <p className="text-sm text-stone-500">Nothing was recorded.</p>;
+  if (shown.length === 0) return <p className="text-sm text-ink/50">Nothing was recorded.</p>;
   return (
     <ol className="max-h-[32rem] space-y-1 overflow-y-auto text-sm" data-testid="timeline">
       {shown.map((e) => {
@@ -211,8 +213,8 @@ function Timeline({ events, active, onSeek }: { events: EventDto[]; active: stri
                       ? `Interviewer wrote on the board: ${String(d.text)}`
                       : `Phase: ${String(d.to)}`;
         return (
-          <li key={e.id} id={`event-${e.id}`} className={cn("flex gap-2 rounded px-2 py-1", active === e.id && "bg-amber-100", e.type !== "transcript" && "text-stone-500")}>
-            <button type="button" className="shrink-0 font-mono text-xs underline" onClick={() => onSeek(e.id, e.t)}>
+          <li key={e.id} id={`event-${e.id}`} className={cn("flex items-baseline gap-3 rounded-md px-2 py-1", active === e.id && "bg-accent/[.07] shadow-[inset_2px_0_0_var(--color-accent)]", e.type !== "transcript" && "text-ink/50")}>
+            <button type="button" className="shrink-0 cursor-pointer font-mono text-[11px] text-accent" onClick={() => onSeek(e.id, e.t)}>
               {mmss(e.t)}
             </button>
             <span>{text}</span>

@@ -41,11 +41,11 @@ export function MicCheck({ onResult }: { onResult: (ok: boolean) => void }) {
 
   const copy = state.kind === "failed" ? micProblemCopy(state.reason) : null;
   return (
-    <div className="space-y-3 rounded-lg border border-stone-200 p-4">
+    <div className="space-y-3 rounded-[10px] border border-black/10 p-4">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-sm font-medium">Microphone check</p>
-          <p className="text-xs text-stone-500">
+          <p className="text-[13px] text-ink/55">
             {state.kind === "listening" ? "Say something, like \"testing, one two\"." : state.kind === "ok" ? "We can hear you." : "Make sure the interviewer can hear you."}
           </p>
         </div>
@@ -53,13 +53,13 @@ export function MicCheck({ onResult }: { onResult: (ok: boolean) => void }) {
           {state.kind === "ok" ? "Check again" : state.kind === "listening" ? "Listening…" : "Check mic"}
         </Button>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-stone-100" aria-hidden>
-        <div className="h-full bg-emerald-500 transition-[width] duration-75" style={{ width: `${Math.min(100, (level / METER_RMS_FULL) * 100)}%` }} />
+      <div className="h-1.5 overflow-hidden rounded-full bg-black/[.06]" aria-hidden>
+        <div className="h-full rounded-full bg-accent transition-[width] duration-75" style={{ width: `${Math.min(100, (level / METER_RMS_FULL) * 100)}%` }} />
       </div>
       {copy && (
         <div role="alert" className="text-sm">
           <p className="font-medium text-red-700">{copy.title}</p>
-          <p className="text-stone-600">{copy.body}</p>
+          <p className="text-ink/60">{copy.body}</p>
         </div>
       )}
     </div>

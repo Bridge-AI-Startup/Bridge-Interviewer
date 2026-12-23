@@ -19,8 +19,8 @@ export function Timer({ deadlineAt, offsetMs = 0, onExpire }: { deadlineAt: stri
     <span
       aria-label="Time left"
       className={cn(
-        "rounded-md px-2 py-1 font-mono text-sm tabular-nums",
-        left < 2 * 60_000 ? "bg-red-100 text-red-800" : left < 10 * 60_000 ? "bg-amber-100 text-amber-900" : "bg-stone-100",
+        "rounded-full border px-3 py-1 font-mono text-xs tabular-nums",
+        left < 2 * 60_000 ? "border-red-200 bg-red-50 text-red-700" : left < 10 * 60_000 ? "border-amber-200 bg-amber-50 text-amber-800" : "border-black/10 text-ink/70",
       )}
     >
       {minutes}:{seconds.toString().padStart(2, "0")}

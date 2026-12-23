@@ -18,8 +18,8 @@ export function ProblemPanel({ problem, passed = [] }: { problem: PublicProblem;
   return (
     <section aria-label="Problem" className="space-y-4">
       <div>
-        <p className="text-xs font-medium uppercase tracking-wide text-stone-500">{problem.difficulty}</p>
-        <h2 className="text-lg font-semibold">{problem.title}</h2>
+        <p className="label">{problem.difficulty}</p>
+        <h2 className="mt-1 text-[26px] leading-[1.1] tracking-[-.015em]">{problem.title}</h2>
       </div>
       {problem.parts.length > 1 && (
         <div role="tablist" aria-label="Parts of the problem" className="flex flex-wrap gap-1.5">
@@ -31,8 +31,8 @@ export function ProblemPanel({ problem, passed = [] }: { problem: PublicProblem;
               aria-selected={p.index === part.index}
               onClick={() => setShown(p.index)}
               className={cn(
-                "rounded-md border px-2.5 py-1 text-xs font-medium",
-                p.index === part.index ? "border-stone-900 bg-stone-900 text-white" : "border-stone-200 bg-white text-stone-600 hover:bg-stone-50",
+                "cursor-pointer rounded-full border px-3 py-1 font-label text-[11px] uppercase tracking-[.42px] transition-colors",
+                p.index === part.index ? "border-ink bg-ink text-white" : "border-black/15 text-ink/60 hover:border-ink hover:text-ink",
               )}
             >
               {passed[p.index] && <span aria-label="passed">✓ </span>}
@@ -43,11 +43,11 @@ export function ProblemPanel({ problem, passed = [] }: { problem: PublicProblem;
       )}
       {part.index > 0 && (
         <div className="space-y-1">
-          <h3 className="text-sm font-semibold">
+          <h3 className="font-sans text-sm font-semibold tracking-normal">
             Part {part.index + 1}: {part.title}
           </h3>
           {part.whatsNew && (
-            <p className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900" data-testid="whats-new">
+            <p className="rounded-[10px] bg-accent/[.07] px-3 py-2 text-sm text-indigo-950 shadow-[inset_2px_0_0_var(--color-accent)]" data-testid="whats-new">
               <span className="font-medium">What&apos;s new: </span>
               {part.whatsNew}
             </p>
@@ -56,22 +56,22 @@ export function ProblemPanel({ problem, passed = [] }: { problem: PublicProblem;
       )}
       <Markdown source={part.statement} />
       {part.index > 0 && (
-        <p className="text-sm text-stone-600">
-          Write it as a new function, <code className="rounded bg-stone-100 px-1 py-0.5 font-mono text-xs">{part.functionName}</code>, below your earlier code.
+        <p className="text-sm text-ink/60">
+          Write it as a new function, <code className="rounded-[5px] bg-black/5 px-1 py-0.5 font-mono text-xs text-slate-600">{part.functionName}</code>, below your earlier code.
         </p>
       )}
       <div className="space-y-3">
         {part.examples.map((example, i) => (
-          <div key={i} className="rounded-lg border border-stone-200 bg-stone-50 p-3 font-mono text-xs leading-5">
+          <div key={i} className="rounded-[10px] border border-black/[.07] bg-black/[.02] p-3 font-mono text-xs leading-5 text-slate-700">
             <div>
-              <span className="text-stone-500">Input: </span>
+              <span className="text-ink/40">Input: </span>
               {example.input}
             </div>
             <div>
-              <span className="text-stone-500">Output: </span>
+              <span className="text-ink/40">Output: </span>
               {example.output}
             </div>
-            {example.explanation && <div className="mt-1 font-sans text-stone-600">{example.explanation}</div>}
+            {example.explanation && <div className="mt-1.5 font-sans text-[13px] text-ink/60">{example.explanation}</div>}
           </div>
         ))}
       </div>

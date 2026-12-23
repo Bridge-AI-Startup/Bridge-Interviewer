@@ -9,10 +9,10 @@ const STATUS_LABEL: Record<CaseResult["status"], string> = {
 };
 
 const STATUS_STYLE: Record<CaseResult["status"], string> = {
-  passed: "bg-emerald-100 text-emerald-800",
-  failed: "bg-amber-100 text-amber-900",
-  error: "bg-red-100 text-red-800",
-  timeout: "bg-violet-100 text-violet-800",
+  passed: "text-pass",
+  failed: "text-amber-700",
+  error: "text-red-600",
+  timeout: "text-violet-600",
 };
 
 export function TestResults({ run }: { run: TestRunResult }) {
@@ -25,12 +25,12 @@ export function TestResults({ run }: { run: TestRunResult }) {
         {run.timedOut && " (the run hit its time limit)"}
       </p>
       {run.loadError && (
-        <pre className="whitespace-pre-wrap rounded-md bg-red-50 p-3 font-mono text-xs text-red-800">{run.loadError}</pre>
+        <pre className="whitespace-pre-wrap rounded-[10px] bg-red-50 p-3 font-mono text-xs text-red-800">{run.loadError}</pre>
       )}
       {run.kind === "hidden" ? (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-x-5 gap-y-2">
           {run.cases.map((c) => (
-            <span key={c.index} title={c.error ?? STATUS_LABEL[c.status]} className={cn("rounded px-2 py-0.5 text-xs", STATUS_STYLE[c.status])}>
+            <span key={c.index} title={c.error ?? STATUS_LABEL[c.status]} className={cn("chip", STATUS_STYLE[c.status])}>
               {c.index + 1}: {STATUS_LABEL[c.status]}
             </span>
           ))}
@@ -38,13 +38,13 @@ export function TestResults({ run }: { run: TestRunResult }) {
       ) : (
         <ul className="space-y-2">
           {run.cases.map((c) => (
-            <li key={c.index} className="rounded-md border border-stone-200 p-2 font-mono text-xs leading-5">
-              <span className={cn("mb-1 inline-block rounded px-2 py-0.5 font-sans", STATUS_STYLE[c.status])}>
+            <li key={c.index} className="rounded-[10px] border border-black/[.07] p-3 font-mono text-xs leading-5 text-slate-700">
+              <span className={cn("chip mb-1.5 flex", STATUS_STYLE[c.status])}>
                 {STATUS_LABEL[c.status]}
               </span>
-              {c.input && <div><span className="text-stone-500">Input: </span>{c.input}</div>}
-              {c.expected && <div><span className="text-stone-500">Expected: </span>{c.expected}</div>}
-              {c.actual && <div><span className="text-stone-500">Got: </span>{c.actual}</div>}
+              {c.input && <div><span className="text-ink/40">Input: </span>{c.input}</div>}
+              {c.expected && <div><span className="text-ink/40">Expected: </span>{c.expected}</div>}
+              {c.actual && <div><span className="text-ink/40">Got: </span>{c.actual}</div>}
               {c.error && <div className="text-red-700">{c.error}</div>}
               {c.output && <pre className="mt-1 whitespace-pre-wrap text-stone-600">{c.output}</pre>}
             </li>

@@ -128,13 +128,13 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
       </div>
       {error && <ErrorText>{error}</ErrorText>}
       {announce !== null && (
-        <div role="status" data-testid="part-banner" className="rounded-lg border border-sky-200 bg-sky-50 px-4 py-2 text-sm text-sky-900">
+        <div role="status" data-testid="part-banner" className="rounded-[10px] bg-accent/[.07] px-4 py-2.5 text-sm text-indigo-950 shadow-[inset_2px_0_0_var(--color-accent)]">
           <span className="font-semibold">Part {announce + 1}.</span> The problem on the left has a new part, and a starting function for it is at the bottom of your code. Your earlier solution is unchanged.
         </div>
       )}
       <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr]">
         <div className="flex min-h-0 flex-col gap-3">
-          <div ref={problemBox} className={cn("flex min-h-0 flex-col gap-4 overflow-y-auto rounded-xl border border-stone-200 bg-white p-4", spoken ? "flex-[5]" : "flex-1")}>
+          <div ref={problemBox} className={cn("panel flex min-h-0 flex-col gap-4 overflow-y-auto p-5", spoken ? "flex-[5]" : "flex-1")}>
             <ProblemPanel problem={problem} passed={session.parts.map((p) => p.passed)} />
             {!interviewerInHeader && interviewer?.({ code, flushCode: flush })}
           </div>
@@ -149,8 +149,8 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
           <div className="min-h-0 flex-[3]">
             <CodeEditor language={language} value={code} onChange={setCode} readOnly={ending} />
           </div>
-          <div className={cn("flex flex-col rounded-xl border border-stone-200 bg-white", !spoken ? "min-h-0 flex-[2]" : showDetails ? "max-h-[45%] min-h-0 shrink-0" : "shrink-0")}>
-            <div className={cn("flex flex-wrap items-center gap-2 p-2", (!spoken || showDetails) && "border-b border-stone-200")}>
+          <div className={cn("panel flex flex-col", !spoken ? "min-h-0 flex-[2]" : showDetails ? "max-h-[45%] min-h-0 shrink-0" : "shrink-0")}>
+            <div className={cn("flex flex-wrap items-center gap-2 px-3 py-2.5", (!spoken || showDetails) && "hairline border-b")}>
               <Button size="sm" variant="outline" className="shrink-0 whitespace-nowrap" disabled={!!running || ending} onClick={() => void runTests("examples")}>
                 {running === "examples" ? "Running…" : `Run ${partLabel}examples`}
               </Button>
@@ -159,7 +159,7 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
               </Button>
               {spoken ? (
                 <>
-                  <span data-testid="run-summary" role="status" className={cn("ml-auto text-sm", !run ? "text-stone-500" : run.loadError || run.passed < run.total ? "font-medium text-amber-800" : "font-medium text-emerald-700")}>
+                  <span data-testid="run-summary" role="status" className={cn("ml-auto font-mono text-[11px]", !run ? "text-ink/45" : run.loadError || run.passed < run.total ? "font-bold text-amber-700" : "font-bold text-pass")}>
                     {run ? (run.loadError ? "Your code didn't load" : `${run.passed} of ${run.total} passed`) : "Not run yet"}
                   </span>
                   {run && (
@@ -169,12 +169,12 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
                   )}
                 </>
               ) : (
-                <span className="ml-auto text-xs text-stone-500">Hidden tests include large inputs.</span>
+                <span className="label ml-auto">Hidden tests include large inputs.</span>
               )}
             </div>
             {(!spoken || showDetails) && (
               <div className="min-h-0 flex-1 overflow-y-auto p-3">
-                {run ? <TestResults run={run} /> : <p className="text-sm text-stone-500">Run your code to see results here.</p>}
+                {run ? <TestResults run={run} /> : <p className="text-sm text-ink/50">Run your code to see results here.</p>}
               </div>
             )}
           </div>

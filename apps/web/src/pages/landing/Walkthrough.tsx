@@ -37,12 +37,15 @@ export function Line({
     t,
     text,
     live,
+    on,
     onDone,
 }: {
     who: "Interviewer" | "You"
     t: string
     text: string
     live?: boolean
+    /** show the speaking mark without typing the text out here (the caller reveals it) */
+    on?: boolean
     onDone?: () => void
 }) {
     return (
@@ -53,7 +56,7 @@ export function Line({
             </div>
             <div className="bw-said">
                 {who === "Interviewer" && (
-                    <span className={"bw-wave" + (live ? " on" : "")} aria-hidden>
+                    <span className={"bw-wave" + (live || on ? " on" : "")} aria-hidden>
                         <i />
                         <i />
                         <i />
@@ -424,7 +427,7 @@ export function Walkthrough({ onStart }: { onStart: () => void }) {
 
     return (
         <div className="bw-root">
-            <style>{CSS}</style>
+            <style>{BW_CSS}</style>
             <div className="bw-bare">
                 <div className="bw-frame">
                     <div className="bw-steps">
@@ -481,7 +484,8 @@ export function Walkthrough({ onStart }: { onStart: () => void }) {
     )
 }
 
-const CSS = `
+/** Styles for the interview-room pieces (`bw-*`). The landing page uses them without the walkthrough. */
+export const BW_CSS = `
 
 .bw-root{container-type:inline-size;width:100%;font-family:"DM Sans",system-ui,sans-serif;color:#21201c;-webkit-font-smoothing:antialiased}
 .bw-root *{box-sizing:border-box}

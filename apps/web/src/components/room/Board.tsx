@@ -60,16 +60,15 @@ export function Board({
       aria-label="Board"
       data-testid="board"
       className={cn(
-        "flex min-h-0 flex-1 flex-col rounded-xl border bg-white transition-colors",
-        fresh ? "border-sky-400" : "border-stone-200",
+        "panel flex min-h-0 flex-1 flex-col transition-colors",
+        fresh && "border-accent",
       )}
     >
-      <div className="flex items-center justify-between border-b border-stone-200 px-3 py-2">
-        <h2 className="text-sm font-semibold">Board</h2>
+      <div className="hairline flex h-11 items-center justify-between border-b px-4">
+        <h2 className="font-sans text-sm font-semibold tracking-normal">Board</h2>
         <span
           className={cn(
-            "text-xs",
-            fresh ? "font-medium text-sky-700" : "text-stone-500",
+            fresh ? "chip chip-pulse text-accent" : "label",
           )}
           role="status"
         >
@@ -81,14 +80,14 @@ export function Board({
           <pre
             data-testid="board-shown"
             className={cn(
-              "overflow-x-auto whitespace-pre rounded-lg px-3 py-2 font-mono text-base leading-relaxed",
-              fresh ? "bg-sky-50 text-sky-950" : "bg-stone-50 text-stone-900",
+              "overflow-x-auto whitespace-pre rounded-[10px] px-3 py-2 font-mono text-[15px] leading-relaxed",
+              fresh ? "bg-accent/[.07] text-indigo-950 shadow-[inset_2px_0_0_var(--color-accent)]" : "bg-black/[.03] text-ink",
             )}
           >
             {shown}
           </pre>
         ) : (
-          <p className="text-sm text-stone-500">
+          <p className="text-sm text-ink/50">
             The interviewer writes examples here.
           </p>
         )}
@@ -107,7 +106,7 @@ export function Board({
             timer.current = window.setTimeout(save, SAVE_DELAY_MS);
           }}
           onBlur={save}
-          className="min-h-[56px] flex-1 resize-none rounded-lg border border-stone-200 px-3 py-2 font-mono text-sm outline-none focus:border-stone-400"
+          className="min-h-[56px] flex-1 resize-none rounded-[10px] border border-black/10 px-3 py-2 font-mono text-[13px] outline-none transition-colors placeholder:text-ink/35 focus:border-accent"
         />
       </div>
     </section>

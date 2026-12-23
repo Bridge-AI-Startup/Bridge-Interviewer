@@ -1,9 +1,144 @@
 @import "tailwindcss";
 
+/* The app wears the landing page's look: paper, ink, Inter headings, mono labels, pill buttons. */
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Inter Display", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-label: "Geist Mono", "JetBrains Mono", ui-monospace, monospace;
+
+  --color-ink: #21201c;
+  --color-paper: #fcfcfa;
+  --color-accent: #4f46e5;
+  --color-pass: #15803d;
+
+  /* Warm greys built from the ink colour. */
+  --color-stone-50: #f7f7f4;
+  --color-stone-100: #f1f1ee;
+  --color-stone-200: #e8e7e2;
+  --color-stone-300: #d8d7d1;
+  --color-stone-400: #a9a8a1;
+  --color-stone-500: #7d7c76;
+  --color-stone-600: #5e5d57;
+  --color-stone-700: #46453f;
+  --color-stone-800: #302f2a;
+  --color-stone-900: #21201c;
 }
 
-body {
-  @apply bg-stone-50 text-stone-900 antialiased;
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.012em;
+  }
+}
+
+@layer components {
+  /* Small uppercase mono caption, as on the landing page. */
+  .label {
+    font-family: var(--font-label);
+    font-size: 11px;
+    line-height: 1.4;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: rgb(33 32 28 / 0.5);
+  }
+  /* A white sheet with a hairline edge. */
+  .panel {
+    background: rgb(255 255 255 / 0.94);
+    border: 1px solid rgb(0 0 0 / 0.07);
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.04);
+  }
+  /* Frosted glass around a panel, for the one thing a page is about. */
+  .frame {
+    padding: 14px;
+    border-radius: 24px;
+    background: rgb(255 255 255 / 0.55);
+    border: 1px solid rgb(255 255 255 / 0.6);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.15),
+      0 8px 40px rgb(0 0 0 / 0.06),
+      0 2px 12px rgb(0 0 0 / 0.04);
+  }
+  /* A dot and a mono word: statuses, scores, test results. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.4;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .chip::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .chip-hollow::before {
+    background: transparent;
+    border: 1px solid currentColor;
+  }
+  .chip-pulse::before {
+    animation: chip-pulse 1.4s ease-out infinite;
+  }
+  .hairline {
+    border-color: rgb(0 0 0 / 0.07);
+  }
+  /* The landing page's fog, fading into the paper behind the top of a page. */
+  .app-fog {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 560px;
+    isolation: isolate;
+    pointer-events: none;
+    opacity: 0.6;
+    -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
+    mask-image: linear-gradient(to bottom, #000, transparent);
+  }
+  .app-fog canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: linear-gradient(135deg, #8c9da8, #b4c8ca);
+  }
+  .rise {
+    animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+
+@keyframes chip-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .chip-pulse::before {
+    animation: none;
+  }
 }

@@ -40,9 +40,9 @@ export function TextInterviewer({
   };
 
   return (
-    <section aria-label="Interviewer" className="flex flex-col gap-3 border-t border-stone-200 pt-4">
+    <section aria-label="Interviewer" className="hairline flex flex-col gap-3 border-t pt-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold">Interviewer</h2>
+        <h2 className="label">Interviewer</h2>
         {extras}
       </div>
       <TranscriptView lines={lines} pending={sending ? "Interviewer is typing…" : null} />
@@ -61,7 +61,7 @@ export function TextInterviewer({
           rows={2}
           maxLength={2000}
           placeholder="Explain your thinking…"
-          className="flex-1 resize-none rounded-md border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900"
+          className="flex-1 resize-none rounded-[10px] border border-black/12 bg-white px-3 py-2 text-sm transition-colors placeholder:text-ink/35 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
         />
         <Button type="submit" disabled={sending || !text.trim()}>
           Send

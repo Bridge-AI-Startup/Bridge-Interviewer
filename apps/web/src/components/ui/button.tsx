@@ -2,18 +2,19 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
+// The landing page's pill: uppercase mono on ink.
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full font-label uppercase tracking-[.42px] transition-[background-color,border-color,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-45",
   {
     variants: {
       variant: {
-        default: "bg-stone-900 text-white hover:bg-stone-800",
-        outline: "border border-stone-300 bg-white hover:bg-stone-100",
-        ghost: "hover:bg-stone-100",
+        default: "bg-ink text-white hover:-translate-y-px hover:bg-black",
+        outline: "border border-black/20 text-ink hover:border-ink",
+        ghost: "text-ink/65 hover:bg-black/5 hover:text-ink",
       },
       size: {
-        default: "h-10 px-4",
-        sm: "h-8 px-3",
+        default: "h-10 px-5 text-[13px]",
+        sm: "h-8 px-3.5 text-[11.5px]",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

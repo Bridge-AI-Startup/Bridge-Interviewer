@@ -16,7 +16,7 @@ function WhenReady({ children }: { children: ReactNode }) {
   const { user, failed } = useAuth();
   if (failed) {
     return (
-      <div role="alert" className="flex justify-center py-16 text-sm text-stone-600">
+      <div role="alert" className="flex justify-center py-16 text-sm text-ink/60">
         Couldn't start a session. Check your connection and reload the page.
       </div>
     );
@@ -28,7 +28,7 @@ function WhenReady({ children }: { children: ReactNode }) {
 function NotFound() {
   return (
     <AppShell>
-      <h1 className="text-xl font-semibold">Page not found</h1>
+      <h1 className="text-[clamp(34px,4.6vw,52px)] leading-[1.06] tracking-[-.02em]">Page not found</h1>
     </AppShell>
   );
 }

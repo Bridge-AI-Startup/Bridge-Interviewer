@@ -27,8 +27,8 @@ export function HistoryPage() {
 
   return (
     <AppShell>
-      <h1 className="mb-1 text-2xl font-semibold">History</h1>
-      <p className="mb-6 text-sm text-stone-600">
+      <h1 className="rise text-[clamp(34px,4.6vw,52px)] leading-[1.06] tracking-[-.02em]">History</h1>
+      <p className="mb-9 mt-3 max-w-xl text-lg leading-snug text-ink/80">
         Every interview you've done, newest first. Recordings are deleted after 30 days; feedback stays until you delete
         it.
       </p>

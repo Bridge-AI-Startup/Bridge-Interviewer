@@ -33,14 +33,14 @@ export function InterviewPage() {
   return (
     <AppShell wide={live}>
       {!live && (
-        <Link to="/practice" className="text-sm text-stone-600 hover:text-stone-900">
+        <Link to="/practice" className="label transition-colors hover:text-ink">
           ← All interviews
         </Link>
       )}
       {error ? (
         <Card className="mt-4">
-          <h1 className="text-lg font-semibold">Interview not available</h1>
-          <p className="mt-1 text-sm text-stone-600">{error}</p>
+          <h1 className="text-2xl">Interview not available</h1>
+          <p className="mt-2 text-sm text-ink/60">{error}</p>
         </Card>
       ) : !session ? (
         <Spinner />

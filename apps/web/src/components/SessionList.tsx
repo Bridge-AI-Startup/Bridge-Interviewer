@@ -6,38 +6,38 @@ import { cn } from "@/lib/utils";
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 function statusLabel(session: SessionDto): { text: string; tone: string } {
-  if (session.status === "in-progress") return { text: "In progress", tone: "bg-amber-100 text-amber-900" };
-  if (session.status === "created") return { text: "Not started", tone: "bg-stone-100 text-stone-600" };
-  if (session.status === "abandoned") return { text: "Cancelled", tone: "bg-stone-100 text-stone-500" };
-  if (session.report.status === "ready") return { text: "Feedback ready", tone: "bg-emerald-100 text-emerald-800" };
-  if (session.report.status === "failed") return { text: "Feedback failed", tone: "bg-red-100 text-red-800" };
-  return { text: "Writing feedback", tone: "bg-stone-100 text-stone-600" };
+  if (session.status === "in-progress") return { text: "In progress", tone: "chip-pulse text-amber-700" };
+  if (session.status === "created") return { text: "Not started", tone: "chip-hollow text-ink/50" };
+  if (session.status === "abandoned") return { text: "Cancelled", tone: "chip-hollow text-ink/40" };
+  if (session.report.status === "ready") return { text: "Feedback ready", tone: "text-pass" };
+  if (session.report.status === "failed") return { text: "Feedback failed", tone: "text-red-600" };
+  return { text: "Writing feedback", tone: "chip-pulse text-accent" };
 }
 
 export function SessionList({ sessions, onDelete }: { sessions: SessionDto[]; onDelete?: (session: SessionDto) => void }) {
   if (sessions.length === 0) {
-    return <p className="text-sm text-stone-500">No interviews yet. Pick one above to start.</p>;
+    return <p className="text-sm text-ink/55">No interviews yet. Pick one above to start.</p>;
   }
   return (
-    <ul className="divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
+    <ul className="panel divide-y divide-black/[.07] overflow-hidden">
       {sessions.map((session) => {
         const status = statusLabel(session);
         return (
-          <li key={session.id} className="flex items-center gap-2 pr-2 hover:bg-stone-50">
-            <Link to={`/interviews/${session.id}`} className="flex flex-1 flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+          <li key={session.id} className="flex items-center gap-2 pr-2 transition-colors hover:bg-black/[.025]">
+            <Link to={`/interviews/${session.id}`} className="flex flex-1 flex-wrap items-center justify-between gap-2 px-4 py-3.5 text-sm">
               <span>
-                <span className="capitalize">{describeSession(session)}</span>
-                {session.problemTitle && <span className="text-stone-500"> · {session.problemTitle}</span>}
+                <span className="font-medium capitalize">{describeSession(session)}</span>
+                {session.problemTitle && <span className="text-ink/55"> · {session.problemTitle}</span>}
               </span>
-              <span className="flex items-center gap-3">
-                <span className={cn("rounded-full px-2 py-0.5 text-xs", status.tone)}>{status.text}</span>
-                <span className="text-stone-500">{dateFormat.format(new Date(session.createdAt))}</span>
+              <span className="flex items-center gap-5">
+                <span className={cn("chip", status.tone)}>{status.text}</span>
+                <span className="font-mono text-[11px] text-ink/45">{dateFormat.format(new Date(session.createdAt))}</span>
               </span>
             </Link>
             {onDelete && session.status !== "in-progress" && (
               <button
                 type="button"
-                className="rounded px-2 py-1 text-xs text-stone-500 hover:bg-stone-200 hover:text-stone-900"
+                className="label cursor-pointer rounded-full px-2.5 py-1 transition-colors hover:bg-black/5 hover:text-ink"
                 aria-label={`Delete ${describeSession(session)}`}
                 onClick={() => onDelete(session)}
               >

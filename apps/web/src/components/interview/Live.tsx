@@ -314,8 +314,8 @@ function VoicePanel({
       <span
         data-testid="voice-status"
         className={cn(
-          "rounded-full px-2.5 py-1 text-xs",
-          status === "live" ? (voice.isSpeaking ? "bg-sky-100 text-sky-800" : "bg-emerald-100 text-emerald-800") : status === "failed" ? "bg-red-100 text-red-800" : "bg-stone-100 text-stone-600",
+          "chip",
+          status === "live" ? (voice.isMuted ? "chip-hollow text-ink/50" : voice.isSpeaking ? "chip-pulse text-accent" : "text-pass") : status === "failed" ? "text-red-600" : "chip-pulse text-ink/50",
         )}
       >
         {status === "live" ? (voice.isMuted ? "You're muted" : voice.isSpeaking ? "Interviewer speaking" : "Listening") : STATUS_TEXT[status]}

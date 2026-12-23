@@ -1,10 +1,10 @@
 // The landing page at "/". Live shader backdrops, a hero that plays by itself,
 // a section the scroll drives, the clickable walkthrough, and a shelf of real
 // problems. Every Start button opens a real coding interview.
-import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { CODE, hl, reduced } from "./code";
 import { useStart, type Start } from "./useStart";
-import { Line, Walkthrough } from "./Walkthrough";
+import { BW_CSS, Line } from "./Walkthrough";
 
 /* ------------------------------------------------------------------ */
 /* Smooth scrolling: the wheel sets a target and the page eases to it. */
@@ -120,7 +120,7 @@ void main(){
   gl_FragColor=vec4(c,1.);
 }`
 
-function Shader({ mode, scroll }: { mode: number; scroll?: MutableRefObject<number> }) {
+export function Shader({ mode, scroll }: { mode: number; scroll?: MutableRefObject<number> }) {
     const ref = useRef<HTMLCanvasElement>(null)
     useEffect(() => {
         const cv = ref.current!
@@ -190,50 +190,66 @@ function Shader({ mode, scroll }: { mode: number; scroll?: MutableRefObject<numb
 }
 
 /* ------------------------------------------------------------------ */
-/* Hero: one exchange that plays by itself and loops                   */
+/* Hero: one exchange that plays by itself at the top of the page,     */
+/* and that scrolling takes over                                       */
 /* ------------------------------------------------------------------ */
 
-function HeroLoop() {
-    const [k, setK] = useState(0)
-    return <HeroRun key={k} onEnd={() => setK(k + 1)} />
+const H_Q = "Look at line 7. What if one slot ends at 3 and the next starts at 3?"
+const H_A = "They touch, so they should merge. Less than or equal."
+// The exchange as one timeline, in seconds. Everything on the card is worked out from the time alone,
+// so a clock can drive it (the loop) or the scroll position can (the hand-off).
+const H = { asked: 3.5, answer: 4.7, answered: 5.7, tests: 5.95, test: 0.42, report: 7.7, end: 8.3, loop: 12.5 }
+const heroAt = (t: number) => {
+    // 1 interviewer asks, 2 pause, 3 you answer, 4 tests, 5 report
+    const p = t < H.asked ? 1 : t < H.answer ? 2 : t < H.answered ? 3 : t < H.report ? 4 : 5
+    const part = (text: string, from: number, to: number) =>
+        Math.round(text.length * Math.min(1, Math.max(0, (t - from) / (to - from))))
+    return {
+        p,
+        a: part(H_A, H.answer, H.answered),
+        ran: t < H.tests ? -1 : Math.min(3, Math.floor((t - H.tests) / H.test)),
+    }
 }
 
-function HeroRun({ onEnd }: { onEnd: () => void }) {
+/**
+ * At the top of the page the exchange plays by itself and loops. Once the visitor scrolls, the
+ * clock stops and the scroll carries it on from wherever it was to the report, which it reaches
+ * as the card settles in the middle of the screen. Back at the top, the clock picks it up again.
+ */
+function HeroLoop({ scroll }: { scroll: MutableRefObject<number> }) {
     const [still] = useState(reduced)
-    const [shown, setShown] = useState(still ? CODE.length : 0)
-    // 0 typing, 1 interviewer asks, 2 pause, 3 you answer, 4 tests, 5 report, then loop
-    const [p, setP] = useState(still ? 5 : 0)
-    const [ran, setRan] = useState(still ? 3 : -1)
-
-    useEffect(() => {
-        if (shown >= CODE.length) return
-        const t = setTimeout(() => {
-            setShown(shown + 1)
-            if (shown + 1 >= CODE.length) setP(1)
-        }, 190)
-        return () => clearTimeout(t)
-    }, [shown])
+    const [view, setView] = useState(() => heroAt(still ? H.end : 0))
     useEffect(() => {
         if (still) return
-        let t: ReturnType<typeof setTimeout> | undefined
-        if (p === 2) t = setTimeout(() => setP(3), 1200)
-        if (p === 4) t = setTimeout(() => setRan(0), 250)
-        if (p === 5) t = setTimeout(onEnd, 4200)
-        return () => clearTimeout(t)
-    }, [p, still, onEnd])
-    useEffect(() => {
-        if (ran < 0 || still) return
-        if (ran >= 3) {
-            const t = setTimeout(() => setP(5), 500)
-            return () => clearTimeout(t)
+        let raf = 0, last = 0, t = 0, from = -1, key = ""
+        const tick = (now: number) => {
+            const dt = last ? Math.min(100, now - last) / 1000 : 0
+            last = now
+            const s = scroll.current
+            if (s > 0.02) {
+                if (from < 0) from = Math.min(t, H.end)
+                t = from + (H.end - from) * Math.min(1, (s - 0.02) / 0.6)
+            } else {
+                from = -1
+                t += dt
+                if (t >= H.loop) t = 0
+            }
+            const v = heroAt(t)
+            const k = v.p + "." + v.a + "." + v.ran
+            if (k !== key) {
+                key = k
+                setView(v)
+            }
+            raf = requestAnimationFrame(tick)
         }
-        const t = setTimeout(() => setRan(ran + 1), 420)
-        return () => clearTimeout(t)
-    }, [ran, still])
+        raf = requestAnimationFrame(tick)
+        return () => cancelAnimationFrame(raf)
+    }, [still, scroll])
+    const { p, a, ran } = view
 
     const fixed = p >= 3
     const speaking = p === 1 || p === 3
-    const clock = p === 0 ? "12:" + String(31 + shown).padStart(2, "0") : p < 3 ? "12:44" : p < 5 ? "12:58" : "19:40"
+    const clock = p < 3 ? "12:44" : p < 5 ? "12:58" : "19:40"
 
     return (
         <div className="bw-root">
@@ -252,7 +268,7 @@ function HeroRun({ onEnd }: { onEnd: () => void }) {
                                     <div
                                         key={i}
                                         className={
-                                            "bw-ln" + (i < shown ? " in" : "") + (i === 6 && p >= 1 ? (fixed ? " ok" : " hot") : "")
+                                            "bw-ln in" + (i === 6 ? (fixed ? " ok" : " hot") : "")
                                         }
                                     >
                                         <span className="bw-no">{i + 1}</span>
@@ -293,22 +309,12 @@ function HeroRun({ onEnd }: { onEnd: () => void }) {
                                 </div>
                             </div>
                             <div className="h-lines">
-                                {p >= 1 && (
-                                    <Line
-                                        who="Interviewer"
-                                        t="12:44"
-                                        text="Look at line 7. What happens if one slot ends at 3 and the next one starts at 3?"
-                                        live={p === 1}
-                                        onDone={() => setP(2)}
-                                    />
-                                )}
+                                <Line who="Interviewer" t="12:44" text={H_Q} on />
                                 {p >= 3 && (
                                     <Line
                                         who="You"
                                         t="12:58"
-                                        text="They touch, so they should merge. Less than or equal."
-                                        live={p === 3}
-                                        onDone={() => setP(4)}
+                                        text={H_A.slice(0, a)}
                                     />
                                 )}
                                 {p === 5 && (
@@ -336,50 +342,108 @@ function HeroRun({ onEnd }: { onEnd: () => void }) {
 /* The same 40 minutes, twice. The page scroll is the clock.           */
 /* ------------------------------------------------------------------ */
 
-const MOMENTS = [
-    {
-        t: 0,
-        skill: "Starting",
-        silent: "You open a problem and start reading.",
-        ask: "Hi. Today's problem is about merging time slots. Read it, then tell me how you'd start.",
-        you: "",
-    },
-    {
-        t: 130,
-        skill: "Explaining your approach",
-        silent: "You start typing. Nobody asks what you're thinking.",
-        ask: "Before you write anything, how would you approach this?",
-        you: "Sort by start time, then merge in one pass.",
-    },
-    {
-        t: 764,
-        skill: "Debugging out loud",
-        silent: "You write line 7. The bug stays in.",
-        ask: "Look at line 7. What if one slot ends at 3 and the next one starts at 3?",
-        you: "They touch, so they should merge.",
-    },
-    {
-        t: 1290,
-        skill: "Using a hint",
-        silent: "Stuck. You open the solutions tab.",
-        ask: "Try the smallest input that breaks it. What do you get for [[1,3],[3,5]]?",
-        you: "Two slots. It should be one. I see it.",
-    },
-    {
-        t: 2400,
-        skill: "Feedback",
-        silent: "Tests pass. You close the tab.",
-        ask: "",
-        you: "",
-    },
+// One exchange from an interview on Merge Slots, read by scrolling. This one is written
+// by us as an example; swap in a real session's words when there is one.
+// who, which clip in /landing (exchange-N.mp3) and how long it is, words, and how much of the code exists once the turn is over.
+const TURNS: { who: "Interviewer" | "You"; clip: number; secs: number; say: string; lines: number }[] = [
+    { who: "Interviewer", clip: 1, secs: 3.24, say: "Before you write anything, how would you approach it?", lines: 1 },
+    { who: "You", clip: 2, secs: 3.97, say: "Sort by start time, then walk through once and merge as I go.", lines: 11 },
+    { who: "Interviewer", clip: 9, secs: 8.12, say: "Look at line 7. I'll draw it on the whiteboard. One slot ends at 3, and the next one starts at 3. What happens?", lines: 11 },
+    { who: "You", clip: 6, secs: 4.99, say: "They touch, so they should merge. That needs to be less than or equal.", lines: 11 },
 ]
+// the turn where the interviewer points at the bug; the one after it fixes it
+const CATCH = 2
+const mmss = (s: number) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0")
+// The scene's timeline is the exchange as you hear it: each turn takes its clip's length
+// at the speed it is played, then a short breath. Scrolling covers the same timeline.
+const RATE = 1.25, GAP = 0.33, SAID = 0.85
+const SPANS = TURNS.map((t) => t.secs / RATE + GAP)
+const TOTAL = SPANS.reduce((a, b) => a + b, 0)
+const STARTS = SPANS.map((_, i) => SPANS.slice(0, i).reduce((a, b) => a + b, 0))
+/** How far through the scene (0 to 1) a point in a turn is: 2.5 is halfway through the third turn. */
+const fracFor = (at: number) => {
+    const i = Math.min(TURNS.length - 1, Math.max(0, Math.floor(at)))
+    return (STARTS[i]! + Math.min(1, at - i) * SPANS[i]!) / TOTAL
+}
+/** The turn at a point in the scene, and how far through it. */
+const locate = (v: number): [number, number] => {
+    const t = Math.min(0.99999, Math.max(0, v)) * TOTAL
+    let i = TURNS.length - 1
+    while (i > 0 && STARTS[i]! > t) i--
+    return [i, (t - STARTS[i]!) / SPANS[i]!]
+}
 
-const mmss = (s: number) => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(Math.floor(s % 60)).padStart(2, "0")
-
-function Twice() {
+function Exchange() {
     const wrap = useRef<HTMLDivElement>(null)
     const prog = useRef(0)
     const [v, setV] = useState(0)
+    // two layouts to compare: the turns running down the screen, or one turn at a time
+    // Listen: plays the turns one after another and moves the page in time with each voice.
+    // The clips are generated voices reading the example, not a recording of a real interview.
+    const [playing, setPlaying] = useState(false)
+    const stop = useRef<() => void>(() => {})
+    // While Listen plays and the scene isn't pinned yet, the voice sets the position and scroll doesn't.
+    const live = useRef(false)
+    const show = useRef<(x: number) => void>(() => {})
+    useEffect(() => () => stop.current(), [])
+    const listen = () => {
+        if (playing) return stop.current()
+        const el = wrap.current!
+        const n = TURNS.length
+        const audio = new Audio()
+        let raf = 0, timer = 0, i = 0, over = false, restFrom = 0
+        const yFor = (at: number) => el.getBoundingClientRect().top + window.scrollY + fracFor(at) * (el.offsetHeight - window.innerHeight)
+        const end = () => {
+            if (over) return
+            over = true
+            audio.pause()
+            cancelAnimationFrame(raf)
+            clearTimeout(timer)
+            window.removeEventListener("wheel", end)
+            window.removeEventListener("touchmove", end)
+            window.removeEventListener("keydown", end)
+            live.current = false
+            setPlaying(false)
+        }
+        const follow = () => {
+            // through the clip, then across the breath after it, so the page never jumps
+            const d = audio.duration
+            const at = restFrom
+                ? i + SAID + (1 - SAID) * Math.min(1, (performance.now() - restFrom) / (GAP * 1000))
+                : i + (d > 0 ? SAID * Math.min(1, audio.currentTime / d) : 0)
+            // Pinned and filling the screen: move the page, which nobody sees move, so scrolling
+            // carries on from the same place afterwards. Still opening up: leave the page where
+            // it is and move only the words and the code.
+            live.current = el.getBoundingClientRect().top > 1
+            if (live.current) show.current(fracFor(at))
+            else window.scrollTo(0, yFor(at))
+            if (!over) raf = requestAnimationFrame(follow)
+        }
+        const turn = (k: number) => {
+            if (over) return
+            if (k >= n) return end()
+            i = k
+            restFrom = 0
+            audio.src = `/landing/exchange-${TURNS[k]!.clip}.mp3`
+            // a little quicker than the voices were generated; the pitch is kept
+            audio.playbackRate = RATE
+            audio.play().catch(end)
+        }
+        audio.onended = () => {
+            restFrom = performance.now()
+            timer = window.setTimeout(() => turn(i + 1), GAP * 1000)
+        }
+        audio.onerror = end
+        // scrolling by hand takes over again
+        window.addEventListener("wheel", end, { passive: true })
+        window.addEventListener("touchmove", end, { passive: true })
+        window.addEventListener("keydown", end)
+        stop.current = end
+        setPlaying(true)
+        // start from the turn on screen, or from the top if the exchange has finished
+        turn(prog.current > 0.97 ? 0 : locate(prog.current)[0])
+        raf = requestAnimationFrame(follow)
+    }
     useEffect(() => {
         const on = () => {
             const el = wrap.current!
@@ -388,6 +452,9 @@ function Twice() {
             const x = Math.min(1, Math.max(0, -b.top / total))
             // 0 while the section is still below the screen, 1 once it fills it
             el.style.setProperty("--e", Math.min(1, Math.max(0, 1 - b.top / window.innerHeight)).toFixed(3))
+            if (!live.current) show.current(x)
+        }
+        show.current = (x: number) => {
             prog.current = x
             setV(x)
         }
@@ -399,82 +466,113 @@ function Twice() {
             window.removeEventListener("resize", on)
         }
     }, [])
-    const N = MOMENTS.length
-    const seg = Math.min(N - 1, Math.floor(v * N))
-    const f = Math.min(1, v * N - seg)
-    const mo = MOMENTS[seg]!
-    const next = MOMENTS[Math.min(N - 1, seg + 1)]!.t
-    // the clock sits on a moment for the first 60% of its stretch, then runs to the next
-    const run = Math.max(0, (f - 0.6) / 0.4)
-    const secs = mo.t + (next - mo.t) * run * run
+    const [idx, within] = locate(v)
+    const turn = TURNS[idx]!
+    const before = idx > 0 ? TURNS[idx - 1]! : null
+    const words = turn.say.split(" ")
+    // the words arrive while the clip plays, then the turn rests for a breath
+    const said = Math.min(1, within / SAID)
+    const lit = Math.ceil(said * words.length)
+    const speaking = said < 1 && v > 0
+    const from = before ? before.lines : 1
+    const shown = Math.round(from + (turn.lines - from) * said)
+    const hot = idx >= CATCH
+    const fixed = idx > CATCH + 1 || (idx === CATCH + 1 && said > 0.7)
     const jump = (i: number) => {
-        const b = wrap.current!.getBoundingClientRect()
-        const total = b.height - window.innerHeight
-        smoothTo(window.scrollY + b.top + (total * (i + 0.25)) / N)
+        const el = wrap.current!
+        const top = el.getBoundingClientRect().top + window.scrollY
+        smoothTo(top + fracFor(i + 0.9) * (el.offsetHeight - window.innerHeight))
     }
     return (
         <section className="s-twice" ref={wrap} id="how">
             <div className="s-pin">
                 <div className="s-dusk">
                     <Shader mode={1} scroll={prog} />
-                    <div className="t-top">
-                        <div>
-                            <h2>The same 40 minutes, twice.</h2>
-                            <p className="t-hint">Scroll to move the clock</p>
-                        </div>
-                        <span className="t-count">
-                            {String(seg + 1).padStart(2, "0")} / {String(N).padStart(2, "0")}
+                    <div className="x-top">
+                        <span>Merge Slots · Medium · Python</span>
+                        <span>Example exchange</span>
+                        <button type="button" className={"x-switch x-listen" + (playing ? " on" : "")} onClick={listen}>
+                            {playing ? "Pause" : "Listen to demo"}
+                        </button>
+                        <span className="x-clock">
+                            {mmss(v * TOTAL)} / {mmss(TOTAL)}
                         </span>
                     </div>
-                    <span className="t-num">{mmss(secs)}</span>
-                    <div className="t-cards bw-root">
-                            <div className="t-card t-silent">
-                                <div className="bw-label">On your own, in silence</div>
-                                <p key={seg}>{mo.silent}</p>
-                            </div>
-                            <div className="t-card t-loud">
-                                <div className="t-loudhead">
-                                    <div className="bw-label">With Bridge, out loud</div>
-                                    <span className="t-skill" key={seg}>
-                                        {mo.skill}
+                    <div className="x-body">
+                            <div className="x-talk">
+                                <p className="x-before" key={"b" + idx}>
+                                    {before ? before.say : ""}
+                                </p>
+                                <div className={"x-who" + (turn.who === "You" ? " you" : "")}>
+                                    <span className={"x-bars" + (speaking ? " on" : "")} aria-hidden="true">
+                                        {Array.from({ length: 5 }, (_, i) => (
+                                            <i key={i} style={{ animationDelay: i * 110 + "ms" }} />
+                                        ))}
                                     </span>
+                                    {turn.who}
                                 </div>
-                                <div className="t-lines" key={seg}>
-                                    {mo.ask ? (
-                                        <>
-                                            <Line who="Interviewer" t={mmss(mo.t)} text={mo.ask} />
-                                            {mo.you && <Line who="You" t={mmss(mo.t + 14)} text={mo.you} />}
-                                        </>
-                                    ) : (
-                                        <div className="h-report t-report">
-                                            <div className="bw-rowhead">
-                                                <span className="bw-area">Your report · Correctness</span>
-                                                <span className="bw-score mid">3/5</span>
-                                            </div>
-                                            <p>Missed slots that touch. Fixed it as soon as it was asked about.</p>
-                                            <div className="bw-cite">
-                                                <span>12:58</span> “They touch, so they should merge.”
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
+                                <p className="x-say">
+                                    {words.map((w, i) => (
+                                        <span key={idx + "-" + i} className={i < lit ? "on" : ""}>
+                                            {w}{" "}
+                                        </span>
+                                    ))}
+                                </p>
                             </div>
+                        <div className="x-right">
+                        <div className="x-code bw-root">
+                            <div className="bw-editor" aria-hidden="true">
+                                {CODE.map((l, i) => (
+                                    <div key={i} className={"bw-ln" + (i < shown ? " in" : "") + (i === 6 && hot ? (fixed ? " ok" : " hot") : "")}>
+                                        <span className="bw-no">{i + 1}</span>
+                                        <span className="bw-src">{i === 6 && fixed ? hl(l.replace("<", "<=")) : hl(l)}</span>
+                                    </div>
+                                ))}
+                            </div>
+                            {/* the one thing a chat assistant can't do: it is looking at the same editor you are */}
+                            <p className={"x-sees" + (hot ? " on" : "")}>
+                                <i aria-hidden="true" />
+                                It reads your code as you type. <span>You never paste anything.</span>
+                            </p>
                         </div>
-                        <div className="t-track">
-                            <div className="t-fill" style={{ width: v * 100 + "%" }} />
-                            {MOMENTS.map((m, i) => (
-                                <button
-                                    key={m.t}
-                                    className={"t-tick" + (i === seg ? " on" : "")}
-                                    style={{ left: (i / N) * 100 + "%" }}
-                                    onClick={() => jump(i)}
-                                >
-                                    {mmss(m.t)}
-                                </button>
-                            ))}
+                        {/* The room's board: the interviewer puts its example there as it asks about it.
+                            It is drawn when the question comes, and the two slots join once the fix is in. */}
+                        <div className={"x-board" + (hot ? " on" : "") + (fixed ? " ok" : "")}>
+                            <div className="x-brow" aria-hidden="true">
+                                <code>[1, 3] [3, 5]</code>
+                                <div className="x-bline">
+                                    <i className="a" />
+                                    <i className="b" />
+                                    <b style={{ left: 0 }}>1</b>
+                                    <b className="mid" style={{ left: "50%" }}>3</b>
+                                    <b style={{ left: "100%" }}>5</b>
+                                </div>
+                                <code className="x-bout">{fixed ? "→ [1, 5]" : "→ ?"}</code>
+                            </div>
+                            <p className="x-sees on">
+                                <i aria-hidden="true" />
+                                It draws the example on a whiteboard as it asks.
+                            </p>
+                        </div>
                         </div>
                     </div>
+                    <div className="t-track">
+                        <div className="t-fill" style={{ width: v * 100 + "%" }} />
+                        {TURNS.map((t, i) => (
+                            <button
+                                key={i}
+                                type="button"
+                                className={"t-tick" + (i === idx ? " on" : "")}
+                                style={{ left: (STARTS[i]! / TOTAL) * 100 + "%" }}
+                                onClick={() => jump(i)}
+                                aria-label={t.who + ": " + t.say}
+                            >
+                                {mmss(STARTS[i]!)}
+                            </button>
+                        ))}
+                    </div>
                 </div>
+            </div>
         </section>
     )
 }
@@ -484,41 +582,66 @@ function Twice() {
 /* ------------------------------------------------------------------ */
 
 // Titles and function names are the real ones in apps/server/src/problems.
-const PROBLEMS: [string, string, string][] = [
-    ["Pair Sum", "Easy", "pair_sum(nums, target)"],
-    ["Count the Pairs", "Follow-up", "count_pairs(nums, target)"],
-    ["Merge Bookings", "Medium", "merge_intervals(intervals)"],
-    ["Rooms Needed", "Follow-up", "rooms_needed(intervals)"],
-    ["Rainwater Wall", "Hard", "trapped_water(heights)"],
-    ["Balanced Brackets", "Easy", "is_balanced(s)"],
-    ["Where It Breaks", "Follow-up", "first_unbalanced(s)"],
-    ["Anagram Groups", "Medium", "group_anagrams(words)"],
-    ["Anagrams Inside a Text", "Follow-up", "find_anagrams(text, word)"],
-    ["Longest Run", "Easy", "longest_run(nums)"],
-    ["Every Run", "Follow-up", "run_lengths(nums)"],
-    ["Shortest Covering Window", "Hard", "shortest_window(s, t)"],
-    ["Count the Covering Windows", "Follow-up", "count_covering_windows(s, t)"],
-    ["Longest Unique Stretch", "Medium", "longest_unique(s)"],
-    ["At Most K Different", "Follow-up", "longest_k_distinct(s, k)"],
-    ["Largest Number", "Easy", "largest_number(nums)"],
-    ["Second Largest", "Follow-up", "second_largest(nums)"],
-    ["Top K", "Follow-up", "largest_k(nums, k)"],
-    ["Everyone Else's Product", "Medium", "products_except_self(nums)"],
-    ["Skip the Neighbours Too", "Follow-up", "products_except_neighbours(nums)"],
-    ["Window Peaks", "Hard", "window_maximums(nums, k)"],
-    ["Window Spread", "Follow-up", "window_spreads(nums, k)"],
-    ["Largest Pool", "Follow-up", "largest_pool(heights)"],
+// title, level, signature, and the id of the problem a click starts (a follow-up starts its parent)
+const PROBLEMS: [string, string, string, string][] = [
+    ["Pair Sum", "Easy", "pair_sum(nums, target)", "pair-sum"],
+    ["Count the Pairs", "Follow-up", "count_pairs(nums, target)", "pair-sum"],
+    ["Merge Bookings", "Medium", "merge_intervals(intervals)", "merge-bookings"],
+    ["Rooms Needed", "Follow-up", "rooms_needed(intervals)", "merge-bookings"],
+    ["Rainwater Wall", "Hard", "trapped_water(heights)", "rainwater-wall"],
+    ["Balanced Brackets", "Easy", "is_balanced(s)", "balanced-brackets"],
+    ["Where It Breaks", "Follow-up", "first_unbalanced(s)", "balanced-brackets"],
+    ["Anagram Groups", "Medium", "group_anagrams(words)", "anagram-groups"],
+    ["Anagrams Inside a Text", "Follow-up", "find_anagrams(text, word)", "anagram-groups"],
+    ["Longest Run", "Easy", "longest_run(nums)", "longest-run"],
+    ["Every Run", "Follow-up", "run_lengths(nums)", "longest-run"],
+    ["Shortest Covering Window", "Hard", "shortest_window(s, t)", "shortest-covering-window"],
+    ["Count the Covering Windows", "Follow-up", "count_covering_windows(s, t)", "shortest-covering-window"],
+    ["Longest Unique Stretch", "Medium", "longest_unique(s)", "longest-unique-stretch"],
+    ["At Most K Different", "Follow-up", "longest_k_distinct(s, k)", "longest-unique-stretch"],
+    ["Largest Number", "Easy", "largest_number(nums)", "largest-number"],
+    ["Second Largest", "Follow-up", "second_largest(nums)", "largest-number"],
+    ["Top K", "Follow-up", "largest_k(nums, k)", "largest-number"],
+    ["Everyone Else's Product", "Medium", "products_except_self(nums)", "everyone-elses-product"],
+    ["Skip the Neighbours Too", "Follow-up", "products_except_neighbours(nums)", "everyone-elses-product"],
+    ["Window Peaks", "Hard", "window_maximums(nums, k)", "window-peaks"],
+    ["Window Spread", "Follow-up", "window_spreads(nums, k)", "window-peaks"],
+    ["Largest Pool", "Follow-up", "largest_pool(heights)", "rainwater-wall"],
 ]
 
 // The finale, pinned for a few screens. Cards stand in a ring around the heading. Scrolling
 // drops you into the ring: the cards turn to face you and open into a curved wall, then
 // the wall gives way to the closing line.
+// The LeetCode problem each of ours is closest to, by number. Matched by the AI from our function
+// names (merge_intervals is 56, trapped_water is 42, and so on), not from an agreed list: check
+// them. Ours are reworded originals, so a tag means "this is that problem", not "copied from".
+// Company tags ("asked at ...") are not here: nobody has supplied which company asked what.
+const LC: Record<string, number> = {
+    "Pair Sum": 1,
+    "Merge Bookings": 56,
+    "Rooms Needed": 253,
+    "Rainwater Wall": 42,
+    "Balanced Brackets": 20,
+    "Anagram Groups": 49,
+    "Anagrams Inside a Text": 438,
+    "Shortest Covering Window": 76,
+    "Longest Unique Stretch": 3,
+    "At Most K Different": 340,
+    "Everyone Else's Product": 238,
+    "Window Peaks": 239,
+}
+
+// PLACEHOLDER, NOT REAL: company names are dealt out to the cards in a fixed shuffle so the
+// design can be judged (Saaz, 2026-12-22). Nobody has said which company asked which problem.
+// Replace with a real mapping, or take the tags off, before the page goes public.
+const ASKED = ["Amazon", "Google", "Meta", "Stripe", "Microsoft", "Apple", "Uber", "Netflix"]
+
 const sstep = (a: number, b: number, x: number) => {
     const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
     return t * t * (3 - 2 * t)
 }
 
-function Finale() {
+function Finale({ start }: { start: Start }) {
     const wrap = useRef<HTMLElement>(null)
     const drag = useRef<{ last: number } | null>(null)
     const push = useRef(0)
@@ -529,6 +652,8 @@ function Finale() {
         const still = reduced()
         const cardEls = Array.from(el.querySelectorAll<HTMLElement>(".r-card"))
         const blurs: number[] = []
+        const fades: number[] = []
+        const tilt = el.querySelector<HTMLElement>(".r-tilt")!
         let lastBl = 0
         const tick = (t: number) => {
             const dt = Math.min(64, t - (t0 || t))
@@ -555,11 +680,30 @@ function Finale() {
                 const n = cardEls.length
                 for (let i = 0; i < n; i++) {
                     let d = Math.abs((((i * 360) / n + angle - 90) % 360 + 540) % 360 - 180)
-                    d = Math.max(0, d - 11 * (1 - out))
+                    d = Math.max(0, d - 16 * (1 - out))
                     const px = d > 75 ? 0 : Math.min(16, Math.round(bl * d * 0.5) / 2)
                     if (blurs[i] !== px) {
                         blurs[i] = px
                         cardEls[i]!.style.setProperty("--b", px + "px")
+                    }
+                }
+            }
+            // Moving inside the ring would fly the view straight through the cards on the near side.
+            // Fade each one out before it gets close, so the way in is always clear. Depth is worked
+            // out the way the CSS places the card: 1000 is where the viewer stands.
+            {
+                const n = cardEls.length
+                const rs = parseFloat(getComputedStyle(tilt).getPropertyValue("--rs")) || 1
+                const radius = 430 + m * 113, lean = Math.cos(((1 - m) * 50 * Math.PI) / 180)
+                for (let i = 0; i < n; i++) {
+                    const th = (((i * 360) / n + angle) * Math.PI) / 180
+                    const z = rs * (m * 680 - radius * Math.sin(th) * lean)
+                    const o = m < 0.02 ? 1 : Math.round((1 - sstep(380, 640, z)) * 20) / 20
+                    if (fades[i] !== o) {
+                        fades[i] = o
+                        const st = cardEls[i]!.style
+                        st.setProperty("--o", String(o))
+                        st.visibility = o === 0 ? "hidden" : "visible"
                     }
                 }
             }
@@ -586,6 +730,13 @@ function Finale() {
         drag.current = { last: e.clientX }
         e.currentTarget.setPointerCapture(e.pointerId)
     }
+    // a click that wasn't a drag starts the card under it (the drag holds the pointer, so look it up by position)
+    const from = useRef({ x: 0, y: 0 })
+    const pick = (e: ReactMouseEvent) => {
+        if (Math.hypot(e.clientX - from.current.x, e.clientY - from.current.y) > 6 || start.starting) return
+        const id = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-pid]")?.dataset.pid
+        if (id) start.start(id)
+    }
     const move = (e: ReactPointerEvent) => {
         const d = drag.current
         if (!d) return
@@ -594,16 +745,17 @@ function Finale() {
         d.last = e.clientX
     }
     const up = () => (drag.current = null)
-    // each card appears twice so the ring is full; the copies split into two rows of the wall
-    const cards = [...PROBLEMS, ...PROBLEMS]
+    // 32 cards: every problem once, and nine again to fill the ring and both rows of the wall
+    const cards = [...PROBLEMS, ...PROBLEMS.slice(0, 9)]
     const N = cards.length
-    const face = (c: [string, string, string], i: number, back = false) => (
-        <div className={"r-face" + (back ? " back" : "")}>
+    const face = (c: [string, string, string, string], i: number, back = false) => (
+        <div className={"r-face" + (back ? " back" : "")} data-pid={c[3]} title={"Start " + c[0]}>
             <span className="r-top">
+                <span className="r-tag">{ASKED[((i % PROBLEMS.length) * 5 + 2) % ASKED.length]}</span>
                 <span className={"r-level " + c[1].toLowerCase()}>{c[1]}</span>
-                <span>{String((i % PROBLEMS.length) + 1).padStart(2, "0")}</span>
             </span>
             <span className="r-title">{c[0]}</span>
+            {LC[c[0]] && <span className="r-lc">LeetCode {LC[c[0]]}</span>}
             <span className="r-sig">
                 <b>def</b> {c[2]}
             </span>
@@ -611,7 +763,7 @@ function Finale() {
     )
     return (
         <section className="s-finale" id="problems" ref={wrap}>
-            <div className="r-pin" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+            <div className="r-pin" onPointerDownCapture={(e) => (from.current = { x: e.clientX, y: e.clientY })} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={pick}>
                 <div className="r-stage">
                     <div className="r-tilt">
                         <div className="r-ring">
@@ -627,9 +779,13 @@ function Finale() {
                     </div>
                 </div>
                 <div className="r-mid">
-                    <span className="r-count">{PROBLEMS.length} problems and follow-ups</span>
+                    <span className="r-count">{start.starting ? "Starting…" : "Thousands of problems · click one to start"}</span>
+                    {/* "Thousands of problems" above is a plan, not a count: the app has 11 problems and 12 follow-ups. */}
+                    {/* NOT TRUE YET: the problems shown are our own originals, and neither company questions nor
+                        the LeetCode import is built. Saaz chose this wording ahead of the feature (2026-12-22).
+                        Make it true, or change it, before the page goes public. */}
                     <h2>
-                        The kind of problems you practise on LeetCode. <span className="dim">Written for talking through.</span>
+                        Straight from past interviews <span className="dim">at companies and LeetCode.</span>
                     </h2>
                 </div>
             </div>
@@ -679,11 +835,142 @@ function Scrub({ text }: { text: string }) {
 /* ------------------------------------------------------------------ */
 
 // The logo still loads from the old Framer site. Put the file in apps/web/public and point this at it.
-const LOGO = "https://framerusercontent.com/images/UFr3uGghDApSRbn5twlDfd17UAI.png?width=500&height=500"
+/* ------------------------------------------------------------------ */
+/* Feedback: pick the thing you struggle with, see how it's handled    */
+/* ------------------------------------------------------------------ */
+
+// Three things people say go wrong for them in interviews, and the one line each becomes in the
+// report: the evidence, what you said, the score, what to do next. Each has its own kind of
+// evidence, because the report draws on different things: the recording, the test runs, the code.
+// Written by us as examples. The areas are the report's real ones (packages/shared/src/modes/coding.ts).
+const SPOTS: {
+    pick: string
+    area: string
+    score: number
+    kind: "sound" | "tests" | "cost"
+    mark: string
+    quote: string
+    next: string
+}[] = [
+    {
+        pick: "I go quiet while I code.",
+        area: "Communication",
+        score: 2,
+        kind: "sound",
+        mark: "14:20 · two minutes of silence",
+        quote: "Oh, I'm merging into the last one I kept.",
+        next: "Say the next step before you type it.",
+    },
+    {
+        pick: "I don't test my own code.",
+        area: "Testing",
+        score: 2,
+        kind: "tests",
+        mark: "18:40 · said it was done",
+        quote: "I think that covers it.",
+        next: "Before you say done, try the case at the edge.",
+    },
+    {
+        pick: "I can't explain how fast it is.",
+        area: "Complexity",
+        score: 2,
+        kind: "cost",
+        mark: "21:05 · asked what it costs",
+        quote: "It's n log n… because of the loop?",
+        next: "For each step, say what it costs and why.",
+    },
+]
+// where the quiet stretch sits on the sound strip (0 to 1)
+const QUIET: [number, number] = [0.3, 0.44]
+const STRIP = 72
+// a fixed, uneven sound strip: the same every visit, with no library
+const stripBar = (k: number) => 0.22 + 0.78 * Math.abs(Math.sin(k * 12.9898) * Math.cos(k * 4.1414 + 1))
+
+function Feedback({ start }: { start: Start }) {
+    const [i, setI] = useState(0)
+    const s = SPOTS[i]!
+    return (
+        <section className="s-try" id="feedback">
+            <Shader mode={3} />
+            <div className="s-wrap">
+                <h2>
+                    <Scrub text="Then it tells you what to work on." />
+                </h2>
+                <div className="f-grid rv">
+                    <div className="f-picks" role="group" aria-label="What goes wrong for you">
+                        {SPOTS.map((x, k) => (
+                            <button key={x.pick} type="button" className={"f-pick" + (k === i ? " on" : "")} aria-pressed={k === i} onClick={() => setI(k)}>
+                                <span className="f-no">0{k + 1}</span>
+                                {x.pick}
+                            </button>
+                        ))}
+                        <div className="f-go">
+                            <StartButton start={start} />
+                            <span className="s-free">Get your own report.</span>
+                        </div>
+                    </div>
+                    <div className="f-sheet">
+                        <div className="f-top">
+                            <span className="f-area">{s.area}</span>
+                            <span className="f-score" aria-label={s.score + " out of 5"}>
+                                {[1, 2, 3, 4, 5].map((n) => (
+                                    <i key={n} className={n <= s.score ? "on" : ""} />
+                                ))}
+                                <b>{s.score}/5</b>
+                            </span>
+                        </div>
+                        <div className="f-proof" key={"p" + i} aria-hidden>
+                            <span className="f-mark">{s.mark}</span>
+                            {s.kind === "sound" && (
+                                <div className="f-strip">
+                                    {Array.from({ length: STRIP }, (_, k) => {
+                                        const inside = k / STRIP >= QUIET[0] && k / STRIP < QUIET[1]
+                                        return <i key={k} className={inside ? "in" : ""} style={{ height: (inside ? 5 : Math.round(stripBar(k) * 100)) + "%" }} />
+                                    })}
+                                </div>
+                            )}
+                            {s.kind === "tests" && (
+                                <div className="f-rows">
+                                    <div><i className="ok" />overlap<b>you ran it · passed</b></div>
+                                    <div><i className="ok" />sorted<b>you ran it · passed</b></div>
+                                    <div className="in"><i />touching<b>never tried · fails</b></div>
+                                </div>
+                            )}
+                            {s.kind === "cost" && (
+                                <div className="f-rows f-code">
+                                    <div className="in">slots.sort()<b>n log n</b></div>
+                                    <div>for start, end in slots[1:]:<b>n</b></div>
+                                    <div>{"    "}merged.append([start, end])<b>1</b></div>
+                                </div>
+                            )}
+                        </div>
+                        <p className="f-quote" key={"q" + i}>
+                            “{s.quote}”
+                        </p>
+                        <p className="f-next" key={"n" + i}>
+                            <span>Next time</span>
+                            {s.next}
+                        </p>
+                        <span className="f-eg">Example report</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    )
+}
+
+const LOGO = "/logo.png"
+// name, file in /landing/logos, and the height that makes it look the same size as the others
+// (the files have different amounts of built-in space). Official files from each company's own site.
+const OFFERS: [string, string, number, number][] = [
+    ["Stripe", "stripe", 23, 0],
+    ["Amazon", "amazon", 23, 4],
+    ["Microsoft", "microsoft", 18, 0],
+]
 
 function StartButton({ start, light = false }: { start: Start; light?: boolean }) {
     return (
-        <button type="button" className={"s-pill" + (light ? " light" : "")} onClick={start.start} disabled={start.starting}>
+        <button type="button" className={"s-pill" + (light ? " light" : "")} onClick={() => start.start()} disabled={start.starting}>
             {start.starting ? "Starting…" : "Start an interview"}
         </button>
     )
@@ -691,11 +978,25 @@ function StartButton({ start, light = false }: { start: Start; light?: boolean }
 
 function Hero({ start }: { start: Start }) {
     const ref = useRef<HTMLElement>(null)
+    const prog = useRef(0)
     useEffect(() => {
+        const copy = ref.current!.querySelector<HTMLElement>(".s-herotext")!
+        const card = ref.current!.querySelector<HTMLElement>(".s-herocard")!
+        // Start just below the CTA, then settle at the viewport center as before.
+        const measure = () => {
+            const lift = copy.offsetHeight + 48 + card.offsetHeight * 0.45 - window.innerHeight / 2 - 24
+            card.style.setProperty("--lift", lift + "px")
+        }
+        const observer = new ResizeObserver(measure)
+        observer.observe(copy)
+        observer.observe(card)
+        window.addEventListener("resize", measure)
+        measure()
         const on = () => {
             const el = ref.current!
             const b = el.getBoundingClientRect()
             const p = Math.min(1, Math.max(0, -b.top / Math.max(1, b.height - window.innerHeight)))
+            prog.current = p
             el.style.setProperty("--p", p.toFixed(3))
             // the card settles three quarters of the way through and holds
             el.style.setProperty("--pe", Math.min(1, p * 1.35).toFixed(3))
@@ -704,6 +1005,8 @@ function Hero({ start }: { start: Start }) {
         window.addEventListener("resize", on)
         on()
         return () => {
+            observer.disconnect()
+            window.removeEventListener("resize", measure)
             window.removeEventListener("scroll", on)
             window.removeEventListener("resize", on)
         }
@@ -726,11 +1029,22 @@ function Hero({ start }: { start: Start }) {
                     <div className="s-cta w" style={{ animationDelay: "380ms" }}>
                         <StartButton start={start} />
                         <span className="s-free">Free. No sign-in.</span>
+                        {/* The founders' own offers, not users' results: keep the wording that way. */}
+                        <div className="s-offers" aria-label="Built by engineers with offers from Stripe, Amazon and Microsoft">
+                            <span className="o-label">Built by engineers with offers from</span>
+                            <ul>
+                                {OFFERS.map(([name, file, h, dy]) => (
+                                    <li key={name}>
+                                        <img src={`/landing/logos/${file}.svg`} alt={name} style={{ "--h": h + "px", "--dy": dy + "px" } as CSSProperties} />
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
                     </div>
                 </div>
                 <div className="s-herocard">
                     <div className="w" style={{ animationDelay: "520ms" }}>
-                        <HeroLoop />
+                        <HeroLoop scroll={prog} />
                     </div>
                 </div>
             </div>
@@ -757,6 +1071,7 @@ export function LandingPage() {
     }, [])
     return (
         <div className="lp">
+            <style>{BW_CSS}</style>
             <style>{CSS}</style>
             {start.error && (
                 <div className="s-error" role="alert">
@@ -771,7 +1086,7 @@ export function LandingPage() {
                     </a>
                     <nav>
                         <a href="#how">How it works</a>
-                        <a href="#try">Try one</a>
+                        <a href="#feedback">Feedback</a>
                         <a href="#problems">Problems</a>
                     </nav>
                     <StartButton start={start} />
@@ -787,23 +1102,12 @@ export function LandingPage() {
                     </p>
                 </section>
 
-                <Twice />
+                <Exchange />
 
-                <section className="s-try" id="try">
-                    <Shader mode={3} />
-                    <div className="s-wrap">
-                        <h2>
-                            <Scrub text="Now you try." />
-                        </h2>
-                        <p className="s-sub rv">A short one you can click through. Say your approach, fix the bug, read what comes back.</p>
-                        <div className="s-tryframe rv">
-                            <Walkthrough onStart={start.start} />
-                        </div>
-                    </div>
-                </section>
+                <Feedback start={start} />
 
                 <div className="s-dark">
-                    <Finale />
+                    <Finale start={start} />
                     <section className="s-end" id="start">
                         <div className="s-endfog">
                             <Shader mode={2} />
@@ -868,16 +1172,20 @@ const CSS = `
 .s-shader3{background:linear-gradient(135deg,#c6c2dc,#efe6ea)}
 
 /* hero scene */
-.s-hero{height:210vh}
+.s-hero{height:178vh}
 .s-heropin{position:sticky;top:0;height:100vh;overflow:hidden}
 .s-herofog{position:absolute;inset:0;isolation:isolate;
   -webkit-mask-image:linear-gradient(to bottom,transparent calc(40% - var(--p,0)*75%),#000 calc(92% - var(--p,0)*75%));
   mask-image:linear-gradient(to bottom,transparent calc(40% - var(--p,0)*75%),#000 calc(92% - var(--p,0)*75%))}
 .s-heropin::after{content:"";position:absolute;inset:auto 0 0;height:16vh;z-index:3;pointer-events:none;background:linear-gradient(to bottom,rgba(252,252,250,0),#fcfcfa);opacity:var(--pe,0)}
-.s-herotext{position:relative;z-index:1;padding-top:max(108px,17vh);opacity:calc(1 - var(--p,0)*2.8);transform:translateY(calc(var(--p,0)*-110px))}
+.s-herotext{position:relative;z-index:1;padding-top:max(94px,12vh);opacity:calc(1 - var(--p,0)*2.8);transform:translateY(calc(var(--p,0)*-110px))}
 .s-cta{display:flex!important;align-items:center;gap:16px;margin-top:30px}
+.s-herotext h1{font-size:clamp(38px,5.9vw,84px);line-height:1.02;letter-spacing:-.022em;max-width:none}
+.s-herotext h1 .w{display:block}
+.s-herotext .s-sub{font-size:clamp(18px,1.6vw,23px);margin-top:22px;max-width:820px}
+.s-herotext .s-cta{margin-top:34px}
 .s-herocard{position:absolute;left:50%;top:50%;z-index:2;width:min(1004px,calc(100% - 96px));
-  transform:translate(-50%,calc(-50% + 24px + (1 - var(--pe,0))*max(300px,46vh))) scale(calc(.9 + var(--pe,0)*.1));
+  transform:translate(-50%,calc(-50% + 24px + (1 - var(--pe,0))*var(--lift,36vh))) scale(calc(.9 + var(--pe,0)*.1));
   filter:drop-shadow(0 30px 60px rgba(40,50,60,calc(.08 + var(--pe,0)*.14)))}
 .h-frame{grid-template-columns:1fr!important}
 .h-body{display:grid;grid-template-columns:1.2fr 1fr;height:372px}
@@ -886,10 +1194,11 @@ const CSS = `
 .h-right{display:flex;flex-direction:column;min-width:0}
 .h-voice{display:flex;flex-direction:column;gap:10px;padding:16px;border-bottom:1px solid rgba(0,0,0,.07)}
 .h-bars{display:flex;align-items:center;gap:3px;height:34px}
-.h-bars i{flex:1;max-width:5px;height:3px;border-radius:2px;background:#d4d6dc;transition:background .3s}
+.h-bars i{flex:1;max-width:5px;height:3px;border-radius:2px;background:#c3c6cf;transition:background .3s;animation:h-idle 1.5s ease-in-out infinite}
 .h-bars.on i{background:#4f46e5;animation:h-bar .9s ease-in-out infinite}
 .h-bars.on.you i{background:#21201c}
 @keyframes h-bar{0%,100%{height:4px}50%{height:30px}}
+@keyframes h-idle{0%,100%{height:3px}50%{height:9px}}
 .h-lines{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px;overflow:hidden}
 .h-lines .bw-line{grid-template-columns:84px 1fr}
 .h-lines .bw-said{font-size:14.5px}
@@ -897,29 +1206,76 @@ const CSS = `
 .h-report p{margin:0;font-family:"DM Sans",sans-serif;font-size:13.5px;font-weight:500;line-height:1.4;color:#111}
 
 /* the statement */
-.s-say{padding-top:22vh;padding-bottom:24vh}
+.s-offers{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+.o-label{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:rgba(33,32,28,.5)}
+.s-offers ul{display:flex;align-items:center;gap:8px 34px;list-style:none;margin:0;padding:0}
+.s-offers li{display:flex;align-items:center}
+/* one ink colour for all four, so they sit with the page instead of bringing four brand palettes */
+.s-offers img{display:block;width:auto;height:calc(var(--h)*var(--k,1));margin-top:calc(var(--dy)*var(--k,1));filter:brightness(0);opacity:.6}
+.s-say{padding-top:15vh;padding-bottom:17vh}
 .s-say p{margin:0;max-width:1000px;font-family:"Inter Display",Inter,sans-serif;font-weight:500;font-size:clamp(28px,4.3vw,58px);line-height:1.12;letter-spacing:-.02em}
 
 /* the same 40 minutes, twice: a full screen that opens up as it arrives */
-.s-twice{height:460vh}
+.s-twice{height:310vh}
 .s-pin{position:sticky;top:0;height:100vh}
-.s-dusk{position:relative;isolation:isolate;overflow:hidden;height:100%;box-sizing:border-box;display:flex;flex-direction:column;
+/* the next section slides up over the last 44px of this one (its rounded top), so the scene runs
+   44px past the bottom of the screen and keeps its timeline clear of that overlap */
+.s-twice .s-pin{height:calc(100vh + 44px)}
+.s-twice .s-dusk{padding-bottom:74px}
+.s-dusk{position:relative;isolation:isolate;overflow:hidden;height:100%;box-sizing:border-box;display:flex;flex-direction:column;color:#fff;
   padding:96px max(48px,calc((100vw - 1116px)/2)) 30px;
   clip-path:inset(calc((1 - var(--e,1))*8vh) calc((1 - var(--e,1))*48px) 0 round calc((1 - var(--e,1))*44px))}
-.t-top{display:flex;align-items:baseline;justify-content:space-between;gap:24px}
-.t-hint,.t-count{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:rgba(33,32,28,.6)}
-.t-hint{margin:8px 0 0}
-.t-num{display:block;margin:1vh 0 0 -.04em;font-family:"Inter Display",Inter,sans-serif;font-weight:500;font-size:clamp(84px,25vh,240px);line-height:.95;letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:#21201c}
-.t-cards{margin-top:auto;display:grid;grid-template-columns:1fr 1.25fr;gap:16px;align-items:end;container-type:normal!important}
-.t-card{border-radius:20px;padding:20px 22px;min-height:168px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
-.t-silent{background:rgba(255,255,255,.16);border:1px dashed rgba(255,255,255,.55)}
-.t-silent .bw-label{color:rgba(255,255,255,.8)}
-.t-silent p{font-size:19px;line-height:1.35;color:#fff;animation:bw-in .45s ease both}
-.t-loud{background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.7);box-shadow:0 8px 40px rgba(0,0,0,.12)}
-.t-loudhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.t-skill{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;color:#4f46e5;border:1px solid rgba(79,70,229,.4);border-radius:999px;padding:3px 9px;animation:bw-in .45s ease both}
-.t-lines{display:flex;flex-direction:column;gap:12px}
-.t-report{margin:0}
+.s-dusk::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(30,24,70,.5),rgba(12,16,58,.62))}
+.x-top{display:flex;align-items:center;gap:28px;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.x-clock{margin-left:auto;color:#fff;font-variant-numeric:tabular-nums}
+.x-body{flex:1;min-height:0;display:grid;grid-template-columns:1.25fr 1fr;gap:56px;align-items:center}
+.x-talk{min-width:0}
+.x-before{margin:0 0 34px;min-height:2.7em;max-width:520px;font-size:17px;line-height:1.35;color:rgba(255,255,255,.42);animation:bw-in .5s ease both}
+.x-who{display:flex;align-items:center;gap:10px;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:#cfc4ff}
+.x-who.you{color:#fff}
+.x-bars{display:flex;align-items:center;gap:2px;width:22px;height:16px}
+.x-bars i{flex:1;height:3px;border-radius:2px;background:currentColor;opacity:.5}
+.x-bars.on i{opacity:1;animation:x-bar .7s ease-in-out infinite}
+@keyframes x-bar{0%,100%{height:3px}50%{height:16px}}
+.x-say{margin:14px 0 0;min-height:4.4em;font-family:"Inter Display",Inter,sans-serif;font-weight:500;font-size:clamp(28px,3.5vw,50px);line-height:1.1;letter-spacing:-.02em}
+.x-say span{opacity:.2;transition:opacity .25s}
+.x-say span.on{opacity:1}
+.x-switch{background:none;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:3px 10px;margin:-4px 0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:#fff}
+.x-switch:hover{background:rgba(255,255,255,.14)}
+.x-listen{background:#fff;border-color:#fff;color:#21201c;padding:12px 20px 12px 36px;position:relative;min-height:44px;font-weight:600;box-shadow:0 4px 18px #21194820}
+.x-listen:hover{background:#f1f1ee}
+.x-listen::before{content:"";position:absolute;left:17px;top:50%;margin-top:-4px;border-left:7px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.x-listen.on::before{border:0;width:2px;height:8px;box-shadow:4px 0 0 currentColor;background:currentColor;left:16px}
+.x-code{container-type:normal!important;border-radius:16px;background:rgba(255,255,255,.93);box-shadow:0 30px 80px rgba(8,10,40,.45);padding:8px 0;min-width:0;overflow:hidden}
+.x-code .bw-editor{font-size:13px;line-height:25px}
+.x-right{position:relative;min-width:0}
+.x-board{position:absolute;left:0;right:0;top:100%;margin-top:14px;padding:16px 0 8px;border-radius:16px;background:rgba(255,255,255,.93);box-shadow:0 30px 80px rgba(8,10,40,.45);
+  opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
+.x-board.on{opacity:1;transform:none}
+.x-brow{display:flex;align-items:center;gap:20px;padding:0 18px 4px}
+.x-brow code{flex:none;font-family:"JetBrains Mono",monospace;font-size:13px;color:#21201c}
+.x-bout{min-width:68px;color:#4f46e5!important}
+.x-bline{position:relative;flex:1;height:10px;margin:0 6px 14px}
+.x-bline i{position:absolute;top:0;height:10px;border-radius:5px;transform:scaleX(0);transform-origin:left;transition:transform .5s ease .25s,background .4s,left .4s,width .4s,border-radius .4s}
+.x-bline i.a{left:0;width:calc(50% - 2px);background:rgba(33,32,28,.75)}
+.x-bline i.b{left:calc(50% + 2px);width:calc(50% - 2px);background:#4f46e5;transition-delay:.6s,0s,0s,0s,0s}
+.x-board.on .x-bline i{transform:none}
+.x-board.ok .x-bline i{background:#4f46e5}
+.x-board.ok .x-bline i.a{width:50%;border-radius:5px 0 0 5px}
+.x-board.ok .x-bline i.b{left:50%;width:50%;border-radius:0 5px 5px 0}
+.x-bline b{position:absolute;top:15px;transform:translateX(-50%);font-family:"Geist Mono","JetBrains Mono",monospace;font-size:10px;font-weight:400;color:rgba(33,32,28,.45)}
+.x-bline b.mid{color:#4f46e5}
+/* where the board shows, lift the code so the pair sits in the middle together */
+@media(min-width:861px){.x-right{transform:translateY(-56px)}}
+/* shorter windows: tighter code, so the board still fits under it */
+@media(max-height:830px) and (min-width:861px){.x-code .bw-editor{font-size:12px;line-height:20px}.x-code .x-sees{padding-top:9px;margin-top:4px}.x-board{margin-top:10px;padding-top:12px}}
+@media(max-height:600px){.x-board{display:none}.x-right{transform:none}}
+@media(max-width:860px) and (max-height:700px){.x-board{display:none}}
+.x-sees{display:block;line-height:1.4;margin:8px 0 0;padding:12px 18px 6px;border-top:1px solid rgba(33,32,28,.1);font-family:"DM Sans",sans-serif;font-size:14px;font-weight:500;color:rgba(33,32,28,.5);transition:color .4s}
+.x-sees span{display:block;margin-left:18px;color:rgba(33,32,28,.38);transition:color .4s}
+.x-sees i{display:inline-block;margin:0 9px 1px 2px;width:7px;height:7px;border-radius:50%;background:rgba(33,32,28,.25);transition:background .4s,box-shadow .4s}
+.x-sees.on{color:#21201c}.x-sees.on span{color:rgba(33,32,28,.55)}
+.x-sees.on i{background:#4f46e5;box-shadow:0 0 0 4px rgba(79,70,229,.16)}
 .t-track{position:relative;height:40px;margin-top:24px;border-top:1px solid rgba(255,255,255,.35);
   background:repeating-linear-gradient(to right,rgba(255,255,255,.28) 0 1px,transparent 1px 2.5%) top left/100% 5px no-repeat}
 .t-fill{position:absolute;top:-1px;left:0;height:1px;background:#fff}
@@ -928,30 +1284,68 @@ const CSS = `
 .t-tick.on,.t-tick:hover{color:#fff}
 
 /* try: a sheet of fog that slides up over the mountains */
-.s-try{position:relative;z-index:2;isolation:isolate;overflow:hidden;margin-top:-44px;padding:150px 0 190px;border-radius:44px 44px 0 0}
-.s-tryframe{margin-top:48px}
+.s-try{position:relative;z-index:2;isolation:isolate;overflow:hidden;margin-top:-44px;padding:150px 0 190px;border-radius:44px 44px 0 0;
+  box-sizing:border-box;min-height:calc(100vh + 88px);display:flex;flex-direction:column;justify-content:center}
+.s-try>.s-wrap{width:100%}
+.f-grid{display:grid;grid-template-columns:1fr minmax(0,520px);gap:72px;align-items:start;margin-top:64px}
+.f-picks{display:flex;flex-direction:column}
+.f-pick{display:flex;align-items:baseline;gap:22px;width:100%;padding:22px 0;border:0;border-top:1px solid rgba(33,32,28,.14);background:none;text-align:left;cursor:pointer;
+  font-family:"Inter Display",Inter,sans-serif;font-weight:500;font-size:clamp(22px,2.5vw,34px);line-height:1.15;letter-spacing:-.015em;color:rgba(33,32,28,.34);transition:color .25s}
+.f-pick:last-of-type{border-bottom:1px solid rgba(33,32,28,.14)}
+.f-pick:hover{color:rgba(33,32,28,.62)}
+.f-pick.on{color:#21201c}
+.f-pick:focus-visible{outline:2px solid #4f46e5;outline-offset:4px}
+.f-no{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.6px;color:rgba(33,32,28,.45);transform:translateY(-.5em)}
+.f-pick.on .f-no{color:#4f46e5}
+.f-go{display:flex;align-items:center;gap:16px;margin-top:36px}
+.f-sheet{position:relative;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:18px;box-shadow:0 30px 70px rgba(50,40,90,.16);padding:28px 30px 30px}
+.f-top{display:flex;justify-content:space-between;align-items:center}
+.f-area{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:rgba(33,32,28,.6)}
+.f-score{display:flex;align-items:center;gap:4px}
+.f-score i{width:18px;height:6px;border-radius:3px;background:rgba(33,32,28,.12);transition:background .3s}
+.f-score i.on{background:#21201c}
+.f-score b{margin-left:8px;font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:500;color:#21201c}
+.f-proof{height:112px;margin:26px 0 24px;display:flex;flex-direction:column;animation:bw-in .4s ease both}
+.f-mark{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:#4f46e5;margin-bottom:12px}
+.f-strip{flex:1;display:flex;align-items:center;gap:3px}
+.f-strip i{flex:1;min-height:3px;border-radius:2px;background:rgba(33,32,28,.14)}
+.f-strip i.in{background:#4f46e5}
+.f-rows{flex:1;display:flex;flex-direction:column;justify-content:space-between;font-family:"DM Sans",sans-serif;font-size:14.5px;color:rgba(33,32,28,.55)}
+.f-rows>div{display:flex;align-items:center;gap:10px;height:28px;padding:0 10px;border-radius:7px;white-space:pre}
+.f-rows>div.in{background:rgba(79,70,229,.09);color:#21201c}
+.f-rows i{width:7px;height:7px;border-radius:50%;border:1.5px solid #4f46e5;box-sizing:border-box}
+.f-rows i.ok{border-color:rgba(33,32,28,.3);background:rgba(33,32,28,.3)}
+.f-rows b{margin-left:auto;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:11px;font-weight:400;letter-spacing:.3px;color:rgba(33,32,28,.45)}
+.f-rows>div.in b{color:#4f46e5}
+.f-code{font-family:"JetBrains Mono","Geist Mono",monospace;font-size:13px;font-variant-ligatures:none}
+.f-quote{margin:0;font-family:"Inter Display",Inter,sans-serif;font-weight:500;font-size:clamp(22px,2.1vw,28px);line-height:1.2;letter-spacing:-.015em;color:#21201c;animation:bw-in .4s ease both;min-height:2.4em}
+.f-next{margin:22px 0 0;padding-top:18px;border-top:1px solid rgba(0,0,0,.08);font-family:"DM Sans",sans-serif;font-size:16px;font-weight:500;color:#4f46e5;display:flex;gap:14px;align-items:baseline;animation:bw-in .4s ease both}
+.f-next span{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:rgba(33,32,28,.5);white-space:nowrap}
+.f-eg{position:absolute;right:16px;bottom:-24px;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:rgba(33,32,28,.4)}
 .bw-bare{position:relative}
 
 /* the dark end */
 .s-dark{position:relative;z-index:3;margin-top:-44px;border-radius:44px 44px 0 0;background:#161614;color:#fff}
 .s-dark .s-sub{color:rgba(255,255,255,.66)}
-.s-finale{height:440vh}
+.s-finale{height:338vh}
 .r-pin{position:sticky;top:0;height:100vh;overflow:hidden;isolation:isolate;border-radius:44px 44px 0 0;cursor:grab;user-select:none;touch-action:pan-y}
 .r-pin:active{cursor:grabbing}
 .r-stage{position:absolute;inset:0;perspective:1000px;opacity:calc(1 - var(--out,0)*.7);filter:blur(calc(var(--out,0)*14px));transform:scale(calc(1 + var(--out,0)*.3))}
 .r-tilt{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;
-  transform:scale(var(--rs,1)) translateZ(calc(var(--m,0)*700px)) rotateX(calc((1 - var(--m,0))*-50deg))}
+  transform:scale(var(--rs,1)) translateZ(calc(var(--m,0)*680px)) rotateX(calc((1 - var(--m,0))*-50deg))}
 .r-ring,.r-spoke,.r-card{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
 .r-ring{transform:rotateY(var(--spin,0deg))}
-.r-card{transform:translateX(calc(430px + var(--m,0)*350px)) translateY(calc(var(--row)*var(--m,0)*146px)) rotateY(calc(var(--m,0)*-90deg))}
-.r-face{position:absolute;left:-95px;top:-135px;width:190px;height:270px;box-sizing:border-box;padding:14px 14px 13px;border-radius:12px;display:flex;flex-direction:column;color:#fff;
+.r-card{transform:translateX(calc(430px + var(--m,0)*113px)) translateY(calc(var(--row)*var(--m,0)*146px)) rotateY(calc(var(--m,0)*-90deg))}
+.r-face{opacity:var(--o,1);cursor:pointer;position:absolute;left:-95px;top:-135px;width:190px;height:270px;box-sizing:border-box;padding:14px 14px 13px;border-radius:12px;display:flex;flex-direction:column;color:#fff;
   -webkit-backface-visibility:hidden;backface-visibility:hidden;border:1px solid rgba(255,255,255,.16);filter:blur(var(--b,0px));
   background:radial-gradient(130% 70% at 20% 0%,rgba(196,150,172,.2),transparent 62%),linear-gradient(#2a2a28,#1c1c1a)}
 .r-face.back{transform:rotateY(180deg)}
-.r-top{display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.4)}
+.r-top{display:flex;justify-content:space-between;align-items:center;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.4)}
 .r-level{display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.72)}
 .r-level::before{content:"";width:5px;height:5px;border-radius:50%;background:#c496ac}
 .r-level.easy::before{background:#7fd6a3}.r-level.medium::before{background:#e6b566}.r-level.hard::before{background:#e8857c}
+.r-tag{padding:4px 10px;margin:-3px 0 -3px -2px;border-radius:999px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);font-family:"DM Sans",sans-serif;font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;color:#fff}
+.r-lc{margin-top:8px;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.8px;text-transform:uppercase;color:rgba(255,255,255,.42)}
 .r-title{margin-top:26px;font-family:"Inter Display",Inter,sans-serif;font-weight:500;font-size:24px;line-height:1.06;letter-spacing:-.4px}
 .r-sig{margin-top:auto;padding-top:11px;border-top:1px solid rgba(255,255,255,.1);font-family:"JetBrains Mono",monospace;font-size:10px;line-height:1.45;color:rgba(255,255,255,.5);overflow-wrap:anywhere}
 .r-sig b{font-weight:400;color:#c9a0b4}
@@ -976,26 +1370,54 @@ const CSS = `
   .s-heropin::after{display:none}
   .s-heropin{position:static;height:auto;overflow:visible;padding-bottom:36px}
   .s-herofog{-webkit-mask-image:linear-gradient(to bottom,transparent 30%,#000 70%);mask-image:linear-gradient(to bottom,transparent 30%,#000 70%)}
-  .s-herotext{padding-top:104px;opacity:1;transform:none}
-  .s-herocard{position:relative;left:auto;top:auto;width:auto;margin:36px 12px 0;transform:none}
-  .h-body{grid-template-columns:1fr;height:auto}
+  .s-herotext{padding-top:86px;opacity:1;transform:none}
+  .s-herocard{position:relative;left:auto;top:auto;width:auto;margin:24px 12px 0;transform:none}
+  .h-body{grid-template-columns:minmax(0,1fr);height:auto;align-items:start}
   .h-left{border-right:0;border-bottom:1px solid rgba(0,0,0,.07)}
-  .h-lines{min-height:230px}
+  .h-right,.h-lines{display:contents}
+  .h-voice{order:-2;flex-direction:row;align-items:center;padding:10px 14px;border-bottom:0}
+  .h-bars{height:28px;flex:1;justify-content:flex-end}
+  .h-lines .bw-line{grid-template-columns:1fr;gap:4px;padding:12px 14px}
+  .h-lines .bw-who{flex-direction:row;gap:8px}
+  .h-body{grid-template-rows:auto auto auto minmax(92px,auto) minmax(140px,auto)}
+  .h-lines .bw-line:first-child{order:-1;padding-top:0;border-bottom:1px solid rgba(0,0,0,.07)}
+  .h-report{margin:10px}
   .s-say{padding-top:90px;padding-bottom:110px}
+  .s-cta{flex-wrap:wrap}
+  .s-offers{margin:18px 0 0;width:100%;align-items:flex-start}
+  .s-offers ul{gap:6px 18px}
+  .s-offers{--k:.74}
   .s-dusk{padding:84px 16px 20px}
-  .t-top{flex-direction:column;gap:0}
-  .t-count{display:none}
-  .t-num{font-size:min(25vh,27vw)}
-  .t-cards{grid-template-columns:1fr;gap:10px}
-  .t-card{min-height:0;padding:14px 16px}
-  .t-silent p{font-size:16px}
+  .x-top{gap:14px;font-size:10px}
+  .x-top span:first-child,.x-top span:nth-child(2){display:none}
+  .x-body{grid-template-columns:1fr;gap:80px;align-content:center}
+  .x-before{margin-bottom:18px;font-size:14px}
+  .x-say{font-size:26px;min-height:5.5em}
+  .x-switch{margin-left:0}
+  .x-code .bw-editor{font-size:10px;line-height:16.5px}
+  /* no room under the code on a narrow screen: the board sits just above it instead */
+  .x-board{top:auto;bottom:100%;margin:0 0 10px;padding:12px 0 6px;transform:translateY(-10px)}
+  .x-brow{gap:12px;padding:0 12px 2px}
+  .x-brow code{font-size:11px}
+  .x-bout{min-width:54px}
+  .x-sees{margin-top:4px;padding:8px 12px 2px;font-size:12px;white-space:nowrap}
+  .x-sees span{display:none}
   .t-tick{font-size:9.5px}
   .s-try{padding:90px 0 120px;border-radius:28px 28px 0 0;margin-top:-28px}
+  .f-grid{grid-template-columns:1fr;gap:36px;margin-top:40px}
+  .f-pick{padding:16px 0;gap:14px}
+  .f-sheet{padding:22px 18px 24px}
+  .f-strip{gap:2px}
+  .f-rows{font-size:13px}
+  .f-code{font-size:11.5px}
+  .f-rows b{font-size:10px}
+  .f-next{flex-direction:column;gap:6px;min-height:5.7em}
+  .f-go{flex-wrap:wrap}
   .s-dark{border-radius:28px 28px 0 0;margin-top:-28px}
   .r-pin{border-radius:28px 28px 0 0}
   .r-tilt{--rs:.46}
   .r-mid{width:min(230px,calc(100% - 48px))}
   .r-mid h2{font-size:20px}
 }
-@media(prefers-reduced-motion:reduce){.w,.rv{opacity:1;transform:none;animation:none;transition:none}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){.w,.rv{opacity:1;transform:none;animation:none;transition:none}.h-bars i{animation:none}html{scroll-behavior:auto}}
 `

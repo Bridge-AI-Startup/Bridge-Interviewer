@@ -6,7 +6,7 @@ function inline(text: string): ReactNode[] {
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
     if (part.startsWith("`") && part.endsWith("`"))
       return (
-        <code key={i} className="rounded bg-stone-100 px-1 py-0.5 font-mono text-[0.85em]">
+        <code key={i} className="rounded-[5px] bg-black/5 px-1 py-0.5 font-mono text-[0.82em] text-slate-600">
           {part.slice(1, -1)}
         </code>
       );
@@ -17,7 +17,7 @@ function inline(text: string): ReactNode[] {
 export function Markdown({ source }: { source: string }) {
   const blocks = source.trim().split(/\n\s*\n/);
   return (
-    <div className="space-y-3 text-sm leading-6 text-stone-800">
+    <div className="space-y-3 text-[14.5px] leading-[1.5] text-slate-800">
       {blocks.map((block, i) => {
         const lines = block.split("\n");
         const items = lines.filter((l) => l.startsWith("- "));

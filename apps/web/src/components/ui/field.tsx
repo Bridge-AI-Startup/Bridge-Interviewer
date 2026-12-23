@@ -2,11 +2,11 @@ import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react
 import { cn } from "@/lib/utils";
 
 const control =
-  "h-10 w-full rounded-md border border-stone-300 bg-white px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900";
+  "h-10 w-full rounded-[10px] border border-black/12 bg-white px-3 text-sm transition-colors hover:border-black/30 focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/25";
 
 export function Label({ htmlFor, children }: { htmlFor: string; children: ReactNode }) {
   return (
-    <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-stone-700">
+    <label htmlFor={htmlFor} className="label mb-1.5 block">
       {children}
     </label>
   );

@@ -7,21 +7,19 @@ export function RecordingControl({ recording }: { recording: ReturnType<typeof u
     <span className="flex items-center gap-2 text-xs">
       {state === "recording" ? (
         <>
-          <span className="flex items-center gap-1 text-red-700">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-red-600" aria-hidden /> Recording
-          </span>
+          <span className="chip chip-pulse text-red-600">Recording</span>
           <Button size="sm" variant="ghost" onClick={() => void stop()}>
             Stop
           </Button>
         </>
       ) : state === "stopped" ? (
-        <span className="text-stone-500">Recording saved</span>
+        <span className="label">Recording saved</span>
       ) : (
         <Button size="sm" variant="outline" disabled={state === "starting"} onClick={() => void start()} title={error ?? undefined}>
           {state === "starting" ? "Choose what to share…" : "Start recording"}
         </Button>
       )}
-      {error && state !== "recording" && <span className="max-w-56 text-stone-500">{error}</span>}
+      {error && state !== "recording" && <span className="max-w-56 text-ink/50">{error}</span>}
     </span>
   );
 }

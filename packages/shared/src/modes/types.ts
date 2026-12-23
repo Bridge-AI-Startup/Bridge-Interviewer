@@ -18,7 +18,7 @@ export const LANGUAGE_LABELS: Record<Language, string> = {
   javascript: "JavaScript",
 };
 
-/** `planned` modes are shown as "Coming soon" and cannot be started. */
+/** `planned` modes are not shown in the app and cannot be started. */
 export type ModeStatus = "live" | "planned";
 
 export type WorkspaceKind = "code-editor" | "conversation" | "whiteboard";

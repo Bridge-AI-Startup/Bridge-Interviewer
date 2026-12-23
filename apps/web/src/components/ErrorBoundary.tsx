@@ -17,8 +17,8 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
     if (!this.state.failed) return this.props.children;
     return (
       <div role="alert" className="mx-auto max-w-md px-4 py-24 text-center">
-        <h1 className="text-xl font-semibold">Something went wrong</h1>
-        <p className="mt-2 text-sm text-stone-600">
+        <h1 className="text-3xl">Something went wrong</h1>
+        <p className="mt-3 text-sm text-ink/60">
           Reload the page to continue. If you were in an interview, your code and conversation are saved and the clock
           kept running.
         </p>

@@ -6,18 +6,19 @@ import { useAuth } from "@/lib/auth";
 
 const coding = getMode("coding");
 
-/** Starts a medium coding interview with default options and opens it. */
+/** Starts a coding interview with default options and opens it: a medium one, or the problem named. */
 export function useStart() {
   const { user, failed } = useAuth();
   const navigate = useNavigate();
   const [wanted, setWanted] = useState(false);
+  const [problemId, setProblemId] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
 
   // The guest identity may still be loading when the button is pressed: start once it is ready.
   useEffect(() => {
     if (!wanted || !user) return;
     let cancelled = false;
-    api.createSession({ mode: "coding", difficulty: "medium", language: coding.options.languages[0] }).then(
+    api.createSession({ mode: "coding", difficulty: "medium", language: coding.options.languages[0], problemId }).then(
       (session) => !cancelled && navigate(`/interviews/${session.id}`),
       (err) => {
         if (cancelled) return;
@@ -28,14 +29,15 @@ export function useStart() {
     return () => {
       cancelled = true;
     };
-  }, [wanted, user, navigate]);
+  }, [wanted, user, navigate, problemId]);
 
   const noIdentity = wanted && failed;
   return {
     starting: wanted && !failed,
     error: noIdentity ? "Couldn't start a session. Check your connection and reload the page." : error,
-    start: () => {
+    start: (problem?: string) => {
       setError(null);
+      setProblemId(problem);
       setWanted(true);
     },
   };
