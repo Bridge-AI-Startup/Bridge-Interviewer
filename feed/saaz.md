@@ -570,3 +570,7 @@
   why: a critique said the page changes atmosphere five times; the real break was the feedback scene going back up into cloud after the mountains
   rejected: one ridge running through the whole page (the critic's idea; it would drop the sky-to-underground descent Saaz likes and the dark ending)
   kept light on purpose: Saaz rejected a dark feedback scene on 2026-12-22
+
+2026-12-23 finding: first screens of seven competitors compared with ours (desktop, first screen only). Our hero picture is not unique: DevInterview.AI and RoundReady both show a code card, an interviewer line, a waveform and a timer on the first screen. RoundReady's headline ends "before it counts", the same words as our closing line "Say it out loud before it counts." What no one else has: the headline "Interviews are out loud. Your practice isn't.", feedback tied to a timestamp, starting with no sign-up, and a calm look (the others are dark terminal, SaaS blue, sage brutalist, or cream-and-orange)
+  why it matters: the page should lean on the headline and the timestamped report, not on the hero card, and the closing line may want new words
+  not checked: below the first screen on their pages, phones, or trying any product
