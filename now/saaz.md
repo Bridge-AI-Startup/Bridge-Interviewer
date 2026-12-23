@@ -15,4 +15,4 @@ Updated: 2026-12-23
 - Aditya: pull `main` once so your Claude Code sessions start syncing.
 - Aditya: say if you disagree with "work on `main` unless asked for a branch" replacing the PR rule.
 - Aditya: for voice, put the ElevenLabs key and agent id in your own `apps/server/.env`.
-**Where the code is:** `main` is at b249320, committed but not pushed (the landing page rework: new exchange, Listen that follows the scroll, combined feedback scene, scroll-driven hero, "Used to get offers from"). `voice-designs` is at 67afec2, pushed. The older in-app landing page is on `app-landing`, pushed.
+**Where the code is:** `main` is at f5bb076, two commits ahead of origin and not pushed (the landing page rework, then the Bridge Notes page at `/notes`). The push is held: `npm run check` had timing tests fail in `apps/server/test/runner.test.ts` and `director.test.ts` while the Mac was overloaded; no server code changed. `voice-designs` is at 67afec2, pushed. The older in-app landing page is on `app-landing`, pushed.

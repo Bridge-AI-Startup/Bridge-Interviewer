@@ -558,3 +558,4 @@
   replaces: 2026-12-23 decision: the landing page nav gets a "Notes" link (it opened Substack directly)
   differs from the old page: the card titles use Instrument Serif, because the old site's Mazius Display is a paid font we don't have files for
   open: the intro still talks about hiring and recruiting, word for word from the old site
+2026-12-23 finding: `npm run check` fails on a busy machine. With the Mac's load average around 25 to 36, the tests that stop an infinite loop (`apps/server/test/runner.test.ts`) and the ten-minute warning test (`director.test.ts`) time out or miss their time limits. They passed three times earlier the same day and no server code changed in between. A different test failed on each rerun
