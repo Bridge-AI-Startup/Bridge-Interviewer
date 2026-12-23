@@ -455,3 +455,7 @@
 2026-12-22 finding: the exchange scene's whiteboard was hidden on narrow and short windows, which is why Saaz lost sight of it in the app's browser pane (496 px wide). It now shows at every width: under the code on wide screens (tighter code below 830 px tall), above the code on narrow ones. Hidden only on very short windows
   replaces: the "Shown only on windows over 830 px tall and 860 px wide" part of the 2026-12-22 whiteboard caption decision
 2026-12-22 finding: AI's second review of the whole landing page (argument and look), after the feedback, wall, caption and whiteboard changes. Argument now holds from hero to close; the weak scene is the problems wall, whose three claims (from company interviews, company names on cards, "thousands") are untrue today and become checkable now that a card starts a real interview. Look: the feedback sheet is small with the bottom third of the screen empty; the statement scene is the plainest; the exchange's top bar still carries the temporary layout switch; the exchange's right side is busy (code, caption, board, caption). Not acted on
+2026-12-22 decision: the landing page's exchange shows one turn at a time (the previous line small above, the current one large). The running column and the temporary layout switch are removed. Uncommitted on `main`
+  why: Saaz picked it
+  rejected: the running column
+2026-12-22 rejected: rewriting the statement scene to carry "it asks, it doesn't answer" (AI's three wordings; Saaz said they sound AI-written). The statement stays as it is
