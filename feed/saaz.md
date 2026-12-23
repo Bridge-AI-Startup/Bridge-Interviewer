@@ -321,3 +321,4 @@
   checked: every scene at 1280 wide in the running app; `npm run check` passed before the last one-line phone fix, lint and types after it. Phone width: hero and clock scene looked at once, no sideways overflow
   not checked: e2e; the feel of the eased scrolling and pinned scenes at full frame rate (the preview pane runs slowly)
   open: the statement's wording ("You can solve it alone at your desk...") is the AI's draft; the structure changes Saaz and the AI discussed (a report section, a second example, a facts row) are not built
+2026-12-22 finding: the full-screen rebuild of the landing page is committed on `main` as 2efdc9a, not pushed (Saaz: "Commit to main"). The earlier landing commit 4277c3c is already on GitHub; this chat did not push it
