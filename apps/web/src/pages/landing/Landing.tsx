@@ -382,9 +382,12 @@ function Twice() {
     const [v, setV] = useState(0)
     useEffect(() => {
         const on = () => {
-            const b = wrap.current!.getBoundingClientRect()
+            const el = wrap.current!
+            const b = el.getBoundingClientRect()
             const total = b.height - window.innerHeight
             const x = Math.min(1, Math.max(0, -b.top / total))
+            // 0 while the section is still below the screen, 1 once it fills it
+            el.style.setProperty("--e", Math.min(1, Math.max(0, 1 - b.top / window.innerHeight)).toFixed(3))
             prog.current = x
             setV(x)
         }
@@ -412,18 +415,19 @@ function Twice() {
     return (
         <section className="s-twice" ref={wrap} id="how">
             <div className="s-pin">
-                <div className="s-wrap s-twicehead">
-                    <h2>The same 40 minutes, twice.</h2>
-                    <p className="s-sub">Scroll to move the clock.</p>
-                </div>
-                <div className="s-wrap s-pinfill">
-                    <div className="s-panel s-dusk">
-                        <Shader mode={1} scroll={prog} />
-                        <div className="t-clock">
-                            <span className="t-min">Minute</span>
-                            <span className="t-num">{mmss(secs)}</span>
+                <div className="s-dusk">
+                    <Shader mode={1} scroll={prog} />
+                    <div className="t-top">
+                        <div>
+                            <h2>The same 40 minutes, twice.</h2>
+                            <p className="t-hint">Scroll to move the clock</p>
                         </div>
-                        <div className="t-cards bw-root">
+                        <span className="t-count">
+                            {String(seg + 1).padStart(2, "0")} / {String(N).padStart(2, "0")}
+                        </span>
+                    </div>
+                    <span className="t-num">{mmss(secs)}</span>
+                    <div className="t-cards bw-root">
                             <div className="t-card t-silent">
                                 <div className="bw-label">On your own, in silence</div>
                                 <p key={seg}>{mo.silent}</p>
@@ -471,7 +475,6 @@ function Twice() {
                         </div>
                     </div>
                 </div>
-            </div>
         </section>
     )
 }
@@ -503,7 +506,19 @@ function Shelf() {
     }
     const move = (e: ReactPointerEvent) => {
         const d = drag.current
-        if (!d) return
+        if (!d) {
+            // tilt the card under the pointer and move its glare
+            const card = (e.target as HTMLElement).closest<HTMLElement>(".p-card")
+            if (card && e.pointerType === "mouse") {
+                const b = card.getBoundingClientRect()
+                const x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height
+                card.style.setProperty("--ry", ((x - 0.5) * 12).toFixed(2) + "deg")
+                card.style.setProperty("--rx", ((0.5 - y) * 12).toFixed(2) + "deg")
+                card.style.setProperty("--mx", (x * 100).toFixed(1) + "%")
+                card.style.setProperty("--my", (y * 100).toFixed(1) + "%")
+            }
+            return
+        }
         d.v = e.clientX - d.last
         d.last = e.clientX
         ref.current!.scrollLeft = d.left - (e.clientX - d.x)
@@ -531,6 +546,13 @@ function Shelf() {
             onPointerMove={move}
             onPointerUp={up}
             onPointerCancel={up}
+            onPointerOut={(e) => {
+                const card = (e.target as HTMLElement).closest<HTMLElement>(".p-card")
+                if (card && !card.contains(e.relatedTarget as Node | null)) {
+                    card.style.removeProperty("--rx")
+                    card.style.removeProperty("--ry")
+                }
+            }}
         >
             {PROBLEMS.map(([title, level], i) => (
                 <div className="p-card" key={title}>
@@ -557,6 +579,45 @@ function Shelf() {
 }
 
 /* ------------------------------------------------------------------ */
+/* Words that darken one by one as the text scrolls up the screen      */
+/* ------------------------------------------------------------------ */
+
+function Scrub({ text }: { text: string }) {
+    const ref = useRef<HTMLSpanElement>(null)
+    useEffect(() => {
+        if (reduced()) return
+        const el = ref.current!
+        const words = Array.from(el.children) as HTMLElement[]
+        const on = () => {
+            const b = el.getBoundingClientRect()
+            const vh = window.innerHeight
+            const p = (vh * 0.95 - b.top) / (vh * 0.3 + b.height)
+            words.forEach((w, i) => {
+                const x = Math.min(1, Math.max(0, p * (words.length + 1) - i))
+                w.style.opacity = String(0.16 + 0.84 * x)
+            })
+        }
+        window.addEventListener("scroll", on, { passive: true })
+        window.addEventListener("resize", on)
+        on()
+        return () => {
+            window.removeEventListener("scroll", on)
+            window.removeEventListener("resize", on)
+        }
+    }, [])
+    return (
+        <span ref={ref} className="s-scrub">
+            {text.split(" ").map((w, i) => (
+                <span key={i}>{w} </span>
+            ))}
+        </span>
+    )
+}
+
+/* ------------------------------------------------------------------ */
+/* Hero: pinned for a screen. Scrolling lifts the demo into the middle  */
+/* and lets the fog rise over the headline.                             */
+/* ------------------------------------------------------------------ */
 
 // The logo still loads from the old Framer site. Put the file in apps/web/public and point this at it.
 const LOGO = "https://framerusercontent.com/images/UFr3uGghDApSRbn5twlDfd17UAI.png?width=500&height=500"
@@ -569,12 +630,61 @@ function StartButton({ start, light = false }: { start: Start; light?: boolean }
     )
 }
 
+function Hero({ start }: { start: Start }) {
+    const ref = useRef<HTMLElement>(null)
+    useEffect(() => {
+        const on = () => {
+            const el = ref.current!
+            const b = el.getBoundingClientRect()
+            const p = Math.min(1, Math.max(0, -b.top / Math.max(1, b.height - window.innerHeight)))
+            el.style.setProperty("--p", p.toFixed(3))
+            // the card settles three quarters of the way through and holds
+            el.style.setProperty("--pe", Math.min(1, p * 1.35).toFixed(3))
+        }
+        window.addEventListener("scroll", on, { passive: true })
+        window.addEventListener("resize", on)
+        on()
+        return () => {
+            window.removeEventListener("scroll", on)
+            window.removeEventListener("resize", on)
+        }
+    }, [])
+    return (
+        <section className="s-hero" ref={ref} id="top">
+            <div className="s-heropin">
+                <div className="s-herofog">
+                    <Shader mode={0} />
+                </div>
+                <div className="s-wrap s-herotext">
+                    <h1>
+                        <span className="w" style={{ animationDelay: "0ms" }}>Interviews are out loud.</span>{" "}
+                        <span className="w dim" style={{ animationDelay: "140ms" }}>Your practice isn't.</span>
+                    </h1>
+                    <p className="s-sub w" style={{ animationDelay: "280ms" }}>
+                        Bridge is an AI interviewer that talks with you, watches your code as you write it, and tells
+                        you what to work on.
+                    </p>
+                    <div className="s-cta w" style={{ animationDelay: "380ms" }}>
+                        <StartButton start={start} />
+                        <span className="s-free">Free. No sign-in.</span>
+                    </div>
+                </div>
+                <div className="s-herocard">
+                    <div className="w" style={{ animationDelay: "520ms" }}>
+                        <HeroLoop />
+                    </div>
+                </div>
+            </div>
+        </section>
+    )
+}
+
 export function LandingPage() {
     const [scrolled, setScrolled] = useState(false)
     useSmoothScroll()
     const start = useStart()
     useEffect(() => {
-        const on = () => setScrolled(window.scrollY > 8)
+        const on = () => setScrolled(window.scrollY > 60)
         window.addEventListener("scroll", on, { passive: true })
         const io = new IntersectionObserver(
             (es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add("in"), io.unobserve(e.target))),
@@ -609,57 +719,58 @@ export function LandingPage() {
                 </div>
             </header>
 
-            <main id="top">
-                <section className="s-wrap s-hero">
-                    <h1>
-                        <span className="w" style={{ animationDelay: "0ms" }}>Interviews are out loud.</span>{" "}
-                        <span className="w dim" style={{ animationDelay: "140ms" }}>Your practice isn't.</span>
-                    </h1>
-                    <p className="s-sub w" style={{ animationDelay: "280ms" }}>
-                        Bridge is an AI interviewer that talks with you, watches your code as you write it, and tells
-                        you what to work on.
+            <main>
+                <Hero start={start} />
+
+                <section className="s-wrap s-say">
+                    <p>
+                        <Scrub text="You can solve it alone at your desk. Then someone asks you to explain it while you type, and it gets harder. That part takes practice too." />
                     </p>
-                    <div className="s-cta w" style={{ animationDelay: "380ms" }}>
-                        <StartButton start={start} />
-                        <span className="s-free">Free. No sign-in.</span>
-                    </div>
-                    <div className="s-panel s-heropanel w" style={{ animationDelay: "480ms" }}>
-                        <Shader mode={0} />
-                        <HeroLoop />
-                    </div>
                 </section>
 
                 <Twice />
 
-                <section className="s-wrap s-sec" id="try">
-                    <h2 className="rv">Now you try.</h2>
-                    <p className="s-sub rv">A short one you can click through. Say your approach, fix the bug, read what comes back.</p>
-                    <div className="s-panel s-trypanel rv">
-                        <Shader mode={3} />
-                        <Walkthrough onStart={start.start} />
-                    </div>
-                </section>
-
-                <section className="s-sec" id="problems">
+                <section className="s-try" id="try">
+                    <Shader mode={3} />
                     <div className="s-wrap">
-                        <h2 className="rv">Problems written for this.</h2>
-                        <p className="s-sub rv">Original problems, not copied from anywhere. Drag to look around.</p>
+                        <h2>
+                            <Scrub text="Now you try." />
+                        </h2>
+                        <p className="s-sub rv">A short one you can click through. Say your approach, fix the bug, read what comes back.</p>
+                        <div className="s-tryframe rv">
+                            <Walkthrough onStart={start.start} />
+                        </div>
                     </div>
-                    <Shelf />
                 </section>
 
-                <section className="s-wrap s-sec" id="start">
-                    <div className="s-panel s-end rv">
-                        <Shader mode={2} />
-                        <h2>Say it out loud before it counts.</h2>
-                        <StartButton start={start} light />
-                        <span className="s-free">Free. No sign-in. 40 minutes.</span>
-                    </div>
-                    <footer>
-                        <span>Bridge</span>
-                        <span>Practice, not proctoring.</span>
-                    </footer>
-                </section>
+                <div className="s-dark">
+                    <section className="s-problems" id="problems">
+                        <div className="s-wrap">
+                            <h2>
+                                <Scrub text="Problems written for this." />
+                            </h2>
+                            <p className="s-sub rv">Original problems, not copied from anywhere. Drag to look around.</p>
+                        </div>
+                        <Shelf />
+                    </section>
+
+                    <section className="s-end" id="start">
+                        <div className="s-endfog">
+                            <Shader mode={2} />
+                        </div>
+                        <div className="s-wrap s-endin">
+                            <h2>
+                                <Scrub text="Say it out loud before it counts." />
+                            </h2>
+                            <StartButton start={start} light />
+                            <span className="s-free">Free. No sign-in. 40 minutes.</span>
+                        </div>
+                        <footer className="s-wrap">
+                            <span>Bridge</span>
+                            <span>Practice, not proctoring.</span>
+                        </footer>
+                    </section>
+                </div>
             </main>
         </div>
     )
@@ -667,15 +778,16 @@ export function LandingPage() {
 
 const CSS = `
 @media(pointer:coarse){html{scroll-behavior:smooth}}
-.lp{min-height:100vh;background:#fcfcfa;color:#21201c;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.lp{min-height:100vh;background:#fcfcfa;color:#21201c;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .lp a{color:inherit;text-decoration:none}
 .lp button{cursor:pointer}
 .s-wrap{max-width:1212px;margin:0 auto;padding:0 48px;box-sizing:border-box}
 .lp h1,.lp h2{font-family:"Inter Display",Inter,system-ui,sans-serif;font-weight:500;margin:0}
 .lp h1{font-size:clamp(34px,4.6vw,52px);line-height:1.08;letter-spacing:-.52px;max-width:980px}
 .lp h1 .dim{color:rgba(33,32,28,.63)}
-.lp h2{font-size:clamp(28px,3.3vw,38px);line-height:1.15;letter-spacing:-.2px}
+.lp h2{font-size:clamp(30px,3.6vw,44px);line-height:1.12;letter-spacing:-.4px}
 .s-sub{font-size:20px;line-height:1.4;color:rgba(33,32,28,.9);margin:12px 0 0;max-width:760px}
+.s-scrub span{transition:opacity .25s linear}
 
 .w{display:inline-block;opacity:0;transform:translateY(14px);animation:s-up .8s cubic-bezier(.2,.7,.2,1) forwards}
 .lp p.w,.lp div.w{display:block}
@@ -683,13 +795,13 @@ const CSS = `
 .rv{opacity:0;transform:translateY(18px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
 
-/* nav */
-.s-nav{position:fixed;inset:0 0 auto;z-index:20;transition:background .3s,box-shadow .3s}
-.s-nav.scrolled{background:rgba(252,252,250,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(0,0,0,.06)}
-.s-navin{display:flex;align-items:center;height:68px;gap:36px}
+/* nav: a plain row at the top that gathers into a floating pill once you scroll */
+.s-nav{position:fixed;inset:0 0 auto;z-index:20;pointer-events:none}
+.s-navin{pointer-events:auto;display:flex;align-items:center;height:68px;gap:36px;border:1px solid transparent;border-radius:999px;transition:max-width .6s cubic-bezier(.2,.7,.2,1),height .6s cubic-bezier(.2,.7,.2,1),margin .6s cubic-bezier(.2,.7,.2,1),padding .6s cubic-bezier(.2,.7,.2,1),background .4s,box-shadow .4s,border-color .4s}
+.s-nav.scrolled .s-navin{max-width:680px;height:54px;margin-top:12px;padding:0 10px 0 16px;gap:22px;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border-color:rgba(0,0,0,.06);box-shadow:0 10px 40px rgba(0,0,0,.14)}
 .s-logo{display:flex;align-items:center;gap:8px;font-size:18px;margin-right:auto}
 .s-logo img{display:block;width:36px;height:36px;object-fit:cover}
-.s-nav nav{display:flex;gap:28px}
+.s-nav nav{display:flex;gap:26px}
 .s-nav nav a{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12.5px;letter-spacing:.42px;text-transform:uppercase;color:rgba(33,32,28,.7);transition:color .2s}
 .s-nav nav a:hover{color:#21201c}
 .s-pill{display:inline-flex;align-items:center;height:34px;padding:0 13px;border:0;border-radius:999px;background:#21201c;color:#fff;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:14px;letter-spacing:.42px;text-transform:uppercase;white-space:nowrap;transition:transform .2s,background .2s}
@@ -698,18 +810,25 @@ const CSS = `
 .s-pill.light:hover{background:#f1f1ee}
 .s-pill:disabled{opacity:.6;cursor:default;transform:none}
 .s-error{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;padding:10px 16px;border-radius:12px;background:#21201c;color:#fff;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.2)}
-
-/* hero */
-.s-hero{padding-top:148px}
-.s-cta{display:flex!important;align-items:center;gap:16px;margin-top:30px}
 .s-free{font-size:14px;color:rgba(33,32,28,.6)}
-.s-panel{position:relative;border-radius:32px;overflow:hidden;isolation:isolate}
 .s-shader{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block}
 .s-shader0{background:linear-gradient(135deg,#8c9da8,#b4c8ca)}
 .s-shader1{background:linear-gradient(#e9bdd0,#7d86cf 55%,#131f6b)}
-.s-shader2{background:#161816}
+.s-shader2{background:#161614}
 .s-shader3{background:linear-gradient(135deg,#c6c2dc,#efe6ea)}
-.s-heropanel{margin-top:52px;padding:56px}
+
+/* hero scene */
+.s-hero{height:210vh}
+.s-heropin{position:sticky;top:0;height:100vh;overflow:hidden}
+.s-herofog{position:absolute;inset:0;isolation:isolate;
+  -webkit-mask-image:linear-gradient(to bottom,transparent calc(40% - var(--p,0)*75%),#000 calc(92% - var(--p,0)*75%));
+  mask-image:linear-gradient(to bottom,transparent calc(40% - var(--p,0)*75%),#000 calc(92% - var(--p,0)*75%))}
+.s-heropin::after{content:"";position:absolute;inset:auto 0 0;height:16vh;z-index:3;pointer-events:none;background:linear-gradient(to bottom,rgba(252,252,250,0),#fcfcfa);opacity:var(--pe,0)}
+.s-herotext{position:relative;z-index:1;padding-top:max(108px,17vh);opacity:calc(1 - var(--p,0)*2.8);transform:translateY(calc(var(--p,0)*-110px))}
+.s-cta{display:flex!important;align-items:center;gap:16px;margin-top:30px}
+.s-herocard{position:absolute;left:50%;top:50%;z-index:2;width:min(1004px,calc(100% - 96px));
+  transform:translate(-50%,calc(-50% + 24px + (1 - var(--pe,0))*max(300px,46vh))) scale(calc(.9 + var(--pe,0)*.1));
+  filter:drop-shadow(0 30px 60px rgba(40,50,60,calc(.08 + var(--pe,0)*.14)))}
 .h-frame{grid-template-columns:1fr!important}
 .h-body{display:grid;grid-template-columns:1.2fr 1fr;height:372px}
 .h-left{display:flex;flex-direction:column;border-right:1px solid rgba(0,0,0,.07);min-width:0}
@@ -727,16 +846,20 @@ const CSS = `
 .h-report{margin-top:auto;padding:12px 14px;border:1px solid rgba(0,0,0,.08);border-radius:10px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.06);display:flex;flex-direction:column;gap:5px;animation:bw-in .5s ease both}
 .h-report p{margin:0;font-family:"DM Sans",sans-serif;font-size:13.5px;font-weight:500;line-height:1.4;color:#111}
 
-/* twice */
-.s-twice{height:440vh;margin-top:120px}
-.s-pin{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:84px 0 24px;box-sizing:border-box}
-.s-twicehead{width:100%;display:flex;align-items:baseline;justify-content:space-between;gap:24px;padding-bottom:22px}
-.s-twicehead .s-sub{margin:0;font-size:16px;color:rgba(33,32,28,.6)}
-.s-pinfill{flex:1;width:100%;min-height:0;display:flex}
-.s-dusk{flex:1;display:flex;flex-direction:column;padding:36px 40px 30px}
-.t-clock{display:flex;flex-direction:column;gap:2px}
-.t-min{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:rgba(33,32,28,.65)}
-.t-num{font-family:"Inter Display",Inter,sans-serif;font-weight:500;font-size:clamp(64px,11vh,128px);line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums;color:#21201c}
+/* the statement */
+.s-say{padding-top:22vh;padding-bottom:24vh}
+.s-say p{margin:0;max-width:1000px;font-family:"Inter Display",Inter,sans-serif;font-weight:500;font-size:clamp(28px,4.3vw,58px);line-height:1.12;letter-spacing:-.02em}
+
+/* the same 40 minutes, twice: a full screen that opens up as it arrives */
+.s-twice{height:460vh}
+.s-pin{position:sticky;top:0;height:100vh}
+.s-dusk{position:relative;isolation:isolate;overflow:hidden;height:100%;box-sizing:border-box;display:flex;flex-direction:column;
+  padding:96px max(48px,calc((100vw - 1116px)/2)) 30px;
+  clip-path:inset(calc((1 - var(--e,1))*8vh) calc((1 - var(--e,1))*48px) 0 round calc((1 - var(--e,1))*44px))}
+.t-top{display:flex;align-items:baseline;justify-content:space-between;gap:24px}
+.t-hint,.t-count{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:rgba(33,32,28,.6)}
+.t-hint{margin:8px 0 0}
+.t-num{display:block;margin:1vh 0 0 -.04em;font-family:"Inter Display",Inter,sans-serif;font-weight:500;font-size:clamp(84px,25vh,240px);line-height:.95;letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:#21201c}
 .t-cards{margin-top:auto;display:grid;grid-template-columns:1fr 1.25fr;gap:16px;align-items:end;container-type:normal!important}
 .t-card{border-radius:20px;padding:20px 22px;min-height:168px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
 .t-silent{background:rgba(255,255,255,.16);border:1px dashed rgba(255,255,255,.55)}
@@ -747,60 +870,74 @@ const CSS = `
 .t-skill{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;color:#4f46e5;border:1px solid rgba(79,70,229,.4);border-radius:999px;padding:3px 9px;animation:bw-in .45s ease both}
 .t-lines{display:flex;flex-direction:column;gap:12px}
 .t-report{margin:0}
-.t-track{position:relative;height:34px;margin-top:22px;border-top:1px solid rgba(255,255,255,.35)}
+.t-track{position:relative;height:40px;margin-top:24px;border-top:1px solid rgba(255,255,255,.35);
+  background:repeating-linear-gradient(to right,rgba(255,255,255,.28) 0 1px,transparent 1px 2.5%) top left/100% 5px no-repeat}
 .t-fill{position:absolute;top:-1px;left:0;height:1px;background:#fff}
-.t-tick{position:absolute;top:0;padding:10px 0 0;background:none;border:0;cursor:pointer;font-family:"JetBrains Mono",monospace;font-size:11px;color:rgba(255,255,255,.55);transition:color .3s}
-.t-tick::before{content:"";position:absolute;top:-4px;left:0;width:1px;height:7px;background:currentColor}
+.t-tick{position:absolute;top:0;padding:14px 0 0;background:none;border:0;font-family:"JetBrains Mono",monospace;font-size:11px;color:rgba(255,255,255,.55);transition:color .3s}
+.t-tick::before{content:"";position:absolute;top:-5px;left:0;width:1px;height:12px;background:currentColor}
 .t-tick.on,.t-tick:hover{color:#fff}
 
-/* sections */
-.s-sec{padding-top:140px}
-.s-trypanel{margin-top:44px;padding:56px}
+/* try: a sheet of fog that slides up over the mountains */
+.s-try{position:relative;z-index:2;isolation:isolate;overflow:hidden;margin-top:-44px;padding:150px 0 190px;border-radius:44px 44px 0 0}
+.s-tryframe{margin-top:48px}
 .bw-bare{position:relative}
 
-/* shelf */
-.p-shelf{display:flex;gap:16px;margin-top:44px;padding:8px max(48px,calc((100vw - 1116px)/2)) 28px;overflow-x:auto;scrollbar-width:none;cursor:grab;user-select:none}
+/* the dark end */
+.s-dark{position:relative;z-index:3;margin-top:-44px;border-radius:44px 44px 0 0;background:#161614;color:#fff}
+.s-dark .s-sub{color:rgba(255,255,255,.66)}
+.s-problems{padding-top:150px}
+.p-shelf{display:flex;gap:16px;margin-top:44px;padding:16px max(48px,calc((100vw - 1116px)/2)) 36px;overflow-x:auto;scrollbar-width:none;cursor:grab;user-select:none}
 .p-shelf::-webkit-scrollbar{display:none}
 .p-shelf.grabbing{cursor:grabbing}
-.p-card{flex:none;width:286px;height:290px;box-sizing:border-box;padding:22px;border-radius:24px;background:#fff;border:1px solid rgba(0,0,0,.07);display:flex;flex-direction:column;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
-.p-card:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 18px 40px rgba(0,0,0,.08)}
-.p-card:nth-child(even):hover{transform:translateY(-6px) rotate(.6deg)}
-.p-no{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:#9ca3af}
+.p-card{position:relative;overflow:hidden;flex:none;width:286px;height:300px;box-sizing:border-box;padding:22px;border-radius:24px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;
+  transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .3s cubic-bezier(.2,.7,.2,1),background .3s,border-color .3s}
+.p-card:hover{background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.2)}
+.p-card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.13),transparent 62%)}
+.p-card:hover::after{opacity:1}
+.p-no{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:rgba(255,255,255,.4)}
 .p-title{font-family:"Inter Display",Inter,sans-serif;font-weight:500;font-size:30px;line-height:1.1;letter-spacing:-.4px;margin-top:auto}
-.p-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(0,0,0,.07);font-family:"DM Sans",sans-serif;font-size:12px;color:#6b7280}
+.p-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);font-family:"DM Sans",sans-serif;font-size:12px;color:rgba(255,255,255,.55)}
 .p-level{font-family:"JetBrains Mono",monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
-.p-level.easy{color:#15803d}.p-level.medium{color:#b45309}
-.p-card.later{background:transparent;border-style:dashed;border-color:rgba(0,0,0,.18)}
-.p-card.later .p-title{color:rgba(33,32,28,.45)}
-
-/* end */
-.s-end{padding:120px 56px;display:flex;flex-direction:column;align-items:flex-start;gap:26px}
-.s-end h2{color:#fff;font-size:clamp(34px,4.6vw,52px);letter-spacing:-.52px;max-width:700px}
+.p-level.easy{color:#6ee7a0}.p-level.medium{color:#fbbf5a}
+.p-card.later{background:transparent;border-style:dashed;border-color:rgba(255,255,255,.2)}
+.p-card.later .p-title{color:rgba(255,255,255,.4)}
+.s-end{position:relative;isolation:isolate;min-height:96vh;display:flex;flex-direction:column;justify-content:flex-end}
+.s-endfog{position:absolute;inset:0;z-index:-1;isolation:isolate;-webkit-mask-image:linear-gradient(to bottom,transparent 4%,#000 42%);mask-image:linear-gradient(to bottom,transparent 4%,#000 42%)}
+.s-endin{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:26px;padding-top:30vh;padding-bottom:16vh}
+.s-end h2{font-size:clamp(38px,6.6vw,88px);letter-spacing:-.03em;line-height:1.02;max-width:900px}
 .s-end .s-free{color:rgba(255,255,255,.6);margin-top:-10px}
-.lp footer{display:flex;justify-content:space-between;padding:36px 0 48px;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.42px;text-transform:uppercase;color:rgba(33,32,28,.55)}
+.lp footer{width:100%;display:flex;justify-content:space-between;padding-top:28px;padding-bottom:36px;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.42px;text-transform:uppercase;color:rgba(255,255,255,.5)}
 
 @media(max-width:860px){
   .s-wrap{padding:0 16px}
   .s-nav nav{display:none}
-  .s-hero{padding-top:104px}
+  .s-nav.scrolled .s-navin{max-width:calc(100% - 24px)}
   .s-sub{font-size:17px}
-  .s-panel{border-radius:24px}
-  .s-heropanel,.s-trypanel{padding:14px}
+  .s-hero{height:auto}
+  .s-heropin::after{display:none}
+  .s-heropin{position:static;height:auto;overflow:visible;padding-bottom:36px}
+  .s-herofog{-webkit-mask-image:linear-gradient(to bottom,transparent 30%,#000 70%);mask-image:linear-gradient(to bottom,transparent 30%,#000 70%)}
+  .s-herotext{padding-top:104px;opacity:1;transform:none}
+  .s-herocard{position:relative;left:auto;top:auto;width:auto;margin:36px 12px 0;transform:none}
   .h-body{grid-template-columns:1fr;height:auto}
   .h-left{border-right:0;border-bottom:1px solid rgba(0,0,0,.07)}
   .h-lines{min-height:230px}
-  .s-twice{margin-top:80px}
-  .s-twicehead{flex-direction:column;gap:4px;padding-bottom:14px}
-  .s-dusk{padding:22px 18px 20px}
+  .s-say{padding-top:90px;padding-bottom:110px}
+  .s-dusk{padding:84px 16px 20px}
+  .t-top{flex-direction:column;gap:0}
+  .t-count{display:none}
+  .t-num{font-size:min(25vh,27vw)}
   .t-cards{grid-template-columns:1fr;gap:10px}
   .t-card{min-height:0;padding:14px 16px}
   .t-silent p{font-size:16px}
   .t-tick{font-size:9.5px}
-  .s-sec{padding-top:88px}
+  .s-try{padding:90px 0 120px;border-radius:28px 28px 0 0;margin-top:-28px}
+  .s-dark{border-radius:28px 28px 0 0;margin-top:-28px}
+  .s-problems{padding-top:90px}
   .p-shelf{padding-left:16px;padding-right:16px}
-  .p-card{width:232px;height:270px}
+  .p-card{width:232px;height:260px}
   .p-title{font-size:25px}
-  .s-end{padding:72px 24px}
 }
 @media(prefers-reduced-motion:reduce){.w,.rv{opacity:1;transform:none;animation:none;transition:none}html{scroll-behavior:auto}}
 `
