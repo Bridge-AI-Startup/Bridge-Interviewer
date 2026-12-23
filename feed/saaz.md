@@ -589,3 +589,6 @@
 2026-12-23 rejected: the silence hero (the AI's idea, built as a try-out at `/?hero=silence`). Saaz looked at it and said no. The try-out files and the switch in `Landing.tsx` are removed; the hero stays the code card
   replaces: 2026-12-23 finding: a second hero is built as a try-out
   still open: the code-card hero is shared with DevInterview.AI and RoundReady; no replacement idea is chosen
+
+2026-12-23 rejected: a launch video made by screen-recording a scripted scroll down the landing page with the generated example voices (the AI's idea). Saaz called it tacky
+  why: it is a tour of a website, not a film about the product. No replacement is chosen yet; the AI's next suggestion is one real spoken moment (the question, the pause, the answer) with a real voice
