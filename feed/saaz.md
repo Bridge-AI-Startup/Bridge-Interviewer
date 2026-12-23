@@ -409,3 +409,5 @@
 2026-12-22 decision: the feedback scene's report sheet is redrawn as one visual with few words: the area and a five-segment score, the interview's sound strip with the moment marked on it (flat where you were silent), the quote, and one "next time" line. Uncommitted on `main`
   why: Saaz liked the report idea but said the first version was wordy and confusing (it stacked three labelled parts: the interviewer's line, the report note and the advice)
   rejected: showing the interviewer's line and a written note per case (too much text)
+2026-12-22 decision: Capital One is off the landing page's offers line; it now lists Stripe, Amazon and Microsoft
+  why: Saaz doesn't think it's on the same tier as the other three
