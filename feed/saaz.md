@@ -580,3 +580,8 @@
   replaces: 2026-12-23 leaning: Saaz asked whether the hero text is too muted
 2026-12-23 rejected: swapping which headline line is grey (the AI's idea, built and shown). Saaz didn't like it. The hero is back to "Interviews are out loud." in ink and "Your practice isn't." in grey. The outlined "Hear a 17-second example" button stays
   replaces: 2026-12-23 decision: in the hero, "Interviews are out loud." is now the grey line (the headline half only)
+
+2026-12-23 finding: a second hero is built as a try-out, shown only in development at `/?hero=silence` (`apps/web/src/pages/landing/HeroSilence.tsx`, `hero-silence.css`, and a two-line switch in `Landing.tsx`). Uncommitted on `main`. Saaz asked for it after seeing that DevInterview.AI and RoundReady use the same code-card hero as ours
+  what it is: six minutes of one interview (12:00 to 18:00) as three lanes: the interviewer's voice, your voice, your keyboard. Your voice goes flat for two minutes ("14:20 · two minutes of silence") while the keyboard stays busy. Scrolling moves a playhead; past the gap the interviewer says "Talk me through what you're writing.", you answer, and the report note appears, citing 14:20. Words reuse the feedback scene's first case
+  not decided: whether it replaces the current hero card. The default page is unchanged
+  checked: desktop, three scroll positions, no console errors, type check and lint. Not checked: phones (the preview's phone size did not render it properly), reduced motion
