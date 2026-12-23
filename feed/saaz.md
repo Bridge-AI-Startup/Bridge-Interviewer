@@ -442,3 +442,5 @@
 2026-12-22 decision: the landing page's problems wall has 32 cards (was 46), sits closer so about five large cards fill each row, and the company name is a frosted pill instead of a white one. The line above the heading reads "Thousands of problems · click one to start". Uncommitted on `main`
   why: Saaz said there were too many cards, was unsure about the white pill, and wants "thousands" because that is the plan
   warning: "thousands of problems" is a plan, not a count; the app has 11 problems and 12 follow-ups. With the heading and the company names, that makes three claims on this scene to make true or reword before the page is public
+2026-12-22 decision: on the landing page's problems scene, cards on the near side of the ring fade out before the view reaches them, so scrolling into the wall no longer passes through a card. Uncommitted on `main`
+  why: Saaz didn't like going through a card
