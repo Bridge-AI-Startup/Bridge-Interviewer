@@ -592,3 +592,6 @@
 
 2026-12-23 rejected: a launch video made by screen-recording a scripted scroll down the landing page with the generated example voices (the AI's idea). Saaz called it tacky
   why: it is a tour of a website, not a film about the product. No replacement is chosen yet; the AI's next suggestion is one real spoken moment (the question, the pause, the answer) with a real voice
+
+2026-12-23 leaning: the launch video should feel sleek and modern but fast and young (Saaz's words). Not built; no script agreed
+  why: Saaz liked OpenAI's and Anthropic's films but wants more pace. The AI's suggestion: about 20 seconds, cut on a beat, real student voices, with one held silence after the interviewer's question as the only still moment
