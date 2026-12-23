@@ -341,3 +341,8 @@
   why: Saaz wanted LeetCode named; the 23 problems shown are our own, and the import is neither built nor agreed in writing, so the page says only what is true
   rejected: "problems pulled from LeetCode" (Saaz's first wording; false today and conflicts with "problem statements are original" in state/product.md)
 2026-12-22 finding: dragging the landing page's card wall now moves it with the pointer; it went the other way. Uncommitted, not re-tried in a browser
+2026-12-22 finding: the landing page's ring-and-wall problems scene is committed on `main` as 327f652, not pushed (Saaz: "Commit to main"). `main` is two commits ahead of GitHub
+  note: the commit landed after a run of `npm run check` in which one server test failed; the AI's command did not stop on the failure. The change touches only `apps/web/src/pages/landing/Landing.tsx`, and the full check passed on the next run
+2026-12-22 finding: the server tests are flaky: across four runs of `npm run check` in a row with no server code changed, they went 2 failed, all passed, 1 failed, all passed. Which tests fail was not captured. The machine was busy (a dev server and a browser were running)
+  ask-worthy: whoever next touches the server tests should catch the failing names; a timing-dependent test is the likely cause
+2026-12-22 leaning: Saaz wants to rethink the landing page's messaging from the top: keep the hero and the scroll-darkening statement, replace "the same 40 minutes, twice" (looks cool, not informative) and "Now you try" (not an efficient way to make the point). Brainstorm first, nothing chosen
