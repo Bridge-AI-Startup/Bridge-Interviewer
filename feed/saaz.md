@@ -337,3 +337,7 @@
   why the cards changed: Saaz said the pastel ones looked AI-generated and did not fit the dark ending
   checked: each stage at 1280 wide, `npm run check` passed
   not checked: phone width after this change, smoothness at full frame rate, e2e
+2026-12-22 decision: the landing page's problems heading is "The kind of problems you practise on LeetCode. Written for talking through." Uncommitted on `main`
+  why: Saaz wanted LeetCode named; the 23 problems shown are our own, and the import is neither built nor agreed in writing, so the page says only what is true
+  rejected: "problems pulled from LeetCode" (Saaz's first wording; false today and conflicts with "problem statements are original" in state/product.md)
+2026-12-22 finding: dragging the landing page's card wall now moves it with the pointer; it went the other way. Uncommitted, not re-tried in a browser
