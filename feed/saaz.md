@@ -501,3 +501,5 @@
   replaces: "scrolling or a key press hands control back" in the 2026-12-22 note on the exchange clips
 
 2026-12-23 leaning: Saaz rejected trail, timeline and calendar as generic. New local preview /?roadmap=thread#journey connects the selected feedback weakness to later interview questions and an illustrative offer email. Verify cross-session personalization before publishing.
+
+2026-12-23 decision: Saaz chose the memory thread for the main landing page between feedback and problems. The example questions follow the selected weakness. Verify actual cross-interview memory before publishing.
