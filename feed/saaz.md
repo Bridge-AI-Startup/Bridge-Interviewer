@@ -416,3 +416,5 @@
   why: Saaz said all the visuals being sound strips undersold it; the report draws on the recording, test runs and code, so the examples should too
   rejected: a "clean code" example (Saaz floated it; the report has no such area, its six are Understanding, Approach, Correctness, Testing, Complexity, Communication)
   replaces: the three picks (quiet, stuck, can't explain why) of earlier today; "I freeze when I'm stuck" is dropped
+2026-12-22 decision: the feedback scene is back to three picks: Communication (sound), Testing (test runs), Complexity (cost per line). The Correctness pick with the one-line fix is dropped
+  why: Saaz said three looks better than four; the AI dropped the one that showed the line 7 fix yet again
