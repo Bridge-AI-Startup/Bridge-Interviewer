@@ -480,3 +480,5 @@
   why: Saaz asked for the spoken line to match the whiteboard that appears on that turn
 2026-12-23 finding: everything is committed and pushed. `main` is at 6f78078 on GitHub: a6b699f (a start request may name its problem; no warm-up) and 6f78078 (landing page rework and app-wide restyle). `npm run check` passed before the push
   for Aditya: a6b699f changes shared files your "Store problems in the database" task also touches (`packages/shared/src/session.ts`, the session model, `apps/server/src/problems/index.ts`). Pull `main` before starting it
+
+2026-12-23 leaning: Saaz describes the landing journey as cold glass from sky to mountains to underground. Trying a silent floating waveform attached to line 7 as default, with local ?hero=wave, ridge, lens, sketch and original previews. No final choice yet.
