@@ -370,3 +370,9 @@
   what it is: each turn's share of the scroll and its tick on the timeline are its clip's length at 1.25 speed plus a 0.33 s breath; the clock reads elapsed / total. Changing a clip means updating its `secs` in `TURNS` in `Landing.tsx`
   checked: played through in the browser pane; the clock stayed within a second of real time and ended at 0:28
   replaces: the scene no longer claims where in a 40-minute interview each turn falls
+2026-12-22 finding: the landing page's logo and favicon are now files in the app (`apps/web/public/logo.png`, `favicon-32.png`, `favicon-192.png`, `apple-touch-icon.png`); nothing on the page loads from the Framer site any more. Uncommitted on `main`
+  why: Saaz asked for a favicon and said to download the logo; the favicon is the mark on an off-white rounded square so it shows on dark tab bars
+2026-12-22 decision: pressing Listen on the exchange scene no longer snaps the page to the full-screen scene. Uncommitted on `main`
+  why: Saaz asked that Listen not need to make it go full screen
+  what it is: if the scene is still opening up, the page stays where it is and only the words and code move with the voice; once the scene is pinned, the page position follows the voice as before so scrolling carries on from the same place
+  checked: pressed Listen with the scene half on screen; the page did not move and it played to 0:28
