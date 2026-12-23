@@ -387,3 +387,7 @@
 2026-12-22 finding: the hero's waveform and the interviewer's mark now animate all the time (Saaz asked), including while scroll holds the card
 2026-12-22 leaning: Saaz says the "Now you try" section isn't speaking to him. The AI's read: it is the third showing of the same line 7 exchange and a pretend demo when the real one is a free click away, while the page never shows the report the hero promises. AI suggests replacing it with the report from the exchange just heard. Not decided
 2026-12-22 leaning: for the landing page's "Now you try" slot, Saaz floated an "offers from" list (companies he and his co-founders got offers from) and wants something interactive there. AI's view: offers are worth a thin strip, not a section, and must be worded as the founders' own offers, never as users' results; for the interactive slot it suggests a report you can open, where clicking a quoted moment plays that clip. Not decided
+2026-12-22 decision: the landing page has an offers strip under the hero: "Built by engineers with offers from Stripe, Amazon, Microsoft, Capital One", as plain names between two hairlines. Uncommitted on `main`
+  why: Saaz asked for it; it is the page's only answer to "why trust these people"
+  kept: worded as the founders' own offers, never as users' results
+  open: Saaz says the companies allowed their logos; the strip uses names until he supplies the logo files. Also the hero headline is now larger (up to 84px, two lines) to use the space above the card
