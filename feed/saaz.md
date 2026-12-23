@@ -537,3 +537,5 @@
 2026-12-23 leaning: Saaz found the later interview swap late and disconnected. Now both excerpts share one ridge. The later example enters below the first, with copy specific to the selected weakness.
 
 2026-12-23 leaning: Saaz likes the existing ridge. Local comparison at /?memory=opening or /?memory=carry keeps the visual, testing a single opening question and a report note carried forward on scroll. Regular landing unchanged.
+
+2026-12-23 leaning: Saaz likes Carry forward visually. Simplified the three notes and next questions to reference the earlier mistake explicitly. The path now begins at bottom center of the report. Preview only.
