@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { ServerContext } from "../context";
 import { HttpError } from "../errors";
 import { InterviewSession, type InterviewSessionDoc } from "../models/interviewSession";
-import { chooseProblem } from "../problems";
+import { chooseProblem, getProblem } from "../problems";
 import { appendEvent } from "./events";
 import { greetInText } from "./conversation";
 import { notePartRun } from "./parts";
@@ -50,7 +50,9 @@ export async function startInterview(ctx: ServerContext, userId: string, id: str
 
   const now = ctx.now();
   const seen = await InterviewSession.distinct("problemId", { userId, problemId: { $ne: null } });
-  const problem = chooseProblem(session.difficulty, seen as string[]);
+  const problem = session.wantedProblemId
+    ? getProblem(session.wantedProblemId)
+    : chooseProblem(session.difficulty, seen as string[]);
   const firstPhase = getMode(session.mode).phases[0]!.id;
   const started = await InterviewSession.findOneAndUpdate(
     { _id: session._id, userId, status: "created" },

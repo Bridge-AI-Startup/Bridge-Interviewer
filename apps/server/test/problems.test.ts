@@ -13,14 +13,14 @@ describe("problem bank", () => {
     for (const p of PROBLEMS) expect(p.hints).toHaveLength(3);
   });
 
-  it("gives the warm-up first, then problems of the chosen difficulty", () => {
-    expect(chooseProblem("hard", []).id).toBe(STARTER_PROBLEM_ID);
-    for (let i = 0; i < 20; i++) {
-      const next = chooseProblem("easy", [STARTER_PROBLEM_ID]);
-      expect(next.difficulty).toBe("easy");
-      expect(next.id).not.toBe(STARTER_PROBLEM_ID);
-    }
-    expect(chooseProblem("hard", [STARTER_PROBLEM_ID]).difficulty).toBe("hard");
+  it("gives a first-timer a problem of the chosen difficulty, with no warm-up", () => {
+    expect(chooseProblem("hard", []).difficulty).toBe("hard");
+    for (let i = 0; i < 20; i++) expect(chooseProblem("easy", []).difficulty).toBe("easy");
+  });
+
+  it("prefers problems the person hasn't seen", () => {
+    const hard = PROBLEMS.filter((p) => p.difficulty === "hard").map((p) => p.id);
+    for (let i = 0; i < 20; i++) expect(chooseProblem("hard", hard.slice(1)).id).toBe(hard[0]);
   });
 
   it("never sends hidden tests, hints or solutions to the browser", () => {

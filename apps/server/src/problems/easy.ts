@@ -235,7 +235,7 @@ function largestNumber(nums: number[]): number {
   return best;
 }
 
-/** A warm-up: everyone's first interview starts with it (see chooseProblem). */
+/** The simplest problem of all. */
 export const largestNumberProblem: ProblemDef = {
   id: "largest-number",
   title: "Largest Number",

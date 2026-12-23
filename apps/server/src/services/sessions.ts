@@ -9,7 +9,7 @@ import {
 } from "@interviewer/shared";
 import { HttpError, notFound } from "../errors";
 import { InterviewSession, type InterviewSessionDoc } from "../models/interviewSession";
-import { getProblem, toPublicProblem } from "../problems";
+import { getProblem, PROBLEMS, toPublicProblem } from "../problems";
 
 const LIST_LIMIT = 50;
 
@@ -60,11 +60,18 @@ export async function createSession(userId: string, body: unknown): Promise<Sess
   const problem = checkSessionOptions(mode, request);
   if (problem) throw new HttpError(400, "invalid_request", problem);
 
+  const wanted = request.problemId ? PROBLEMS.find((p) => p.id === request.problemId) : null;
+  if (request.problemId && (!wanted || request.mode !== "coding")) {
+    throw new HttpError(400, "invalid_request", "That problem doesn't exist.");
+  }
+
   const doc = await InterviewSession.create({
     userId,
     mode: request.mode,
-    difficulty: request.difficulty,
+    // a chosen problem brings its own difficulty
+    difficulty: wanted?.difficulty ?? request.difficulty,
     language: request.language,
+    wantedProblemId: wanted?.id ?? null,
   });
   return toDto(doc.toObject());
 }

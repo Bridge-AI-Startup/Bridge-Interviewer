@@ -33,6 +33,8 @@ const interviewSessionSchema = new Schema(
     status: { type: String, enum: SESSION_STATUSES, required: true, default: "created" },
 
     problemId: { type: String, default: null },
+    /** The problem the person asked for when creating the interview, if any. Used once, at the start. */
+    wantedProblemId: { type: String, default: null },
     channel: { type: String, enum: ["voice", "text", null], default: null },
     /** Voice design: see Engine in the shared package. Null is the original. */
     engine: { type: String, enum: ["agent", "server", null], default: null },

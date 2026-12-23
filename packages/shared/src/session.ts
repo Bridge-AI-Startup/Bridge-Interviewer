@@ -13,6 +13,8 @@ export const CreateSessionRequest = z.strictObject({
   mode: z.enum(MODE_IDS),
   difficulty: z.enum(DIFFICULTIES),
   language: z.enum(LANGUAGES).optional(),
+  /** A particular problem to be asked, by id. Left out, the server picks one of the difficulty. */
+  problemId: z.string().max(80).optional(),
 });
 export type CreateSessionRequest = z.infer<typeof CreateSessionRequest>;
 

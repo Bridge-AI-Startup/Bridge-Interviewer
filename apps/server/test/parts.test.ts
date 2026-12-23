@@ -16,7 +16,7 @@ const two = getPart(problem, 1).reference.python;
 type App = ReturnType<typeof makeApp>;
 
 async function begin(app: App, engine: "agent" | "server") {
-  const id = (await request(app).post("/api/sessions").set(as("alice")).send(coding)).body.session.id as string;
+  const id = (await request(app).post("/api/sessions").set(as("alice")).send({ ...coding, problemId: "largest-number" })).body.session.id as string;
   await request(app).post(`/api/sessions/${id}/start`).set(as("alice")).send({ channel: "voice", recording: false, engine });
   return id;
 }

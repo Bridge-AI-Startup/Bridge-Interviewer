@@ -31,6 +31,18 @@ describe("starting an interview", () => {
     expect(JSON.stringify(s)).not.toContain(secret.expectedApproach);
   });
 
+  it("starts the problem that was asked for, at that problem's difficulty", async () => {
+    const { res } = await startInterview("dana", { ...coding, problemId: "shortest-covering-window" });
+    expect(res.status).toBe(200);
+    expect(res.body.session.problem.id).toBe("shortest-covering-window");
+    expect(res.body.session.difficulty).toBe("hard");
+  });
+
+  it("refuses a problem that doesn't exist", async () => {
+    const res = await request(app).post("/api/sessions").set(as("dana")).send({ ...coding, problemId: "nope" });
+    expect(res.status).toBe(400);
+  });
+
   it("is idempotent", async () => {
     const { id } = await startInterview();
     const again = await request(app).post(`/api/sessions/${id}/start`).set(as("alice")).send({ channel: "text", recording: false });

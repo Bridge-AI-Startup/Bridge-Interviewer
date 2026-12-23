@@ -45,17 +45,12 @@ export function getPart(problem: ProblemDef, index: number): PartDef {
   return part;
 }
 
-/** The warm-up problem: very easy, so a first interview is about getting used to the format. */
+/** The simplest problem. Tests use it; it was once everyone's first interview, and is now an ordinary easy one. */
 export const STARTER_PROBLEM_ID = largestNumberProblem.id;
 
-/**
- * Picks a problem. A person who hasn't had the warm-up gets it first, whatever
- * difficulty they chose. After that: one of the chosen difficulty, preferring
- * ones they haven't seen.
- */
+/** Picks a problem of the chosen difficulty, preferring ones the person hasn't seen. */
 export function chooseProblem(difficulty: Difficulty, seenIds: string[], random = Math.random): ProblemDef {
-  if (!seenIds.includes(STARTER_PROBLEM_ID)) return getProblem(STARTER_PROBLEM_ID);
-  const pool = PROBLEMS.filter((p) => p.difficulty === difficulty && p.id !== STARTER_PROBLEM_ID);
+  const pool = PROBLEMS.filter((p) => p.difficulty === difficulty);
   const fresh = pool.filter((p) => !seenIds.includes(p.id));
   const options = fresh.length > 0 ? fresh : pool;
   return options[Math.floor(random() * options.length)]!;
