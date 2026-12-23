@@ -429,3 +429,6 @@
   why: Saaz chose "tags and click to start" for the wall
   warning: the AI matched the numbers from our function names, not from an agreed list; check them. No "asked at <company>" tags, because nobody has said which company asked what
 2026-12-22 finding: "click a card to start that problem" is not built. It conflicts with "a person's first interview is always the warm-up" (saaz 2026-12-19, so a first try is about the interviewer, not the problem), needs a new field on the shared start request (`packages/shared/src/session.ts`), and 12 of the 23 cards are follow-up parts that can't be started alone. Waiting on Saaz
+2026-12-22 decision: every card on the landing page's problems wall now shows a company name (Amazon, Google, Meta, Stripe, Microsoft, Apple, Uber, Netflix), dealt out in a fixed shuffle, with the LeetCode number moved under the title. Uncommitted on `main`
+  why: Saaz asked for random company tags "for now", to judge the design
+  warning: the company names are placeholders, not facts. A code comment at `ASKED` says so. Replace with a real mapping or remove before the page is public
