@@ -546,3 +546,7 @@
   why: it is already owned, it matches the 2026-12-20 decision that the candidate page replaces the bridge-jobs.com site, and "jobs" still fits candidates
   checked 2026-12-23, looked unregistered (registry lookups, not a registrar quote): bridgeinterviews.com, bridge-interview.com, outloudinterview.com, bridgeinterview.ai/.dev/.app/.co, bridgepractice.ai/.dev/.app, bridgeprep.ai/.dev/.co/.io. Taken: trybridge, usebridge, getbridge, joinbridge, heybridge, bridgeprep, bridgepractice, practicebridge, interviewbridge (.com)
   blocked by: the swap needs the app deployed, which waits on Aditya's spending limit (tasks.md)
+2026-12-23 decision: the hero's offers line now reads "Used to get offers from" Stripe, Amazon, Microsoft, in Saaz's words
+  why: Saaz did not want "Built by engineers with offers from"
+  replaces: 2026-12-22 decision: the landing page has an offers strip under the hero (its wording and the "worded as the founders' own offers" rule)
+  AI's caution, raised with Saaz: the new line says Bridge itself produced those offers. It is only true if the founders practised with Bridge for them; the interviewer was built this month
