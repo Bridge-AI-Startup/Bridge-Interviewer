@@ -517,3 +517,7 @@
 
 2026-12-23 decision: Saaz wants the hero exchange driven only by scrolling. It starts at the question and rewinds to it. The waveform keeps moving as previously requested.
   replaces: the timed hero loop with scroll hand-off
+2026-12-23 decision: the landing page's combined feedback and "remembers you" scene is now pinned and shows one step at a time beside the picks: this interview's report, the next interview, a few interviews later, the offer. Only the report is a sheet; the rest is plain type on the light backdrop, with a four-tick timeline along the bottom like the exchange's. It ends on an example offer, as Saaz asked. Uncommitted on `main`
+  why: Saaz said the three-sheet version looked mid and AI-made (too many cards on the site), that it must end in the offer, and that the left stopped matching the right once you scrolled and switched picks
+  rejected: three white sheets down a scrolling line (AI's version from earlier the same day); dropping the offer (AI's call, reversed by Saaz)
+  replaces: 2026-12-23 decision: the landing page's feedback scene and "An interviewer that remembers you" are now one scene
