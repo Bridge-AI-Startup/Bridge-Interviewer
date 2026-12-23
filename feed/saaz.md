@@ -365,3 +365,8 @@
   kept: the scene is still labelled "Example exchange". Both voices are synthetic and the words are written by the AI, so it must not be presented as a recording of a real interview
   checked: played all eight turns through in the browser pane, words advancing in step, button returns to Listen; `npm run check` passed. The AI cannot hear the clips, so how they sound is unjudged
   open: the interviewer voice here is not the voice the app's own ElevenLabs agent uses (its voice is not recorded in the repo)
+2026-12-22 decision: the exchange scene's clips play at 1.25 times speed, and its timeline is the real playing time of the exchange (0:00 to 0:28), not invented interview times. Uncommitted on `main`
+  why: Saaz asked for 1.25 faster, then said the timeline's times looked random (they were made-up clock times like 02:10 and 12:44, evenly spaced)
+  what it is: each turn's share of the scroll and its tick on the timeline are its clip's length at 1.25 speed plus a 0.33 s breath; the clock reads elapsed / total. Changing a clip means updating its `secs` in `TURNS` in `Landing.tsx`
+  checked: played through in the browser pane; the clock stayed within a second of real time and ended at 0:28
+  replaces: the scene no longer claims where in a 40-minute interview each turn falls
