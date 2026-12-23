@@ -482,3 +482,7 @@
   for Aditya: a6b699f changes shared files your "Store problems in the database" task also touches (`packages/shared/src/session.ts`, the session model, `apps/server/src/problems/index.ts`). Pull `main` before starting it
 
 2026-12-23 leaning: Saaz describes the landing journey as cold glass from sky to mountains to underground. Trying a silent floating waveform attached to line 7 as default, with local ?hero=wave, ridge, lens, sketch and original previews. No final choice yet.
+2026-12-23 decision: the landing hero's visual is now "Wave": the interviewer's question sits in its own card that breaks out of the code window, tied by a line to the line of code it is about; it turns green and shows the report line once the bug is fixed. Styles in `apps/web/src/pages/landing/hero-visual.css`. Uncommitted on `main`
+  why: Saaz built four try-outs in another chat and picked this one; it shows "it talks to you about your code" at a glance
+  rejected: the Ridge, Lens and Sketch ornaments and the old side-by-side panel (removed, with the `?hero=` switcher); the AI's three sketches (two voices, silent then out loud, the call)
+  changed by the AI: the card's navy text and blue tint were pulled back to the site's ink, purple and white
