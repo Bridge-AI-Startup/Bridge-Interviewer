@@ -15,4 +15,4 @@ Updated: 2026-12-23
 - Aditya: pull `main` once so your Claude Code sessions start syncing.
 - Aditya: say if you disagree with "work on `main` unless asked for a branch" replacing the PR rule.
 - Aditya: for voice, put the ElevenLabs key and agent id in your own `apps/server/.env`.
-**Where the code is:** `main` is at f7ba790, pushed. Nothing uncommitted. `voice-designs` is at 67afec2, pushed. The older in-app landing page is on `app-landing`, pushed.
+**Where the code is:** `main` is at f7ba790, pushed. Uncommitted in `Landing.tsx`: the reworked example exchange (candidate gets stuck, is nudged) with clips 10 and 11, and another chat's new hero copy with a "Hear a 17-second example" link. `voice-designs` is at 67afec2, pushed. The older in-app landing page is on `app-landing`, pushed.

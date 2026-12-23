@@ -491,3 +491,6 @@
 
 2026-12-23 decision: Saaz chose the “Solve a coding problem” hero copy and a link to play the existing exchange in its own section. Wave stays silent.
 2026-12-23 rejected: AI suggestion “You’ve solved this problem before ... second-guessing everything” sounded AI-generated to Saaz. Keep the original statement.
+2026-12-23 decision: the landing page's example exchange now shows the candidate getting stuck and being nudged. Four turns: interviewer points at line 7 and draws it; "I guess they'd stay separate, right? They don't actually overlap."; "Right, but is there any gap between them?"; "They touch, so they should merge. That needs to be less than or equal." The opening "how would you approach it" pair is gone, the code is on screen from the start, and the fix lands on the last turn. Two new generated clips, `exchange-10.mp3` (voice "Will") and `exchange-11.mp3` (voice "Eric"), 52 credits. Still 17 seconds. Uncommitted on `main`
+  why: outside feedback that the old exchange was too clean; the moment to show is the candidate reaching the answer themselves
+  replaces: 2026-12-23 leaning: rework the landing page's example exchange
