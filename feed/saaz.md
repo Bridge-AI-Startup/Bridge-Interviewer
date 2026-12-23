@@ -531,3 +531,5 @@
 2026-12-23 leaning: Saaz asked for a visual and opposite-side heading in the memory section. Trying an illustrative waveform ridge above a transcript on the left and heading with next/later controls on the right. All three feedback choices update both excerpts.
 
 2026-12-23 leaning: Saaz likes the ridge and flipped layout, trying a reversible scroll transition between the two interview excerpts instead of buttons. Normal page scrolling, no pinning.
+
+2026-12-23 decision: Saaz removed the example offer email because it felt random. The interview examples lead straight into problems.
