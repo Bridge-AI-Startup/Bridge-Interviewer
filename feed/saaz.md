@@ -527,3 +527,5 @@
   replaces: 2026-12-23 decision: the landing page's combined feedback and "remembers you" scene is now pinned
 
 2026-12-23 leaning: Saaz still found the memory section AI-generated. Kept normal scrolling and plain type, changed the three examples to short speaker-labelled transcripts. The candidate applies the lesson to Two Sum without prompting. Offer is a single inbox row.
+
+2026-12-23 leaning: Saaz asked for a visual and opposite-side heading in the memory section. Trying an illustrative waveform ridge above a transcript on the left and heading with next/later controls on the right. All three feedback choices update both excerpts.
