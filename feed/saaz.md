@@ -578,3 +578,5 @@
 2026-12-23 decision: in the hero, "Interviews are out loud." is now the grey line and "Your practice isn't." the ink line, and "Hear a 17-second example" is an outlined button with a small purple waveform beside Start. Saaz said "Build both". Uncommitted on `main`
   why: Saaz felt the hero text was muted and easy to click away from; the punchline was the faded half and the best hook was a small text link
   replaces: 2026-12-23 leaning: Saaz asked whether the hero text is too muted
+2026-12-23 rejected: swapping which headline line is grey (the AI's idea, built and shown). Saaz didn't like it. The hero is back to "Interviews are out loud." in ink and "Your practice isn't." in grey. The outlined "Hear a 17-second example" button stays
+  replaces: 2026-12-23 decision: in the hero, "Interviews are out loud." is now the grey line (the headline half only)
