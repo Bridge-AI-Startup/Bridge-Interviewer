@@ -1,4 +1,7 @@
-// The landing page at "/". Live shader backdrops, a hero that plays by itself,
+import { MemoryPreview, ReportNote } from "./MemoryPreview"
+import { VoiceRidge } from "./VoiceRidge"
+import { Roadmap } from "./Roadmap"
+// The landing page at "/". Live shader backdrops, a scroll-driven hero,
 // a section the scroll drives, the clickable walkthrough, and a shelf of real
 // problems. Every Start button opens a real coding interview.
 import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
@@ -13,6 +16,7 @@ import { BW_CSS, Line } from "./Walkthrough";
 /* ------------------------------------------------------------------ */
 
 let smoothTo = (y: number) => window.scrollTo({ top: y, behavior: "smooth" })
+let jumpTo = (y: number) => window.scrollTo(0, y)
 
 function useSmoothScroll() {
     useEffect(() => {
@@ -59,6 +63,12 @@ function useSmoothScroll() {
         smoothTo = (y) => {
             target = clamp(y)
             kick()
+        }
+        jumpTo = (y) => {
+            cancelAnimationFrame(raf)
+            running = false
+            target = cur = clamp(y)
+            window.scrollTo(0, cur)
         }
         window.addEventListener("wheel", wheel, { passive: false })
         window.addEventListener("scroll", sync, { passive: true })
@@ -191,63 +201,15 @@ export function Shader({ mode, scroll }: { mode: number; scroll?: MutableRefObje
 }
 
 /* ------------------------------------------------------------------ */
-/* Hero: one exchange that plays by itself at the top of the page,     */
-/* and that scrolling takes over                                       */
-/* ------------------------------------------------------------------ */
-
+// The hero exchange advances and rewinds with the scroll position.
 const H_Q = "Look at line 7. What if one slot ends at 3 and the next starts at 3?"
 const H_A = "They touch, so they should merge. Less than or equal."
-// The exchange as one timeline, in seconds. Everything on the card is worked out from the time alone,
-// so a clock can drive it (the loop) or the scroll position can (the hand-off).
-const H = { asked: 3.5, answer: 4.7, answered: 5.7, tests: 5.95, test: 0.42, report: 7.7, end: 8.3, loop: 12.5 }
-const heroAt = (t: number) => {
-    // 1 interviewer asks, 2 pause, 3 you answer, 4 tests, 5 report
-    const p = t < H.asked ? 1 : t < H.answer ? 2 : t < H.answered ? 3 : t < H.report ? 4 : 5
-    const part = (text: string, from: number, to: number) =>
-        Math.round(text.length * Math.min(1, Math.max(0, (t - from) / (to - from))))
-    return {
-        p,
-        a: part(H_A, H.answer, H.answered),
-        ran: t < H.tests ? -1 : Math.min(3, Math.floor((t - H.tests) / H.test)),
-    }
-}
 
-/**
- * At the top of the page the exchange plays by itself and loops. Once the visitor scrolls, the
- * clock stops and the scroll carries it on from wherever it was to the report, which it reaches
- * as the card settles in the middle of the screen. Back at the top, the clock picks it up again.
- */
-function HeroLoop({ scroll }: { scroll: MutableRefObject<number> }) {
-    const [still] = useState(reduced)
-    const [view, setView] = useState(() => heroAt(still ? H.end : 0))
-    useEffect(() => {
-        if (still) return
-        let raf = 0, last = 0, t = 0, from = -1, key = ""
-        const tick = (now: number) => {
-            const dt = last ? Math.min(100, now - last) / 1000 : 0
-            last = now
-            const s = scroll.current
-            if (s > 0.02) {
-                if (from < 0) from = Math.min(t, H.end)
-                t = from + (H.end - from) * Math.min(1, (s - 0.02) / 0.6)
-            } else {
-                from = -1
-                t += dt
-                if (t >= H.loop) t = 0
-            }
-            const v = heroAt(t)
-            const k = v.p + "." + v.a + "." + v.ran
-            if (k !== key) {
-                key = k
-                setView(v)
-            }
-            raf = requestAnimationFrame(tick)
-        }
-        raf = requestAnimationFrame(tick)
-        return () => cancelAnimationFrame(raf)
-    }, [still, scroll])
-    const { p, a, ran } = view
-
+function HeroExchange({ progress }: { progress: number }) {
+    // Keep both ends readable while the card moves into position.
+    const p = progress < 20 ? 1 : progress < 32 ? 2 : progress < 60 ? 3 : progress < 80 ? 4 : 5
+    const a = Math.round(H_A.length * Math.max(0, Math.min(1, (progress - 32) / 28)))
+    const ran = Math.max(0, Math.min(3, Math.floor((progress - 57) / 5)))
     const fixed = p >= 3
     const speaking = p === 1 || p === 3
     const clock = p < 3 ? "12:44" : p < 5 ? "12:58" : "19:40"
@@ -347,13 +309,14 @@ function HeroLoop({ scroll }: { scroll: MutableRefObject<number> }) {
 // by us as an example; swap in a real session's words when there is one.
 // who, which clip in /landing (exchange-N.mp3) and how long it is, words, and how much of the code exists once the turn is over.
 const TURNS: { who: "Interviewer" | "You"; clip: number; secs: number; say: string; lines: number }[] = [
-    { who: "Interviewer", clip: 1, secs: 3.24, say: "Before you write anything, how would you approach it?", lines: 1 },
-    { who: "You", clip: 2, secs: 3.97, say: "Sort by start time, then walk through once and merge as I go.", lines: 11 },
     { who: "Interviewer", clip: 9, secs: 8.12, say: "Look at line 7. I'll draw it on the whiteboard. One slot ends at 3, and the next one starts at 3. What happens?", lines: 11 },
+    { who: "You", clip: 10, secs: 4.21, say: "I guess they'd stay separate, right? They don't actually overlap.", lines: 11 },
+    { who: "Interviewer", clip: 11, secs: 3.0, say: "Right, but is there any gap between them?", lines: 11 },
     { who: "You", clip: 6, secs: 4.99, say: "They touch, so they should merge. That needs to be less than or equal.", lines: 11 },
 ]
-// the turn where the interviewer points at the bug; the one after it fixes it
-const CATCH = 2
+// The interviewer points at the bug in the first turn. The candidate gets it wrong, is asked
+// a question that doesn't give the answer away, and fixes it in the last turn.
+const CATCH = 0, FIX = 3
 const mmss = (s: number) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0")
 // The scene's timeline is the exchange as you hear it: each turn takes its clip's length
 // at the speed it is played, then a short breath. Scrolling covers the same timeline.
@@ -374,12 +337,13 @@ const locate = (v: number): [number, number] => {
     return [i, (t - STARTS[i]!) / SPANS[i]!]
 }
 
-function Exchange() {
+function Exchange({ listenButton }: { listenButton: MutableRefObject<HTMLButtonElement | null> }) {
     const wrap = useRef<HTMLDivElement>(null)
     const prog = useRef(0)
     const [v, setV] = useState(0)
     // two layouts to compare: the turns running down the screen, or one turn at a time
     // Listen: plays the turns one after another and moves the page in time with each voice.
+    // Scrolling doesn't stop it: the voice jumps to whatever the scroll lands on and carries on.
     // The clips are generated voices reading the example, not a recording of a real interview.
     const [playing, setPlaying] = useState(false)
     const stop = useRef<() => void>(() => {})
@@ -393,6 +357,9 @@ function Exchange() {
         const n = TURNS.length
         const audio = new Audio()
         let raf = 0, timer = 0, i = 0, over = false, restFrom = 0
+        // loaded: the turn whose clip is in the player. drove: where Listen last put the page.
+        // scrub: when the reader last moved the page themselves (0 while the voice leads).
+        let loaded = -1, drove: number | null = null, scrub = 0, seenY = 0
         const yFor = (at: number) => el.getBoundingClientRect().top + window.scrollY + fracFor(at) * (el.offsetHeight - window.innerHeight)
         const end = () => {
             if (over) return
@@ -400,45 +367,100 @@ function Exchange() {
             audio.pause()
             cancelAnimationFrame(raf)
             clearTimeout(timer)
-            window.removeEventListener("wheel", end)
-            window.removeEventListener("touchmove", end)
-            window.removeEventListener("keydown", end)
+            window.removeEventListener("keydown", key)
             live.current = false
             setPlaying(false)
         }
-        const follow = () => {
-            // through the clip, then across the breath after it, so the page never jumps
-            const d = audio.duration
-            const at = restFrom
-                ? i + SAID + (1 - SAID) * Math.min(1, (performance.now() - restFrom) / (GAP * 1000))
-                : i + (d > 0 ? SAID * Math.min(1, audio.currentTime / d) : 0)
-            // Pinned and filling the screen: move the page, which nobody sees move, so scrolling
-            // carries on from the same place afterwards. Still opening up: leave the page where
-            // it is and move only the words and the code.
-            live.current = el.getBoundingClientRect().top > 1
-            if (live.current) show.current(fracFor(at))
-            else window.scrollTo(0, yFor(at))
-            if (!over) raf = requestAnimationFrame(follow)
+        const key = (e: KeyboardEvent) => {
+            if (e.key === "Escape") end()
         }
-        const turn = (k: number) => {
+        // Play turn k from a point in its clip (0 is the start, 1 the end).
+        const turn = (k: number, from = 0) => {
             if (over) return
             if (k >= n) return end()
             i = k
             restFrom = 0
+            clearTimeout(timer)
+            const go = () => {
+                if (over || i !== k) return
+                audio.currentTime = audio.duration > 0 ? from * audio.duration : 0
+                // a little quicker than the voices were generated; the pitch is kept
+                audio.playbackRate = RATE
+                // a pause while the reader scrolls cancels a play that hasn't started: not a failure
+                audio.play().catch((e: unknown) => {
+                    if ((e as { name?: string } | null)?.name !== "AbortError") end()
+                })
+            }
+            if (loaded === k && audio.readyState >= 1) return go()
+            loaded = k
+            audio.onloadedmetadata = go
             audio.src = `/landing/exchange-${TURNS[k]!.clip}.mp3`
-            // a little quicker than the voices were generated; the pitch is kept
-            audio.playbackRate = RATE
-            audio.play().catch(end)
+        }
+        // The reader has stopped moving the page: carry on from what is on screen.
+        const resume = () => {
+            scrub = 0
+            drove = null
+            const b = el.getBoundingClientRect()
+            // scrolled well away from the scene, above it or past its end
+            if (b.top > window.innerHeight * 0.6 || b.bottom < window.innerHeight - 1 || prog.current > 0.985) return end()
+            const [k, within] = locate(prog.current)
+            if (within >= SAID) turn(k + 1)
+            else turn(k, within / SAID)
+        }
+        const follow = () => {
+            if (over) return
+            const now = performance.now()
+            const y = window.scrollY
+            // The page moved and Listen didn't move it: the reader is scrolling. Stop leading,
+            // let the scroll set what is on screen, and pick the voice up from there once it rests.
+            const handOver = () => {
+                scrub = now
+                seenY = y
+                audio.pause()
+                clearTimeout(timer)
+                restFrom = 0
+                live.current = false
+            }
+            if (!scrub && drove !== null && Math.abs(y - drove) > 2) handOver()
+            if (scrub) {
+                if (Math.abs(y - seenY) > 0.5) {
+                    seenY = y
+                    scrub = now
+                } else if (now - scrub > 220) resume()
+                raf = requestAnimationFrame(follow)
+                return
+            }
+            // through the clip, then across the breath after it, so the page never jumps
+            const d = audio.duration
+            const at = restFrom
+                ? i + SAID + (1 - SAID) * Math.min(1, (now - restFrom) / (GAP * 1000))
+                : i + (d > 0 ? SAID * Math.min(1, audio.currentTime / d) : 0)
+            // Pinned and filling the screen: move the page, which nobody sees move, so scrolling
+            // carries on from the same place afterwards. Still opening up: leave the page where
+            // it is and move only the words and the code.
+            const box = el.getBoundingClientRect()
+            const wasLive = live.current
+            live.current = box.top > 1
+            if (live.current) {
+                // scrolled back up until the scene is off the screen
+                if (box.top > window.innerHeight) return end()
+                drove = null
+                show.current(fracFor(at))
+            } else if (wasLive && -box.top / (box.height - window.innerHeight) > 0.03) {
+                // arrived in the pinned scene somewhere other than its start: the reader's scroll leads
+                handOver()
+            } else {
+                window.scrollTo(0, yFor(at))
+                drove = window.scrollY
+            }
+            raf = requestAnimationFrame(follow)
         }
         audio.onended = () => {
             restFrom = performance.now()
             timer = window.setTimeout(() => turn(i + 1), GAP * 1000)
         }
         audio.onerror = end
-        // scrolling by hand takes over again
-        window.addEventListener("wheel", end, { passive: true })
-        window.addEventListener("touchmove", end, { passive: true })
-        window.addEventListener("keydown", end)
+        window.addEventListener("keydown", key)
         stop.current = end
         setPlaying(true)
         // start from the turn on screen, or from the top if the exchange has finished
@@ -475,10 +497,11 @@ function Exchange() {
     const said = Math.min(1, within / SAID)
     const lit = Math.ceil(said * words.length)
     const speaking = said < 1 && v > 0
-    const from = before ? before.lines : 1
+    const from = before ? before.lines : turn.lines
     const shown = Math.round(from + (turn.lines - from) * said)
-    const hot = idx >= CATCH
-    const fixed = idx > CATCH + 1 || (idx === CATCH + 1 && said > 0.7)
+    // the line lights up and the board is drawn as the interviewer says so
+    const hot = idx > CATCH || said > 0.25
+    const fixed = idx > FIX || (idx === FIX && said > 0.7)
     const jump = (i: number) => {
         const el = wrap.current!
         const top = el.getBoundingClientRect().top + window.scrollY
@@ -492,7 +515,7 @@ function Exchange() {
                     <div className="x-top">
                         <span>Merge Slots · Medium · Python</span>
                         <span>Example exchange</span>
-                        <button type="button" className={"x-switch x-listen" + (playing ? " on" : "")} onClick={listen}>
+                        <button ref={listenButton} type="button" className={"x-switch x-listen" + (playing ? " on" : "")} onClick={listen}>
                             {playing ? "Pause" : "Listen to demo"}
                         </button>
                         <span className="x-clock">
@@ -840,85 +863,107 @@ function Scrub({ text }: { text: string }) {
 /* Feedback: pick the thing you struggle with, see how it's handled    */
 /* ------------------------------------------------------------------ */
 
-// Three things people say go wrong for them in interviews, and the one line each becomes in the
-// report: the evidence, what you said, the score, what to do next. Each has its own kind of
-// evidence, because the report draws on different things: the recording, the test runs, the code.
-// Written by us as examples. The areas are the report's real ones (packages/shared/src/modes/coding.ts).
-const SPOTS: {
-    pick: string
-    area: string
-    score: number
-    kind: "sound" | "tests" | "cost"
-    mark: string
-    quote: string
-    next: string
-}[] = [
+// Illustrative report excerpts, and how each one comes back in later interviews.
+const SPOTS = [
     {
         pick: "I go quiet while I code.",
         area: "Communication",
-        score: 2,
         kind: "sound",
         mark: "14:20 · two minutes of silence",
         quote: "Oh, I'm merging into the last one I kept.",
-        next: "Say the next step before you type it.",
+        explanation: "You explained the merge after you wrote it. Give the interviewer your plan before you start typing.",
+        example: "I’ll compare each slot with the last one I kept. If they overlap, I’ll extend that slot.",
+        connection: "At first, Bridge asks you to talk through your plan. A few interviews later, you start there on your own.",
+        then: "Last time you went quiet while you coded. What’s your plan for this one?",
+        reply: "I’ll sort the slots by start time, then work from left to right.",
+        later: "Here’s my plan. I’ll keep a map of the numbers I’ve seen and look up the number I need.",
+        followUp: "Why a map instead of a set?",
     },
     {
-        pick: "I don't test my own code.",
+        pick: "I keep missing edge cases.",
         area: "Testing",
-        score: 2,
         kind: "tests",
-        mark: "18:40 · said it was done",
+        mark: "18:40 · called it done",
         quote: "I think that covers it.",
-        next: "Before you say done, try the case at the edge.",
+        explanation: "Both tests passed, but neither checked what happens when one slot starts exactly where another ends.",
+        example: "Let me try [1, 3] and [3, 5]. They touch, so I should get one slot back, [1, 5].",
+        connection: "Bridge asks you to test the smallest input. On a different problem, you think to try it yourself.",
+        then: "Last time a boundary case slipped through. What’s the smallest input you can test?",
+        reply: "An empty list. Oh, I’m reading the first slot before I check if there is one.",
+        later: "Let me test the smallest case first. One three, target six. I can’t use that three twice.",
+        followUp: "What if I add a second three?",
     },
     {
-        pick: "I can't explain how fast it is.",
+        pick: "I struggle with time complexity.",
         area: "Complexity",
-        score: 2,
         kind: "cost",
-        mark: "21:05 · asked what it costs",
-        quote: "It's n log n… because of the loop?",
-        next: "For each step, say what it costs and why.",
+        mark: "21:05 · asked about runtime",
+        quote: "It’s n log n… because of the loop?",
+        explanation: "You got the runtime right. The loop is linear, though. Sorting is the expensive step.",
+        example: "Sorting takes O(n log n). I scan the list once after that, so the total is still O(n log n).",
+        connection: "You missed a step in your runtime analysis. Once you account for both steps, Bridge moves on to memory.",
+        then: "Last time you counted the loop but missed a step. What runs before this loop?",
+        reply: "I sort the slots first. That’s where the n log n comes from.",
+        later: "I’ll count both steps. Building the map takes O(n), and so does the scan on average.",
+        followUp: "How much memory does the map need?",
     },
-]
+] as const
 // where the quiet stretch sits on the sound strip (0 to 1)
 const QUIET: [number, number] = [0.3, 0.44]
 const STRIP = 72
 // a fixed, uneven sound strip: the same every visit, with no library
 const stripBar = (k: number) => 0.22 + 0.78 * Math.abs(Math.sin(k * 12.9898) * Math.cos(k * 4.1414 + 1))
 
-function Feedback({ start }: { start: Start }) {
+function Feedback() {
+    const [preview, setPreview] = useState(() => import.meta.env.DEV ? new URLSearchParams(location.search).get("memory") : null)
+    const carry = preview !== "opening" && preview !== "current"
+    const compare = preview === "carry" || preview === "opening" || preview === "current"
+    useEffect(() => {
+        if (!compare) return
+        const frame = requestAnimationFrame(() => {
+            document.getElementById(carry ? "feedback" : "journey")?.scrollIntoView({behavior:"instant"})
+        })
+        return () => cancelAnimationFrame(frame)
+    }, [compare, carry, preview])
     const [i, setI] = useState(0)
     const s = SPOTS[i]!
     return (
+        <>
+        {compare && <nav className="mp-options" aria-label="Compare memory previews">
+            {["current","opening","carry"].map((key,k)=><button type="button" key={key} aria-pressed={preview===key} onClick={()=>{
+                const url=new URL(location.href)
+                url.searchParams.set("memory",key)
+                url.hash = key === "carry" ? "feedback" : "journey"
+                history.replaceState(history.state,"",url)
+                setPreview(key)
+
+            }}>{["Current","Opening line","Carry forward"][k]}</button>)}
+        </nav>}
         <section className="s-try" id="feedback">
-            <Shader mode={3} />
+            <div className="f-sky">
+                <Shader mode={3} />
+            </div>
             <div className="s-wrap">
-                <h2>
-                    <Scrub text="Then it tells you what to work on." />
-                </h2>
                 <div className="f-grid rv">
-                    <div className="f-picks" role="group" aria-label="What goes wrong for you">
-                        {SPOTS.map((x, k) => (
-                            <button key={x.pick} type="button" className={"f-pick" + (k === i ? " on" : "")} aria-pressed={k === i} onClick={() => setI(k)}>
-                                <span className="f-no">0{k + 1}</span>
-                                {x.pick}
-                            </button>
-                        ))}
-                        <div className="f-go">
-                            <StartButton start={start} />
-                            <span className="s-free">Get your own report.</span>
+                    <div className="f-side">
+                        <h2 className="f-h1">
+                            <Scrub text="Where do you struggle?" />
+                        </h2>
+                        <div className="f-picks" role="group" aria-label="What goes wrong for you">
+                            {SPOTS.map((x, k) => (
+                                <button key={x.pick} type="button" className={"f-pick" + (k === i ? " on" : "")} aria-pressed={k === i} onClick={() => setI(k)}>
+                                    <span className="f-no">0{k + 1}</span>
+                                    {x.pick}
+                                </button>
+                            ))}
                         </div>
                     </div>
-                    <div className="f-sheet">
+                    <div className="f-step" aria-live="polite">
+                        <span className="f-when">This interview</span>
+                        <div className="f-sheet">
                         <div className="f-top">
                             <span className="f-area">{s.area}</span>
-                            <span className="f-score" aria-label={s.score + " out of 5"}>
-                                {[1, 2, 3, 4, 5].map((n) => (
-                                    <i key={n} className={n <= s.score ? "on" : ""} />
-                                ))}
-                                <b>{s.score}/5</b>
-                            </span>
+                            <span className="f-eg">Example report</span>
                         </div>
                         <div className="f-proof" key={"p" + i} aria-hidden>
                             <span className="f-mark">{s.mark}</span>
@@ -945,18 +990,39 @@ function Feedback({ start }: { start: Start }) {
                                 </div>
                             )}
                         </div>
-                        <p className="f-quote" key={"q" + i}>
-                            “{s.quote}”
-                        </p>
-                        <p className="f-next" key={"n" + i}>
-                            <span>Next time</span>
-                            {s.next}
-                        </p>
-                        <span className="f-eg">Example report</span>
+                        <div className="f-coach" key={s.kind}>
+                            <p className="f-quote">You said “{s.quote}”</p>
+                            <p className="f-explanation">{s.explanation}</p>
+                            <p className="f-next"><span>Try saying</span>“{s.example}”</p>
+                            {carry && <ReportNote index={i}/>}
+                        </div>
+                    </div>
                     </div>
                 </div>
+                {carry || preview === "opening" ? <MemoryPreview index={i} carry={carry}/> :
+                <div className="f-grid f-more" id="journey">
+                    <div className={compare ? "f-memory" : "f-memory rv"}>
+                        <h2>An interviewer that <span className="dim">remembers you.</span></h2>
+                        <p className="f-intro">{s.connection}</p>
+                    </div>
+                    <div className="f-flow" role="group" aria-label="Example interview excerpts">
+                        <VoiceRidge seed={i * 2} />
+                        <div className="f-excerpt">
+                            <h3>Next interview <span>Merge Slots</span></h3>
+                            <p><span>Bridge</span>{s.then}</p>
+                            <p className="f-you"><span>You</span>{s.reply}</p>
+                        </div>
+                        <div className={compare ? "f-excerpt" : "f-excerpt rv"}>
+                            <h3>A few interviews later <span>Two Sum</span></h3>
+                            <p className="f-you"><span>You</span>{s.later}</p>
+                            <p><span>Bridge</span>{s.followUp}</p>
+                        </div>
+                    </div>
+                </div>}
             </div>
         </section>
+        {import.meta.env.DEV && ["calendar", "trail", "timeline"].includes(new URLSearchParams(location.search).get("roadmap") ?? "") && <Roadmap />}
+        </>
     )
 }
 
@@ -977,9 +1043,9 @@ function StartButton({ start, light = false }: { start: Start; light?: boolean }
     )
 }
 
-function Hero({ start }: { start: Start }) {
+function Hero({ start, hear }: { start: Start; hear: () => void }) {
     const ref = useRef<HTMLElement>(null)
-    const prog = useRef(0)
+    const [progress, setProgress] = useState(0)
     useEffect(() => {
         const copy = ref.current!.querySelector<HTMLElement>(".s-herotext")!
         const card = ref.current!.querySelector<HTMLElement>(".s-herocard")!
@@ -997,7 +1063,10 @@ function Hero({ start }: { start: Start }) {
             const el = ref.current!
             const b = el.getBoundingClientRect()
             const p = Math.min(1, Math.max(0, -b.top / Math.max(1, b.height - window.innerHeight)))
-            prog.current = p
+            // The mobile card grows as text appears. Use its top, not its changing height.
+            const mobile = window.matchMedia("(max-width: 860px)").matches
+            const travel = mobile ? -b.top / Math.max(1, card.getBoundingClientRect().top - b.top) : p
+            setProgress(reduced() ? 100 : Math.round(Math.min(1, Math.max(0, travel)) * 100))
             el.style.setProperty("--p", p.toFixed(3))
             // the card settles three quarters of the way through and holds
             el.style.setProperty("--pe", Math.min(1, p * 1.35).toFixed(3))
@@ -1024,15 +1093,18 @@ function Hero({ start }: { start: Start }) {
                         <span className="w dim" style={{ animationDelay: "140ms" }}>Your practice isn't.</span>
                     </h1>
                     <p className="s-sub w" style={{ animationDelay: "280ms" }}>
-                        Bridge is an AI interviewer that talks with you, watches your code as you write it, and tells
-                        you what to work on.
+                        Solve a coding problem with an AI interviewer that follows your thinking, questions your
+                        approach, and gives you feedback when you're done.
                     </p>
                     <div className="s-cta w" style={{ animationDelay: "380ms" }}>
                         <StartButton start={start} />
+                        <button type="button" className="s-hear" onClick={hear}>
+                            Hear a {Math.floor(TOTAL)}-second example
+                        </button>
                         <span className="s-free">Free. No sign-in.</span>
-                        {/* The founders' own offers, not users' results: keep the wording that way. */}
-                        <div className="s-offers" aria-label="Built by engineers with offers from Stripe, Amazon and Microsoft">
-                            <span className="o-label">Built by engineers with offers from</span>
+                        {/* Saaz's wording. It says Bridge was used to get these offers, so it has to stay true of the founders. */}
+                        <div className="s-offers" aria-label="Used to get offers from Stripe, Amazon and Microsoft">
+                            <span className="o-label">Used to get offers from</span>
                             <ul>
                                 {OFFERS.map(([name, file, h, dy]) => (
                                     <li key={name}>
@@ -1045,7 +1117,7 @@ function Hero({ start }: { start: Start }) {
                 </div>
                 <div className="s-herocard">
                     <div className="w" style={{ animationDelay: "520ms" }}>
-                        <HeroLoop scroll={prog} />
+                        <HeroExchange progress={progress} />
                     </div>
                 </div>
             </div>
@@ -1057,6 +1129,15 @@ export function LandingPage() {
     const [scrolled, setScrolled] = useState(false)
     useSmoothScroll()
     const start = useStart()
+    const listenButton = useRef<HTMLButtonElement | null>(null)
+    const hear = () => {
+        const button = listenButton.current
+        if (!button) return
+        const scene = button.closest("section")
+        if (scene) jumpTo(scene.getBoundingClientRect().top + window.scrollY)
+        button.focus({ preventScroll: true })
+        button.click()
+    }
     useEffect(() => {
         const on = () => setScrolled(window.scrollY > 60)
         window.addEventListener("scroll", on, { passive: true })
@@ -1095,7 +1176,7 @@ export function LandingPage() {
             </header>
 
             <main>
-                <Hero start={start} />
+                <Hero start={start} hear={hear} />
 
                 <section className="s-wrap s-say">
                     <p>
@@ -1103,9 +1184,9 @@ export function LandingPage() {
                     </p>
                 </section>
 
-                <Exchange />
+                <Exchange listenButton={listenButton} />
 
-                <Feedback start={start} />
+                <Feedback />
 
                 <div className="s-dark">
                     <Finale start={start} />
@@ -1184,7 +1265,16 @@ const CSS = `
 .s-herotext h1{font-size:clamp(38px,5.9vw,84px);line-height:1.02;letter-spacing:-.022em;max-width:none}
 .s-herotext h1 .w{display:block}
 .s-herotext .s-sub{font-size:clamp(18px,1.6vw,23px);margin-top:22px;max-width:820px}
-.s-herotext .s-cta{margin-top:34px}
+.s-herotext .s-cta{margin-top:34px;flex-wrap:wrap}
+.s-cta .s-hear{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:500;min-height:38px;color:#263447;cursor:pointer}
+.s-hear::before{content:"";border-left:9px solid currentColor;border-block:6px solid transparent}
+.s-hear:hover{color:#4943bf}
+.s-herotext .s-free{order:1;flex-basis:100%;margin-top:-9px}
+@media(max-width:860px){
+  .s-herotext .s-free{order:0;flex-basis:auto;margin:0}
+  .s-herotext .s-hear{order:1;width:100%}
+  .s-herotext .s-offers{order:2;margin-top:0}
+}
 .s-herocard{position:absolute;left:50%;top:50%;z-index:2;width:min(1004px,calc(100% - 96px));
   transform:translate(-50%,calc(-50% + 24px + (1 - var(--pe,0))*var(--lift,36vh))) scale(calc(.9 + var(--pe,0)*.1));
   filter:drop-shadow(0 30px 60px rgba(40,50,60,calc(.08 + var(--pe,0)*.14)))}
@@ -1285,28 +1375,46 @@ const CSS = `
 .t-tick.on,.t-tick:hover{color:#fff}
 
 /* try: a sheet of fog that slides up over the mountains */
-.s-try{position:relative;z-index:2;isolation:isolate;overflow:hidden;margin-top:-44px;padding:150px 0 190px;border-radius:44px 44px 0 0;
+.s-try{position:relative;z-index:2;isolation:isolate;overflow:clip;background:#e3e0ee;margin-top:-44px;padding:150px 0 158px;border-radius:44px 44px 0 0;
   box-sizing:border-box;min-height:calc(100vh + 88px);display:flex;flex-direction:column;justify-content:center}
 .s-try>.s-wrap{width:100%}
-.f-grid{display:grid;grid-template-columns:1fr minmax(0,520px);gap:72px;align-items:start;margin-top:64px}
+/* feedback: an ordinary scrolling scene. The picks and the report sit side by side, and the
+   story carries on down the right-hand column under the report */
+.f-sky{position:sticky;top:0;height:100vh;margin:-150px 0 calc(150px - 100vh);z-index:-1;pointer-events:none}
+.s-try{display:block;min-height:0}
+.f-grid{display:grid;grid-template-columns:42% 50%;gap:8%;align-items:center}
+.f-h1{margin-bottom:38px!important}
+.f-more{grid-template-columns:50% 42%;align-items:center;margin-top:clamp(96px,14vh,140px);scroll-margin-top:120px}
+.f-memory{grid-column:2;grid-row:1}
+.f-flow{display:grid;grid-column:1;grid-row:1;min-width:0}
+.f-ridge{display:block;width:100%;margin-bottom:18px;mask-image:linear-gradient(90deg,transparent,#000 13% 87%,transparent)}
+.f-excerpt+.f-excerpt{margin-top:36px;transition-duration:.45s}
+.f-more .dim{display:block;color:#666475}
+.f-intro{max-width:330px;margin:20px 0 0;font-size:19px;line-height:1.45;color:#4c4a57}
+.f-step{min-width:0}
+.f-when,.f-excerpt h3,.f-excerpt p span{font:11px "Geist Mono","JetBrains Mono",monospace;letter-spacing:.6px;text-transform:uppercase}
+.f-when{display:flex;align-items:center;gap:10px;margin-bottom:20px;color:#4f46e5}
+.f-excerpt h3{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 22px;padding-bottom:12px;border-bottom:1px solid #21201c35;color:#282735}
+.f-excerpt h3 span{color:#5c5968}
+.f-excerpt p{display:grid;grid-template-columns:72px 1fr;align-items:baseline;margin:14px 0 0;font:500 clamp(20px,1.65vw,24px)/1.3 "Inter Display",Inter,sans-serif;letter-spacing:-.015em;text-wrap:pretty}
+.f-excerpt p span{color:#5145bd}
+.f-excerpt .f-you span{color:#595661}
+.f-sheet{max-width:520px}
 .f-picks{display:flex;flex-direction:column}
 .f-pick{display:flex;align-items:baseline;gap:22px;width:100%;padding:22px 0;border:0;border-top:1px solid rgba(33,32,28,.14);background:none;text-align:left;cursor:pointer;
-  font-family:"Inter Display",Inter,sans-serif;font-weight:500;font-size:clamp(22px,2.5vw,34px);line-height:1.15;letter-spacing:-.015em;color:rgba(33,32,28,.34);transition:color .25s}
+  font-family:"Inter Display",Inter,sans-serif;font-weight:500;font-size:clamp(22px,2.5vw,34px);line-height:1.15;letter-spacing:-.015em;color:#575564;transition:color .25s}
 .f-pick:last-of-type{border-bottom:1px solid rgba(33,32,28,.14)}
-.f-pick:hover{color:rgba(33,32,28,.62)}
+.f-pick::after{content:"→";margin-left:auto;font-size:.72em;opacity:.48;transition:transform .2s}
+.f-pick:hover,.f-pick.on::after{color:#4f46e5}
+.f-pick:hover::after,.f-pick.on::after{transform:translateX(3px);opacity:1}
 .f-pick.on{color:#21201c}
 .f-pick:focus-visible{outline:2px solid #4f46e5;outline-offset:4px}
 .f-no{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.6px;color:rgba(33,32,28,.45);transform:translateY(-.5em)}
 .f-pick.on .f-no{color:#4f46e5}
-.f-go{display:flex;align-items:center;gap:16px;margin-top:36px}
-.f-sheet{position:relative;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:18px;box-shadow:0 30px 70px rgba(50,40,90,.16);padding:28px 30px 30px}
+.f-sheet{position:relative;background:#fff;border:1px solid rgba(33,32,28,.07);border-radius:20px;box-shadow:0 24px 60px rgba(40,36,80,.11);padding:24px 28px 28px;min-width:0}
 .f-top{display:flex;justify-content:space-between;align-items:center}
-.f-area{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:rgba(33,32,28,.6)}
-.f-score{display:flex;align-items:center;gap:4px}
-.f-score i{width:18px;height:6px;border-radius:3px;background:rgba(33,32,28,.12);transition:background .3s}
-.f-score i.on{background:#21201c}
-.f-score b{margin-left:8px;font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:500;color:#21201c}
-.f-proof{height:112px;margin:26px 0 24px;display:flex;flex-direction:column;animation:bw-in .4s ease both}
+.f-area,.f-eg,.f-next span{font:11px "Geist Mono",monospace;letter-spacing:.6px;text-transform:uppercase;color:rgba(33,32,28,.55)}
+.f-proof{height:112px;margin:20px 0 14px;display:flex;flex-direction:column;animation:bw-in .4s ease both}
 .f-mark{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:#4f46e5;margin-bottom:12px}
 .f-strip{flex:1;display:flex;align-items:center;gap:3px}
 .f-strip i{flex:1;min-height:3px;border-radius:2px;background:rgba(33,32,28,.14)}
@@ -1316,13 +1424,14 @@ const CSS = `
 .f-rows>div.in{background:rgba(79,70,229,.09);color:#21201c}
 .f-rows i{width:7px;height:7px;border-radius:50%;border:1.5px solid #4f46e5;box-sizing:border-box}
 .f-rows i.ok{border-color:rgba(33,32,28,.3);background:rgba(33,32,28,.3)}
-.f-rows b{margin-left:auto;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:11px;font-weight:400;letter-spacing:.3px;color:rgba(33,32,28,.45)}
+.f-rows b{margin-left:auto;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:11px;font-weight:400;letter-spacing:.3px;color:#5b5c6a}
 .f-rows>div.in b{color:#4f46e5}
 .f-code{font-family:"JetBrains Mono","Geist Mono",monospace;font-size:13px;font-variant-ligatures:none}
-.f-quote{margin:0;font-family:"Inter Display",Inter,sans-serif;font-weight:500;font-size:clamp(22px,2.1vw,28px);line-height:1.2;letter-spacing:-.015em;color:#21201c;animation:bw-in .4s ease both;min-height:2.4em}
-.f-next{margin:22px 0 0;padding-top:18px;border-top:1px solid rgba(0,0,0,.08);font-family:"DM Sans",sans-serif;font-size:16px;font-weight:500;color:#4f46e5;display:flex;gap:14px;align-items:baseline;animation:bw-in .4s ease both}
-.f-next span{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:rgba(33,32,28,.5);white-space:nowrap}
-.f-eg{position:absolute;right:16px;bottom:-24px;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:rgba(33,32,28,.4)}
+.f-coach{animation:bw-in .35s ease both}
+.f-quote{margin:0;color:rgba(33,32,28,.58);font-size:14px;line-height:1.45}
+.f-explanation{margin:12px 0 0;font-size:16px;line-height:1.45}
+.f-next{margin:18px 0 0;padding-top:16px;border-top:1px solid rgba(33,32,28,.1);font:500 clamp(20px,1.7vw,23px)/1.26 "Inter Display",Inter,sans-serif;letter-spacing:-.015em;color:#21201c}
+.f-next span{display:block;margin-bottom:9px;color:#4f46e5}
 .bw-bare{position:relative}
 
 /* the dark end */
@@ -1391,9 +1500,9 @@ const CSS = `
   .s-dusk{padding:84px 16px 20px}
   .x-top{gap:14px;font-size:10px}
   .x-top span:first-child,.x-top span:nth-child(2){display:none}
-  .x-body{grid-template-columns:1fr;gap:80px;align-content:center}
+  .x-body{grid-template-columns:1fr;gap:100px;align-content:center}
   .x-before{margin-bottom:18px;font-size:14px}
-  .x-say{font-size:26px;min-height:5.5em}
+  .x-say{font-size:26px;min-height:4.4em}
   .x-switch{margin-left:0}
   .x-code .bw-editor{font-size:10px;line-height:16.5px}
   /* no room under the code on a narrow screen: the board sits just above it instead */
@@ -1405,15 +1514,22 @@ const CSS = `
   .x-sees span{display:none}
   .t-tick{font-size:9.5px}
   .s-try{padding:90px 0 120px;border-radius:28px 28px 0 0;margin-top:-28px}
-  .f-grid{grid-template-columns:1fr;gap:36px;margin-top:40px}
-  .f-pick{padding:16px 0;gap:14px}
+  .f-sky{margin:-90px 0 calc(90px - 100vh)}
+  .f-grid{grid-template-columns:1fr;gap:40px}
+  .f-h1{margin-bottom:26px!important}
+  .f-more{margin-top:90px;gap:20px}
+  .f-memory,.f-flow{grid-column:auto;grid-row:auto}
+  .f-excerpt p{grid-template-columns:59px 1fr;font-size:19px}
+  .f-excerpt h3,.f-excerpt p span{font-size:10px}
+  .f-intro{margin-top:12px;font-size:17px}
+  .f-pick{padding:16px 0;gap:14px;font-size:clamp(17px,4.9vw,22px)}
   .f-sheet{padding:22px 18px 24px}
   .f-strip{gap:2px}
   .f-rows{font-size:13px}
-  .f-code{font-size:11.5px}
   .f-rows b{font-size:10px}
-  .f-next{flex-direction:column;gap:6px;min-height:5.7em}
-  .f-go{flex-wrap:wrap}
+  .f-sheet::after{height:116px;background:linear-gradient(#8177ed,transparent)}
+  .f-rows>div{padding:0 4px;gap:5px}
+  .f-code{font-size:clamp(9px,2.9vw,12px)}
   .s-dark{border-radius:28px 28px 0 0;margin-top:-28px}
   .r-pin{border-radius:28px 28px 0 0}
   .r-tilt{--rs:.46}

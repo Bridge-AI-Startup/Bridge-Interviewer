@@ -1,0 +1,402 @@
+.rm {
+    position: relative;
+    margin-top: -44px;
+    z-index: 3;
+    height: calc(max(100svh, 700px) + 135vh);
+    border-radius: 44px 44px 0 0;
+    background: #e2dfed;
+}
+.rm-view {
+    position: sticky;
+    top: 0;
+    height: max(100svh, 700px);
+    overflow: hidden;
+    border-radius: inherit;
+    background:
+        radial-gradient(ellipse at 80% 48%, #fff3ea, transparent 50%),
+        linear-gradient(#e2dfed, #bac6e3 46%, #596a92 75%, #202943);
+    color: #19243d;
+}
+.rm small {
+    display: block;
+    font:
+        11px/1.4 "Geist Mono",
+        monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+}
+.rm button {
+    color: inherit;
+    font: inherit;
+    border: 0;
+    background: none;
+}
+.rm-view nav,
+.rm-controls {
+    position: absolute;
+    display: flex;
+    left: 50%;
+    transform: translateX(-50%);
+    align-items: center;
+    z-index: 4;
+}
+.rm-view nav {
+    top: 84px;
+    background: #293653df;
+    padding: 4px;
+    border-radius: 30px;
+    color: white;
+}
+.rm-view nav button {
+    padding: 8px 16px;
+    border-radius: 26px;
+    text-transform: capitalize;
+    font-size: 13px;
+}
+.rm-view nav button[aria-pressed="true"] {
+    background: white;
+    color: #1c2946;
+}
+.rm-content {
+    position: relative;
+    max-width: 1220px;
+    height: 100%;
+    margin: auto;
+}
+.rm-heading,
+.rm article {
+    position: absolute;
+    left: 6%;
+    width: 40%;
+    z-index: 2;
+}
+.rm-heading {
+    top: 27%;
+}
+.rm .rm-heading h2 {
+    font-size: clamp(42px, 4.8vw, 68px);
+    line-height: 1.03;
+    letter-spacing: -0.04em;
+    margin-top: 15px;
+    text-wrap: balance;
+}
+.rm article {
+    top: 55%;
+    max-width: 440px;
+    animation: rm-in 0.4s ease both;
+}
+.rm article p {
+    font-size: clamp(19px, 1.8vw, 26px);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    margin: 10px 0 0;
+}
+.rm blockquote {
+    margin: 20px 0 0;
+    font-size: 17px;
+    line-height: 1.5;
+    color: #39476a;
+}
+.rm-controls {
+    bottom: 8%;
+    color: white;
+    gap: 16px;
+    background: #17244069;
+    padding: 4px;
+    border-radius: 30px;
+}
+.rm-controls button {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid #ffffff75;
+    background: #ffffff14;
+    font-size: 20px;
+}
+.rm-controls button:disabled {
+    opacity: 0.35;
+}
+.rm-controls button:hover:enabled {
+    background: #ffffff40;
+}
+.rm-trail-view .rm-heading {
+    top: 18%;
+    width: 90%;
+    left: 5%;
+    text-align: center;
+}
+.rm-trail-view .rm-heading h2 {
+    font-size: clamp(38px, 4vw, 56px);
+}
+.rm-trail-view article,
+.rm-calendar,
+.rm-stack button {
+    background: linear-gradient(120deg, #ffffffed, #eff6ff9e);
+    border: 1px solid #ffffffeb;
+    box-shadow:
+        0 18px 52px #182c551c,
+        inset 0 0 14px #fff5;
+    border-radius: 24px;
+    backdrop-filter: blur(20px);
+}
+.rm-trail-view article {
+    top: 36%;
+    left: 7%;
+    padding: 20px 24px;
+    width: 36%;
+}
+.rm-trail-view article p {
+    font-size: clamp(17px, 1.55vw, 21px);
+}
+.rm-trail {
+    position: absolute;
+    bottom: 0;
+    height: 69%;
+    width: 100vw;
+    left: 50%;
+    transform: translateX(-50%);
+}
+.rm-trail svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+}
+.rm-trail g path {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+}
+
+.rm-lit {
+    filter: drop-shadow(0 0 5px white);
+    transition: opacity 0.5s;
+}
+.rm-trail button {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+}
+.rm-trail button::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: white;
+    box-shadow:
+        0 0 0 6px #ffffff52,
+        0 0 20px #fff;
+}
+.rm-trail button[aria-pressed="true"]::before,
+.rm-trail button:hover::before {
+    background: #504be4;
+    box-shadow:
+        0 0 0 4px white,
+        0 0 0 12px #ffffff50,
+        0 0 30px white;
+}
+.rm-trail button span {
+    position: absolute;
+    bottom: 48px;
+    border-radius: 20px;
+    padding: 7px 12px;
+    background: #23304abe;
+    color: white;
+    white-space: nowrap;
+    font-size: 13px;
+}
+.rm-trail button[aria-pressed="true"] span {
+    background: white;
+    color: #253265;
+}
+.rm-timeline-view,
+.rm-calendar-view {
+    background:
+        radial-gradient(ellipse at 70% 35%, #f9faff, transparent 38%),
+        linear-gradient(165deg, #e5dded, #cbd5ec 57%, #7384ad 78%, #25304a);
+}
+.rm-stack,
+.rm-calendar {
+    position: absolute;
+    right: 6%;
+    width: 43%;
+}
+.rm-stack {
+    top: 21%;
+    height: 59%;
+    mask-image: linear-gradient(transparent, #000 19% 81%, transparent);
+}
+.rm-stack::before {
+    content: "";
+    position: absolute;
+    left: 7%;
+    height: 100%;
+    border-left: 1px solid white;
+}
+.rm-stack button {
+    position: absolute;
+    left: 13%;
+    width: 86%;
+    top: calc(50% - 49px);
+    height: 98px;
+    text-align: left;
+    padding: 12px 20px;
+    transition:
+        transform 0.45s,
+        opacity 0.45s;
+}
+.rm-stack button::before {
+    content: "";
+    position: absolute;
+    top: 45%;
+    left: -8.5%;
+    width: 10px;
+    height: 10px;
+    background: white;
+    border-radius: 50%;
+}
+.rm-stack button[aria-pressed="true"]::before {
+    background: #5157dc;
+    box-shadow: 0 0 0 5px white;
+}
+.rm-stack strong {
+    display: block;
+    font-size: clamp(16px, 1.5vw, 20px);
+    font-weight: 500;
+    line-height: 1.25;
+    margin-top: 7px;
+}
+.rm-calendar {
+    top: 52%;
+    transform: translateY(-50%) rotate(3deg);
+    padding: clamp(18px, 3vw, 42px);
+}
+.rm-calendar strong {
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+}
+.rm-calendar > div {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-top: 24px;
+    text-align: center;
+}
+.rm-calendar span,
+.rm-calendar button {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    color: #586680;
+}
+.rm-calendar button {
+    background: #d6def7;
+    color: #313c88;
+}
+.rm-calendar button[aria-pressed="true"],
+.rm-calendar button:hover {
+    background: #4852cb;
+    color: white;
+    box-shadow: 0 6px 16px #4654b54f;
+}
+@keyframes rm-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+@media (max-width: 760px) {
+    .rm-view nav {
+        top: 72px;
+    }
+    .rm-heading,
+    .rm-trail-view .rm-heading {
+        top: 17%;
+        left: 5%;
+        width: 90%;
+        text-align: center;
+    }
+    .rm .rm-heading h2 {
+        font-size: 34px;
+        margin-top: 7px;
+    }
+    .rm article,
+    .rm-trail-view article {
+        left: 5%;
+        top: 67%;
+        width: 90%;
+        text-align: center;
+    }
+    .rm article p {
+        font-size: 18px;
+    }
+    .rm-trail-view article {
+        top: 35%;
+        padding: 16px;
+    }
+    .rm-trail {
+        height: 49%;
+    }
+    .rm-trail button span {
+        display: none;
+    }
+    .rm-trail button[aria-pressed="true"] span {
+        display: block;
+    }
+    .rm-trail button:first-of-type span {
+        left: 4px;
+    }
+    .rm-trail button:last-child span {
+        right: 4px;
+    }
+    .rm-stack,
+    .rm-calendar {
+        width: 90%;
+        right: 5%;
+    }
+    .rm-stack {
+        top: 31%;
+        height: 34%;
+    }
+    .rm-stack button {
+        padding: 10px 14px;
+    }
+    .rm-calendar {
+        top: 48%;
+        max-width: 320px;
+        right: 50%;
+        transform: translate(50%, -50%) rotate(2deg);
+        padding: 14px 20px;
+    }
+    .rm-calendar strong {
+        font-size: 18px;
+    }
+    .rm-calendar > div {
+        gap: 4px;
+        margin-top: 10px;
+        font-size: 14px;
+    }
+    .rm-controls {
+        bottom: 7%;
+    }
+    .rm blockquote {
+        margin-top: 8px;
+        font-size: 15px;
+    }
+    .rm-timeline-view,
+    .rm-calendar-view {
+        background: linear-gradient(#e5dded, #ccd8ef 80%, #283550);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .rm * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
