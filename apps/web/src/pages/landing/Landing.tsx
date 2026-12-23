@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { CODE, hl, reduced } from "./code";
 import { useStart, type Start } from "./useStart";
+import "./hero-visual.css";
 import { BW_CSS, Line } from "./Walkthrough";
 
 /* ------------------------------------------------------------------ */
@@ -252,7 +253,7 @@ function HeroLoop({ scroll }: { scroll: MutableRefObject<number> }) {
     const clock = p < 3 ? "12:44" : p < 5 ? "12:58" : "19:40"
 
     return (
-        <div className="bw-root">
+        <div className="bw-root" data-hero data-fixed={fixed}>
             <div className="bw-frame h-frame">
                 <div className="bw-room">
                     <div className="bw-bar">
@@ -309,7 +310,7 @@ function HeroLoop({ scroll }: { scroll: MutableRefObject<number> }) {
                                 </div>
                             </div>
                             <div className="h-lines">
-                                <Line who="Interviewer" t="12:44" text={H_Q} on />
+                                <p className="ice-question">{H_Q}</p>
                                 {p >= 3 && (
                                     <Line
                                         who="You"
