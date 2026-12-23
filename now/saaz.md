@@ -9,7 +9,7 @@ Updated: 2026-12-22
 - Is a separate director still needed, or only event triggers?
 - Build the LeetCode extension and import? Saaz likes it; decided by reading docs/leetcode-extension.html and writing down what LeetCode agreed to.
 - Keep the optional screen and voice recording, or remove it? If kept, how should it work? Decided by what the video adds to the report over the transcript, code timeline and test runs, against its cost (screen-share prompt, storage, ffmpeg). Maybe Aditya's to work out.
-- Landing page claims problems come "straight from past interviews at companies and LeetCode". Not true yet: build the feature or reword before going public. The company names on the cards are random placeholders too.
+- Landing page claims problems come "straight from past interviews at companies and LeetCode". Not true yet: build the feature or reword before going public. The company names on the cards are random placeholders too. So is "Thousands of problems" (the app has 11).
 **Open asks:**
 - Aditya (tentative): take the recording question: keep or remove, and how it should work if kept.
 - Aditya: pull `main` once so your Claude Code sessions start syncing.
