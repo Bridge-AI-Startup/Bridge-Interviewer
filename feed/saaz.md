@@ -554,3 +554,7 @@
   why: the old bridge-jobs.com has a Notes page (a founders' intro and three posts that all link to that Substack); Saaz wants it kept "just in case"
   open: the old page's intro and posts are about hiring, not practice. A page of its own inside the app was not built
 2026-12-23 leaning: nav labels. Saaz says "How it works, Feedback, Problems" isn't cutting it. The AI renamed the first to "Demo" (it scrolls to the example exchange) and left the rest for Saaz to word. Uncommitted, not agreed
+2026-12-23 decision: Bridge Notes is a page in the app at `/notes`, copied from the old bridge-jobs.com/notes at Saaz's request: same heading, intro, the three post cards with their pictures, and "See the full archive". The landing nav's Notes link goes there
+  replaces: 2026-12-23 decision: the landing page nav gets a "Notes" link (it opened Substack directly)
+  differs from the old page: the card titles use Instrument Serif, because the old site's Mazius Display is a paid font we don't have files for
+  open: the intro still talks about hiring and recruiting, word for word from the old site
