@@ -575,3 +575,6 @@
   why it matters: the page should lean on the headline and the timestamped report, not on the hero card, and the closing line may want new words
   not checked: below the first screen on their pages, phones, or trying any product
 2026-12-23 leaning: Saaz asked whether the hero text is too muted and easy to click away from. The AI's view: the headline's words are the page's strongest asset (no competitor has them), but its punchline "Your practice isn't." is the grey half, and the best hook, "Hear a 17-second example", is a small text link. Suggested: swap which line is grey, and make the example a real second button. Not decided, nothing built
+2026-12-23 decision: in the hero, "Interviews are out loud." is now the grey line and "Your practice isn't." the ink line, and "Hear a 17-second example" is an outlined button with a small purple waveform beside Start. Saaz said "Build both". Uncommitted on `main`
+  why: Saaz felt the hero text was muted and easy to click away from; the punchline was the faded half and the best hook was a small text link
+  replaces: 2026-12-23 leaning: Saaz asked whether the hero text is too muted
