@@ -514,3 +514,6 @@
   why: Saaz said the two sections did not feel cohesive and the white text looked odd, and asked for a rethink of the combined section
   rejected: the separate thread section with plain type on a darkening backdrop (AI's earlier version, same day); the example offer email at the end (AI removed it: it implies users get offers, and none has)
   replaces: 2026-12-23 decision: the landing page's "An interviewer that remembers you" section no longer uses frosted glass cards
+
+2026-12-23 decision: Saaz wants the hero exchange driven only by scrolling. It starts at the question and rewinds to it. The waveform keeps moving as previously requested.
+  replaces: the timed hero loop with scroll hand-off
