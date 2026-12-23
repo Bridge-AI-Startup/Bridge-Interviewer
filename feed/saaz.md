@@ -351,3 +351,11 @@
   what it is: the section still opens from a rounded inset to the full screen over the dusk mountains. Eight turns on Merge Slots (approach, why sort, the line 7 catch and fix, running time) appear a word at a time as you scroll, with the code beside them filling in and the fix landing; a timeline along the bottom jumps to any turn
   open: the words are written by the AI and labelled "Example exchange"; the plan is to swap in a real session's words, and add sound as a play button, once a spoken interview has been recorded. "Now you try" is still on the page and still to be replaced or cut
   checked: 1280 wide at four points, one point at phone width, timeline jump, `npm run check` passed
+2026-12-22 finding: the landing page's exchange scene now has two layouts with a temporary switch in its top bar, for Saaz to compare. Uncommitted on `main` (`Landing.tsx` only)
+  running (the default): all eight turns in one column that slides up as you scroll, the turn being said bright at the middle, earlier ones faded above, later ones dim below
+  one at a time: the earlier version, each turn replacing the last
+  checked: both at 1280 wide, running at phone width, `npm run check` passed
+  open: pick one and remove the switch
+2026-12-22 decision: keep the landing page's descent as a theme: fog and sky at the top, mountains in the middle, dark "underground" at the end. Saaz: "i rlly like this subtle theme its like we start in the sky mountains and then underground"
+  why: it gives the page a direction; new sections should fit their place in the descent rather than bring an unrelated backdrop
+2026-12-22 leaning: Saaz wants sound on the exchange scene. No recording of a real interview exists. Not yet chosen: generated voices now, or wait for a real session
