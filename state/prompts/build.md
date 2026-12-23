@@ -56,7 +56,7 @@ search them.
 mode in `packages/shared/src/modes/` declares an id, status (`live` or
 `planned`), phases with target minutes, workspace type, evidence types, rubric
 and prompt pieces. `coding` is live. `behavioral` and `system-design` are typed,
-marked `planned`, and shown as "Coming soon". The server refuses to start a
+marked `planned`, and not shown in the app. The server refuses to start a
 planned mode.
 
 **Two-part interviewer.**
