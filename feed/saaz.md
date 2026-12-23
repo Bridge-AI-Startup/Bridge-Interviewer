@@ -486,3 +486,5 @@
   why: Saaz built four try-outs in another chat and picked this one; it shows "it talks to you about your code" at a glance
   rejected: the Ridge, Lens and Sketch ornaments and the old side-by-side panel (removed, with the `?hero=` switcher); the AI's three sketches (two voices, silent then out loud, the call)
   changed by the AI: the card's navy text and blue tint were pulled back to the site's ink, purple and white
+2026-12-23 leaning: rework the landing page's example exchange so the candidate gets stuck and the interviewer nudges without giving the answer (start at the line-7 catch, drop the "how would you approach it" pair, keep four turns). Lines are drafted for Saaz to edit; no audio generated and nothing changed in the code yet
+  why: outside feedback said the exchange is too clean to show what the interviewer does when someone struggles
