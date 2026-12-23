@@ -1,7 +1,7 @@
 // The landing page at "/". Live shader backdrops, a hero that plays by itself,
 // a section the scroll drives, the clickable walkthrough, and a shelf of real
 // problems. Every Start button opens a real coding interview.
-import { useEffect, useRef, useState, type MutableRefObject, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type PointerEvent as ReactPointerEvent } from "react";
 import { CODE, hl, reduced } from "./code";
 import { useStart, type Start } from "./useStart";
 import { Line, Walkthrough } from "./Walkthrough";
@@ -483,98 +483,157 @@ function Twice() {
 /* A shelf of real problems you can drag                               */
 /* ------------------------------------------------------------------ */
 
-const PROBLEMS: [string, string][] = [
-    ["Pair Sum", "Easy"],
-    ["Balanced Brackets", "Easy"],
-    ["Longest Run", "Easy"],
-    ["Largest Number", "Easy"],
-    ["Anagram Groups", "Medium"],
-    ["Merge Bookings", "Medium"],
-    ["Longest Unique Stretch", "Medium"],
-    ["Everyone Else's Product", "Medium"],
+// Titles and function names are the real ones in apps/server/src/problems.
+const PROBLEMS: [string, string, string][] = [
+    ["Pair Sum", "Easy", "pair_sum(nums, target)"],
+    ["Count the Pairs", "Follow-up", "count_pairs(nums, target)"],
+    ["Merge Bookings", "Medium", "merge_intervals(intervals)"],
+    ["Rooms Needed", "Follow-up", "rooms_needed(intervals)"],
+    ["Rainwater Wall", "Hard", "trapped_water(heights)"],
+    ["Balanced Brackets", "Easy", "is_balanced(s)"],
+    ["Where It Breaks", "Follow-up", "first_unbalanced(s)"],
+    ["Anagram Groups", "Medium", "group_anagrams(words)"],
+    ["Anagrams Inside a Text", "Follow-up", "find_anagrams(text, word)"],
+    ["Longest Run", "Easy", "longest_run(nums)"],
+    ["Every Run", "Follow-up", "run_lengths(nums)"],
+    ["Shortest Covering Window", "Hard", "shortest_window(s, t)"],
+    ["Count the Covering Windows", "Follow-up", "count_covering_windows(s, t)"],
+    ["Longest Unique Stretch", "Medium", "longest_unique(s)"],
+    ["At Most K Different", "Follow-up", "longest_k_distinct(s, k)"],
+    ["Largest Number", "Easy", "largest_number(nums)"],
+    ["Second Largest", "Follow-up", "second_largest(nums)"],
+    ["Top K", "Follow-up", "largest_k(nums, k)"],
+    ["Everyone Else's Product", "Medium", "products_except_self(nums)"],
+    ["Skip the Neighbours Too", "Follow-up", "products_except_neighbours(nums)"],
+    ["Window Peaks", "Hard", "window_maximums(nums, k)"],
+    ["Window Spread", "Follow-up", "window_spreads(nums, k)"],
+    ["Largest Pool", "Follow-up", "largest_pool(heights)"],
 ]
 
-function Shelf() {
-    const ref = useRef<HTMLDivElement>(null)
-    const drag = useRef<{ x: number; left: number; v: number; last: number } | null>(null)
-    const [grabbing, setGrabbing] = useState(false)
+// The finale, pinned for a few screens. Cards stand in a ring around the heading. Scrolling
+// drops you into the ring: the cards turn to face you and open into a curved wall, then
+// the wall gives way to the closing line.
+const sstep = (a: number, b: number, x: number) => {
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+}
+
+function Finale() {
+    const wrap = useRef<HTMLElement>(null)
+    const drag = useRef<{ last: number } | null>(null)
+    const push = useRef(0)
+    const morph = useRef(0)
+    useEffect(() => {
+        const el = wrap.current!
+        let raf = 0, on = false, angle = 0, t0 = 0, y0 = window.scrollY
+        const still = reduced()
+        const cardEls = Array.from(el.querySelectorAll<HTMLElement>(".r-card"))
+        const blurs: number[] = []
+        let lastBl = 0
+        const tick = (t: number) => {
+            const dt = Math.min(64, t - (t0 || t))
+            t0 = t
+            const y = window.scrollY
+            push.current += (y - y0) * 0.01
+            y0 = y
+            const b = el.getBoundingClientRect()
+            const p = Math.min(1, Math.max(0, -b.top / Math.max(1, b.height - window.innerHeight)))
+            const m = sstep(0.1, 0.5, p)
+            morph.current = m
+            angle += (still ? 0 : dt * 0.004 * (1 - m * 0.6)) + push.current
+            push.current *= Math.pow(0.92, dt / 16)
+            const s = el.style
+            s.setProperty("--spin", angle.toFixed(2) + "deg")
+            s.setProperty("--m", m.toFixed(4))
+            s.setProperty("--txt", (1 - sstep(0.06, 0.2, p)).toFixed(3))
+            // the edges of the wall go soft first, then the whole of it
+            const bl = sstep(0.4, 0.8, p), out = sstep(0.72, 1, p)
+            s.setProperty("--out", out.toFixed(3))
+            // each card blurs by how far round the wall it is from the middle of the view
+            if (bl !== lastBl || bl > 0) {
+                lastBl = bl
+                const n = cardEls.length
+                for (let i = 0; i < n; i++) {
+                    let d = Math.abs((((i * 360) / n + angle - 90) % 360 + 540) % 360 - 180)
+                    d = Math.max(0, d - 11 * (1 - out))
+                    const px = d > 75 ? 0 : Math.min(16, Math.round(bl * d * 0.5) / 2)
+                    if (blurs[i] !== px) {
+                        blurs[i] = px
+                        cardEls[i]!.style.setProperty("--b", px + "px")
+                    }
+                }
+            }
+            if (on) raf = requestAnimationFrame(tick)
+        }
+        const io = new IntersectionObserver(([e]) => {
+            const now = !!e?.isIntersecting
+            if (now && !on) {
+                t0 = 0
+                y0 = window.scrollY
+                raf = requestAnimationFrame(tick)
+            }
+            on = now
+        })
+        io.observe(el)
+        return () => {
+            on = false
+            cancelAnimationFrame(raf)
+            io.disconnect()
+        }
+    }, [])
     const down = (e: ReactPointerEvent) => {
-        if (e.pointerType !== "mouse") return // touch scrolls by itself
-        drag.current = { x: e.clientX, left: ref.current!.scrollLeft, v: 0, last: e.clientX }
-        setGrabbing(true)
-        ref.current!.setPointerCapture(e.pointerId)
+        if (e.pointerType !== "mouse") return
+        drag.current = { last: e.clientX }
+        e.currentTarget.setPointerCapture(e.pointerId)
     }
     const move = (e: ReactPointerEvent) => {
         const d = drag.current
-        if (!d) {
-            // tilt the card under the pointer and move its glare
-            const card = (e.target as HTMLElement).closest<HTMLElement>(".p-card")
-            if (card && e.pointerType === "mouse") {
-                const b = card.getBoundingClientRect()
-                const x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height
-                card.style.setProperty("--ry", ((x - 0.5) * 12).toFixed(2) + "deg")
-                card.style.setProperty("--rx", ((0.5 - y) * 12).toFixed(2) + "deg")
-                card.style.setProperty("--mx", (x * 100).toFixed(1) + "%")
-                card.style.setProperty("--my", (y * 100).toFixed(1) + "%")
-            }
-            return
-        }
-        d.v = e.clientX - d.last
-        d.last = e.clientX
-        ref.current!.scrollLeft = d.left - (e.clientX - d.x)
-    }
-    const up = () => {
-        const d = drag.current
-        drag.current = null
-        setGrabbing(false)
         if (!d) return
-        // let it coast
-        let v = Math.max(-40, Math.min(40, d.v))
-        const coast = () => {
-            if (Math.abs(v) < 0.4 || drag.current || !ref.current) return
-            ref.current.scrollLeft -= v
-            v *= 0.94
-            requestAnimationFrame(coast)
-        }
-        coast()
+        // seen from above, the near side of the ring follows the pointer; inside the wall, the far side does
+        push.current = (e.clientX - d.last) * 0.1 * (1 - 2 * morph.current)
+        d.last = e.clientX
     }
-    return (
-        <div
-            className={"p-shelf" + (grabbing ? " grabbing" : "")}
-            ref={ref}
-            onPointerDown={down}
-            onPointerMove={move}
-            onPointerUp={up}
-            onPointerCancel={up}
-            onPointerOut={(e) => {
-                const card = (e.target as HTMLElement).closest<HTMLElement>(".p-card")
-                if (card && !card.contains(e.relatedTarget as Node | null)) {
-                    card.style.removeProperty("--rx")
-                    card.style.removeProperty("--ry")
-                }
-            }}
-        >
-            {PROBLEMS.map(([title, level], i) => (
-                <div className="p-card" key={title}>
-                    <span className="p-no">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="p-title">{title}</span>
-                    <span className="p-meta">
-                        <span className={"p-level " + level.toLowerCase()}>{level}</span>
-                        <span>40 min</span>
-                        <span>Python or JavaScript</span>
-                    </span>
-                </div>
-            ))}
-            {["Behavioral", "System design"].map((title) => (
-                <div className="p-card later" key={title}>
-                    <span className="p-no">Later</span>
-                    <span className="p-title">{title}</span>
-                    <span className="p-meta">
-                        <span>Not built yet</span>
-                    </span>
-                </div>
-            ))}
+    const up = () => (drag.current = null)
+    // each card appears twice so the ring is full; the copies split into two rows of the wall
+    const cards = [...PROBLEMS, ...PROBLEMS]
+    const N = cards.length
+    const face = (c: [string, string, string], i: number, back = false) => (
+        <div className={"r-face" + (back ? " back" : "")}>
+            <span className="r-top">
+                <span className={"r-level " + c[1].toLowerCase()}>{c[1]}</span>
+                <span>{String((i % PROBLEMS.length) + 1).padStart(2, "0")}</span>
+            </span>
+            <span className="r-title">{c[0]}</span>
+            <span className="r-sig">
+                <b>def</b> {c[2]}
+            </span>
         </div>
+    )
+    return (
+        <section className="s-finale" id="problems" ref={wrap}>
+            <div className="r-pin" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+                <div className="r-stage">
+                    <div className="r-tilt">
+                        <div className="r-ring">
+                            {cards.map((c, i) => (
+                                <div className="r-spoke" key={i} style={{ transform: `rotateY(${(i * 360) / N}deg)` }}>
+                                    <div className="r-card" style={{ "--row": i % 2 ? 1 : -1 } as CSSProperties} aria-hidden={i >= PROBLEMS.length}>
+                                        {face(c, i)}
+                                        {face(c, i, true)}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+                <div className="r-mid">
+                    <span className="r-count">{PROBLEMS.length} problems and follow-ups</span>
+                    <h2>
+                        The kind of problems you practise on LeetCode. <span className="dim">Written for talking through.</span>
+                    </h2>
+                </div>
+            </div>
+        </section>
     )
 }
 
@@ -744,16 +803,7 @@ export function LandingPage() {
                 </section>
 
                 <div className="s-dark">
-                    <section className="s-problems" id="problems">
-                        <div className="s-wrap">
-                            <h2>
-                                <Scrub text="Problems written for this." />
-                            </h2>
-                            <p className="s-sub rv">Original problems, not copied from anywhere. Drag to look around.</p>
-                        </div>
-                        <Shelf />
-                    </section>
-
+                    <Finale />
                     <section className="s-end" id="start">
                         <div className="s-endfog">
                             <Shader mode={2} />
@@ -885,30 +935,38 @@ const CSS = `
 /* the dark end */
 .s-dark{position:relative;z-index:3;margin-top:-44px;border-radius:44px 44px 0 0;background:#161614;color:#fff}
 .s-dark .s-sub{color:rgba(255,255,255,.66)}
-.s-problems{padding-top:150px}
-.p-shelf{display:flex;gap:16px;margin-top:44px;padding:16px max(48px,calc((100vw - 1116px)/2)) 36px;overflow-x:auto;scrollbar-width:none;cursor:grab;user-select:none}
-.p-shelf::-webkit-scrollbar{display:none}
-.p-shelf.grabbing{cursor:grabbing}
-.p-card{position:relative;overflow:hidden;flex:none;width:286px;height:300px;box-sizing:border-box;padding:22px;border-radius:24px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;
-  transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .3s cubic-bezier(.2,.7,.2,1),background .3s,border-color .3s}
-.p-card:hover{background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.2)}
-.p-card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;
-  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.13),transparent 62%)}
-.p-card:hover::after{opacity:1}
-.p-no{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:rgba(255,255,255,.4)}
-.p-title{font-family:"Inter Display",Inter,sans-serif;font-weight:500;font-size:30px;line-height:1.1;letter-spacing:-.4px;margin-top:auto}
-.p-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);font-family:"DM Sans",sans-serif;font-size:12px;color:rgba(255,255,255,.55)}
-.p-level{font-family:"JetBrains Mono",monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
-.p-level.easy{color:#6ee7a0}.p-level.medium{color:#fbbf5a}
-.p-card.later{background:transparent;border-style:dashed;border-color:rgba(255,255,255,.2)}
-.p-card.later .p-title{color:rgba(255,255,255,.4)}
-.s-end{position:relative;isolation:isolate;min-height:96vh;display:flex;flex-direction:column;justify-content:flex-end}
-.s-endfog{position:absolute;inset:0;z-index:-1;isolation:isolate;-webkit-mask-image:linear-gradient(to bottom,transparent 4%,#000 42%);mask-image:linear-gradient(to bottom,transparent 4%,#000 42%)}
-.s-endin{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:26px;padding-top:30vh;padding-bottom:16vh}
+.s-finale{height:440vh}
+.r-pin{position:sticky;top:0;height:100vh;overflow:hidden;isolation:isolate;border-radius:44px 44px 0 0;cursor:grab;user-select:none;touch-action:pan-y}
+.r-pin:active{cursor:grabbing}
+.r-stage{position:absolute;inset:0;perspective:1000px;opacity:calc(1 - var(--out,0)*.7);filter:blur(calc(var(--out,0)*14px));transform:scale(calc(1 + var(--out,0)*.3))}
+.r-tilt{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;
+  transform:scale(var(--rs,1)) translateZ(calc(var(--m,0)*700px)) rotateX(calc((1 - var(--m,0))*-50deg))}
+.r-ring,.r-spoke,.r-card{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+.r-ring{transform:rotateY(var(--spin,0deg))}
+.r-card{transform:translateX(calc(430px + var(--m,0)*350px)) translateY(calc(var(--row)*var(--m,0)*146px)) rotateY(calc(var(--m,0)*-90deg))}
+.r-face{position:absolute;left:-95px;top:-135px;width:190px;height:270px;box-sizing:border-box;padding:14px 14px 13px;border-radius:12px;display:flex;flex-direction:column;color:#fff;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;border:1px solid rgba(255,255,255,.16);filter:blur(var(--b,0px));
+  background:radial-gradient(130% 70% at 20% 0%,rgba(196,150,172,.2),transparent 62%),linear-gradient(#2a2a28,#1c1c1a)}
+.r-face.back{transform:rotateY(180deg)}
+.r-top{display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.4)}
+.r-level{display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.72)}
+.r-level::before{content:"";width:5px;height:5px;border-radius:50%;background:#c496ac}
+.r-level.easy::before{background:#7fd6a3}.r-level.medium::before{background:#e6b566}.r-level.hard::before{background:#e8857c}
+.r-title{margin-top:26px;font-family:"Inter Display",Inter,sans-serif;font-weight:500;font-size:24px;line-height:1.06;letter-spacing:-.4px}
+.r-sig{margin-top:auto;padding-top:11px;border-top:1px solid rgba(255,255,255,.1);font-family:"JetBrains Mono",monospace;font-size:10px;line-height:1.45;color:rgba(255,255,255,.5);overflow-wrap:anywhere}
+.r-sig b{font-weight:400;color:#c9a0b4}
+.r-mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(calc(.9 + var(--txt,1)*.1));opacity:var(--txt,1);width:min(430px,calc(100% - 48px));display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;pointer-events:none}
+.r-mid h2{font-size:clamp(24px,2.6vw,34px)}
+.r-mid h2 .dim{color:rgba(255,255,255,.5)}
+.r-count{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.s-end{position:relative;z-index:1;isolation:isolate;margin-top:-34vh;min-height:118vh;display:flex;flex-direction:column;justify-content:flex-end}
+.s-endfog{position:absolute;inset:0;z-index:-1;isolation:isolate;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 38%);mask-image:linear-gradient(to bottom,transparent 0,#000 38%)}
+.s-endin{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:26px;padding-top:44vh;padding-bottom:16vh}
 .s-end h2{font-size:clamp(38px,6.6vw,88px);letter-spacing:-.03em;line-height:1.02;max-width:900px}
 .s-end .s-free{color:rgba(255,255,255,.6);margin-top:-10px}
 .lp footer{width:100%;display:flex;justify-content:space-between;padding-top:28px;padding-bottom:36px;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.42px;text-transform:uppercase;color:rgba(255,255,255,.5)}
 
+@media(max-width:1400px){.r-tilt{--rs:.82}}
 @media(max-width:860px){
   .s-wrap{padding:0 16px}
   .s-nav nav{display:none}
@@ -934,10 +992,10 @@ const CSS = `
   .t-tick{font-size:9.5px}
   .s-try{padding:90px 0 120px;border-radius:28px 28px 0 0;margin-top:-28px}
   .s-dark{border-radius:28px 28px 0 0;margin-top:-28px}
-  .s-problems{padding-top:90px}
-  .p-shelf{padding-left:16px;padding-right:16px}
-  .p-card{width:232px;height:260px}
-  .p-title{font-size:25px}
+  .r-pin{border-radius:28px 28px 0 0}
+  .r-tilt{--rs:.46}
+  .r-mid{width:min(230px,calc(100% - 48px))}
+  .r-mid h2{font-size:20px}
 }
 @media(prefers-reduced-motion:reduce){.w,.rv{opacity:1;transform:none;animation:none;transition:none}html{scroll-behavior:auto}}
 `
