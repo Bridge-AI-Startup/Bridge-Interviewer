@@ -449,3 +449,5 @@
   why: Saaz agreed the gap was real and picked the caption over rewriting the statement or a three-point row
   replaces: 2026-12-22 leaning: AI's view on the "why not ChatGPT" gap
 2026-12-22 decision: the exchange scene's caption now reads "It reads your code and the whiteboard as you type. You never paste anything." (Saaz asked to include the whiteboard; true of the room's board, which the interviewer writes on and whose notes it reads)
+2026-12-22 decision: the exchange scene shows a small whiteboard under the code: it slides in and draws the interviewer's example (slots [1, 3] and [3, 5] meeting at 3) when it asks about line 7, and the two bars join into [1, 5] once the fix is in. The caption is back to "It reads your code as you type. You never paste anything." Hidden on phones and windows under 780 px tall. Uncommitted on `main`; Saaz asked to see it and has not yet said whether it stays
+  replaces: 2026-12-22 decision: the exchange scene's caption now reads "It reads your code and the whiteboard as you type..."
