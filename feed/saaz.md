@@ -469,3 +469,5 @@
 2026-12-22 decision: the landing page's backdrops now descend steadily: hero fog, the same fog thinner behind the statement (high sky), dusk mountains, then the feedback scene as ground level at nightfall (dark indigo sky, last light on a low horizon, dark ground with mist; its text is now white and its card sits on the dark), then the black wall and close. Shader mode 3 is redrawn for this; the pale lilac fog is gone. Uncommitted on `main`
   why: Saaz wants the sky-to-ground theme clearer; the AI suggested doing it through backdrops, not labels, and Saaz said build both
   replaces: 2026-12-22 leaning: AI's view on the landing page's sky-to-ground theme
+2026-12-22 rejected: fog behind the landing page's statement scene (AI built it; Saaz saw a hard line where it met the hero and prefers plain white, which still reads as cloud). The statement is plain white again. The feedback scene's ground-at-nightfall backdrop stays
+  replaces: the "same fog thinner behind the statement" part of the 2026-12-22 backdrop decision
