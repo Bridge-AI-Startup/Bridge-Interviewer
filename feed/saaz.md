@@ -521,3 +521,7 @@
   why: Saaz said the three-sheet version looked mid and AI-made (too many cards on the site), that it must end in the offer, and that the left stopped matching the right once you scrolled and switched picks
   rejected: three white sheets down a scrolling line (AI's version from earlier the same day); dropping the offer (AI's call, reversed by Saaz)
   replaces: 2026-12-23 decision: the landing page's feedback scene and "An interviewer that remembers you" are now one scene
+2026-12-23 decision: the landing page's combined feedback and "remembers you" scene is ordinary vertical scrolling, with no pinning and no timeline. The picks and the report sit side by side; under them "An interviewer that remembers you." sits on the left and the story runs down the right column as plain type: next interview, a few interviews later, an example offer. Only the report is a sheet. Uncommitted on `main`
+  why: Saaz said pinned scroll-driven scenes are overused on the page ("its just everywhere in this site") and asked for normal scrolling down
+  rejected: the pinned one-step-at-a-time version with a bottom timeline (AI's, earlier the same day). Don't add more pinned scenes to this page
+  replaces: 2026-12-23 decision: the landing page's combined feedback and "remembers you" scene is now pinned
