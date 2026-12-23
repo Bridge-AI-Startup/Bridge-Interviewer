@@ -448,3 +448,4 @@
 2026-12-22 decision: the landing page answers "why not ChatGPT" without naming it: a caption under the code in the exchange scene, "It reads your code as you type. You never paste anything.", which lights up when the interviewer says "Look at line 7". No comparison section. Uncommitted on `main`
   why: Saaz agreed the gap was real and picked the caption over rewriting the statement or a three-point row
   replaces: 2026-12-22 leaning: AI's view on the "why not ChatGPT" gap
+2026-12-22 decision: the exchange scene's caption now reads "It reads your code and the whiteboard as you type. You never paste anything." (Saaz asked to include the whiteboard; true of the room's board, which the interviewer writes on and whose notes it reads)
