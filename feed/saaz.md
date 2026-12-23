@@ -359,3 +359,9 @@
 2026-12-22 decision: keep the landing page's descent as a theme: fog and sky at the top, mountains in the middle, dark "underground" at the end. Saaz: "i rlly like this subtle theme its like we start in the sky mountains and then underground"
   why: it gives the page a direction; new sections should fit their place in the descent rather than bring an unrelated backdrop
 2026-12-22 leaning: Saaz wants sound on the exchange scene. No recording of a real interview exists. Not yet chosen: generated voices now, or wait for a real session
+2026-12-22 decision: the landing page's exchange scene has sound, played only when the visitor presses Listen. Uncommitted on `main`
+  why: Saaz chose "Generate both now" over waiting for a real session or voicing only the interviewer
+  what it is: eight clips in `apps/web/public/landing/exchange-1.mp3` to `-8.mp3` (652 KB in all), made with ElevenLabs (model eleven_v4; interviewer voice "Eric", candidate voice "Will"; 228 credits; flow 8N2ZENlMkSCSFPA7X4zt). Listen plays the turns in order and moves the page in time with each voice; scrolling or a key press hands control back
+  kept: the scene is still labelled "Example exchange". Both voices are synthetic and the words are written by the AI, so it must not be presented as a recording of a real interview
+  checked: played all eight turns through in the browser pane, words advancing in step, button returns to Listen; `npm run check` passed. The AI cannot hear the clips, so how they sound is unjudged
+  open: the interviewer voice here is not the voice the app's own ElevenLabs agent uses (its voice is not recorded in the repo)
