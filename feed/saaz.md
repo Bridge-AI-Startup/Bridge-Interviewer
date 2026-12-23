@@ -322,3 +322,8 @@
   not checked: e2e; the feel of the eased scrolling and pinned scenes at full frame rate (the preview pane runs slowly)
   open: the statement's wording ("You can solve it alone at your desk...") is the AI's draft; the structure changes Saaz and the AI discussed (a report section, a second example, a facts row) are not built
 2026-12-22 finding: the full-screen rebuild of the landing page is committed on `main` as 2efdc9a, not pushed (Saaz: "Commit to main"). The earlier landing commit 4277c3c is already on GitHub; this chat did not push it
+2026-12-22 finding: the landing page's problem shelf is replaced by a ring of cards that spins around the heading, copied in feel from fastlane.ai's "1,000+ formats" section. Uncommitted on `main` (`Landing.tsx` only). Saaz asked to see it
+  what it is: 23 cards, every title a real problem or prepared follow-up part from `apps/server/src/problems`; turns slowly by itself, faster while the page scrolls, and can be dragged round. The "Behavioral" and "System design" later cards are gone from the page
+  checked: 1280 wide and phone width in the running app, drag spins it, `npm run check` passed
+  not checked: how smooth it is at full frame rate
+2026-12-22 leaning: Saaz thinks the "same 40 minutes, twice" section "looks cool but doesnt really convey anything important"; he likes the closing section. Nothing decided about removing or replacing it. The AI's review of the page's argument: it shows the gap is real but nothing on the page is a real session, so it does not prove the interviewer is good
