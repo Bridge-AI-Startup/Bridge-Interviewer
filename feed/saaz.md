@@ -507,3 +507,6 @@
   AI's view, not decided: the message is the strongest reason on the page to come back, so build the feature (pass the last report's weak areas into the interviewer's prompt) rather than cut the section; drop or soften the offer email
 
 2026-12-23 decision: Saaz approved the feedback redesign with exactly three choices. “Where do you struggle?” now shows evidence, a correction and a spoken example connected to the next interview. Dropped repeated scores and local CTA to keep focus on the coaching.
+2026-12-23 decision: the landing page's "An interviewer that remembers you" section no longer uses frosted glass cards. The interviewer's and candidate's lines are plain large type on the backdrop (like the exchange scene); only the report note and the offer email are solid white sheets; the thread is the site's purple and runs down the left edge of the lines; the heading's second line is grey. Uncommitted on `main` (`MemoryThread.tsx`, `memory-thread.css`)
+  why: Saaz asked how to make the frosted cards look less AI-made; four floating glass boxes in blue-grey were a third style on the page
+  rejected: keeping four cards but making them solid white (AI's own lighter option; still four boxes in a zigzag)
