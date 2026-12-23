@@ -391,3 +391,8 @@
   why: Saaz asked for it; it is the page's only answer to "why trust these people"
   kept: worded as the founders' own offers, never as users' results
   open: Saaz says the companies allowed their logos; the strip uses names until he supplies the logo files. Also the hero headline is now larger (up to 84px, two lines) to use the space above the card
+2026-12-22 decision: the offers line sits inside the hero, on the Start button's row and right-aligned, with the four companies' official logos in one ink colour. Uncommitted on `main`
+  why: Saaz said the strip under the hero looked forced and random, and asked for the official logos; he says the companies allowed their use
+  rejected: a separate strip between the hero and the statement (Saaz: terrible, doesn't fit the site)
+  what it is: logo files in `apps/web/public/landing/logos/`, fetched from each company's own site (Stripe's brand kit, Amazon's and Capital One's site headers, Microsoft's sign-in CDN); shown as silhouettes via a CSS filter, files unaltered
+  replaces: 2026-12-22 decision: the landing page has an offers strip under the hero
