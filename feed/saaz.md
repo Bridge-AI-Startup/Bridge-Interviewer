@@ -488,3 +488,6 @@
   changed by the AI: the card's navy text and blue tint were pulled back to the site's ink, purple and white
 2026-12-23 leaning: rework the landing page's example exchange so the candidate gets stuck and the interviewer nudges without giving the answer (start at the line-7 catch, drop the "how would you approach it" pair, keep four turns). Lines are drafted for Saaz to edit; no audio generated and nothing changed in the code yet
   why: outside feedback said the exchange is too clean to show what the interviewer does when someone struggles
+
+2026-12-23 decision: Saaz chose the “Solve a coding problem” hero copy and a link to play the existing exchange in its own section. Wave stays silent.
+2026-12-23 rejected: AI suggestion “You’ve solved this problem before ... second-guessing everything” sounded AI-generated to Saaz. Keep the original statement.
