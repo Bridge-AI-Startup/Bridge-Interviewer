@@ -533,3 +533,5 @@
 2026-12-23 leaning: Saaz likes the ridge and flipped layout, trying a reversible scroll transition between the two interview excerpts instead of buttons. Normal page scrolling, no pinning.
 
 2026-12-23 decision: Saaz removed the example offer email because it felt random. The interview examples lead straight into problems.
+
+2026-12-23 leaning: Saaz found the later interview swap late and disconnected. Now both excerpts share one ridge. The later example enters below the first, with copy specific to the selected weakness.
