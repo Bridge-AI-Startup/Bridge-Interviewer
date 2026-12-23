@@ -332,3 +332,8 @@
   what it is: 46 upright cards (the 23 real problems and follow-ups, each twice) stand in a ring round the heading. Scrolling drops the view into the ring, the cards turn to face you and split into a two-row curved wall, then the wall fades into the closing line and swirl, which are now part of the same pinned screen. Drag still spins it
   checked: each stage at 1280 wide, ring and wall at phone width, `npm run check` passed
   not checked: smoothness at full frame rate; e2e
+2026-12-22 finding: landing page finale reworked after Saaz's feedback, uncommitted on `main` (`Landing.tsx` only)
+  what changed: the outro is a separate section again, under the ring (Saaz: "outro should be a sepereate section under"); cards near the edges of the wall blur, and the blur grows as you scroll until the whole wall dissolves into the outro; the cards are now dark with a hairline border and each shows the problem's real Python function name
+  why the cards changed: Saaz said the pastel ones looked AI-generated and did not fit the dark ending
+  checked: each stage at 1280 wide, `npm run check` passed
+  not checked: phone width after this change, smoothness at full frame rate, e2e
