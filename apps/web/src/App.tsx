@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from "@/lib/auth";
 import { HistoryPage } from "@/pages/History";
 import { HomePage } from "@/pages/Home";
 import { LandingPage } from "@/pages/landing/Landing";
+import { NotesPage } from "@/pages/landing/Notes";
 import { PrivacyPage } from "@/pages/Privacy";
 
 // The interview page brings the editor and the voice SDK: load it only when needed.
@@ -42,6 +43,7 @@ export function App() {
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/practice" element={<WhenReady><HomePage /></WhenReady>} />
+              <Route path="/notes" element={<NotesPage />} />
               <Route path="/privacy" element={<PrivacyPage />} />
               <Route path="/history" element={<WhenReady><HistoryPage /></WhenReady>} />
               <Route path="/interviews/:id" element={<WhenReady><InterviewPage /></WhenReady>} />

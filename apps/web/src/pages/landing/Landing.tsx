@@ -5,6 +5,7 @@ import { Roadmap } from "./Roadmap"
 // a section the scroll drives, the clickable walkthrough, and a shelf of real
 // problems. Every Start button opens a real coding interview.
 import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { Link } from "react-router";
 import { CODE, hl, reduced } from "./code";
 import { useStart, type Start } from "./useStart";
 import "./hero-visual.css";
@@ -1129,6 +1130,18 @@ export function LandingPage() {
     const [scrolled, setScrolled] = useState(false)
     useSmoothScroll()
     const start = useStart()
+    // Arriving at /#feedback from another page (the Notes page links here): go to that section.
+    useEffect(() => {
+        const id = window.location.hash.slice(1)
+        if (!id) return
+        // twice: the browser's own jump to the section can land after the first, and puts it under the nav
+        const go = () => {
+            const el = document.getElementById(id)
+            if (el) jumpTo(el.getBoundingClientRect().top + window.scrollY - 76)
+        }
+        const timers = [window.setTimeout(go, 60), window.setTimeout(go, 600)]
+        return () => timers.forEach((t) => window.clearTimeout(t))
+    }, [])
     const listenButton = useRef<HTMLButtonElement | null>(null)
     const hear = () => {
         const button = listenButton.current
@@ -1167,9 +1180,10 @@ export function LandingPage() {
                         Bridge
                     </a>
                     <nav>
-                        <a href="#how">How it works</a>
+                        <a href="#how">Demo</a>
                         <a href="#feedback">Feedback</a>
                         <a href="#problems">Problems</a>
+                        <Link to="/notes">Notes</Link>
                     </nav>
                     <StartButton start={start} />
                 </div>
