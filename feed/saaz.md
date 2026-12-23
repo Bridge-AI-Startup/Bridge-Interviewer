@@ -565,3 +565,8 @@
   why it matters: "an interviewer that remembers you" is already claimed by DevInterview.AI and Devana, so it is not a moat by itself; and the LeetCode extension idea has three small precedents to study before building
   corrects: 2026-12-20 finding "none shows a voice interview on the first screen" (true of the big sites, not of the small voice-first ones)
   not checked: LeetCode's own site (blocked), prices behind sign-in, any product actually tried
+2026-12-23 decision: the landing page's backdrops now read as one descent in one violet family: cloud (hero), dusk mountains (exchange), the pale valley under them (feedback), underground (problems, close). Saaz said "Build both" to the AI's two changes. Uncommitted on `main`
+  what changed: the hero fog went from grey-teal to grey-violet; the feedback scene's lilac cloud became pale, low ridges in dusk haze (same ridge maths as the exchange's mountains, kept light)
+  why: a critique said the page changes atmosphere five times; the real break was the feedback scene going back up into cloud after the mountains
+  rejected: one ridge running through the whole page (the critic's idea; it would drop the sky-to-underground descent Saaz likes and the dark ending)
+  kept light on purpose: Saaz rejected a dark feedback scene on 2026-12-22
