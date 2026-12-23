@@ -496,3 +496,6 @@
   replaces: 2026-12-23 leaning: rework the landing page's example exchange
 
 2026-12-23 leaning: Saaz is comparing three practice journey prototypes between feedback and problems. Local preview only at /?roadmap=trail, timeline or calendar. The last checkpoint is an illustrative offer email. No design chosen yet.
+2026-12-23 decision: on the landing page, scrolling no longer stops Listen. While it plays, the reader's scroll takes over what is on screen and the voice picks up from wherever the scroll rests (the right clip, at the right point); Pause, Escape, or scrolling away from the scene stops it. Uncommitted on `main`
+  why: Saaz found it annoying that any scroll stopped the demo, and wants the voice to match what is on screen
+  replaces: "scrolling or a key press hands control back" in the 2026-12-22 note on the exchange clips
