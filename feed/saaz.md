@@ -585,3 +585,7 @@
   what it is: six minutes of one interview (12:00 to 18:00) as three lanes: the interviewer's voice, your voice, your keyboard. Your voice goes flat for two minutes ("14:20 · two minutes of silence") while the keyboard stays busy. Scrolling moves a playhead; past the gap the interviewer says "Talk me through what you're writing.", you answer, and the report note appears, citing 14:20. Words reuse the feedback scene's first case
   not decided: whether it replaces the current hero card. The default page is unchanged
   checked: desktop, three scroll positions, no console errors, type check and lint. Not checked: phones (the preview's phone size did not render it properly), reduced motion
+
+2026-12-23 rejected: the silence hero (the AI's idea, built as a try-out at `/?hero=silence`). Saaz looked at it and said no. The try-out files and the switch in `Landing.tsx` are removed; the hero stays the code card
+  replaces: 2026-12-23 finding: a second hero is built as a try-out
+  still open: the code-card hero is shared with DevInterview.AI and RoundReady; no replacement idea is chosen
