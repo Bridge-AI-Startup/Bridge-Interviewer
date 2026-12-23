@@ -423,3 +423,5 @@
   why: Saaz asked for it twice; the AI flagged the conflict the first time and he repeated the instruction
   warning: this is not true of the product today. The 23 problems on the wall are original, no company-question feature exists, and the LeetCode import is unbuilt and undecided. A code comment at the heading says so. It must be made true or reworded before the page is public
   replaces: 2026-12-22 decision: the landing page's problems heading is "The kind of problems you practise on LeetCode..."
+2026-12-22 decision: Saaz's answers to the AI's pitch review. Agreed: the page needs an answer to "why not ChatGPT". Wants harder problems on the wall. Rejected: replacing a written example with a real session (Saaz: stupid) and a line about what the interview asks of you (not that deep). The wall's message stays "from past LeetCodes and companies"
+  open: the app has only three hard problems (all already on the wall), so "harder problems" means writing new ones or showing the existing three more; and what the wall should do beyond showing titles (AI gave five ideas, none chosen)
