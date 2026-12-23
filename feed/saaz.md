@@ -444,3 +444,4 @@
   warning: "thousands of problems" is a plan, not a count; the app has 11 problems and 12 follow-ups. With the heading and the company names, that makes three claims on this scene to make true or reword before the page is public
 2026-12-22 decision: on the landing page's problems scene, cards on the near side of the ring fade out before the view reaches them, so scrolling into the wall no longer passes through a card. Uncommitted on `main`
   why: Saaz didn't like going through a card
+2026-12-22 leaning: AI's view on the "why not ChatGPT" gap on the landing page: answer it without naming ChatGPT, by making the exchange scene say what the interviewer can see (your code as you type, your test runs) and that it scores you afterwards. No separate comparison section. Not decided by Saaz
