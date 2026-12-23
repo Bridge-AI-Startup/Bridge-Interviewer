@@ -412,3 +412,7 @@
 2026-12-22 decision: Capital One is off the landing page's offers line; it now lists Stripe, Amazon and Microsoft
   why: Saaz doesn't think it's on the same tier as the other three
 2026-12-22 finding: Saaz asked for the landing page's problems heading to say the problems come straight from companies' interview histories, "the same as real interviews". The AI stopped and asked: no such feature is in the code or the notes (the nearest is the LeetCode import, unbuilt and undecided), the 23 problems shown are original, and state/product.md says statements are not copied. Not changed yet
+2026-12-22 decision: the feedback scene now has four picks, each with its own kind of evidence: Communication (sound strip with a silent stretch), Testing (the tests you ran and the one you never tried), Complexity (cost beside each line of code), Correctness (the one-line fix). Uncommitted on `main`
+  why: Saaz said all the visuals being sound strips undersold it; the report draws on the recording, test runs and code, so the examples should too
+  rejected: a "clean code" example (Saaz floated it; the report has no such area, its six are Understanding, Approach, Correctness, Testing, Complexity, Communication)
+  replaces: the three picks (quiet, stuck, can't explain why) of earlier today; "I freeze when I'm stuck" is dropped
