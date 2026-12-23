@@ -445,3 +445,6 @@
 2026-12-22 decision: on the landing page's problems scene, cards on the near side of the ring fade out before the view reaches them, so scrolling into the wall no longer passes through a card. Uncommitted on `main`
   why: Saaz didn't like going through a card
 2026-12-22 leaning: AI's view on the "why not ChatGPT" gap on the landing page: answer it without naming ChatGPT, by making the exchange scene say what the interviewer can see (your code as you type, your test runs) and that it scores you afterwards. No separate comparison section. Not decided by Saaz
+2026-12-22 decision: the landing page answers "why not ChatGPT" without naming it: a caption under the code in the exchange scene, "It reads your code as you type. You never paste anything.", which lights up when the interviewer says "Look at line 7". No comparison section. Uncommitted on `main`
+  why: Saaz agreed the gap was real and picked the caption over rewriting the statement or a three-point row
+  replaces: 2026-12-22 leaning: AI's view on the "why not ChatGPT" gap
