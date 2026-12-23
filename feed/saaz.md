@@ -596,3 +596,9 @@
 2026-12-23 leaning: the launch video should feel sleek and modern but fast and young (Saaz's words). Not built; no script agreed
   why: Saaz liked OpenAI's and Anthropic's films but wants more pace. The AI's suggestion: about 20 seconds, cut on a beat, real student voices, with one held silence after the interviewer's question as the only still moment
 2026-12-23 leaning: Saaz asked about using the clickable walkthrough (docs/landing-walkthrough/) as an interactive hero. The AI's view: not as the hero. It is the same piece that sat on the page as "Now you try" and that Saaz replaced on 2026-12-22 because it wasn't speaking to him; a hero has to work with no clicks, and the scroll-driven card already tells the same line-7 story without asking for any. One part worth taking: let the visitor click the `<` on line 7 in the hero card to fix it. Not decided, nothing built
+
+2026-12-23 working-on: a launch video. A rough cut (animatic) is built as a development-only page at `/animatic` (`apps/web/src/pages/landing/Animatic.tsx`, one lazy route in `App.tsx`). Uncommitted on `main`
+  what it is: 12 bars at 124 bpm, about 23 seconds, every cut on a beat. Alone at a desk, the music stops for the interviewer's question and a held silence, "Out loud is harder.", then the answer, the line 7 fix, tests, whiteboard and report over a house beat, three people saying one line to camera, and the end card. Saaz is the student in it; hatched boxes mark the shots still to film
+  stand-ins: the beat is made in the browser, the voices are the landing page's generated clips, and the end card has no address because the app is not deployed
+  not decided: whether Saaz likes the pacing; the real track (needs a licence) and the real voices
+  checked: every shot as a still, a full play-through with no console errors, type check and lint. Not checked: how it sounds (the AI cannot hear it), including where the interviewer's clip is cut
