@@ -535,3 +535,5 @@
 2026-12-23 decision: Saaz removed the example offer email because it felt random. The interview examples lead straight into problems.
 
 2026-12-23 leaning: Saaz found the later interview swap late and disconnected. Now both excerpts share one ridge. The later example enters below the first, with copy specific to the selected weakness.
+
+2026-12-23 leaning: Saaz likes the existing ridge. Local comparison at /?memory=opening or /?memory=carry keeps the visual, testing a single opening question and a report note carried forward on scroll. Regular landing unchanged.
