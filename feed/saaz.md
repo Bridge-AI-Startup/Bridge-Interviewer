@@ -459,3 +459,10 @@
   why: Saaz picked it
   rejected: the running column
 2026-12-22 rejected: rewriting the statement scene to carry "it asks, it doesn't answer" (AI's three wordings; Saaz said they sound AI-written). The statement stays as it is
+2026-12-22 decision: the whole app now wears the landing page's look, and modes that can't be started are no longer shown. Uncommitted on `main`
+  why: Saaz: "reformat the actual bridge site to fit that asethetic, and also remove the coming soon stuff"
+  what changed: `apps/web/src/styles.css` holds the look (paper and ink colours, Inter headings, DM Sans text, mono labels, and the classes `label`, `panel`, `frame`, `chip`); buttons are the landing page's pills; `AppShell` has the logo, "Bridge", mono nav links and the landing fog behind the top of every page but the interview room. Restyled: `/practice`, `/history`, `/privacy`, the setup screen, the room, the report. `/practice` lists only live modes, so the Behavioral and System design "Coming soon" cards are gone; both stay `planned` in `packages/shared/src/modes` and the server still refuses them. No wording, labels or behaviour changed otherwise
+  checked: each screen at about 1200 wide in the running app, including a text interview's room; `npm run check` passes
+  not checked: e2e (milestone-1 spec now expects no "Coming soon"); phone width; the spoken room with the board
+  for Aditya: new app screens should use those classes and the `Button`, `Card`, `Label` pieces instead of `stone-*` colours
+2026-12-22 leaning: AI's view on the landing page's sky-to-ground theme: it reads at the start (fog) and end (dark) but breaks twice in the middle, where the flat white statement interrupts the sky and the feedback scene's pale lilac fog goes back up after the mountains. Suggested: make it clearer through the backdrops, not labels: tint the statement as high sky, and redraw the feedback backdrop as ground level at nightfall (the foot of the mountains, darker), so every scene is lower and darker than the one before. Not decided by Saaz
