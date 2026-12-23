@@ -550,3 +550,7 @@
   why: Saaz did not want "Built by engineers with offers from"
   replaces: 2026-12-22 decision: the landing page has an offers strip under the hero (its wording and the "worded as the founders' own offers" rule)
   AI's caution, raised with Saaz: the new line says Bridge itself produced those offers. It is only true if the founders practised with Bridge for them; the interviewer was built this month
+2026-12-23 decision: the landing page nav gets a "Notes" link, at Saaz's request ("add back bridge notes"). It opens his Substack archive in a new tab. Uncommitted
+  why: the old bridge-jobs.com has a Notes page (a founders' intro and three posts that all link to that Substack); Saaz wants it kept "just in case"
+  open: the old page's intro and posts are about hiring, not practice. A page of its own inside the app was not built
+2026-12-23 leaning: nav labels. Saaz says "How it works, Feedback, Problems" isn't cutting it. The AI renamed the first to "Demo" (it scrolls to the example exchange) and left the rest for Saaz to word. Uncommitted, not agreed
