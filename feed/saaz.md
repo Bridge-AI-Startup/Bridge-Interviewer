@@ -432,3 +432,10 @@
 2026-12-22 decision: every card on the landing page's problems wall now shows a company name (Amazon, Google, Meta, Stripe, Microsoft, Apple, Uber, Netflix), dealt out in a fixed shuffle, with the LeetCode number moved under the title. Uncommitted on `main`
   why: Saaz asked for random company tags "for now", to judge the design
   warning: the company names are placeholders, not facts. A code comment at `ASKED` says so. Replace with a real mapping or remove before the page is public
+2026-12-22 decision: the warm-up rule is gone. A first interview now gets a problem of the chosen difficulty; "Largest Number" is an ordinary easy problem. Uncommitted on `main`
+  why: Saaz said the warm-up was only for his own testing, not meant for users
+  replaces: 2026-12-19 decision: everyone's first interview uses a warm-up problem
+2026-12-22 decision: a start request may name a problem (`problemId` on `CreateSessionRequest`, stored as `wantedProblemId` on the session and used once at the start; it sets the difficulty too). On the landing page, clicking a card on the problems wall starts that problem; a follow-up card starts its parent. Uncommitted on `main`
+  why: Saaz chose "tags and click to start" for the wall
+  note for Aditya: this touches shared files (`packages/shared/src/session.ts`, the session model, `problems/index.ts`), which overlap "Store problems in the database"
+2026-12-22 decision: the company names on the cards are now solid white pills (Saaz said twice they didn't pop). Still random placeholders
