@@ -376,3 +376,8 @@
   why: Saaz asked that Listen not need to make it go full screen
   what it is: if the scene is still opening up, the page stays where it is and only the words and code move with the voice; once the scene is pinned, the page position follows the voice as before so scrolling carries on from the same place
   checked: pressed Listen with the scene half on screen; the page did not move and it played to 0:28
+2026-12-22 decision: the landing hero's interview card plays by itself only at the top of the page; once the visitor scrolls, the clock stops and scrolling carries the exchange on from wherever it was to the report, reached as the card settles mid-screen. Back at the top it plays by itself again. Uncommitted on `main`
+  why: Saaz asked whether the timed hero animation should become a scroll animation; the AI advised keeping it timed (a first screen should move before anyone scrolls, and the exchange scene below is already scroll-driven) and offered this hand-off, which Saaz chose
+  rejected: a hero driven only by scroll (AI's advice, for the reasons above)
+  what it is: the card is now worked out from one time value (`heroAt` in `Landing.tsx`), driven by a clock or by scroll
+  checked: in the browser pane it advanced by itself at the top, held still at each scroll position, reached the report by 62% of the hero's scroll, ran backwards on scrolling up and resumed at the top; `npm run check` passed
