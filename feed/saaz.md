@@ -473,3 +473,6 @@
   replaces: the "same fog thinner behind the statement" part of the 2026-12-22 backdrop decision
 2026-12-22 rejected: redrawing the landing page's feedback scene as ground level at nightfall (AI built it; Saaz: very dark and weird). The scene is back to pale lilac fog with dark text. Both backdrop changes for the sky-to-ground theme are now undone; the theme stays as subtle as it was
   replaces: 2026-12-22 decision: the landing page's backdrops now descend steadily
+
+2026-12-23 leaning: Saaz asked to try showing the landing demo sooner. The silent hero now opens on the line 7 question and highlighted code, with the question above the editor on mobile. Shorter pinned sections and a larger Listen to demo button.
+  why: let visitors see the interviewer reacting before they scroll. Saaz explicitly wants to keep the company and question-count placeholders for now. Still replace or substantiate before launch.
