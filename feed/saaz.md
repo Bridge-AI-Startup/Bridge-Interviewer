@@ -425,3 +425,7 @@
   replaces: 2026-12-22 decision: the landing page's problems heading is "The kind of problems you practise on LeetCode..."
 2026-12-22 decision: Saaz's answers to the AI's pitch review. Agreed: the page needs an answer to "why not ChatGPT". Wants harder problems on the wall. Rejected: replacing a written example with a real session (Saaz: stupid) and a line about what the interview asks of you (not that deep). The wall's message stays "from past LeetCodes and companies"
   open: the app has only three hard problems (all already on the wall), so "harder problems" means writing new ones or showing the existing three more; and what the wall should do beyond showing titles (AI gave five ideas, none chosen)
+2026-12-22 decision: the landing page's problem cards carry a "LeetCode <number>" tag where one of ours is the same problem as a well-known one (12 of 23, e.g. Merge Bookings is 56, Rainwater Wall is 42). Uncommitted on `main`
+  why: Saaz chose "tags and click to start" for the wall
+  warning: the AI matched the numbers from our function names, not from an agreed list; check them. No "asked at <company>" tags, because nobody has said which company asked what
+2026-12-22 finding: "click a card to start that problem" is not built. It conflicts with "a person's first interview is always the warm-up" (saaz 2026-12-19, so a first try is about the interviewer, not the problem), needs a new field on the shared start request (`packages/shared/src/session.ts`), and 12 of the 23 cards are follow-up parts that can't be started alone. Waiting on Saaz
