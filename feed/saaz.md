@@ -406,3 +406,6 @@
 2026-12-22 decision: no price section on the landing page and no charging at launch. The page keeps "Free." as a statement about now, without promising free forever
   why: Saaz agreed with the AI's view: the early signal for a consumer practice tool is whether people do a second interview, charging needs accounts and payments (against "no sign-in" and the build rules), and the spending limit is the natural place to charge later
   replaces: 2026-12-22 leaning: Saaz asked whether the landing page should have a price section
+2026-12-22 decision: the feedback scene's report sheet is redrawn as one visual with few words: the area and a five-segment score, the interview's sound strip with the moment marked on it (flat where you were silent), the quote, and one "next time" line. Uncommitted on `main`
+  why: Saaz liked the report idea but said the first version was wordy and confusing (it stacked three labelled parts: the interviewer's line, the report note and the advice)
+  rejected: showing the interviewer's line and a written note per case (too much text)
