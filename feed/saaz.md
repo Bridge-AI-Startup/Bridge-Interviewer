@@ -396,3 +396,9 @@
   rejected: a separate strip between the hero and the statement (Saaz: terrible, doesn't fit the site)
   what it is: logo files in `apps/web/public/landing/logos/`, fetched from each company's own site (Stripe's brand kit, Amazon's and Capital One's site headers, Microsoft's sign-in CDN); shown as silhouettes via a CSS filter, files unaltered
   replaces: 2026-12-22 decision: the landing page has an offers strip under the hero
+2026-12-22 decision: the landing page's "Now you try" walkthrough is replaced by a feedback scene: "Then it tells you what to work on." The visitor picks one of three weak spots (goes quiet while coding, freezes when stuck, can't explain why it works) and sees what the interviewer says in that moment and the line it becomes in the report. Uncommitted on `main`
+  why: Saaz said "Now you try" wasn't speaking to him; it was a third showing of the line 7 exchange and a pretend demo beside a free real one, and the page never showed the report the hero promises. He chose this from six ideas
+  rejected: a before-and-after of two reports (AI ruled it out: no real progress data, so it would be an invented claim); answering a real question by voice on the page (needs the mic and model calls with no spending limit)
+  kept: the three cases are written by the AI and marked "Example". They use the report's real areas (Communication, Approach, Complexity) and follow the interviewer's real instructions (checks in after silence, asks what you've tried, never gives the answer)
+  what it is: `Feedback` and `SPOTS` in `Landing.tsx`; nav link "Try one" is now "Feedback" (#feedback). `Walkthrough.tsx` still holds the unused walkthrough component and the shared `bw-*` styles (now exported as `BW_CSS`). `e2e/landing.spec.ts` updated to click a weak spot; not run
+  replaces: 2026-12-22 leaning: Saaz says the "Now you try" section isn't speaking to him
