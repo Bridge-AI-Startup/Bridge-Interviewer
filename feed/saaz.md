@@ -525,3 +525,5 @@
   why: Saaz said pinned scroll-driven scenes are overused on the page ("its just everywhere in this site") and asked for normal scrolling down
   rejected: the pinned one-step-at-a-time version with a bottom timeline (AI's, earlier the same day). Don't add more pinned scenes to this page
   replaces: 2026-12-23 decision: the landing page's combined feedback and "remembers you" scene is now pinned
+
+2026-12-23 leaning: Saaz still found the memory section AI-generated. Kept normal scrolling and plain type, changed the three examples to short speaker-labelled transcripts. The candidate applies the lesson to Two Sum without prompting. Offer is a single inbox row.
