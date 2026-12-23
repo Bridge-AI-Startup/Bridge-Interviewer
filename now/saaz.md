@@ -13,4 +13,4 @@ Updated: 2026-12-22
 - Aditya: pull `main` once so your Claude Code sessions start syncing.
 - Aditya: say if you disagree with "work on `main` unless asked for a branch" replacing the PR rule.
 - Aditya: for voice, put the ElevenLabs key and agent id in your own `apps/server/.env`.
-**Where the code is:** `main` is at 2efdc9a locally, one commit ahead of GitHub (4277c3c), not pushed. Uncommitted on `main`: the problem shelf swapped for a spinning ring of cards (`Landing.tsx`). `voice-designs` is at 67afec2, pushed. The older in-app landing page is on `app-landing`, pushed.
+**Where the code is:** `main` is at 2efdc9a locally, one commit ahead of GitHub (4277c3c), not pushed. Uncommitted on `main`: the problems and closing merged into one pinned finale: a ring of upright cards that opens into a wall as you scroll, then fades into the closing line (`Landing.tsx`). `voice-designs` is at 67afec2, pushed. The older in-app landing page is on `app-landing`, pushed.

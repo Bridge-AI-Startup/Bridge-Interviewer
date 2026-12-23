@@ -327,3 +327,8 @@
   checked: 1280 wide and phone width in the running app, drag spins it, `npm run check` passed
   not checked: how smooth it is at full frame rate
 2026-12-22 leaning: Saaz thinks the "same 40 minutes, twice" section "looks cool but doesnt really convey anything important"; he likes the closing section. Nothing decided about removing or replacing it. The AI's review of the page's argument: it shows the gap is real but nothing on the page is a real session, so it does not prove the interviewer is good
+2026-12-22 finding: the landing page now ends in one pinned finale, uncommitted on `main` (`Landing.tsx` only). Saaz asked for fastlane.ai's ring as it really is: upright cards, the scroll effect, and a fade into the outro
+  replaces: 2026-12-22 finding: the landing page's problem shelf is replaced by a ring
+  what it is: 46 upright cards (the 23 real problems and follow-ups, each twice) stand in a ring round the heading. Scrolling drops the view into the ring, the cards turn to face you and split into a two-row curved wall, then the wall fades into the closing line and swirl, which are now part of the same pinned screen. Drag still spins it
+  checked: each stage at 1280 wide, ring and wall at phone width, `npm run check` passed
+  not checked: smoothness at full frame rate; e2e
