@@ -411,3 +411,4 @@
   rejected: showing the interviewer's line and a written note per case (too much text)
 2026-12-22 decision: Capital One is off the landing page's offers line; it now lists Stripe, Amazon and Microsoft
   why: Saaz doesn't think it's on the same tier as the other three
+2026-12-22 finding: Saaz asked for the landing page's problems heading to say the problems come straight from companies' interview histories, "the same as real interviews". The AI stopped and asked: no such feature is in the code or the notes (the nearest is the LeetCode import, unbuilt and undecided), the 23 problems shown are original, and state/product.md says statements are not copied. Not changed yet
