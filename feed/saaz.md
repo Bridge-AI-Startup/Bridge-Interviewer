@@ -627,3 +627,7 @@
   rejected: Ink, Label, Split, Stone (AI-made options; Saaz chose white over them)
   note: uncommitted on `main` in `apps/web/src/pages/landing/Landing.tsx`. The lines and examples are copied by hand from `apps/server/src/problems`. Company names are still random placeholders.
   replaces: 2026-12-24 leaning: the landing page's problem cards are not settled
+2026-12-24 decision: the `<` on line 7 of the landing hero card is clickable. Clicking it plays the rest of the exchange in about 2.6 seconds without scrolling: `<=`, the answer, three tests passing, the report line. Scrolling still drives the card; scrolling away and back to the top puts the bug back. Saaz said "Add the fix". Uncommitted on `main`
+  why: taken from the clickable walkthrough (docs/landing-walkthrough/), which Saaz asked about as a hero; the AI advised against the whole walkthrough there and for this one click
+  changes: 2026-12-23 note "Saaz wants the hero exchange driven only by scrolling" now has this one click as an exception
+  replaces: 2026-12-23 leaning: Saaz asked about using the clickable walkthrough
