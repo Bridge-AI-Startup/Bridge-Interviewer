@@ -602,3 +602,13 @@
   stand-ins: the beat is made in the browser, the voices are the landing page's generated clips, and the end card has no address because the app is not deployed
   not decided: whether Saaz likes the pacing; the real track (needs a licence) and the real voices
   checked: every shot as a still, a full play-through with no console errors, type check and lint. Not checked: how it sounds (the AI cannot hear it), including where the interviewer's clip is cut
+
+2026-12-23 decision: working screens (`/practice`, `/history`, the report, preflight, privacy) keep the landing page's type, colours, panels and pill buttons but drop its staging: no fog backdrop, no hero-size headlines, no entrance motion. A plain sticky bar and small page titles instead (`AppShell`, `PageHeader`)
+  why: Saaz asked whether the site felt too much like a landing page and not a built app. It did: every app screen opened with fog and a 52px headline and had almost nothing to do or look at. NeetCode and LeetCode feel like apps because of fixed structure, density and your own state on every screen
+  replaces: 2026-12-22 decision: every app screen uses the landing page's look (the look stays, the staging goes)
+2026-12-23 decision: `/practice` is a real home: a start panel, "Your feedback so far" (each feedback area averaged over your scored interviews, the weakest called out with what the newest report said), a problem table (difficulty, solved or tried, parts reached, best score, last tried, start a chosen problem) and recent interviews. History rows and the report lead with the problem name; rows show overall score, weakest area and length; the report has a score strip on top. Uncommitted on `main`
+  why: this is the first screen that shows a person over time, which the landing page's "remembers you" line promises and competitors don't show for speaking
+  how scores are made: "overall" is the mean of the areas that had enough evidence, worked out in the browser (`apps/web/src/lib/sessions.ts`). Nobody has agreed that this is the right overall score
+  checked: `npm run check` passes; each screen looked at with real data. Not checked: the browser tests (Playwright's browser isn't installed on this Mac) and phone width
+2026-12-23 finding: new `GET /api/problems` (signed in) lists every problem as id, title, difficulty and follow-up titles, with a `ProblemSummary` type in `packages/shared/src/problems.ts`. Aditya: your "store problems in the database" task should keep this endpoint working. `ModeCard` is gone, replaced by `StartPanel`
+

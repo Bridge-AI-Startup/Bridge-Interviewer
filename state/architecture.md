@@ -43,6 +43,7 @@ All errors are `{ error: { code, message } }`, and messages are safe to show.
 |---|---|---|
 | `GET /api/health` | No | 503 when MongoDB is down |
 | `GET /api/settings` | Yes | Interview length and whether voice is set up |
+| `GET /api/problems` | Yes | Every problem: id, title, difficulty, follow-up titles. No statements, tests or hints |
 | `GET /api/sessions` | Yes | Your 50 newest |
 | `POST /api/sessions` | Yes | `{ mode, difficulty, language? }`. Unknown fields are rejected |
 | `GET /api/sessions/:id` | Yes | 404 for someone else's session, same as a missing one |
