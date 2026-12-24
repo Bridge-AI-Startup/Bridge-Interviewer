@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bridge launch video: storyboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Geist+Mono:wght@400;500&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fcfcfa;color:#21201c;font-family:"DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1240px;margin:0 auto;padding:64px 40px 96px}
+h1,h2{font-family:Inter,system-ui,sans-serif;font-weight:500;letter-spacing:-.02em;margin:0}
+h1{font-size:44px;line-height:1.06}
+h1 span,h2 span{color:rgba(33,32,28,.5)}
+.lede{max-width:720px;margin:16px 0 0;font-size:18px;line-height:1.45;color:rgba(33,32,28,.8)}
+.mono{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:rgba(33,32,28,.55)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:26px}
+.act{margin-top:64px;padding-top:22px;border-top:1px solid rgba(33,32,28,.14);display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+.act h2{font-size:28px}
+.act .mono{margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 24px;margin-top:24px}
+@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}main{padding:40px 18px 64px}h1{font-size:32px}}
+.shot .top{display:flex;justify-content:space-between;margin-bottom:8px}
+.shot .top b{font-weight:500;color:#4f46e5}
+.frame{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid rgba(0,0,0,.08);container-type:inline-size}
+.shot p{margin:10px 0 0;font-size:14.5px;line-height:1.4}
+.shot .say{margin-top:6px;font-family:Inter,sans-serif;font-weight:500;font-size:15px}
+.shot .snd{margin-top:6px}
+/* frame looks */
+.film{background:repeating-linear-gradient(135deg,#dedcd6 0 10px,#d6d4cd 10px 20px)}
+.film.dim{background:repeating-linear-gradient(135deg,#34332f 0 10px,#2d2c28 10px 20px)}
+.fog{background:linear-gradient(135deg,#9897b4,#c9c7dc)}
+.dusk{background:linear-gradient(#e9bdd0,#7d86cf 55%,#131f6b)}
+.valley{background:linear-gradient(#e6def1,#f8e3e2 62%,#c9c1e6)}
+.paper{background:#fcfcfa}
+.smoke{background:radial-gradient(60% 50% at 70% 60%,rgba(196,150,172,.35),transparent 70%),radial-gradient(40% 40% at 25% 35%,rgba(90,140,140,.3),transparent 70%),#161614}
+.smoke.half{background:linear-gradient(#fcfcfa 0,rgba(22,22,20,0) 0),radial-gradient(60% 50% at 70% 70%,rgba(196,150,172,.35),transparent 70%),linear-gradient(#3a3936,#161614 60%)}
+.tag{position:absolute;left:4cqw;top:4cqw;font-family:"Geist Mono",monospace;font-size:2.6cqw;letter-spacing:.2cqw;text-transform:uppercase;color:rgba(33,32,28,.6)}
+.dim .tag,.dusk .tag,.smoke .tag{color:rgba(255,255,255,.7)}
+.big{position:absolute;left:5cqw;right:5cqw;bottom:6cqw;font-family:Inter,sans-serif;font-weight:500;font-size:8cqw;line-height:1.04;letter-spacing:-.025em}
+.big.mid{bottom:auto;top:50%;transform:translateY(-50%)}
+.big i{font-style:normal;opacity:.5}
+.white{color:#fff}
+.sub{position:absolute;left:0;right:0;bottom:6cqw;text-align:center;font-size:3.6cqw;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.film:not(.dim) .sub{color:#21201c;text-shadow:none}
+/* people */
+.p{position:absolute;bottom:0;width:26cqw;height:30cqw;border-radius:13cqw 13cqw 0 0;background:rgba(33,32,28,.28)}
+.p::before{content:"";position:absolute;left:50%;top:-15cqw;width:14cqw;height:14cqw;margin-left:-7cqw;border-radius:50%;background:inherit}
+.dim .p{background:rgba(255,255,255,.22)}
+.p.close{width:44cqw;height:26cqw;border-radius:22cqw 22cqw 0 0}
+.p.close::before{top:-25cqw;width:24cqw;height:24cqw;margin-left:-12cqw}
+.p.small{width:14cqw;height:16cqw;border-radius:7cqw 7cqw 0 0}
+.p.small::before{top:-8cqw;width:7.5cqw;height:7.5cqw;margin-left:-3.75cqw}
+.desk{position:absolute;left:0;right:0;bottom:0;height:9cqw;background:rgba(33,32,28,.2)}
+.dim .desk{background:rgba(255,255,255,.14)}
+.lap{position:absolute;bottom:9cqw;width:20cqw;height:13cqw;border-radius:1.2cqw;background:#fff;box-shadow:0 0 8cqw rgba(160,150,255,.6)}
+/* ui bits */
+.wave{position:absolute;left:8cqw;right:8cqw;top:30%;height:22cqw;display:flex;align-items:center;gap:1cqw}
+.wave i{flex:1;border-radius:1cqw;background:#4f46e5}
+.wave.you i{background:#fff}
+.wave.flat{top:auto;bottom:10cqw;height:4cqw}
+.wave.flat i{height:.8cqw!important;background:rgba(255,255,255,.45)}
+.card{position:absolute;background:rgba(255,255,255,.95);border:1px solid rgba(0,0,0,.07);border-radius:3cqw;box-shadow:0 4cqw 10cqw rgba(20,20,50,.22)}
+.line7{left:8cqw;right:8cqw;top:36%;padding:4cqw 5cqw;font-family:"JetBrains Mono",monospace;font-size:4.6cqw;color:#334155;box-shadow:inset 1cqw 0 0 #15803d,0 4cqw 10cqw rgba(20,20,50,.22);white-space:nowrap}
+.line7 b{color:#15803d}.line7 u{text-decoration:none;color:#8b5cf6}
+.bars{position:absolute;left:10cqw;right:10cqw;top:44%;height:6cqw;display:flex}
+.bars i{flex:1;background:#4f46e5}.bars i:first-child{border-radius:3cqw 0 0 3cqw}.bars i:last-child{border-radius:0 3cqw 3cqw 0}
+.bars+.tag{top:auto;bottom:22%;left:0;right:0;text-align:center;font-size:4cqw;color:#fff}
+.rep{left:14cqw;right:14cqw;top:14%;bottom:12%;padding:4cqw 5cqw}
+.rep em{display:block;font-style:normal;font-family:"Geist Mono",monospace;font-size:2.4cqw;letter-spacing:.2cqw;text-transform:uppercase;color:#4f46e5}
+.rep .strip{display:flex;align-items:center;gap:.6cqw;height:9cqw;margin:2cqw 0}
+.rep .strip i{flex:1;border-radius:.5cqw;background:rgba(33,32,28,.16)}
+.rep .strip i.q{height:.8cqw!important;background:#4f46e5}
+.rep strong{display:block;margin-top:1.4cqw;font-family:Inter,sans-serif;font-weight:500;font-size:4.2cqw;line-height:1.15;letter-spacing:-.015em}
+.logo{position:absolute;left:5cqw;bottom:8cqw;font-size:4.4cqw;color:#fff}
+.note{margin-top:56px;padding:22px 26px;border:1px solid rgba(33,32,28,.12);border-radius:14px;background:#fff}
+.note h2{font-size:20px;margin-bottom:10px}
+.note li{margin:6px 0;line-height:1.45}
+.note ul{margin:0;padding-left:20px}
+</style>
+</head>
+<body>
+<main>
+  <span class="mono">Bridge · launch video · storyboard, first pass · 2026-12-24</span>
+  <h1 style="margin-top:14px">Freeze. Practice. <span>Then say it.</span></h1>
+  <p class="lede">A marketing video in three acts. Someone who knows the answer freezes when asked to explain it. They practise out loud with Bridge. The same question comes again and they just start talking.</p>
+  <div class="facts mono">
+    <span>About 31 seconds</span><span>16 bars at 124 bpm</span><span>12 shots</span><span>No shot under 2 seconds</span><span>The editor appears once</span><span>16:9 first</span>
+  </div>
+  <div id="acts"></div>
+
+  <div class="note">
+    <h2>To film</h2>
+    <ul>
+      <li><b>Interview room</b> (shots 1 to 3, 10 and 11): you as the candidate, one friend as the interviewer. Same framing both times, so the before and after match. A video call frame works if a room is hard to find.</li>
+      <li><b>Your desk at night</b> (shot 5): laptop light on your face, headphones on.</li>
+      <li><b>Voices:</b> the interviewer's one line, your answer to Bridge, and your opening words in shot 11. All real, none generated.</li>
+    </ul>
+  </div>
+  <div class="note" style="margin-top:16px">
+    <h2>Not settled</h2>
+    <ul>
+      <li>The practice counter ("Practice 1", "4", "9") is how time passes between the two interviews. It is a new device, not something on the site.</li>
+      <li>Shot 4 uses the landing page's headline. An alternative is a shorter line such as "So practise out loud."</li>
+      <li>The track needs a licence. The end card needs a public address, and the app is not deployed yet.</li>
+      <li>Nothing here says Bridge remembers you, has thousands of problems, or uses company questions. Those are not true of the product yet.</li>
+    </ul>
+  </div>
+</main>
+<script>
+const wave=(n,cls,seed)=>'<div class="wave '+(cls||'')+'">'+Array.from({length:n},(_,k)=>'<i style="height:'+Math.round(18+82*Math.abs(Math.sin((k+seed)*12.9898)*Math.cos((k+seed)*4.14+1)))+'%"></i>').join('')+'</div>'
+const strip='<div class="strip">'+Array.from({length:44},(_,k)=>k>12&&k<20?'<i class="q"></i>':'<i style="height:'+Math.round(25+75*Math.abs(Math.sin(k*12.9898)*Math.cos(k*4.14+1)))+'%"></i>').join('')+'</div>'
+const ACTS=[
+ {name:"The freeze",dim:"No music",time:"0 to 8s · bars 1 to 4",shots:[
+  {t:"0 to 2s",look:"film",html:'<span class="tag">Final round · 2:14 pm</span><div class="p small" style="left:24%"></div><div class="p small" style="left:62%"></div><div class="desk"></div>',pic:"Wide: an interview room. You and the interviewer across a table, your laptop open.",snd:"Room tone only"},
+  {t:"2 to 4s",look:"film",html:'<div class="p close" style="left:28%"></div><div class="sub">“Can you talk me through that?”</div>',pic:"The interviewer, close.",say:"“Can you talk me through that?”",snd:"Their voice, dry"},
+  {t:"4 to 8s",look:"film dim",html:'<span class="tag">You knew the answer.</span><div class="p close" style="left:28%"></div>'+wave(40,'flat',0),pic:"You, close, held for four seconds. You start to speak and nothing comes. The line appears halfway through.",say:"You knew the answer.",snd:"Silence. A clock, maybe"},
+ ]},
+ {name:"The practice",dim:"The beat drops. This is the product",time:"8 to 23s · bars 5 to 12",shots:[
+  {t:"8 to 10s",look:"paper",html:'<div class="big mid">Interviews are out loud. <i>Your practice isn\'t.</i></div>',pic:"Type alone on the paper background, landing on the first kick.",say:"Interviews are out loud. Your practice isn't.",snd:"The drop"},
+  {t:"10 to 12s",look:"film dim",html:'<span class="tag">Practice 1</span><div class="lap" style="left:40%"></div><div class="p" style="left:37%;opacity:.6"></div><div class="desk"></div>',pic:"Your desk at night. Laptop light on your face, headphones on.",snd:"Beat"},
+  {t:"12 to 14s",look:"fog",html:'<span class="tag">Bridge</span>'+wave(34,'',3)+'<div class="big" style="font-size:5.6cqw">Look at line 7. What if they touch?</div>',pic:"Bridge's voice as a wall of indigo waveform over the grey fog.",say:"Look at line 7. What if they touch?",snd:"Bridge's voice over the beat"},
+  {t:"14 to 17s",look:"dusk",html:'<span class="tag">Practice 4 · you</span>'+wave(34,'you',9)+'<div class="big white" style="font-size:6cqw">They touch, so <i>they should merge.</i></div>',pic:"Dusk mountains. Your waveform in white, the words lighting up as you say them.",say:"They touch, so they should merge.",snd:"Your real voice"},
+  {t:"17 to 19s",look:"valley",html:'<div class="card line7"><u>if</u> start <b>&lt;=</b> last[1]:</div>',pic:"The editor's one appearance: line 7 alone, huge, and the < snaps to <=.",snd:"A hit on the snap"},
+  {t:"19 to 21s",look:"dusk",html:'<div class="bars"><i></i><i></i></div><span class="tag">[1, 3] [3, 5] → [1, 5]</span>',pic:"The whiteboard bars, full frame, sliding together into one.",snd:"Beat"},
+  {t:"21 to 23s",look:"valley",html:'<span class="tag">Practice 9</span><div class="card rep"><em>14:20 · two minutes of silence</em>'+strip+'<em>Try saying</em><strong>“I\'ll compare each slot with the last one I kept.”</strong></div>',pic:"The report sheet from the landing page: the silent stretch marked, then what to say next time.",snd:"Beat thins out"},
+ ]},
+ {name:"The after",dim:"Same room, same question",time:"23 to 27s · bars 13 and 14",shots:[
+  {t:"23 to 25s",look:"film",html:'<span class="tag">Final round · again</span><div class="p close" style="left:28%"></div><div class="sub">“Can you talk me through that?”</div>',pic:"The interviewer, framed exactly as in shot 2.",say:"“Can you talk me through that?”",snd:"Music drops to a pulse"},
+  {t:"25 to 27s",look:"film",html:'<div class="p close" style="left:28%"></div><div class="sub">“Sure. I\'d sort by start time first, then…”</div>',pic:"You, framed as in shot 3. A breath, then you start talking. Cut mid-sentence on the kick.",say:"“Sure. I'd sort by start time first, then…”",snd:"Your voice, then the beat back in"},
+ ]},
+ {name:"The line",dim:"The site's closing background, fading up",time:"27 to 31s · bars 15 and 16",shots:[
+  {t:"27 to 31s",look:"smoke",html:'<div class="big mid white">Say it out loud <i>before it counts.</i></div><div class="logo">Bridge</div>',pic:"The smoke from the bottom of the landing page fades up from the top, as it does on the site. Then the logo, “Free. No sign-in.” and the address.",say:"Say it out loud before it counts.",snd:"One held chord"},
+ ]},
+]
+let n=0
+document.getElementById('acts').innerHTML=ACTS.map((a,i)=>
+ '<div class="act"><span class="mono">Act '+(i+1)+'</span><h2>'+a.name+' <span>'+a.dim+'</span></h2><span class="mono">'+a.time+'</span></div><div class="grid">'+
+ a.shots.map(s=>(n++,'<div class="shot"><div class="top mono"><b>Shot '+n+'</b><span>'+s.t+'</span></div><div class="frame '+s.look+'">'+s.html+'</div><p>'+s.pic+'</p>'+(s.say?'<p class="say">'+s.say+'</p>':'')+'<p class="snd mono">'+s.snd+'</p></div>')).join('')+'</div>').join('')
+</script>
+</body>
+</html>
