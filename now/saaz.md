@@ -7,7 +7,7 @@ Updated: 2026-12-24
 **Open questions:**
 - Next-interview card: hide the problem's title until the interview starts? Where do settings live? Are the picking rules in the 2026-12-24 feed note right?
 - App rebuild: is the mean of the scored areas the right "overall" score? Does Saaz like the new screens? Browser tests and phone width not run.
-- Launch video: the pitch is that an interview is a back-and-forth with someone watching you work. Second-pass storyboard at docs/launch-video-storyboard.html (14 shots, about 35 seconds, interviewer off screen); does Saaz agree with it and its three new lines? The rough cut at `/animatic` (uncommitted) shows the old story. Still needed: a licensed track, real voices, filming on phones.
+- Launch video: storyboard and its lines agreed (docs/launch-video-storyboard.html: 14 shots, interviewer off screen; pitch: an interview is a back-and-forth with someone watching you work). The rough cut at `/animatic` (uncommitted) now follows it, about 39 seconds; does Saaz like the pacing? Still needed: a licensed track, real voices, filming five shots on phones, a public address for the end card.
 - Landing page exchange: one turn at a time (decided). It has generated voices behind a Listen button; Saaz has still to say whether the two voices sound right.
 - Landing page: "Now you try" is now a pick-your-weak-spot scene that opens a piece of the report. Its three cases and the exchange are written examples; both need a real session's words. Does Saaz like the scene?
 - Agent-led or Server-led? One spoken run each did not separate them; needs the same problem in both, and a written idea of what counts as better.

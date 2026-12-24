@@ -661,3 +661,10 @@
   why: Saaz, shown the map and flows: "Map looks right"
   note: not built. The joins agreed with it: a visitor who has done an interview lands on Home, not the landing page; the room goes straight to the report, which shows code and tests at once while scores fill in; the report ends with the same next-interview card as Home; a closed tab keeps the interview open for a while, then it ends and still gets a report; "save your progress" sign-in is offered after the first report (this changes the 2026-12-17 "no sign-in screen" rule to "no sign-in before the first report", optional after). Still open: hide the problem's title on the card; where settings live (the AI suggests a menu in the top bar); progress stays on Home for now
   changes: 2026-12-23 decision "`/practice` is the app's home: start panel, feedback so far by area, the problem table and recent interviews"
+
+2026-12-24 decision: Saaz agreed the second-pass storyboard and its three new lines ("Your practice never talked back.", "An interview is a conversation. Practise one.", the caption "It pushes back")
+  why: Saaz: "Lines are right"
+
+2026-12-24 finding: the rough cut at `/animatic` (apps/web/src/pages/landing/Animatic.tsx, development only, uncommitted) now follows the storyboard: 20 bars at 124 bpm, about 39 seconds, four seconds longer than the storyboard's 35 because the example voice clips need the room
+  why: stand-ins still in it: a browser-made beat, the landing page's generated voice clips for the practice exchange, the browser's own voice for the three filmed lines, hatched boxes for the five shots to film
+  replaces: 2026-12-24 finding: storyboard at docs/launch-video-storyboard.html; animatic out of date
