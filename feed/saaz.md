@@ -653,3 +653,7 @@
 
 2026-12-24 decision: in the launch video the interviewer is never on screen: only a voice from off screen. Saaz is the only person filmed in the interview scenes, shot tight on phones
   why: Saaz: two students acting out an interview would look weird. The storyboard (docs/launch-video-storyboard.html, shots 1, 2 and 11) is updated
+
+2026-12-24 decision: the launch video's pitch is that a real interview is a back-and-forth with someone who watches you work, not only explaining out loud; practising alone has no other person. The video must show Bridge reading the code, drawing on the whiteboard and pushing back
+  why: Saaz, answering the AI's critique that the middle of the video sold bug-finding while the story sold speaking
+  changed: docs/launch-video-storyboard.html is now a second pass: 14 shots, about 35 seconds. The freeze is an interruption mid-solution ("Wait. What happens on line 7?"); act 2 is one four-turn exchange (reads code, draws the example, you get it wrong, it nudges, you fix it), then the report; the after is the same interruption, answered. Three new lines in it are not agreed

@@ -75,6 +75,13 @@ h1 span,h2 span{color:rgba(33,32,28,.5)}
 .rep .strip i{flex:1;border-radius:.5cqw;background:rgba(33,32,28,.16)}
 .rep .strip i.q{height:.8cqw!important;background:#4f46e5}
 .rep strong{display:block;margin-top:1.4cqw;font-family:Inter,sans-serif;font-weight:500;font-size:4.2cqw;line-height:1.15;letter-spacing:-.015em}
+.ed{left:7cqw;right:22cqw;top:20%;padding:3cqw 0;font-family:"JetBrains Mono",monospace;font-size:3.1cqw;line-height:2;color:#334155;white-space:pre;overflow:hidden}
+.ed div{padding:0 4cqw}.ed .hot{background:rgba(79,70,229,.1);box-shadow:inset .8cqw 0 0 #4f46e5}.ed .ok{background:rgba(21,128,61,.1);box-shadow:inset .8cqw 0 0 #15803d}.ed b{color:#15803d}
+.wave.mini{left:auto;right:5cqw;width:14cqw;top:32%;height:12cqw;gap:.5cqw}
+.sub.dark{color:#21201c;text-shadow:none}
+.bars.gap{gap:1.4cqw}.bars.gap i:first-child{background:rgba(255,255,255,.85);border-radius:3cqw}.bars.gap i:last-child{border-radius:3cqw}
+.bars.low{top:66%;left:14cqw;right:30cqw;height:3.4cqw}
+.valley .ed{top:12%}
 .logo{position:absolute;left:5cqw;bottom:8cqw;font-size:4.4cqw;color:#fff}
 .note{margin-top:56px;padding:22px 26px;border:1px solid rgba(33,32,28,.12);border-radius:14px;background:#fff}
 .note h2{font-size:20px;margin-bottom:10px}
@@ -85,27 +92,28 @@ h1 span,h2 span{color:rgba(33,32,28,.5)}
 <body>
 <main>
   <span class="mono">Bridge · launch video · storyboard, first pass · 2026-12-24</span>
-  <h1 style="margin-top:14px">Freeze. Practice. <span>Then say it.</span></h1>
-  <p class="lede">A marketing video in three acts. Someone who knows the answer freezes when asked to explain it. The interviewer is a voice from off screen and is never shown. They practise out loud with Bridge. The same question comes again and they just start talking.</p>
+  <h1 style="margin-top:14px">An interview talks back. <span>Practise that.</span></h1>
+  <p class="lede">A marketing video in three acts. A real interview is a back-and-forth with someone who watches you work, and practising alone has no other person. Someone gets interrupted mid-solution and freezes. They practise with Bridge, which reads their code, draws the example and pushes back. The same interruption comes again and they answer it. The interviewer is a voice from off screen and is never shown.</p>
   <div class="facts mono">
-    <span>About 31 seconds</span><span>16 bars at 124 bpm</span><span>13 shots</span><span>No shot under 2 seconds</span><span>The editor appears once</span><span>16:9 first</span>
+    <span>Second pass</span><span>About 35 seconds</span><span>18 bars at 124 bpm</span><span>14 shots</span><span>No shot under 2 seconds</span><span>Every spoken line subtitled</span><span>16:9 first</span>
   </div>
   <div id="acts"></div>
 
   <div class="note">
     <h2>To film</h2>
     <ul>
-      <li><b>Interview room</b> (shots 1 to 3, 11 and 12): only you on camera. The interviewer is never seen. Shot tight (hands, side of your face, your face), so any quiet room with a table works. Same framing both times, so the before and after match.</li>
+      <li><b>Interview room</b> (shots 1 to 3, 12 and 13): only you on camera. The interviewer is never seen. Shot tight (hands, side of your face, your face), so any quiet room with a table works. Same framing both times, so the before and after match.</li>
       <li><b>Your desk at night</b> (shot 5): laptop light on your face, headphones on.</li>
-      <li><b>Voices:</b> the interviewer's one line (a friend, recorded as sound only), your answer to Bridge, and your opening words in shot 12. All real, none generated.</li>
+      <li><b>Voices:</b> the interviewer's one line (a friend, recorded as sound only), your answer to Bridge, and your words in shots 8, 10 and 13. All real, none generated.</li>
       <li><b>Phones are enough:</b> back camera, propped up and never hand-held, facing a window by day. Record voices separately on a second phone held close.</li>
     </ul>
   </div>
   <div class="note" style="margin-top:16px">
     <h2>Not settled</h2>
     <ul>
-      <li>The practice counter ("Practice 1", "4", "9") is how time passes between the two interviews. It is a new device, not something on the site.</li>
-      <li>Shot 4 uses the landing page's headline. An alternative is a shorter line such as "So practise out loud."</li>
+      <li>Three lines are new and not on the site: "Your practice never talked back.", "An interview is a conversation. Practise one." and the subtitle "It pushes back". The landing page's headline is still "Interviews are out loud. Your practice isn't."</li>
+      <li>The exchange in act 2 is the landing page's written example, shortened. A real session's words would be better.</li>
+      <li>The after implies that practising here fixes the freeze. No user has shown that yet, so it ends on you starting to answer, not on a win.</li>
       <li>The track needs a licence. The end card needs a public address, and the app is not deployed yet.</li>
       <li>Nothing here says Bridge remembers you, has thousands of problems, or uses company questions. Those are not true of the product yet.</li>
     </ul>
@@ -114,27 +122,30 @@ h1 span,h2 span{color:rgba(33,32,28,.5)}
 <script>
 const wave=(n,cls,seed)=>'<div class="wave '+(cls||'')+'">'+Array.from({length:n},(_,k)=>'<i style="height:'+Math.round(18+82*Math.abs(Math.sin((k+seed)*12.9898)*Math.cos((k+seed)*4.14+1)))+'%"></i>').join('')+'</div>'
 const strip='<div class="strip">'+Array.from({length:44},(_,k)=>k>12&&k<20?'<i class="q"></i>':'<i style="height:'+Math.round(25+75*Math.abs(Math.sin(k*12.9898)*Math.cos(k*4.14+1)))+'%"></i>').join('')+'</div>'
+const code=(hot,fixed)=>'<div class="card ed">'+['for start, end in slots[1:]:','    last = merged[-1]','    if start '+(fixed?'<b>&lt;=</b>':'&lt;')+' last[1]:','        last[1] = max(last[1], end)'].map((l,k)=>'<div class="'+(k===2&&hot?(fixed?'ok':'hot'):'')+'">'+l+'</div>').join('')+'</div>'
+const mini=(cls,seed)=>'<div class="wave mini '+(cls||'')+'">'+Array.from({length:16},(_,k)=>'<i style="height:'+Math.round(18+82*Math.abs(Math.sin((k+seed)*12.9898)*Math.cos((k+seed)*4.14+1)))+'%"></i>').join('')+'</div>'
 const ACTS=[
  {name:"The freeze",dim:"No music",time:"0 to 8s · bars 1 to 4",shots:[
-  {t:"0 to 2s",look:"film",html:'<span class="tag">Final round · 2:14 pm</span><div class="lap" style="left:40%;box-shadow:none"></div><div class="desk"></div>',pic:"Close: your hands resting on the laptop, not typing. A finished solution on the screen. Nobody else in the frame.",snd:"Room tone only"},
-  {t:"2 to 4s",look:"film",html:'<span class="tag">Interviewer, off screen</span><div class="p close" style="left:8%"></div><div class="sub">“Can you talk me through that?”</div>',pic:"You from the side, looking up from the laptop toward someone we never see. The question comes from off screen.",say:"“Can you talk me through that?”",snd:"The interviewer's voice only, dry"},
-  {t:"4 to 8s",look:"film dim",html:'<span class="tag">You knew the answer.</span><div class="p close" style="left:28%"></div>'+wave(40,'flat',0),pic:"You, close, held for four seconds. You start to speak and nothing comes. The line appears halfway through.",say:"You knew the answer.",snd:"Silence. A clock, maybe"},
+  {t:"0 to 2s",look:"film",html:'<span class="tag">Coding interview · final round</span><div class="lap" style="left:40%;box-shadow:none"></div><div class="desk"></div>',pic:"Close: your hands typing fast, a half-written solution on the laptop. The caption names the setting straight away. Nobody else in the frame.",snd:"Keys, room tone"},
+  {t:"2 to 4s",look:"film",html:'<span class="tag">Interviewer, off screen</span><div class="p close" style="left:8%"></div><div class="sub">“Wait. What happens on line 7?”</div>',pic:"You from the side. The typing stops. You look up toward someone we never see.",say:"“Wait. What happens on line 7?”",snd:"The interviewer's voice only, dry"},
+  {t:"4 to 8s",look:"film dim",html:'<span class="tag">Your practice never talked back.</span><div class="p close" style="left:28%"></div>'+wave(40,'flat',0),pic:"You, close, held for four seconds. You have never been interrupted mid-solution before. The line appears halfway through.",say:"Your practice never talked back.",snd:"Silence"},
  ]},
- {name:"The practice",dim:"The beat drops. This is the product",time:"8 to 23s · bars 5 to 12",shots:[
-  {t:"8 to 10s",look:"paper",html:'<div class="big mid">Interviews are out loud. <i>Your practice isn\'t.</i></div>',pic:"Type alone on the paper background, landing on the first kick.",say:"Interviews are out loud. Your practice isn't.",snd:"The drop"},
-  {t:"10 to 12s",look:"film dim",html:'<span class="tag">Practice 1</span><div class="lap" style="left:40%"></div><div class="p" style="left:37%;opacity:.6"></div><div class="desk"></div>',pic:"Your desk at night. Laptop light on your face, headphones on.",snd:"Beat"},
-  {t:"12 to 14s",look:"fog",html:'<span class="tag">Bridge</span>'+wave(34,'',3)+'<div class="big" style="font-size:5.6cqw">Look at line 7. What if they touch?</div>',pic:"Bridge's voice as a wall of indigo waveform over the grey fog.",say:"Look at line 7. What if they touch?",snd:"Bridge's voice over the beat"},
-  {t:"14 to 17s",look:"dusk",html:'<span class="tag">Practice 4 · you</span>'+wave(34,'you',9)+'<div class="big white" style="font-size:6cqw">They touch, so <i>they should merge.</i></div>',pic:"Dusk mountains. Your waveform in white, the words lighting up as you say them.",say:"They touch, so they should merge.",snd:"Your real voice"},
-  {t:"17 to 19s",look:"valley",html:'<div class="card line7"><u>if</u> start <b>&lt;=</b> last[1]:</div>',pic:"The editor's one appearance: line 7 alone, huge, and the < snaps to <=.",snd:"A hit on the snap"},
-  {t:"19 to 21s",look:"dusk",html:'<div class="bars"><i></i><i></i></div><span class="tag">[1, 3] [3, 5] → [1, 5]</span>',pic:"The whiteboard bars, full frame, sliding together into one.",snd:"Beat"},
-  {t:"21 to 23s",look:"valley",html:'<span class="tag">Practice 9</span><div class="card rep"><em>14:20 · two minutes of silence</em>'+strip+'<em>Try saying</em><strong>“I\'ll compare each slot with the last one I kept.”</strong></div>',pic:"The report sheet from the landing page: the silent stretch marked, then what to say next time.",snd:"Beat thins out"},
+ {name:"The practice",dim:"The beat drops. One exchange, four turns",time:"8 to 27s · bars 5 to 14",shots:[
+  {t:"8 to 10s",look:"paper",html:'<div class="big mid">An interview is a conversation. <i>Practise one.</i></div>',pic:"Type alone on the paper background, landing on the first kick.",say:"An interview is a conversation. Practise one.",snd:"The drop"},
+  {t:"10 to 12s",look:"film dim",html:'<div class="lap" style="left:40%"></div><div class="p" style="left:37%;opacity:.6"></div><div class="desk"></div>',pic:"Your desk at night. Laptop light on your face, headphones on, typing.",snd:"Beat"},
+  {t:"12 to 15s",look:"fog",html:'<span class="tag">It reads your code as you type</span>'+code(true,false)+mini('',3)+'<div class="sub dark">“Look at line 7.”</div>',pic:"The editor, large. Line 7 lights up at the moment Bridge names it. Its voice is a small indigo waveform beside the code.",say:"“Look at line 7.”",snd:"Bridge's voice over the beat"},
+  {t:"15 to 17s",look:"dusk",html:'<span class="tag">It draws the example</span><div class="bars gap"><i></i><i></i></div><div class="sub">“One ends at 3. The next starts at 3. What happens?”</div>',pic:"The whiteboard, full frame: two bars drawn as Bridge asks, the gap between them marked.",say:"“One ends at 3. The next starts at 3. What happens?”",snd:"Bridge's voice"},
+  {t:"17 to 19s",look:"dusk",html:'<span class="tag">You</span>'+wave(30,'you',9)+'<div class="sub">“They’d stay separate?”</div>',pic:"Your waveform in white over the mountains. You get it wrong.",say:"“They’d stay separate?”",snd:"Your real voice"},
+  {t:"19 to 21s",look:"fog",html:'<span class="tag">It pushes back</span>'+wave(30,'',5)+'<div class="sub dark">“Is there any gap between them?”</div>',pic:"Bridge again. It does not give you the answer. It asks the next question.",say:"“Is there any gap between them?”",snd:"Bridge's voice"},
+  {t:"21 to 23s",look:"valley",html:code(true,true)+'<div class="bars low"><i></i><i></i></div><div class="sub dark">“They touch. So they merge.”</div>',pic:"You get there. The < snaps to <= and, under the code, the two bars slide into one.",say:"“They touch. So they merge.”",snd:"A hit on the snap"},
+  {t:"23 to 27s",look:"valley",html:'<span class="tag">Then it tells you what to work on</span><div class="card rep"><em>From your report · 12:58</em><strong>Missed slots that touch. Fixed it as soon as it was asked about.</strong><em style="margin-top:3cqw">You said</em><strong style="font-weight:400;font-size:3.4cqw">“They touch. So they merge.”</strong></div>',pic:"The report sheet: the moment that just happened, with its timestamp and your own words quoted back.",snd:"Beat thins out"},
  ]},
- {name:"The after",dim:"Same room, same question",time:"23 to 27s · bars 13 and 14",shots:[
-  {t:"23 to 25s",look:"film",html:'<span class="tag">Final round · again</span><div class="p close" style="left:8%"></div><div class="sub">“Can you talk me through that?”</div>',pic:"You from the side, framed exactly as in shot 2. The same voice from off screen.",say:"“Can you talk me through that?”",snd:"Music drops to a pulse"},
-  {t:"25 to 27s",look:"film",html:'<div class="p close" style="left:28%"></div><div class="sub">“Sure. I\'d sort by start time first, then…”</div>',pic:"You, framed as in shot 3. A breath, then you start talking. Cut mid-sentence on the kick.",say:"“Sure. I'd sort by start time first, then…”",snd:"Your voice, then the beat back in"},
+ {name:"The after",dim:"Same room, same interruption",time:"27 to 31s · bars 15 and 16",shots:[
+  {t:"27 to 29s",look:"film",html:'<span class="tag">Final round · again</span><div class="p close" style="left:8%"></div><div class="sub">“Wait. What happens on line 7?”</div>',pic:"You from the side, framed exactly as in shot 2. The same voice from off screen.",say:"“Wait. What happens on line 7?”",snd:"Music drops to a pulse"},
+  {t:"29 to 31s",look:"film",html:'<div class="p close" style="left:28%"></div><div class="sub">“Good question. If they touch, then…”</div>',pic:"You, framed as in shot 3. This time you answer back and keep working. Cut mid-sentence on the kick.",say:"“Good question. If they touch, then…”",snd:"Your voice, then the beat back in"},
  ]},
- {name:"The line",dim:"The site's closing background, fading up",time:"27 to 31s · bars 15 and 16",shots:[
-  {t:"27 to 31s",look:"smoke",html:'<div class="big mid white">Say it out loud <i>before it counts.</i></div><div class="logo">Bridge</div>',pic:"The smoke from the bottom of the landing page fades up from the top, as it does on the site. Then the logo, “Free. No sign-in.” and the address.",say:"Say it out loud before it counts.",snd:"One held chord"},
+ {name:"The line",dim:"The site's closing background, fading up",time:"31 to 35s · bars 17 and 18",shots:[
+  {t:"31 to 35s",look:"smoke",html:'<div class="big mid white">Say it out loud <i>before it counts.</i></div><div class="logo">Bridge</div>',pic:"The smoke from the bottom of the landing page fades up from the top, as it does on the site. Then the logo, “Free. No sign-in.” and the address.",say:"Say it out loud before it counts.",snd:"One held chord"},
  ]},
 ]
 let n=0
