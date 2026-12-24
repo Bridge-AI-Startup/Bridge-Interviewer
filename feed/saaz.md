@@ -612,3 +612,7 @@
   checked: `npm run check` passes; each screen looked at with real data. Not checked: the browser tests (Playwright's browser isn't installed on this Mac) and phone width
 2026-12-23 finding: new `GET /api/problems` (signed in) lists every problem as id, title, difficulty and follow-up titles, with a `ProblemSummary` type in `packages/shared/src/problems.ts`. Aditya: your "store problems in the database" task should keep this endpoint working. `ModeCard` is gone, replaced by `StartPanel`
 
+
+2026-12-24 decision: the landing page's problem cards (the ring and wall) are white sheets in the hero card's style, each with the problem's own sentence and one of its own examples as a Python call and answer; the dark glass card with a pink glow, company pill and coloured difficulty dot is gone
+  why: Saaz said the cards looked good but AI-generated; the glow, glass pill and traffic-light dot were the stock look, and the cards were mostly empty
+  note: uncommitted on `main` in `apps/web/src/pages/landing/Landing.tsx`. The lines and examples are copied by hand from `apps/server/src/problems`, so they need updating if a problem changes. Company names are still the random placeholders, now plain text at the foot of each card. Saaz has not yet said whether he likes the new cards.
