@@ -5,7 +5,7 @@ Updated: 2026-12-24
 **Also, uncommitted on `main`:** the app screens rebuilt as working screens (plain bar, no fog): `/practice` is a home with a start panel, feedback so far by area, a problem table and recent interviews; history rows and the report lead with the problem name and scores. New `GET /api/problems`. Also the landing page's problem cards, restyled as white sheets with the company first and each problem's real sentence and example (Saaz picked white, 2026-12-24).
 **Open questions:**
 - App rebuild: is the mean of the scored areas the right "overall" score? Does Saaz like the new screens? Browser tests and phone width not run.
-- Launch video: a rough cut plays at `/animatic` in development (uncommitted): 23 seconds on a house beat, Saaz as the student. Does the pacing work? Then: a licensed track, real voices, and filming the marked shots.
+- Launch video: a rough cut plays at `/animatic` in development (uncommitted). Saaz found it too fast and visually repetitive, and wants a storyboard agreed before more is built. A slower 16-bar storyboard is proposed; does he agree with it?
 - Landing page exchange: one turn at a time (decided). It has generated voices behind a Listen button; Saaz has still to say whether the two voices sound right.
 - Landing page: "Now you try" is now a pick-your-weak-spot scene that opens a piece of the report. Its three cases and the exchange are written examples; both need a real session's words. Does Saaz like the scene?
 - Agent-led or Server-led? One spoken run each did not separate them; needs the same problem in both, and a written idea of what counts as better.

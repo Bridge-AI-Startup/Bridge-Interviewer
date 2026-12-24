@@ -633,3 +633,6 @@
   replaces: 2026-12-23 leaning: Saaz asked about using the clickable walkthrough
 2026-12-24 rejected: the clickable `<` on line 7 of the hero card (the AI's idea, built and shown). Saaz: scrolling already makes the same switch, so the click adds nothing. Removed; the hero card is driven only by scrolling again
   replaces: 2026-12-24 decision: the `<` on line 7 of the landing hero card is clickable
+
+2026-12-24 finding: Saaz watched the launch video rough cut at `/animatic`: "not bad", but too fast to follow, the visuals repeat (the code editor keeps coming back), and the ending should be the landing page's closing background with its fade. He wants a storyboard agreed before anything more is built
+  next step: the AI proposed a slower 16-bar storyboard (about 31 seconds, words held a full bar, the editor shown once, one visual idea per scene). Not agreed yet; the rough cut is unchanged
