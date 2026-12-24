@@ -631,3 +631,5 @@
   why: taken from the clickable walkthrough (docs/landing-walkthrough/), which Saaz asked about as a hero; the AI advised against the whole walkthrough there and for this one click
   changes: 2026-12-23 note "Saaz wants the hero exchange driven only by scrolling" now has this one click as an exception
   replaces: 2026-12-23 leaning: Saaz asked about using the clickable walkthrough
+2026-12-24 rejected: the clickable `<` on line 7 of the hero card (the AI's idea, built and shown). Saaz: scrolling already makes the same switch, so the click adds nothing. Removed; the hero card is driven only by scrolling again
+  replaces: 2026-12-24 decision: the `<` on line 7 of the landing hero card is clickable
