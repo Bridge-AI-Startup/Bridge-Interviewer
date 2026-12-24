@@ -644,3 +644,9 @@
   why: Saaz: a live take or a founder talking to camera "is like a YC video", not marketing
   rejected: a founder-to-camera video and an unedited live take (both the AI's options)
   open: which of the two; the AI suggests before and after, with the product as the middle act
+
+2026-12-24 decision: the launch video's storyline is three acts: the freeze (someone who knows the answer can't explain it in an interview, no music), the practice (the product section, on the beat), the after (same room, same question, they just start talking), then "Say it out loud before it counts." on the landing page's closing smoke
+  why: Saaz chose it over the plain "gap" version; it gives the viewer a person to follow and still gives the product the middle of the video
+  rejected: plain "the gap" with no interview scenes (the AI's earlier rough cut)
+  replaces: 2026-12-24 decision: the launch video is a marketing video, and its storyline is either
+2026-12-24 finding: a first-pass storyboard for it is at docs/launch-video-storyboard.html: 13 shots, about 31 seconds, with a list of what to film. Not agreed shot by shot. The rough cut at `/animatic` still shows the old story and is out of date

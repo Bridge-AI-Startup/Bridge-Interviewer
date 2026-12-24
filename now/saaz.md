@@ -7,7 +7,7 @@ Updated: 2026-12-24
 **Open questions:**
 - Next-interview card: hide the problem's title until the interview starts? Are the picking rules in the 2026-12-24 feed note right?
 - App rebuild: is the mean of the scored areas the right "overall" score? Does Saaz like the new screens? Browser tests and phone width not run.
-- Launch video: a rough cut plays at `/animatic` in development (uncommitted). Saaz found it too fast and visually repetitive, and wants a storyboard agreed before more is built. A slower 16-bar storyboard is proposed; does he agree with it?
+- Launch video: storyline decided (freeze, practice, after). A first-pass storyboard is at docs/launch-video-storyboard.html; does Saaz agree with it shot by shot? The rough cut at `/animatic` (uncommitted) shows the old story. Still needed: a licensed track, real voices, filming.
 - Landing page exchange: one turn at a time (decided). It has generated voices behind a Listen button; Saaz has still to say whether the two voices sound right.
 - Landing page: "Now you try" is now a pick-your-weak-spot scene that opens a piece of the report. Its three cases and the exchange are written examples; both need a real session's words. Does Saaz like the scene?
 - Agent-led or Server-led? One spoken run each did not separate them; needs the same problem in both, and a written idea of what counts as better.
