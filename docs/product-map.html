@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bridge product map</title>
+<meta name="claude:search" content="The whole Bridge practice-interview product on one page: the loop from goal to plan to interview to report, a sketch of every screen, the goal and track design, how the app picks the next interview, every feature marked built or not built, and the build order. A product map or end-to-end UX plan, drawn as light paper-coloured wireframes with small mono labels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Geist+Mono:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* The app's own look, one theme by choice: paper, ink, Inter headings, mono labels, white sheets.
+   Layout: a single column of sections; screens are drawn as small sheets with notes beside them. */
+:root{
+  color-scheme:light;
+  --paper:#fcfcfa; --ink:#21201c; --soft:rgba(33,32,28,.62); --faint:rgba(33,32,28,.14);
+  --sheet:#fff; --stone:#f1f1ee; --accent:#4f46e5; --pass:#15803d; --part:#b45309;
+  --display:Inter,system-ui,sans-serif; --body:"DM Sans",system-ui,sans-serif;
+  --label:"Geist Mono","JetBrains Mono",ui-monospace,monospace; --code:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+main{max-width:1180px;margin:0 auto;padding:56px 32px 96px}
+h1,h2,h3{font-family:var(--display);font-weight:500;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:40px;line-height:1.08}
+h2{font-size:27px;line-height:1.15}
+h3{font-size:18px;letter-spacing:-.01em}
+p{margin:0}
+a{color:inherit}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.lede{max-width:66ch;margin-top:14px;font-size:18px;color:rgba(33,32,28,.82)}
+.mono{font-family:var(--label);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--soft)}
+.note{color:var(--soft);font-size:14.5px;max-width:70ch}
+
+/* status marks: shape and colour both carry it */
+.st{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none;vertical-align:baseline}
+.st.b{background:var(--pass)}
+.st.p{background:linear-gradient(90deg,var(--part) 50%,transparent 50%);box-shadow:inset 0 0 0 1.5px var(--part)}
+.st.n{box-shadow:inset 0 0 0 1.5px rgba(33,32,28,.45)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:22px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:26px}
+nav.toc a{text-decoration:none;font-size:13.5px;padding:5px 12px;border:1px solid var(--faint);border-radius:999px;background:var(--sheet)}
+nav.toc a:hover{border-color:rgba(33,32,28,.4)}
+
+section{margin-top:72px;padding-top:24px;border-top:1px solid var(--faint)}
+section>.mono{display:block;margin-bottom:8px}
+section>h2+p{margin-top:10px}
+
+/* the loop */
+.loop{margin-top:28px}
+.loop .row{display:grid;grid-template-columns:repeat(5,1fr);gap:28px}
+.node{position:relative;background:var(--sheet);border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.node b{display:block;font-family:var(--display);font-weight:500;font-size:17px}
+.node span{display:block;font-size:13.5px;color:var(--soft);margin-top:3px;line-height:1.35}
+.node:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:50%;transform:translateY(-50%);color:var(--soft);font-size:16px}
+.node.once{border-style:dashed}
+.back{margin:0 10% 0 30%;height:30px;border:1.5px solid var(--accent);border-top:0;border-radius:0 0 14px 14px;position:relative}
+.back::before{content:"";position:absolute;left:-5.5px;top:-2px;border:5px solid transparent;border-bottom-color:var(--accent);border-top:0}
+.backlabel{margin:8px 10% 0 30%;text-align:center;font-size:14px;color:var(--accent)}
+
+/* flows */
+.flows{display:grid;gap:10px;margin-top:24px}
+.flow{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center}
+.flow .steps{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center}
+.flow .steps i{font-style:normal;font-size:13.5px;padding:4px 11px;border-radius:999px;background:var(--stone)}
+.flow .steps i.new{background:#eceafd;color:#3730a3}
+.flow .steps s{text-decoration:none;color:var(--soft);font-size:13px}
+
+/* screens */
+.screen{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;margin-top:44px;align-items:start}
+.screen .about h3{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.screen .about h3 .mono{font-size:10.5px}
+.screen .about>p{margin-top:6px;color:rgba(33,32,28,.82)}
+.feat{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:7px}
+.feat li{display:grid;grid-template-columns:9px 1fr;gap:10px;align-items:baseline;font-size:14.5px;line-height:1.4}
+
+/* a drawn screen */
+.mock{background:var(--sheet);border:1px solid rgba(0,0,0,.1);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.05),0 12px 32px -18px rgba(33,32,28,.25);overflow:hidden;font-size:12.5px;line-height:1.4}
+.mock .bar{display:flex;align-items:center;gap:14px;padding:9px 14px;border-bottom:1px solid rgba(0,0,0,.07);background:var(--paper)}
+.mock .bar b{font-family:var(--display);font-weight:500;font-size:13.5px;margin-right:4px}
+.mock .bar em{font-style:normal;color:var(--soft)}
+.mock .bar em.on{color:var(--ink);background:var(--stone);padding:2px 9px;border-radius:999px}
+.mock .bar .r{margin-left:auto;color:var(--soft)}
+.mock .in{padding:16px;display:grid;gap:12px;background:var(--paper)}
+.mock .card{background:var(--sheet);border:1px solid rgba(0,0,0,.07);border-radius:10px;padding:12px 14px}
+.mock .lab{font-family:var(--label);font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--soft)}
+.mock .big{font-family:var(--display);font-weight:500;font-size:17px;letter-spacing:-.01em;margin-top:3px}
+.mock .dim{color:var(--soft)}
+.mock .btn{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:500}
+.mock .btn.ghost{background:none;color:var(--ink);border:1px solid var(--faint)}
+.mock .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mock .line{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.mock .row{display:grid;gap:8px;align-items:center;padding:7px 0;border-top:1px solid rgba(0,0,0,.06)}
+.mock .row:first-of-type{border-top:0}
+.mock .new{outline:1.5px dashed var(--accent);outline-offset:2px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--faint);font-size:12px;background:var(--sheet)}
+.pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dots{display:inline-flex;gap:5px;vertical-align:middle}
+.dots u{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(33,32,28,.4)}
+.dots u.d{background:var(--ink);box-shadow:none}
+.track{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:8px}
+.track u{height:6px;border-radius:3px;background:var(--stone)}
+.track u.d{background:var(--ink)}
+.track u.c{background:linear-gradient(90deg,var(--accent) 34%,#dcd9fb 34%)}
+.meter{display:grid;grid-template-columns:96px 1fr 30px;gap:8px;align-items:center;font-size:11.5px}
+.meter u{height:5px;border-radius:3px;background:var(--stone);position:relative;overflow:hidden}
+.meter u::after{content:"";position:absolute;inset:0;width:var(--w);background:var(--ink);border-radius:3px}
+.meter.low u::after{background:var(--part)}
+.meter span:last-child{font-family:var(--code);font-size:10.5px;text-align:right;font-variant-numeric:tabular-nums}
+.scores{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.scores div{border:1px solid rgba(0,0,0,.07);border-radius:8px;padding:6px 4px;text-align:center;background:var(--sheet)}
+.scores b{display:block;font-family:var(--display);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
+.scores span{font-size:9px;color:var(--soft);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.code{font-family:var(--code);font-size:10.5px;line-height:1.55;background:#21201c;color:#e8e7e2;border-radius:8px;padding:10px 12px;white-space:pre;overflow-x:auto}
+.board{height:64px;border:1px dashed rgba(33,32,28,.3);border-radius:8px;display:grid;place-items:center;color:var(--soft);font-size:11px}
+.key{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--accent)}
+.key::before{content:"";width:18px;height:10px;border:1.5px dashed var(--accent);border-radius:3px}
+
+/* tables */
+.tw{overflow-x:auto;margin-top:22px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:620px}
+th{font-family:var(--label);font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--soft);font-weight:400;text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--faint)}
+td{padding:9px 12px 9px 0;border-bottom:1px solid rgba(33,32,28,.08);vertical-align:top}
+td.num{font-family:var(--code);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+td .st{margin-right:8px}
+
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 44px;margin-top:26px}
+.cols h3{margin-bottom:8px}
+.cols ul,.cols ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px}
+.cols li b{font-weight:600}
+.sheet{background:var(--sheet);border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.sum{font-family:var(--code);font-size:13.5px;line-height:1.9;margin-top:10px}
+.sum b{font-weight:500;color:var(--accent)}
+.names{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.stagebar{display:inline-block;height:8px;border-radius:4px;background:var(--ink);vertical-align:middle;margin-right:8px}
+.stagebar.zero{width:8px;background:none;box-shadow:inset 0 0 0 1.5px rgba(33,32,28,.4)}
+ol.build{counter-reset:b;list-style:none;padding:0;margin:24px 0 0;display:grid;gap:0}
+ol.build li{counter-increment:b;display:grid;grid-template-columns:34px 1fr;gap:6px 12px;padding:13px 0;border-top:1px solid rgba(33,32,28,.08)}
+ol.build li::before{content:counter(b);font-family:var(--code);font-size:13px;color:var(--soft);padding-top:2px}
+ol.build b{font-weight:600}
+ol.build span{color:var(--soft);font-size:14.5px;display:block}
+
+@media(max-width:900px){
+  .screen{grid-template-columns:1fr;gap:18px}
+  .loop .row{grid-template-columns:1fr;gap:22px}
+  .node:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-22px;transform:translateX(-50%)}
+  .back,.backlabel{margin-left:0;margin-right:0}
+  .back{display:none}
+  .cols{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr;gap:6px}
+}
+@media(max-width:560px){
+  main{padding:36px 16px 64px}
+  h1{font-size:30px} h2{font-size:23px}
+  .mock .two{grid-template-columns:1fr}
+  .scores{grid-template-columns:repeat(4,1fr)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+
+<span class="mono">Bridge · product map · 24 December 2026</span>
+<h1 style="margin-top:10px">The whole product, end to end</h1>
+<p class="lede">You say what you are preparing for. Bridge works backwards from that into a plan, picks each interview for you, and uses every report to choose the next one. This page draws each screen, lists every feature, and marks what exists today.</p>
+
+<div class="legend">
+  <span><i class="st b"></i> Built</span>
+  <span><i class="st p"></i> Partly built</span>
+  <span><i class="st n"></i> Not built</span>
+  <span class="note">All names, scores and dates inside the drawn screens are examples.</span>
+</div>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#loop">The loop</a><a href="#flows">Flows</a><a href="#screens">Screens</a><a href="#goal">Goal and plan</a><a href="#track">Track</a><a href="#picking">How it picks</a><a href="#features">All features</a><a href="#order">Build order</a><a href="#open">Still open</a>
+</nav>
+
+<!-- ───────────── loop ───────────── -->
+<section id="loop">
+  <span class="mono">01</span>
+  <h2>The loop</h2>
+  <p class="note">Everything in the product either is a step in this loop or feeds one. The goal is set once and can be changed; the other four steps repeat.</p>
+  <div class="loop">
+    <div class="row">
+      <div class="node once"><b>Goal</b><span>Companies, level, a date, how often</span></div>
+      <div class="node"><b>Plan</b><span>A track of stages, fitted to the time you have</span></div>
+      <div class="node"><b>Next interview</b><span>Picked for you, with the reason</span></div>
+      <div class="node"><b>Interview</b><span>Voice, code, board, tests</span></div>
+      <div class="node"><b>Report</b><span>Scores, cited moments, what to fix</span></div>
+    </div>
+    <div class="back" aria-hidden="true"></div>
+    <p class="backlabel">Each report refits the plan and sets the interviewer's focus for the next one.</p>
+  </div>
+</section>
+
+<!-- ───────────── flows ───────────── -->
+<section id="flows">
+  <span class="mono">02</span>
+  <h2>Five ways through the app</h2>
+  <p class="note">Violet steps do not exist yet.</p>
+  <div class="flows">
+    <div class="flow"><span class="mono">First visit</span><div class="steps"><i>Landing</i><s>→</s><i>Mic check</i><s>→</s><i>Interview</i><s>→</s><i>Report</i><s>→</s><i class="new">Set a goal</i><s>→</s><i class="new">Home, with a plan</i></div></div>
+    <div class="flow"><span class="mono">Returning</span><div class="steps"><i class="new">Opens on Home</i><s>→</s><i class="new">Start the picked interview</i><s>→</s><i>Interview</i><s>→</s><i>Report</i><s>→</s><i class="new">Next one, from the report</i></div></div>
+    <div class="flow"><span class="mono">Own choice</span><div class="steps"><i class="new">Problems page</i><s>→</s><i>Start that problem</i><s>→</s><i>Interview</i><s>→</s><i>Report</i><s>→</s><i class="new">Counts towards the plan</i></div></div>
+    <div class="flow"><span class="mono">Looking back</span><div class="steps"><i>History</i><s>→</s><i>Report</i><s>→</s><i class="new">Try it again, compare attempts</i></div></div>
+    <div class="flow"><span class="mono">Interrupted</span><div class="steps"><i>Tab closed mid-interview</i><s>→</s><i>Home shows “Continue”</i><s>→</s><i class="new">Left too long: it ends and still gets a report</i></div></div>
+  </div>
+</section>
+
+<!-- ───────────── screens ───────────── -->
+<section id="screens">
+  <span class="mono">03</span>
+  <h2>Every screen</h2>
+  <p class="note">Eight screens in the order a new person meets them. Home, Problems and History sit in the top bar.</p>
+  <p class="key">A dashed violet outline marks a part that is not built.</p>
+
+  <!-- Landing -->
+  <div class="screen">
+    <div class="mock">
+      <div class="bar"><b>Bridge</b><em>Notes</em><span class="r"><span class="btn">Start an interview</span></span></div>
+      <div class="in" style="padding:30px 22px;background:linear-gradient(160deg,#e6def1,#f8e3e2 70%)">
+        <div>
+          <div class="big" style="font-size:24px;max-width:14em">Say it out loud before it counts.</div>
+          <p class="dim" style="margin-top:6px">A spoken coding interview, on demand, with feedback on what to fix.</p>
+          <p style="margin-top:12px"><span class="btn">Start an interview</span></p>
+        </div>
+        <div class="card" style="max-width:260px"><span class="lab">Example exchange</span><p style="margin-top:4px">“Wait. What happens on line 7?”</p></div>
+      </div>
+    </div>
+    <div class="about">
+      <h3>Landing <span class="mono">/</span></h3>
+      <p>Explains the product to a stranger and puts them in an interview in one click.</p>
+      <ul class="feat">
+        <li><i class="st b"></i>Start with no sign-up: each browser is an anonymous guest</li>
+        <li><i class="st b"></i>Example exchange, pick-your-weak-spot scene, wall of problem cards</li>
+        <li><i class="st n"></i>Someone who has already done an interview lands on Home instead</li>
+        <li><i class="st n"></i>Claims made true or reworded: “remembers you”, company questions, “thousands of problems”</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Mic check -->
+  <div class="screen">
+    <div class="mock">
+      <div class="bar"><b>Bridge</b><span class="r">Before you start</span></div>
+      <div class="in" style="justify-items:center;padding:26px 16px">
+        <div class="card" style="width:min(100%,330px);display:grid;gap:10px">
+          <div class="big">Check your microphone</div>
+          <div><span class="lab">Say something</span><div class="meter" style="grid-template-columns:1fr;margin-top:5px"><u style="--w:62%;height:7px"></u></div></div>
+          <div class="line"><span class="dim">Language</span><span class="pill">Python</span></div>
+          <div class="line"><span class="dim">No mic?</span><span>Use text chat</span></div>
+          <span class="btn" style="text-align:center">Join the interview</span>
+        </div>
+      </div>
+    </div>
+    <div class="about">
+      <h3>Mic check <span class="mono">before the room</span></h3>
+      <p>Makes sure the first thing that happens in the room is the interviewer speaking, not a permissions prompt.</p>
+      <ul class="feat">
+        <li><i class="st b"></i>Microphone check and coding language</li>
+        <li><i class="st b"></i>Text chat when there is no microphone</li>
+        <li><i class="st n"></i>Skipped when it passed last time on this browser</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Room -->
+  <div class="screen">
+    <div class="mock">
+      <div class="bar"><b>Bridge</b><em>Part 1 of 3</em><span class="r">● On call · 12:40 &nbsp; <span class="btn ghost">End interview</span></span></div>
+      <div class="in">
+        <div class="two">
+          <div style="display:grid;gap:10px;align-content:start">
+            <div class="card"><span class="lab">Problem</span><div class="big" style="font-size:15px">Merge Bookings</div><p class="dim" style="margin-top:3px">Given a list of bookings as start and end times, merge the ones that overlap.</p></div>
+            <div class="board">Whiteboard: you and the interviewer both draw here</div>
+          </div>
+          <div style="display:grid;gap:8px;align-content:start">
+<div class="code">def merge(bookings):
+    bookings.sort()
+    out = [bookings[0]]
+    for s, e in bookings[1:]:
+        if s &lt; out[-1][1]:
+            out[-1][1] = max(out[-1][1], e)</div>
+            <div class="card line" style="padding:7px 12px"><span>Tests: 2 of 3 pass</span><span class="btn ghost">Run</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="about">
+      <h3>Interview room</h3>
+      <p>The interview itself. Nothing on this screen should pull attention away from talking and coding.</p>
+      <ul class="feat">
+        <li><i class="st b"></i>Spoken interviewer that opens with the problem; the call joins by itself</li>
+        <li><i class="st b"></i>Code editor, real test runs, a one-line test bar</li>
+        <li><i class="st b"></i>Shared whiteboard under the problem</li>
+        <li><i class="st b"></i>Prepared follow-up parts; the interviewer moves on by voice</li>
+        <li><i class="st b"></i>The interviewer decides when to help; no hint button in a spoken interview</li>
+        <li><i class="st p"></i>Two voice designs running side by side until one is chosen</li>
+        <li><i class="st n"></i>The interviewer knows your recent reports and presses on your weak area</li>
+        <li><i class="st n"></i>Checkpoint mode: timed, topic hidden, no help</li>
+        <li><i class="st n"></i>Company style: length, number of problems, how hard it pushes</li>
+        <li><i class="st n"></i>A left-open interview ends by itself and still gets a report</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Report -->
+  <div class="screen">
+    <div class="mock">
+      <div class="bar"><b>Bridge</b><em>Home</em><em>Problems</em><em class="on">History</em></div>
+      <div class="in">
+        <div><div class="big">Merge Bookings</div><p class="dim">Medium · Python · 24 Dec · 31 min · reached part 2 of 3</p></div>
+        <div class="scores">
+          <div><b>3.4</b><span>Overall</span></div><div><b>4</b><span>Understanding</span></div><div><b>4</b><span>Approach</span></div><div><b>3</b><span>Correctness</span></div><div><b style="color:var(--part)">2</b><span>Testing</span></div><div><b>3</b><span>Complexity</span></div><div><b>4</b><span>Communication</span></div>
+        </div>
+        <div class="two">
+          <div class="card"><span class="lab">Feedback</span><p style="margin-top:4px">You explained the sort before writing it. You ran the tests once and never tried a single booking or an empty list.</p><p class="dim" style="margin-top:6px">Cited: 08:12 “I think that covers it”</p></div>
+          <div class="card new"><span class="lab">Since last time</span><p style="margin-top:4px">Communication 3 → 4. Testing is still at 2: this is the second report to flag it.</p></div>
+        </div>
+        <div class="card new line"><div><span class="lab">Your next interview</span><div class="big" style="font-size:15px">Medium · Sliding windows</div><p class="dim">We’ll ask you to test before you say you’re done.</p></div><span class="btn">Start interview</span></div>
+      </div>
+    </div>
+    <div class="about">
+      <h3>Report</h3>
+      <p>What happened, what to fix, and the next interview. It should never be a dead end.</p>
+      <ul class="feat">
+        <li><i class="st b"></i>Scores in six areas, each with cited moments from the interview</li>
+        <li><i class="st b"></i>“Not enough evidence” in place of a made-up score</li>
+        <li><i class="st b"></i>Summary, what to practise next, code timeline</li>
+        <li><i class="st p"></i>Title and score strip led by the problem (built, not committed)</li>
+        <li><i class="st p"></i>Optional screen and voice replay: keep or remove is undecided</li>
+        <li><i class="st n"></i>Code and test results show at once while the scores are written</li>
+        <li><i class="st n"></i>“Since last time”: did the flagged area move</li>
+        <li><i class="st n"></i>Ends with the next-interview card</li>
+        <li><i class="st n"></i>After the first report: set a goal, then “save your progress”</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Goal -->
+  <div class="screen">
+    <div class="mock new">
+      <div class="bar"><b>Bridge</b><span class="r">Skip for now</span></div>
+      <div class="in">
+        <div class="big">What are you preparing for?</div>
+        <div class="card"><span class="lab">1 · Where are you interviewing?</span><p style="margin-top:6px"><span class="pill on">Stripe ×</span> <span class="pill on">Google ×</span> <span class="pill">+ Add a company</span> <span class="pill">Not sure yet</span></p></div>
+        <div class="two">
+          <div class="card"><span class="lab">2 · What level?</span><p style="margin-top:6px"><span class="pill">Internship</span> <span class="pill on">New grad</span> <span class="pill">Experienced</span></p></div>
+          <div class="card"><span class="lab">3 · Ready by</span><p style="margin-top:6px"><span class="pill on">14 January</span> <span class="pill">No date yet</span></p></div>
+        </div>
+        <div class="card"><span class="lab">4 · How often can you practise?</span><p style="margin-top:6px"><span class="pill">2 a week</span> <span class="pill on">3 a week</span> <span class="pill">5 a week</span></p></div>
+        <div class="card line" style="background:#f4f3fe;border-color:#dcd9fb"><p><b style="font-weight:600">9 interviews before 14 January, 3 a week.</b><br><span class="dim">Sliding windows and stacks get the most time.</span></p><span class="btn">Done</span></div>
+      </div>
+    </div>
+    <div class="about">
+      <h3>Goal <span class="mono">new screen</span></h3>
+      <p>One screen, four answers, every one skippable. Shown after the first report, and reopened from the goal line on Home.</p>
+      <ul class="feat">
+        <li><i class="st n"></i>Up to three companies, or “not sure yet”</li>
+        <li><i class="st n"></i>Level: internship, new grad or experienced</li>
+        <li><i class="st n"></i>One date for the whole goal, or none</li>
+        <li><i class="st n"></i>Pace, already set to three a week</li>
+        <li><i class="st n"></i>The plan as one sentence, updated as you answer</li>
+        <li><i class="st n"></i>Skipping gives the general track with no date</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Home -->
+  <div class="screen">
+    <div class="mock">
+      <div class="bar"><b>Bridge</b><em class="on">Home</em><em>Problems</em><em>History</em><span class="r new" style="padding:0 4px">Settings</span></div>
+      <div class="in">
+        <div class="card new">
+          <div class="line"><span><b style="font-weight:600">Stripe, Google</b> · New grad · ready by 14 January</span><span class="dim">Change</span></div>
+          <div class="line" style="margin-top:8px"><span class="dim">Stage 2 of 8 · Sliding windows · 1 of 3 done</span><span>This week <span class="dots"><u class="d"></u><u></u><u></u></span></span></div>
+          <div class="track"><u class="d"></u><u class="c"></u><u></u><u></u><u></u><u></u><u></u><u></u></div>
+        </div>
+        <div class="card new line"><div><span class="lab">Your next interview</span><div class="big">Medium · Sliding windows</div><p>We’ll ask you to test before you say you’re done.</p><p class="dim" style="margin-top:4px">Why: your last two reports both flagged testing.</p></div><div style="display:grid;gap:6px;justify-items:end"><span class="btn">Start interview</span><span class="dim">Something else</span></div></div>
+        <div class="two">
+          <div class="card" style="display:grid;gap:6px"><span class="lab">Your feedback so far</span>
+            <div class="meter"><span>Understanding</span><u style="--w:80%"></u><span>4.0</span></div>
+            <div class="meter"><span>Approach</span><u style="--w:74%"></u><span>3.7</span></div>
+            <div class="meter"><span>Correctness</span><u style="--w:64%"></u><span>3.2</span></div>
+            <div class="meter low"><span>Testing</span><u style="--w:40%"></u><span>2.0</span></div>
+            <div class="meter"><span>Complexity</span><u style="--w:60%"></u><span>3.0</span></div>
+            <div class="meter"><span>Communication</span><u style="--w:76%"></u><span>3.8</span></div>
+          </div>
+          <div class="card"><span class="lab">Recent interviews</span>
+            <div class="row" style="grid-template-columns:1fr auto;margin-top:4px"><span>Merge Bookings</span><span class="dim">3.4</span></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>Pair Sum</span><span class="dim">3.8</span></div>
+            <div class="row" style="grid-template-columns:1fr auto"><span>Anagram Groups</span><span class="dim">3.5</span></div>
+            <p class="dim" style="margin-top:6px">See all 8 →</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="about">
+      <h3>Home <span class="mono">/practice</span></h3>
+      <p>Answers one question: what should I do now? One Start button does it.</p>
+      <ul class="feat">
+        <li><i class="st p"></i>Plain working screen with feedback so far by area and recent interviews (built, not committed)</li>
+        <li><i class="st p"></i>“Continue” bar for an interview left open (built, not committed)</li>
+        <li><i class="st n"></i>Goal line, this week’s count and the stage strip</li>
+        <li><i class="st n"></i>Next-interview card with the reason, replacing the difficulty and language panel</li>
+        <li><i class="st n"></i>“Something else”: change difficulty, pick a topic, or open Problems</li>
+        <li><i class="st n"></i>“How did it go?” once the date has passed, then a new goal</li>
+        <li><i class="st n"></i>Settings menu: language, voice, interviewer style</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Problems -->
+  <div class="screen">
+    <div class="mock">
+      <div class="bar"><b>Bridge</b><em>Home</em><em class="on">Problems</em><em>History</em></div>
+      <div class="in">
+        <div class="line"><div class="big">Problems <span class="dim" style="font-size:13px">· 2 of 11 solved</span></div></div>
+        <p><span class="pill on">All</span> <span class="pill">Easy</span> <span class="pill">Medium</span> <span class="pill">Hard</span> &nbsp; <span class="pill new">Topic</span> <span class="pill new">Company style</span></p>
+        <div class="card">
+          <div class="row" style="grid-template-columns:1.6fr 1fr .8fr .7fr auto"><span class="lab">Problem</span><span class="lab">Topic</span><span class="lab">Status</span><span class="lab">Best</span><span></span></div>
+          <div class="row" style="grid-template-columns:1.6fr 1fr .8fr .7fr auto"><span>Pair Sum</span><span class="dim">Arrays</span><span style="color:var(--pass)">Solved</span><span>3.8</span><span class="btn ghost">Again</span></div>
+          <div class="row" style="grid-template-columns:1.6fr 1fr .8fr .7fr auto"><span>Merge Bookings</span><span class="dim">Intervals</span><span>Tried</span><span>3.4</span><span class="btn ghost">Again</span></div>
+          <div class="row" style="grid-template-columns:1.6fr 1fr .8fr .7fr auto"><span>Window Peaks</span><span class="dim">Windows</span><span class="dim">Not tried</span><span class="dim">–</span><span class="btn ghost">Start</span></div>
+          <div class="row" style="grid-template-columns:1.6fr 1fr .8fr .7fr auto"><span>Balanced Brackets</span><span class="dim">Stacks</span><span class="dim">Not tried</span><span class="dim">–</span><span class="btn ghost">Start</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="about">
+      <h3>Problems <span class="mono">own page</span></h3>
+      <p>The second path: choose a problem yourself. Whatever you do here still counts towards the plan.</p>
+      <ul class="feat">
+        <li><i class="st p"></i>Table of every problem with status, parts reached, best score and a Start button (built on Home, not committed)</li>
+        <li><i class="st b"></i>Difficulty filter</li>
+        <li><i class="st n"></i>Its own page in the top bar</li>
+        <li><i class="st n"></i>Topic on every problem, and a topic filter</li>
+        <li><i class="st n"></i>Company-style filter</li>
+        <li><i class="st n"></i>Problems imported from LeetCode: undecided</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="screen">
+    <div class="mock">
+      <div class="bar"><b>Bridge</b><em>Home</em><em>Problems</em><em class="on">History</em></div>
+      <div class="in">
+        <div class="line"><div><div class="big">History</div><p class="dim">8 finished · 2 never started</p></div><span class="btn ghost">Clear 2 never started</span></div>
+        <div class="card">
+          <div class="row" style="grid-template-columns:1.5fr .6fr 1fr .6fr .7fr"><span class="lab">Problem</span><span class="lab">Score</span><span class="lab">Weakest area</span><span class="lab">Length</span><span class="lab">When</span></div>
+          <div class="row" style="grid-template-columns:1.5fr .6fr 1fr .6fr .7fr"><span>Merge Bookings</span><span>3.4</span><span class="dim">Testing</span><span class="dim">31 min</span><span class="dim">24 Dec</span></div>
+          <div class="row" style="grid-template-columns:1.5fr .6fr 1fr .6fr .7fr"><span>Pair Sum</span><span>3.8</span><span class="dim">Testing</span><span class="dim">24 min</span><span class="dim">22 Dec</span></div>
+          <div class="row" style="grid-template-columns:1.5fr .6fr 1fr .6fr .7fr"><span>Anagram Groups</span><span>3.5</span><span class="dim">Complexity</span><span class="dim">28 min</span><span class="dim">20 Dec</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="about">
+      <h3>History</h3>
+      <p>Finds an old report. Rows say enough that most of the time you don’t need to open one.</p>
+      <ul class="feat">
+        <li><i class="st b"></i>List of your interviews, with delete</li>
+        <li><i class="st p"></i>Rows led by the problem, with score, weakest area, length and date (built, not committed)</li>
+        <li><i class="st p"></i>Clear the never-started ones in one go (built, not committed)</li>
+        <li><i class="st n"></i>Two attempts at the same problem side by side</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── goal ───────────── -->
+<section id="goal">
+  <span class="mono">04</span>
+  <h2>The goal, and working backwards from it</h2>
+  <div class="cols">
+    <div class="sheet">
+      <h3>The arithmetic</h3>
+      <p class="note">An example for someone who sets the goal today.</p>
+      <div class="sum">
+        24 Dec → 14 Jan &nbsp;=&nbsp; <b>3 weeks</b><br>
+        3 weeks × 3 a week &nbsp;=&nbsp; <b>9 interviews</b><br>
+        The full track &nbsp;=&nbsp; about <b>32</b><br>
+        So: keep the weak stages, cut the strong
+      </div>
+      <p class="note" style="margin-top:10px">The first report sets the starting point, so nobody sits a placement test.</p>
+    </div>
+    <div>
+      <h3>When things change</h3>
+      <ul>
+        <li><b>You fall behind.</b> The plan refits quietly and says what it dropped. No streaks, no guilt.</li>
+        <li><b>Under a week left.</b> Mocks on your weakest stages only.</li>
+        <li><b>No date.</b> The track runs open-ended at your pace.</li>
+        <li><b>The date passes.</b> Home asks how it went and offers a new goal.</li>
+        <li><b>You change the goal.</b> Same screen, and the plan refits.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What a company changes</h3>
+      <ul>
+        <li><b>Difficulty mix:</b> how many mediums against hards.</li>
+        <li><b>Topic weights:</b> which stages get more interviews.</li>
+        <li><b>Format:</b> the length, and one problem or two.</li>
+        <li><b>The interviewer:</b> what it pushes on.</li>
+      </ul>
+      <p class="note" style="margin-top:10px">It is labelled “in the style of”, never “asked at”. With several companies the plan takes the hardest mix and the checkpoint mocks rotate between the styles.</p>
+    </div>
+    <div>
+      <h3>The company list</h3>
+      <p class="note">A short list, each profile written by hand from sources we can point to. These twelve names are a proposal; no profile is written yet.</p>
+      <div class="names"><span class="pill">Google</span><span class="pill">Meta</span><span class="pill">Amazon</span><span class="pill">Microsoft</span><span class="pill">Apple</span><span class="pill">Netflix</span><span class="pill">Stripe</span><span class="pill">Uber</span><span class="pill">Airbnb</span><span class="pill">Databricks</span><span class="pill">Bloomberg</span><span class="pill">Jane Street</span></div>
+      <p class="note" style="margin-top:10px">Any other company maps to a type (big tech, startup, finance) and the app says so: “We don’t have Ramp yet, so this uses our startup style.”</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── track ───────────── -->
+<section id="track">
+  <span class="mono">05</span>
+  <h2>The track</h2>
+  <p class="note">Eight stages by topic, two to four interviews each, with a checkpoint mock at the end of each stage and a full mock loop at the end. The stage list is a proposal. The count shows how many of today’s 11 problems fit each stage, sorted by title; problems carry no topic in the code yet.</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Stage</th><th>Topic</th><th>Problems today</th><th>Needed</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td>Arrays and hashing</td><td><i class="stagebar" style="width:64px"></i>4 · Pair Sum, Anagram Groups, Everyone Else’s Product, Largest Number</td><td class="num">4</td></tr>
+        <tr><td class="num">2</td><td>Sliding windows and two pointers</td><td><i class="stagebar" style="width:80px"></i>5 · Window Peaks, Shortest Covering Window, Longest Unique Stretch, Longest Run, Rainwater Wall</td><td class="num">4</td></tr>
+        <tr><td class="num">3</td><td>Stacks</td><td><i class="stagebar" style="width:16px"></i>1 · Balanced Brackets</td><td class="num">4</td></tr>
+        <tr><td class="num">4</td><td>Intervals and sorting</td><td><i class="stagebar" style="width:16px"></i>1 · Merge Bookings</td><td class="num">4</td></tr>
+        <tr><td class="num">5</td><td>Binary search</td><td><i class="stagebar zero"></i>0</td><td class="num">4</td></tr>
+        <tr><td class="num">6</td><td>Trees</td><td><i class="stagebar zero"></i>0</td><td class="num">4</td></tr>
+        <tr><td class="num">7</td><td>Graphs</td><td><i class="stagebar zero"></i>0</td><td class="num">4</td></tr>
+        <tr><td class="num">8</td><td>Dynamic programming</td><td><i class="stagebar zero"></i>0</td><td class="num">4</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="cols">
+    <div>
+      <h3>Rules of a stage</h3>
+      <ul>
+        <li><b>Clearing it:</b> pass the first part on two problems without heavy help.</li>
+        <li><b>In practice</b> you know the topic.</li>
+        <li><b>In the checkpoint</b> the topic and title are hidden and it is timed, so it tests whether you recognise the problem cold.</li>
+        <li><b>Results bend it:</b> struggle and the stage repeats or steps down a difficulty.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What it means for content</h3>
+      <ul>
+        <li>Four per stage is 32 problems; the app has 11, and four stages have none.</li>
+        <li>The track says which problems to write next: about 21, starting with stacks and intervals, then binary search.</li>
+        <li>Every problem still needs prepared follow-up parts, as now.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── picking ───────────── -->
+<section id="picking">
+  <span class="mono">06</span>
+  <h2>How the app picks the next interview</h2>
+  <p class="note">Two separate choices. The problem carries the topic and difficulty. The focus (testing, communication) is not a property of a problem: it is set by briefing the interviewer.</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Choice</th><th>Rule</th><th>Reads</th></tr></thead>
+      <tbody>
+        <tr><td>Topic</td><td>The current stage of the track. Unseen problems first, then ones you failed, after a few other interviews.</td><td>Plan, history</td></tr>
+        <tr><td>Difficulty</td><td>Up a step after passing every part with good scores. Down a step after being stuck on part 1. Otherwise the same.</td><td>Last two or three reports</td></tr>
+        <tr><td>Focus</td><td>Your lowest-scoring area across recent reports, not only the newest.</td><td>Last few reports</td></tr>
+        <tr><td>Format</td><td>Practice by default; a checkpoint mock when a stage is cleared; company style when the goal names one.</td><td>Plan, goal</td></tr>
+        <tr><td>First visit</td><td>Asks nothing. Medium, as now.</td><td>Nothing</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note" style="margin-top:14px">The card always says why, in one line taken from your own reports. “Something else” lets you overrule any of it.</p>
+</section>
+
+<!-- ───────────── features ───────────── -->
+<section id="features">
+  <span class="mono">07</span>
+  <h2>Every feature, by status</h2>
+  <div class="cols">
+    <div>
+      <h3><i class="st b"></i>&nbsp; Built</h3>
+      <ul>
+        <li>Start with no sign-up, as an anonymous guest</li>
+        <li>Landing page with example exchange and problem cards</li>
+        <li>Mic check, language choice, text chat fallback</li>
+        <li>Spoken interviewer that opens with the problem</li>
+        <li>Code editor with real test runs in a sandbox</li>
+        <li>Shared whiteboard</li>
+        <li>Follow-up parts, moved through by voice</li>
+        <li>Help when stuck, decided by the interviewer</li>
+        <li>Report: six scored areas with cited moments</li>
+        <li>History with delete</li>
+        <li>Start a named problem</li>
+      </ul>
+    </div>
+    <div>
+      <h3><i class="st p"></i>&nbsp; Partly built</h3>
+      <ul>
+        <li>Plain app screens, the home page, the problem table, richer history rows and the score strip: built, not committed</li>
+        <li>Two voice designs: both work, one has to be chosen</li>
+        <li>Screen and voice replay: exists, keep or remove undecided</li>
+        <li>Abandoned interviews: marked as such, but no report</li>
+      </ul>
+      <h3 style="margin-top:22px"><i class="st n"></i>&nbsp; Not built: the loop</h3>
+      <ul>
+        <li>Goal screen and the one-sentence plan</li>
+        <li>Track with stages and checkpoint mocks</li>
+        <li>Topic on every problem</li>
+        <li>The picker and the next-interview card</li>
+        <li>Interviewer briefed with your past reports</li>
+        <li>“Since last time” on the report</li>
+        <li>Company styles and the hand-written list</li>
+      </ul>
+    </div>
+    <div>
+      <h3><i class="st n"></i>&nbsp; Not built: the screens</h3>
+      <ul>
+        <li>Problems as its own page; Privacy in the footer</li>
+        <li>Returning visitors open on Home</li>
+        <li>Report shows code and tests while scores are written</li>
+        <li>Left-open interview ends by itself with a report</li>
+        <li>Two attempts side by side</li>
+        <li>Settings menu</li>
+        <li>“How did it go?” after the date</li>
+      </ul>
+    </div>
+    <div>
+      <h3><i class="st n"></i>&nbsp; Not built: needed to go public</h3>
+      <ul>
+        <li>A spending limit per guest</li>
+        <li>A public address</li>
+        <li>Optional “save your progress” sign-in after the first report</li>
+        <li>About 21 more problems</li>
+        <li>Landing page claims made true or reworded</li>
+      </ul>
+      <h3 style="margin-top:22px">Left out on purpose</h3>
+      <ul>
+        <li>Streaks, badges, points, leaderboards</li>
+        <li>A calendar screen and booked time slots</li>
+        <li>A live transcript or anything proctor-like</li>
+        <li>Charging, for now</li>
+        <li>Behavioral and system design, until coding is right</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── order ───────────── -->
+<section id="order">
+  <span class="mono">08</span>
+  <h2>Build order</h2>
+  <ol class="build">
+    <li><div><b>Screens and navigation.</b><span>Problems on its own page, a shorter Home, Privacy in the footer, returning visitors open on Home. Web app only.</span></div></li>
+    <li><div><b>Topic on every problem.</b><span>A small change to shared files, so it lands by itself before anything reads it.</span></div></li>
+    <li><div><b>The picker and the next-interview card.</b><span>On Home and at the end of the report, using the general track and no goal yet.</span></div></li>
+    <li><div><b>The interviewer reads your past reports.</b><span>Makes the focus on the card real, and makes “remembers you” true.</span></div></li>
+    <li><div><b>Goal screen and the plan.</b><span>Level, date and pace first. The goal line, week dots and stage strip on Home.</span></div></li>
+    <li><div><b>More problems, stage by stage.</b><span>Stacks and intervals first, then the four empty stages. Checkpoint mocks once a stage has four.</span></div></li>
+    <li><div><b>Company styles.</b><span>Write the twelve profiles from sources, then add the company answer to the goal.</span></div></li>
+    <li><div><b>The joins.</b><span>Report filling in as it is written, abandoned interviews ending with a report, attempts side by side.</span></div></li>
+    <li><div><b>Sign-in, spending limit, public address.</b><span>Sign-in is the largest single piece and nothing above waits on it. The limit and the address are Aditya’s tasks.</span></div></li>
+  </ol>
+</section>
+
+<!-- ───────────── open ───────────── -->
+<section id="open">
+  <span class="mono">09</span>
+  <h2>Still open</h2>
+  <div class="cols">
+    <div>
+      <h3>About this design</h3>
+      <ul>
+        <li>Does the next-interview card hide the problem’s title? Suggested: yes in checkpoints, and yes on the card.</li>
+        <li>Are the eight stages the right eight, in the right order?</li>
+        <li>Are the twelve companies the right twelve?</li>
+        <li>Is “overall” the mean of the scored areas?</li>
+        <li>Where do settings live? Suggested: a menu in the top bar.</li>
+        <li>Optional sign-in after the first report changes the 17 December rule of no sign-in screen. Confirm.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Already open elsewhere</h3>
+      <ul>
+        <li>Which voice design to keep.</li>
+        <li>Keep or remove screen and voice recording.</li>
+        <li>Build the LeetCode extension and import, which would change how fast problems arrive.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
