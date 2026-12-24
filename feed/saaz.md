@@ -616,3 +616,8 @@
 2026-12-24 decision: the landing page's problem cards (the ring and wall) are white sheets in the hero card's style, each with the problem's own sentence and one of its own examples as a Python call and answer; the dark glass card with a pink glow, company pill and coloured difficulty dot is gone
   why: Saaz said the cards looked good but AI-generated; the glow, glass pill and traffic-light dot were the stock look, and the cards were mostly empty
   note: uncommitted on `main` in `apps/web/src/pages/landing/Landing.tsx`. The lines and examples are copied by hand from `apps/server/src/problems`, so they need updating if a problem changes. Company names are still the random placeholders, now plain text at the foot of each card. Saaz has not yet said whether he likes the new cards.
+
+2026-12-24 leaning: the landing page's problem cards are not settled: Saaz doubts white and wants the company to stand out more, so five styles (Ink, Label, Split, Stone, White) sit behind a "Card style" picker at the foot of the problems scene, in development only, for him to choose from
+  why: Saaz, on the white cards: "idk if white is the play and the companies are a little harder to stand out here"
+  note: in every style the company is now first on the card, top left. Uncommitted in `apps/web/src/pages/landing/Landing.tsx`. Once he picks, delete the picker (`CARD_LOOKS`, `.r-pick`) and the other styles.
+  replaces: 2026-12-24 decision: the landing page's problem cards (the ring and wall) are white sheets
