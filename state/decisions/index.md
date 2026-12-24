@@ -42,4 +42,5 @@ Reasons and rejected options are not here. When a line affects your work, look u
 - The landing page is a page in the app at `/`, in the Framer site's look; the mode cards and your interviews are at `/practice`. It replaces the Framer copy. The hero has no sound. `apps/web/src/pages/landing` (saaz 2026-12-22)
 - App screens share the landing page's type, colours and components (`apps/web/src/styles.css`: `label`, `panel`, `chip`; `components/ui`) but not its staging: no fog, hero headlines or entrance motion. A plain bar and small titles. `apps/web/src/components/AppShell.tsx` (saaz 2026-12-23)
 - `/practice` is the app's home: start panel, feedback so far by area, the problem table and recent interviews. Lists and the report lead with the problem name and scores. `apps/web/src/pages/Home.tsx` (saaz 2026-12-23)
+- By default the app picks the next interview and says why; picking a problem from the library is the second path. Not built yet. (saaz 2026-12-24)
 - No price section and no charging at launch. "Free" describes now; never promise free forever. Revisit once people come back for a second interview. (saaz 2026-12-22)
