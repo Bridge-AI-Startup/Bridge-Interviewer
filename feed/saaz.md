@@ -639,3 +639,8 @@
 2026-12-24 decision: by default the app picks the next interview and says why; choosing a problem yourself from the library is the second path. Home leads with one "Your next interview" card (difficulty, topic, the focus, a Start button) in place of the difficulty-and-language start panel
   why: Saaz, asked "app picks by default, library second?": "App picks". In a real interview you don't choose the question, and the report should lead somewhere
   note: not built. The AI's proposed rules, not yet agreed line by line: difficulty steps up after passing every part with good scores and down after being stuck on part 1; topic favours unseen problems, then failed ones after a gap; the focus (a rubric area such as testing) is set by briefing the interviewer with recent reports, not by the problem; a first visit asks nothing and is medium. Needs topic tags on problems (a shared-file change, lands first) and the interviewer reading past reports. With 11 problems the picker runs out of unseen ones fast. Open: hide the problem's title on the card until the interview starts (the AI suggests yes)
+
+2026-12-24 decision: the launch video is a marketing video, and its storyline is either "the gap" (you can solve it alone, out loud is harder, here is the product) or "before and after" (someone freezes in an interview, then talks through it easily after practising)
+  why: Saaz: a live take or a founder talking to camera "is like a YC video", not marketing
+  rejected: a founder-to-camera video and an unedited live take (both the AI's options)
+  open: which of the two; the AI suggests before and after, with the product as the middle act
