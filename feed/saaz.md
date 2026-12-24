@@ -621,3 +621,9 @@
   why: Saaz, on the white cards: "idk if white is the play and the companies are a little harder to stand out here"
   note: in every style the company is now first on the card, top left. Uncommitted in `apps/web/src/pages/landing/Landing.tsx`. Once he picks, delete the picker (`CARD_LOOKS`, `.r-pick`) and the other styles.
   replaces: 2026-12-24 decision: the landing page's problem cards (the ring and wall) are white sheets
+
+2026-12-24 decision: the landing page's problem cards are the white sheets, with the company first (top left, bold), then the title, the problem's own sentence and one of its examples; the style picker and the Ink, Label, Split and Stone styles are deleted
+  why: Saaz compared the five and said "lets go with white"
+  rejected: Ink, Label, Split, Stone (AI-made options; Saaz chose white over them)
+  note: uncommitted on `main` in `apps/web/src/pages/landing/Landing.tsx`. The lines and examples are copied by hand from `apps/server/src/problems`. Company names are still random placeholders.
+  replaces: 2026-12-24 leaning: the landing page's problem cards are not settled
