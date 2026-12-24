@@ -650,3 +650,6 @@
   rejected: plain "the gap" with no interview scenes (the AI's earlier rough cut)
   replaces: 2026-12-24 decision: the launch video is a marketing video, and its storyline is either
 2026-12-24 finding: a first-pass storyboard for it is at docs/launch-video-storyboard.html: 13 shots, about 31 seconds, with a list of what to film. Not agreed shot by shot. The rough cut at `/animatic` still shows the old story and is out of date
+
+2026-12-24 decision: in the launch video the interviewer is never on screen: only a voice from off screen. Saaz is the only person filmed in the interview scenes, shot tight on phones
+  why: Saaz: two students acting out an interview would look weird. The storyboard (docs/launch-video-storyboard.html, shots 1, 2 and 11) is updated

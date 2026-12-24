@@ -86,7 +86,7 @@ h1 span,h2 span{color:rgba(33,32,28,.5)}
 <main>
   <span class="mono">Bridge · launch video · storyboard, first pass · 2026-12-24</span>
   <h1 style="margin-top:14px">Freeze. Practice. <span>Then say it.</span></h1>
-  <p class="lede">A marketing video in three acts. Someone who knows the answer freezes when asked to explain it. They practise out loud with Bridge. The same question comes again and they just start talking.</p>
+  <p class="lede">A marketing video in three acts. Someone who knows the answer freezes when asked to explain it. The interviewer is a voice from off screen and is never shown. They practise out loud with Bridge. The same question comes again and they just start talking.</p>
   <div class="facts mono">
     <span>About 31 seconds</span><span>16 bars at 124 bpm</span><span>13 shots</span><span>No shot under 2 seconds</span><span>The editor appears once</span><span>16:9 first</span>
   </div>
@@ -95,9 +95,10 @@ h1 span,h2 span{color:rgba(33,32,28,.5)}
   <div class="note">
     <h2>To film</h2>
     <ul>
-      <li><b>Interview room</b> (shots 1 to 3, 11 and 12): you as the candidate, one friend as the interviewer. Same framing both times, so the before and after match. A video call frame works if a room is hard to find.</li>
+      <li><b>Interview room</b> (shots 1 to 3, 11 and 12): only you on camera. The interviewer is never seen. Shot tight (hands, side of your face, your face), so any quiet room with a table works. Same framing both times, so the before and after match.</li>
       <li><b>Your desk at night</b> (shot 5): laptop light on your face, headphones on.</li>
-      <li><b>Voices:</b> the interviewer's one line, your answer to Bridge, and your opening words in shot 11. All real, none generated.</li>
+      <li><b>Voices:</b> the interviewer's one line (a friend, recorded as sound only), your answer to Bridge, and your opening words in shot 12. All real, none generated.</li>
+      <li><b>Phones are enough:</b> back camera, propped up and never hand-held, facing a window by day. Record voices separately on a second phone held close.</li>
     </ul>
   </div>
   <div class="note" style="margin-top:16px">
@@ -115,8 +116,8 @@ const wave=(n,cls,seed)=>'<div class="wave '+(cls||'')+'">'+Array.from({length:n
 const strip='<div class="strip">'+Array.from({length:44},(_,k)=>k>12&&k<20?'<i class="q"></i>':'<i style="height:'+Math.round(25+75*Math.abs(Math.sin(k*12.9898)*Math.cos(k*4.14+1)))+'%"></i>').join('')+'</div>'
 const ACTS=[
  {name:"The freeze",dim:"No music",time:"0 to 8s · bars 1 to 4",shots:[
-  {t:"0 to 2s",look:"film",html:'<span class="tag">Final round · 2:14 pm</span><div class="p small" style="left:24%"></div><div class="p small" style="left:62%"></div><div class="desk"></div>',pic:"Wide: an interview room. You and the interviewer across a table, your laptop open.",snd:"Room tone only"},
-  {t:"2 to 4s",look:"film",html:'<div class="p close" style="left:28%"></div><div class="sub">“Can you talk me through that?”</div>',pic:"The interviewer, close.",say:"“Can you talk me through that?”",snd:"Their voice, dry"},
+  {t:"0 to 2s",look:"film",html:'<span class="tag">Final round · 2:14 pm</span><div class="lap" style="left:40%;box-shadow:none"></div><div class="desk"></div>',pic:"Close: your hands resting on the laptop, not typing. A finished solution on the screen. Nobody else in the frame.",snd:"Room tone only"},
+  {t:"2 to 4s",look:"film",html:'<span class="tag">Interviewer, off screen</span><div class="p close" style="left:8%"></div><div class="sub">“Can you talk me through that?”</div>',pic:"You from the side, looking up from the laptop toward someone we never see. The question comes from off screen.",say:"“Can you talk me through that?”",snd:"The interviewer's voice only, dry"},
   {t:"4 to 8s",look:"film dim",html:'<span class="tag">You knew the answer.</span><div class="p close" style="left:28%"></div>'+wave(40,'flat',0),pic:"You, close, held for four seconds. You start to speak and nothing comes. The line appears halfway through.",say:"You knew the answer.",snd:"Silence. A clock, maybe"},
  ]},
  {name:"The practice",dim:"The beat drops. This is the product",time:"8 to 23s · bars 5 to 12",shots:[
@@ -129,7 +130,7 @@ const ACTS=[
   {t:"21 to 23s",look:"valley",html:'<span class="tag">Practice 9</span><div class="card rep"><em>14:20 · two minutes of silence</em>'+strip+'<em>Try saying</em><strong>“I\'ll compare each slot with the last one I kept.”</strong></div>',pic:"The report sheet from the landing page: the silent stretch marked, then what to say next time.",snd:"Beat thins out"},
  ]},
  {name:"The after",dim:"Same room, same question",time:"23 to 27s · bars 13 and 14",shots:[
-  {t:"23 to 25s",look:"film",html:'<span class="tag">Final round · again</span><div class="p close" style="left:28%"></div><div class="sub">“Can you talk me through that?”</div>',pic:"The interviewer, framed exactly as in shot 2.",say:"“Can you talk me through that?”",snd:"Music drops to a pulse"},
+  {t:"23 to 25s",look:"film",html:'<span class="tag">Final round · again</span><div class="p close" style="left:8%"></div><div class="sub">“Can you talk me through that?”</div>',pic:"You from the side, framed exactly as in shot 2. The same voice from off screen.",say:"“Can you talk me through that?”",snd:"Music drops to a pulse"},
   {t:"25 to 27s",look:"film",html:'<div class="p close" style="left:28%"></div><div class="sub">“Sure. I\'d sort by start time first, then…”</div>',pic:"You, framed as in shot 3. A breath, then you start talking. Cut mid-sentence on the kick.",say:"“Sure. I'd sort by start time first, then…”",snd:"Your voice, then the beat back in"},
  ]},
  {name:"The line",dim:"The site's closing background, fading up",time:"27 to 31s · bars 15 and 16",shots:[
