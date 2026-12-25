@@ -692,3 +692,7 @@
   why: Saaz asked for ElevenLabs voices and better music, and said an unlicensed track is fine for the rough cut. These files sit in the web app's public folder and are uncommitted: move or delete them before any deploy
 
 2026-12-24 rejected: shader gradients and full-screen waveforms in the launch video's product shots (the AI's design). Saaz: they "look so AI". The product shots are now plain paper or ink with the code, the board and the spoken words set large; only the end card keeps the site's closing smoke. Saaz also wants cooler animations than these; none chosen yet
+
+2026-12-24 rejected: the launch video's before-and-after ending, where the same interview question comes again and is answered (the AI's three-act structure, agreed earlier the same day). Saaz: it is "kinda goofy". He also says the rough cut's visuals look AI-generated overall and the transitions are weak, and wants to go back to the drawing board
+  instead: Saaz suggests ending on a visual of the practice-problem roadmap. That feature (a track worked backwards from a goal) is decided but not built, so showing it is a promise until it exists
+  replaces: 2026-12-24 decision: three-act storyline (freeze, practice, after)
