@@ -739,3 +739,5 @@
   why: Saaz: running tests is assumed, and three is the right number
 
 2026-12-25 leaning: Saaz thinks the start and ending of the launch-video cut (`/animatic-3`) are its strongest parts and the exchange between interviewer and candidate (bars 5 to 8) is the weakest. Claude agrees and thinks the causes are generated voices, two different voices for the interviewer, and too much to follow in eight seconds. Not yet decided how to fix it
+
+2026-12-25 finding: in `/animatic-3` the interruption in bar 4 is now in the same voice as Bridge's other lines and labelled "Bridge" (it was a different voice labelled "Interviewer"). Saaz agrees the two big problems with the exchange are that it asks the viewer to follow a bug and that nobody is seen reacting, and likes putting a person in it. How to cut the exchange down is proposed, not built
