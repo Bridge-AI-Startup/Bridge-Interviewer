@@ -767,3 +767,4 @@
   why: the drop needs contrast with the opening; the track throughout made the drop the same music getting louder
 
 2026-12-25 rejected: for the launch video's opening, starting cold on Bridge's question and opening on the interruption then rewinding. Saaz: both are confusing, not eye-catching. A try-out of the first line in huge type from the first frame is at `/animatic-3?hook`; Saaz is not convinced and has not picked it
+2026-12-25 rejected: the first line of the launch video in huge type from the first frame. Saaz: it loses the contrast of the full-screen lines that follow. The opening stays a small caption over the room, then two huge lines; the `?hook` try-out is removed
