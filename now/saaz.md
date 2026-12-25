@@ -10,7 +10,7 @@ Updated: 2026-12-24
 - Launch video: storyboard and its lines agreed (docs/launch-video-storyboard.html: 14 shots, interviewer off screen; pitch: an interview is a back-and-forth with someone watching you work). The rough cut at `/animatic` (uncommitted) now follows it, about 39 seconds; does Saaz like the pacing? Still needed: a licensed track, real voices, filming five shots on phones, a public address for the end card.
 - Landing page exchange: one turn at a time (decided). It has generated voices behind a Listen button; Saaz has still to say whether the two voices sound right.
 - Landing page: "Now you try" is now a pick-your-weak-spot scene that opens a piece of the report. Its three cases and the exchange are written examples; both need a real session's words. Does Saaz like the scene?
-- Agent-led or Server-led? One spoken run each did not separate them; needs the same problem in both, and a written idea of what counts as better.
+- Remove the Agent-led code and the start-screen switch now, or leave it in for a while?
 - Is a separate director still needed, or only event triggers?
 - Build the LeetCode extension and import? Saaz likes it; decided by reading docs/leetcode-extension.html and writing down what LeetCode agreed to.
 - Keep the optional screen and voice recording, or remove it? If kept, how should it work? Decided by what the video adds to the report over the transcript, code timeline and test runs, against its cost (screen-share prompt, storage, ffmpeg). Maybe Aditya's to work out.
