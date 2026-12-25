@@ -696,3 +696,6 @@
 2026-12-24 rejected: the launch video's before-and-after ending, where the same interview question comes again and is answered (the AI's three-act structure, agreed earlier the same day). Saaz: it is "kinda goofy". He also says the rough cut's visuals look AI-generated overall and the transitions are weak, and wants to go back to the drawing board
   instead: Saaz suggests ending on a visual of the practice-problem roadmap. That feature (a track worked backwards from a goal) is decided but not built, so showing it is a promise until it exists
   replaces: 2026-12-24 decision: three-act storyline (freeze, practice, after)
+
+2026-12-24 finding: Saaz likes the first launch-video rough cut (2026-12-23) best, because the beat lined up with what happened on screen. It is restored from the session history as `apps/web/src/pages/landing/AnimaticFirst.tsx` at `/animatic-first` (development only, uncommitted); the later cut stays at `/animatic`
+  why: any new version should keep that property: every on-screen event lands on a beat
