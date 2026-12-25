@@ -737,3 +737,5 @@
 
 2026-12-25 decision: the "what it does" bar of `/animatic-3` is three statements, "It talks." "It reads." "It writes.", one a beat with the third held. "It draws." became "It writes." (the interviewer writes examples as text, it does not draw) and "It tests." was dropped
   why: Saaz: running tests is assumed, and three is the right number
+
+2026-12-25 leaning: Saaz thinks the start and ending of the launch-video cut (`/animatic-3`) are its strongest parts and the exchange between interviewer and candidate (bars 5 to 8) is the weakest. Claude agrees and thinks the causes are generated voices, two different voices for the interviewer, and too much to follow in eight seconds. Not yet decided how to fix it
