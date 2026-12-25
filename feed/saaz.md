@@ -759,3 +759,6 @@
 2026-12-25 leaning: for the launch video's music, Claude recommends keeping the built-in beat while the picture is still changing, then licensing one real house track once the picture is locked, setting the cut's tempo to that track, and keeping our own hit sounds on top of it for the on-screen events. Saaz's requirement is that the beat matches what happens on screen. Not decided
 
 2026-12-25 leaning: Saaz likes the generated ElevenLabs house track best of the four music options in `/animatic-3` ("more upbeat and varied"). It is now the default and runs under the whole cut: muffled and opening up through the set-up, silent for Bridge's question, full from the drop. `?music=1`, `2`, `3` still give the built-in beats. Its licence for a public launch video has not been checked
+
+2026-12-25 leaning: Saaz prefers the generated track only from the drop, with the built-in beat for the opening, over the track running throughout. `/animatic-3` now offers three labelled choices in its transport bar: Original (`?music=1`), Track after the stop (`?music=4`, the default) and Track throughout (`?music=5`)
+  replaces: 2026-12-25 leaning: Saaz likes the generated ElevenLabs house track best of the four music options
