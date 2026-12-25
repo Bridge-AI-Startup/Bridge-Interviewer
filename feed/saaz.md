@@ -730,3 +730,5 @@
 
 2026-12-25 finding: `/animatic-3` retimed again: the four "It…" statements get three beats each (two was too fast, four too slow for Saaz), so the cut is 14 bars, 27 seconds. Voices now ease in and out, the music dips under them, and the candidate's answer starts half a beat after Bridge finishes; the separate tests-pass beat is gone (the fix lands on the last beat of bar 8). `/animatic-3?cold` is a version that drops the two set-up lines ("You can solve it alone." and "An interview talks back.") and goes from one bar of typing straight to the interruption, 12 bars, 23 seconds, for Saaz to compare
   why: Saaz: statements "too slow now", "the talking is a little abrupt, esp when the woman responds", and asked whether to cut straight in with "what happens on line 7"
+
+2026-12-25 finding: in `/animatic-3` the four statements are now one beat each and two words each ("It talks." "It reads." "It draws." "It tests."), all in one bar, because Saaz found three beats each still slow. The cut is 12 bars, 23 seconds (10 bars with `?cold`). He is also reading five other storyboard directions and has not picked one; he is not sure the current cut is the one
