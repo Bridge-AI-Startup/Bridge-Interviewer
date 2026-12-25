@@ -15,7 +15,7 @@ Both people's sessions load this list. When the user says "next", take their top
 
 ## Saaz
 
-- **Test both voice designs on the same problem.** Ready. Done when both runs are scored the same way.
+- **Remove the Agent-led design and the start-screen switch.** Waits on Saaz's go-ahead. Changes: `apps/server/src/interviewer`, start panel, shared session types. Done when Server-led is the only spoken design and checks pass.
 
 ## Waiting on both
 
