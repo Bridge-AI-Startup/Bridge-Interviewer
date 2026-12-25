@@ -687,3 +687,8 @@
   rejected: one more Agent-led spoken run on Largest Number before choosing (the AI offered it; Saaz chose now). So there is still no same-problem comparison, and Agent-led is untested rather than shown worse
   cost: Server-led needs the second port and a public address for it at deploy; one call drop is still unexplained
   replaces: 2026-12-18 decision: two voice designs run side by side until one is picked
+
+2026-12-24 finding: the launch video's rough cut (`/animatic`) now uses ElevenLabs for all sound: a generated 34-second instrumental house track (measured at 124 bpm) and four generated lines in `apps/web/public/animatic/` (the off-screen interviewer in the voice "Chris"; the candidate's three lines in Saaz's own cloned voice "Saaz"). Bridge's two lines are still the landing page's clips (voice "Eric"). Made with the key in `apps/server/.env`; about 50 credits, and the account has roughly 4,500 left this period
+  why: Saaz asked for ElevenLabs voices and better music, and said an unlicensed track is fine for the rough cut. These files sit in the web app's public folder and are uncommitted: move or delete them before any deploy
+
+2026-12-24 rejected: shader gradients and full-screen waveforms in the launch video's product shots (the AI's design). Saaz: they "look so AI". The product shots are now plain paper or ink with the code, the board and the spoken words set large; only the end card keeps the site's closing smoke. Saaz also wants cooler animations than these; none chosen yet
