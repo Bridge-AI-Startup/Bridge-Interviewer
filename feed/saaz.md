@@ -717,3 +717,7 @@
   rejected: stopping right after the fix; feedback as three hits; cutting to Saaz on camera (all Claude's options, not picked)
   note: the questions in the run and the code under them are written examples; the problems are real ones
 2026-12-24 finding: Saaz said the whiteboard shot felt weird in silence, so Bridge now speaks through it ("Ends at 3, starts at 3. One booking, or two?", generated, `apps/web/public/animatic/bridge-board.mp3`); the answer and the fix moved later to make room. He also says the video needs to be more distinctly Bridge and asked whether having no founders in it is fine. Both open
+
+2026-12-24 rejected: the launch-video ending that ran through other problems with a question each (bars 9 to 11 of `/animatic-3`). Saaz: viewers don't need time to work out what each problem is, they need to know what the product does
+  replaces: 2026-12-24 decision: the launch-video rough cut (`/animatic-3`) ends differently
+2026-12-24 finding: `/animatic-3` now follows the worked example with four plain statements, two beats each, each over the part of the room that does it ("It talks with you.", "It reads your code.", "It draws on the board.", "It runs your tests."), then "Then it tells you what to fix.", then the closing line. 13 bars, 25 seconds. Saaz has not seen it
