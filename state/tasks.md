@@ -19,7 +19,6 @@ Both people's sessions load this list. When the user says "next", take their top
 
 ## Waiting on both
 
-- Which voice design to keep, and what counts as better.
 - Whether to build the LeetCode extension and import. Needs what LeetCode agreed to, written down.
 - Whether GitHub should block code that fails its checks from `main`.
 - Whether a daily Claude run may write to these notes.
