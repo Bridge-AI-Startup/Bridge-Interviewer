@@ -727,3 +727,6 @@
 
 2026-12-24 finding: in `/animatic-3` the four "It…" statements now get a bar each (they were two beats each, which Saaz found too fast), making the cut 15 bars, 29 seconds; the smoke is back to the end card only
   why: Saaz: "little too fast in the middle and we should save the last page effect for the end"
+
+2026-12-25 finding: `/animatic-3` retimed again: the four "It…" statements get three beats each (two was too fast, four too slow for Saaz), so the cut is 14 bars, 27 seconds. Voices now ease in and out, the music dips under them, and the candidate's answer starts half a beat after Bridge finishes; the separate tests-pass beat is gone (the fix lands on the last beat of bar 8). `/animatic-3?cold` is a version that drops the two set-up lines ("You can solve it alone." and "An interview talks back.") and goes from one bar of typing straight to the interruption, 12 bars, 23 seconds, for Saaz to compare
+  why: Saaz: statements "too slow now", "the talking is a little abrupt, esp when the woman responds", and asked whether to cut straight in with "what happens on line 7"
