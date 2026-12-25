@@ -711,3 +711,9 @@
 
 2026-12-24 finding: Saaz likes the feel of the third rough cut (`/animatic-3`) better, meaning bars 1 to 8 (alone, the interruption, line 7, the board, the answer, the fix). He does not like bars 9 to 15 (the report, the what-to-practise-next list, the closing line build) and wants that half rethought before anything is built
   why: Saaz: "idk if i fw scenes 9-15, lets go back to the drawing board"
+
+2026-12-24 decision: the launch-video rough cut (`/animatic-3`) ends differently: after the fix, one line of feedback as a hit ("Missed bookings that touch.", with its minute), then a run through four other problems from the app, each with a question from Bridge, then four problem names a beat, then the closing line on the smoke. 14 bars, 27 seconds. Built
+  why: Saaz picked it from four endings; the report and next-problems list were pages of text after the climax
+  rejected: stopping right after the fix; feedback as three hits; cutting to Saaz on camera (all Claude's options, not picked)
+  note: the questions in the run and the code under them are written examples; the problems are real ones
+2026-12-24 finding: Saaz said the whiteboard shot felt weird in silence, so Bridge now speaks through it ("Ends at 3, starts at 3. One booking, or two?", generated, `apps/web/public/animatic/bridge-board.mp3`); the answer and the fix moved later to make room. He also says the video needs to be more distinctly Bridge and asked whether having no founders in it is fine. Both open
