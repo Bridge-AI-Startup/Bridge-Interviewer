@@ -762,3 +762,6 @@
 
 2026-12-25 leaning: Saaz prefers the generated track only from the drop, with the built-in beat for the opening, over the track running throughout. `/animatic-3` now offers three labelled choices in its transport bar: Original (`?music=1`), Track after the stop (`?music=4`, the default) and Track throughout (`?music=5`)
   replaces: 2026-12-25 leaning: Saaz likes the generated ElevenLabs house track best of the four music options
+
+2026-12-25 decision: the launch-video cut (`/animatic-3`) uses the built-in beat for the opening and the generated ElevenLabs track from the drop (button 2, the default). Saaz picked it over the track running throughout
+  why: the drop needs contrast with the opening; the track throughout made the drop the same music getting louder
