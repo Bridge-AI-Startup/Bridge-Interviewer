@@ -724,3 +724,6 @@
 
 2026-12-24 finding: Saaz says the "what Bridge does" messaging in `/animatic-3` is right ("much better messaging"). Tweaks made at his ask: the whiteboard types its lines; the candidate's line is no longer Saaz's cloned voice (now a stock ElevenLabs voice, `apps/web/public/animatic/candidate-fix.mp3`); an opening line "Coding interview coming up?" over bar 1 so it is clear what this is; and Bridge's look runs through the cut (indigo for everything Bridge says or does, a logo mark on the room from the drop, the site's smoke behind the dark type shots)
   why: Saaz: his voice sounded weird there; the video should be more distinctly Bridge; unsure the start says it is interview practice
+
+2026-12-24 finding: in `/animatic-3` the four "It…" statements now get a bar each (they were two beats each, which Saaz found too fast), making the cut 15 bars, 29 seconds; the smoke is back to the end card only
+  why: Saaz: "little too fast in the middle and we should save the last page effect for the end"
