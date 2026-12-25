@@ -732,3 +732,5 @@
   why: Saaz: statements "too slow now", "the talking is a little abrupt, esp when the woman responds", and asked whether to cut straight in with "what happens on line 7"
 
 2026-12-25 finding: in `/animatic-3` the four statements are now one beat each and two words each ("It talks." "It reads." "It draws." "It tests."), all in one bar, because Saaz found three beats each still slow. The cut is 12 bars, 23 seconds (10 bars with `?cold`). He is also reading five other storyboard directions and has not picked one; he is not sure the current cut is the one
+
+2026-12-25 finding: the two set-up lines in `/animatic-3` now read "You can practise alone." then "But an interview talks back." (Saaz's wording idea: practise alone, BUT an interview talks with you)
