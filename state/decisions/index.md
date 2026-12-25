@@ -21,7 +21,7 @@ Reasons and rejected options are not here. When a line affects your work, look u
 
 ## Interviewer and voice
 
-- Two voice designs, Agent-led and Server-led, run side by side until one is picked. Keep both working. `apps/server/src/interviewer`, `apps/server/src/services/voiceLlm.ts` (saaz 2026-12-18)
+- Server-led is the voice design: our server writes every reply and ElevenLabs only listens and speaks. Agent-led is still in the code until its removal is agreed; don't build new things on it. `apps/server/src/services/voiceLlm.ts` (saaz 2026-12-24)
 - Voice runs on our own private ElevenLabs agents. Text chat is the fallback, and the LLM provider can be swapped. `apps/server/src/llm` (2026-12-16-voice-and-llm-providers.md)
 - Spoken interviews have no hint button, tool or count. The interviewer has the prepared hints and decides when to help. Text chat keeps its button. (saaz 2026-12-22)
 - The interviewer opens with the problem, not "tell me about yourself". (saaz 2026-12-20)
