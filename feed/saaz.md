@@ -747,3 +747,9 @@
   ask: Saaz to film about five seconds on a webcam or phone: a small "oh" at the question, the answer said out loud ("They touch, so they should merge."), a half-smile when it passes. Their real voice replaces the generated one
 
 2026-12-25 finding: in `/animatic-3` Bridge's question now sits in an indigo speech bubble over the room (Saaz's idea) instead of a full black type shot, and stays up for the first half of the next bar. The person in the tile has a stand-in stock voice for the reaction ("Oh, wait.") and the answer, and all voices are louder with the music dipping further under them, because Saaz could not hear the exchange well enough to judge it
+
+2026-12-25 decision: the exchange in `/animatic-3` is now about an empty list, not bookings that touch: Bridge asks "Wait. What if the list is empty?", the person says "Oh. It crashes." then "I need to check for that first.", and a whole new line (`if not intervals: return []`) types in and goes green. The code on screen really does crash on an empty list at line 3
+  why: Saaz agreed the old answer ("They touch, so they should merge.") meant nothing without the problem, the question was vague, and a one-character fix was too small to see
+  replaces: 2026-12-25 decision: the exchange in the launch-video cut (`/animatic-3`) is cut to three things (same three steps, new content)
+2026-12-25 finding: bars 1 to 3 of `/animatic-3` are now one continuous shot: the code keeps typing in the room while the three opening lines land over it as captions, and it finishes just as Bridge cuts in. Before, two full-screen text shots sat between the typing and the interruption
+  why: Saaz: it was not clear you were working on something and then Bridge interrupted
