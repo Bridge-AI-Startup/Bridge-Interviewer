@@ -753,3 +753,5 @@
   replaces: 2026-12-25 decision: the exchange in the launch-video cut (`/animatic-3`) is cut to three things (same three steps, new content)
 2026-12-25 finding: bars 1 to 3 of `/animatic-3` are now one continuous shot: the code keeps typing in the room while the three opening lines land over it as captions, and it finishes just as Bridge cuts in. Before, two full-screen text shots sat between the typing and the interruption
   why: Saaz: it was not clear you were working on something and then Bridge interrupted
+
+2026-12-25 finding: `/animatic-3` has four music options, switched with the 1 to 4 buttons in its transport bar (or `?music=N`): 1 the house beat so far, 2 a two-step beat, 3 a deeper beat, 4 the generated ElevenLabs track from the earlier cut. Saaz says the current sound "isn't terrible" and asked for licensed options or more to try. The ElevenLabs account has about 4,000 credits left until about 2026-12-30, so no new tracks were generated. The two set-up lines are back in huge type, now over the washed-out room with the code still typing behind them (Saaz's idea)
