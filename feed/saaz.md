@@ -699,3 +699,6 @@
 
 2026-12-24 finding: Saaz likes the first launch-video rough cut (2026-12-23) best, because the beat lined up with what happened on screen. It is restored from the session history as `apps/web/src/pages/landing/AnimaticFirst.tsx` at `/animatic-first` (development only, uncommitted); the later cut stays at `/animatic`
   why: any new version should keep that property: every on-screen event lands on a beat
+
+2026-12-24 leaning: the launch video should be rebuilt on the first rough cut's method (a beat grid written first, every on-screen event placed on a beat), not on the later cuts' method (picture following voice clips and a generated track). The AI's analysis; Saaz has not chosen the next version yet
+  why: Saaz liked the first cut best for exactly that. Its known faults, from his own earlier feedback: too fast to follow, the editor repeats, drawn mock-ups look AI-made
