@@ -681,3 +681,9 @@
   replaces: 2026-12-24 leaning: the goal lets users enter the companies
 2026-12-24 finding: the whole product is drawn on one page at docs/product-map.html: the loop (goal, plan, next interview, interview, report), five flows, a sketch of all eight screens with every feature marked built, partly built or not built, the goal arithmetic, an eight-stage track against today's 11 problems (four stages have none; about 22 more problems needed), the picking rules, a nine-step build order and what is still open
   note: Saaz asked for it and has not reviewed it yet. The stage list, the topic each current problem is filed under and the build order are the AI's proposals. Artifact: https://claude.ai/artifact/2bR6cyDeDxtig9P1LnB3uS (private to Saaz)
+
+2026-12-24 decision: Server-led is the voice design to keep. Agent-led is still in the code and on the start-screen switch; removing it is not agreed yet
+  why: every spoken run since 2026-12-20 was Server-led and the one with the board, hints and parts "went really well"; its faults were fixable in our code (typing wait, wording rules); it reads the current code on every reply and keeps hints on the server. Agent-led spoke duplicate replies, repeated a nudge 5 times, and was never tried by voice with the board
+  rejected: one more Agent-led spoken run on Largest Number before choosing (the AI offered it; Saaz chose now). So there is still no same-problem comparison, and Agent-led is untested rather than shown worse
+  cost: Server-led needs the second port and a public address for it at deploy; one call drop is still unexplained
+  replaces: 2026-12-18 decision: two voice designs run side by side until one is picked
