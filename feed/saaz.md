@@ -721,3 +721,6 @@
 2026-12-24 rejected: the launch-video ending that ran through other problems with a question each (bars 9 to 11 of `/animatic-3`). Saaz: viewers don't need time to work out what each problem is, they need to know what the product does
   replaces: 2026-12-24 decision: the launch-video rough cut (`/animatic-3`) ends differently
 2026-12-24 finding: `/animatic-3` now follows the worked example with four plain statements, two beats each, each over the part of the room that does it ("It talks with you.", "It reads your code.", "It draws on the board.", "It runs your tests."), then "Then it tells you what to fix.", then the closing line. 13 bars, 25 seconds. Saaz has not seen it
+
+2026-12-24 finding: Saaz says the "what Bridge does" messaging in `/animatic-3` is right ("much better messaging"). Tweaks made at his ask: the whiteboard types its lines; the candidate's line is no longer Saaz's cloned voice (now a stock ElevenLabs voice, `apps/web/public/animatic/candidate-fix.mp3`); an opening line "Coding interview coming up?" over bar 1 so it is clear what this is; and Bridge's look runs through the cut (indigo for everything Bridge says or does, a logo mark on the room from the drop, the site's smoke behind the dark type shots)
+  why: Saaz: his voice sounded weird there; the video should be more distinctly Bridge; unsure the start says it is interview practice
