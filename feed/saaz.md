@@ -765,3 +765,5 @@
 
 2026-12-25 decision: the launch-video cut (`/animatic-3`) uses the built-in beat for the opening and the generated ElevenLabs track from the drop (button 2, the default). Saaz picked it over the track running throughout
   why: the drop needs contrast with the opening; the track throughout made the drop the same music getting louder
+
+2026-12-25 rejected: for the launch video's opening, starting cold on Bridge's question and opening on the interruption then rewinding. Saaz: both are confusing, not eye-catching. A try-out of the first line in huge type from the first frame is at `/animatic-3?hook`; Saaz is not convinced and has not picked it
