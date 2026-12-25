@@ -702,3 +702,5 @@
 
 2026-12-24 leaning: the launch video should be rebuilt on the first rough cut's method (a beat grid written first, every on-screen event placed on a beat), not on the later cuts' method (picture following voice clips and a generated track). The AI's analysis; Saaz has not chosen the next version yet
   why: Saaz liked the first cut best for exactly that. Its known faults, from his own earlier feedback: too fast to follow, the editor repeats, drawn mock-ups look AI-made
+
+2026-12-24 finding: Saaz finds the first rough cut punchier than the later ones, except its question-and-silence part (bars 3 and 4, where the music stops for about four seconds). A tighter opening is at `/animatic-first?tight`: the beat keeps building under "Out loud is harder." and the stop for the interviewer's question is one bar with no counted silence. The original stays at `/animatic-first`. Saaz has not seen the tight one yet
