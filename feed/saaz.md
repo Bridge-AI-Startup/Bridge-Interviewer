@@ -755,3 +755,5 @@
   why: Saaz: it was not clear you were working on something and then Bridge interrupted
 
 2026-12-25 finding: `/animatic-3` has four music options, switched with the 1 to 4 buttons in its transport bar (or `?music=N`): 1 the house beat so far, 2 a two-step beat, 3 a deeper beat, 4 the generated ElevenLabs track from the earlier cut. Saaz says the current sound "isn't terrible" and asked for licensed options or more to try. The ElevenLabs account has about 4,000 credits left until about 2026-12-30, so no new tracks were generated. The two set-up lines are back in huge type, now over the washed-out room with the code still typing behind them (Saaz's idea)
+
+2026-12-25 leaning: for the launch video's music, Claude recommends keeping the built-in beat while the picture is still changing, then licensing one real house track once the picture is locked, setting the cut's tempo to that track, and keeping our own hit sounds on top of it for the on-screen events. Saaz's requirement is that the beat matches what happens on screen. Not decided
