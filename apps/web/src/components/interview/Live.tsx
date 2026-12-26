@@ -19,6 +19,8 @@ const CODE_CHANGE_DELAY_MS = 600;
 /** Agent-led: after this many change notes, send a full copy so the agent's picture can't drift. */
 const FULL_COPY_EVERY = 12;
 const MAX_CODE_CONTEXT = 6000;
+/** Text chat: time to read the interviewer's goodbye before the feedback replaces it. */
+const READ_GOODBYE_MS = 4000;
 
 export function Live({
   session,
@@ -45,10 +47,16 @@ export function Live({
     if (channel === "text" && live && live.transcriptCount > known) reloadTranscript();
   }, [channel, live, known, reloadTranscript]);
 
-  // Ended by the clock or in another tab.
+  // Ended by the interviewer, the clock or in another tab.
+  const over = live !== null && live.status !== "in-progress";
   useEffect(() => {
-    if (live && live.status !== "in-progress") api.getSession(session.id).then(onEnded, () => undefined);
-  }, [live, onEnded, session.id]);
+    if (!over) return;
+    const load = () => void api.getSession(session.id).then(onEnded, () => undefined);
+    if (channel === "voice") load();
+    // Repeats until it loads: this component goes away when it does.
+    const timer = window.setInterval(load, READ_GOODBYE_MS);
+    return () => window.clearInterval(timer);
+  }, [channel, onEnded, over, session.id]);
 
   // The interviewer moved on to a new part: load it, so the screen changes as they introduce it.
   const partIndex = live?.partIndex ?? session.partIndex;
@@ -56,7 +64,7 @@ export function Live({
     if (live?.status === "in-progress" && partIndex > session.partIndex) api.getSession(session.id).then(onChange, () => undefined);
   }, [live?.status, onChange, partIndex, session.id, session.partIndex]);
 
-  const addLines = useCallback((more: TranscriptEntry[]) => setLines((prev) => [...prev, ...more]), []);
+  const addLines = useCallback((more: TranscriptEntry[]) => setLines((prev) => [...prev, ...more.filter((line) => !prev.some((p) => p.id === line.id))]), []);
   const recording = useRecording(session.id);
   const stopRecording = recording.stop;
   const shared = {
@@ -98,6 +106,7 @@ export function Live({
           lines={lines}
           onLines={addLines}
           flushCode={flushCode}
+          over={over}
           extras={
             <HintButton
               used={hintsUsed}

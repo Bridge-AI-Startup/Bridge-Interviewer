@@ -7,16 +7,15 @@ import { decide, sanitize, scriptedDecision, SILENCE_MS, type DirectorDecision }
 import { InterviewEvent } from "../models/interviewEvent";
 import { InterviewSession, type InterviewSessionDoc } from "../models/interviewSession";
 import { workText } from "../interviewer/record";
-import { interviewerReply, toLine, transcriptLines } from "./conversation";
+import { interviewerTurn, toLine, transcriptLines } from "./conversation";
 import { appendEvent } from "./events";
 import { endIfExpired, logPendingSnapshot, type EndHook } from "./interview";
-import { advancePart, currentPart } from "./parts";
+import { advancePart, currentPart, WRAP_UP_MS } from "./parts";
 import { loadOwned, toDto } from "./sessions";
 
 export const MOVE_TTL_MS = 3 * 60_000;
 export const DIRECTOR_GAP_MS = 45_000;
 export const TEN_MINUTE_WARNING_MS = 10 * 60_000;
-export const WRAP_UP_MS = 3 * 60_000;
 /** The new voice designs: how long the candidate is idle before a check-in, and the least time between nudges. */
 export const STALL_MS = 2 * 60_000;
 export const NUDGE_GAP_MS = 60_000;
@@ -134,8 +133,7 @@ async function deliverInText(ctx: ServerContext, session: InterviewSessionDoc, m
     const text = currentPart(session).def.hints[level - 1];
     if (text) note = `${move.say} Offer this hint as a guiding question, in your own words: ${text}`;
   }
-  const reply = await interviewerReply(ctx, session, note);
-  await appendEvent(session, "transcript", { speaker: "interviewer", text: reply }, ctx.now());
+  await interviewerTurn(ctx, session, note);
   await applyMove(ctx, session, move.id, true);
 }
 
@@ -184,7 +182,8 @@ export async function tick(ctx: ServerContext, session: InterviewSessionDoc, onE
   const pending = session.director?.pendingMove;
   if (pending && now.getTime() - pending.createdAt.getTime() < MOVE_TTL_MS) return session;
 
-  if (session.engine) return nudgeByRules(ctx, session, now);
+  // In text chat, a part that has passed is on its way to the next part or the end, so the director has nothing to add.
+  if (session.engine || (session.channel === "text" && currentPart(session).passed)) return nudgeByRules(ctx, session, now);
 
   const lastRun = session.director?.lastRunAt;
   if (lastRun && now.getTime() - lastRun.getTime() < DIRECTOR_GAP_MS) return session;
@@ -211,7 +210,7 @@ export async function tick(ctx: ServerContext, session: InterviewSessionDoc, onE
 }
 
 /**
- * The new voice designs have no director. The server only notices moments an
+ * The new voice designs have no director, and text chat has none once a part has passed. The server only notices moments an
  * interviewer would react to and passes on the fact; the interviewer decides
  * what, if anything, to say.
  */
@@ -308,8 +307,7 @@ export async function requestHint(ctx: ServerContext, userId: string, id: string
   const note = hint
     ? `The candidate asked for a hint. Give hint ${hint.level} of ${MAX_HINTS} as a guiding question, in your own words, without giving the solution: ${hint.text}`
     : result.text;
-  const reply = await interviewerReply(ctx, await reload(session._id), note);
-  const line = await appendEvent(session, "transcript", { speaker: "interviewer", text: reply }, ctx.now());
+  const line = await interviewerTurn(ctx, session, note);
   return { hint: result, lines: [toLine(line)] };
 }
 

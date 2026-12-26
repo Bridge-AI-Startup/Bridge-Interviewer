@@ -1,4 +1,5 @@
 import {
+  getMode,
   MAX_TRANSCRIPT_LINE,
   SYSTEM_NOTE_PREFIX,
   type EventDto,
@@ -15,13 +16,14 @@ import {
   resumeSection,
   workContext,
 } from "../interviewer/prompts";
-import { interviewerBrief, workText } from "../interviewer/record";
+import { END_MARKER, interviewerBrief, NEXT_PART_MARKER, workText } from "../interviewer/record";
 import type { ChatMessage } from "../llm";
 import { InterviewEvent, type InterviewEventDoc } from "../models/interviewEvent";
 import { InterviewSession, type InterviewSessionDoc } from "../models/interviewSession";
 import { getProblem } from "../problems";
 import { appendEvent } from "./events";
-import { endIfExpired, type EndHook } from "./interview";
+import { endIfExpired, endInterview, type EndHook } from "./interview";
+import { advancePart, canStartNext, currentPart, WRAP_UP_MS } from "./parts";
 import { loadOwned } from "./sessions";
 import { sessionToken } from "./voiceLlm";
 
@@ -151,17 +153,91 @@ export async function postMessage(
     const now = ctx.now();
     const candidate = await appendEvent(session, "transcript", { speaker: "candidate", text }, now);
     await InterviewSession.updateOne({ _id: session._id }, { $set: { "director.lastActivityAt": now } });
-    const reply = await interviewerReply(ctx, session, extras.privateNote ? await extras.privateNote(session) : null);
-    const interviewer = await appendEvent(session, "transcript", { speaker: "interviewer", text: reply }, ctx.now());
+    const note = extras.privateNote ? await extras.privateNote(session) : null;
+    const interviewer = await interviewerTurn(ctx, session, note, { answering: text, onEnd: extras.onEnd });
     return { lines: [candidate, interviewer].map(toLine) };
   } finally {
     busy.delete(id);
   }
 }
 
-export async function interviewerReply(ctx: ServerContext, session: InterviewSessionDoc, note: string | null): Promise<string> {
+/** Questions the interviewer may ask about a part once its hidden tests have passed. */
+export const MAX_QUESTIONS_AFTER_PASS = 2;
+/** A last check on the model: it may only end early for someone whose message could be asking to stop. */
+const ASKS_TO_STOP = /\b(end|stop|finish|finished|done|quit|exit|leave|wrap|enough|bye|goodbye|go now|gotta go|call it)\b/i;
+const GOODBYE = "That's everything from me. Thanks for working through this today. Your feedback is on its way.";
+const CLOSE_NOTE = "The interview is over. If their last message needs an answer, give it in one sentence. Then say goodbye in one sentence. Don't ask anything.";
+
+/**
+ * Text chat: the interviewer's next turn, saved. The model may ask to move to
+ * the next part or to end; this decides whether it can. When the candidate has
+ * answered enough questions about a part that passed, it happens regardless.
+ */
+export async function interviewerTurn(
+  ctx: ServerContext,
+  session: InterviewSessionDoc,
+  note: string | null,
+  /** `answering`: the candidate's message this turn replies to, if any. */
+  { answering = null, onEnd }: { answering?: string | null; onEnd?: EndHook } = {},
+): Promise<EventDto> {
+  const doc = (await InterviewSession.findById(session._id).lean<InterviewSessionDoc>()) ?? session;
+  const now = ctx.now();
+  const part = currentPart(doc);
+  const next = canStartNext(doc, now);
+  const run = doc.latestRun as TestRunResult | null;
+  // Someone who passed and then broke their code while improving it gets to finish that first.
+  const settled = part.passed && run !== null && run.passed === run.total;
+  const asked = settled
+    ? await InterviewEvent.countDocuments({
+        sessionId: doc._id.toString(),
+        type: "transcript",
+        "data.speaker": "interviewer",
+        createdAt: { $gte: doc.parts![part.index]!.passedAt },
+      })
+    : 0;
+  const due = answering !== null && settled && asked >= MAX_QUESTIONS_AFTER_PASS;
+
+  let reply = due ? (next ? NEXT_PART_MARKER : END_MARKER) : await interviewerReply(ctx, doc, note);
+  let ending = false;
+  if (reply.includes(NEXT_PART_MARKER)) {
+    const before = withoutMarkers(reply);
+    const moved = await advancePart(ctx, doc);
+    if (moved.advanced) await restartPhases(moved.session, now);
+    const intro = await interviewerReply(
+      ctx,
+      moved.session,
+      `${answering ? "If their last message needs an answer, give it in one sentence first. " : ""}${moved.text}${before ? ` You have just said: "${before}" Don't repeat it.` : ""} Do not write ${NEXT_PART_MARKER} in this reply.`,
+      moved.advanced ? `Nice work. Part ${part.index + 2} is on your screen now. Take a moment to read it, then tell me how you'd approach it.` : undefined,
+    );
+    reply = [before, withoutMarkers(intro)].filter(Boolean).join("\n");
+  } else if (reply.includes(END_MARKER)) {
+    const left = doc.deadlineAt ? doc.deadlineAt.getTime() - now.getTime() : Infinity;
+    ending = (part.passed && !next) || left <= WRAP_UP_MS || (answering !== null && ASKS_TO_STOP.test(answering));
+    const said = withoutMarkers(reply);
+    reply = ending
+      ? said || (await interviewerReply(ctx, doc, CLOSE_NOTE, GOODBYE))
+      : await interviewerReply(ctx, doc, "The interview isn't over. Carry on from where the candidate is, and don't say goodbye.");
+  }
+
+  const line = await appendEvent(doc, "transcript", { speaker: "interviewer", text: withoutMarkers(reply) || (ending ? GOODBYE : "Take your time, and tell me what you're thinking.") }, ctx.now());
+  if (ending) await endInterview(ctx, doc, "finished", onEnd);
+  return line;
+}
+
+const withoutMarkers = (text: string) => text.replaceAll(NEXT_PART_MARKER, "").replaceAll(END_MARKER, "").trim();
+
+/** A new part starts again from its approach; the introductions are done. */
+async function restartPhases(session: InterviewSessionDoc, now: Date) {
+  const phase = getMode(session.mode).phases.find((p) => p.id === "approach")?.id;
+  if (!phase || phase === session.phase) return;
+  await InterviewSession.updateOne({ _id: session._id }, { $set: { phase, "director.phaseStartedAt": now } });
+  await appendEvent(session, "phase-change", { from: session.phase, to: phase, by: "new part" }, now);
+}
+
+/** Writes a reply. `fallback` is said when the model can't be reached. */
+async function interviewerReply(ctx: ServerContext, session: InterviewSessionDoc, note: string | null, fallback?: string): Promise<string> {
   if (!ctx.llm) {
-    return "Thanks. Keep going and talk me through your thinking as you work. (The AI interviewer isn't set up on this server, so replies are limited.)";
+    return fallback ?? "Thanks. Keep going and talk me through your thinking as you work. (The AI interviewer isn't set up on this server, so replies are limited.)";
   }
   const fresh = (await InterviewSession.findById(session._id).lean<InterviewSessionDoc>()) ?? session;
   const lines = await transcriptLines(session._id.toString(), 80);
@@ -175,7 +251,7 @@ export async function interviewerReply(ctx: ServerContext, session: InterviewSes
     return await ctx.llm.chat({ role: "conversation", system: interviewerPrompt(fresh, "text", ctx.now()), messages, maxTokens: 400 });
   } catch (error) {
     console.error("[conversation] reply failed:", error);
-    return "Sorry, I lost my train of thought for a second. Could you say that again?";
+    return fallback ?? "Sorry, I lost my train of thought for a second. Could you say that again?";
   }
 }
 

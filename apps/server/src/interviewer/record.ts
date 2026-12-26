@@ -4,8 +4,10 @@ import { expectedOutput, formatInput, formatOutput, getPart, getProblem } from "
 import { currentPart } from "../services/parts";
 import { clipCode, minutesLeft } from "./prompts";
 
-/** Server-led: the interviewer writes exactly this to move the candidate to the next part. */
+/** Server-led and text chat: the interviewer writes exactly this to move the candidate to the next part. */
 export const NEXT_PART_MARKER = "[[next_part]]";
+/** Text chat: the interviewer writes this after its goodbye to end the interview. */
+export const END_MARKER = "[[end_interview]]";
 /** Server-led: what the interviewer writes between these goes on the board and is not spoken. */
 export const BOARD_OPEN = "[[board]]";
 export const BOARD_CLOSE = "[[/board]]";

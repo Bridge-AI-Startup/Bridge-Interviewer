@@ -10,12 +10,15 @@ export function TextInterviewer({
   lines,
   onLines,
   flushCode,
+  over,
   extras,
 }: {
   sessionId: string;
   lines: TranscriptEntry[];
   onLines: (lines: TranscriptEntry[]) => void;
   flushCode: () => Promise<void>;
+  /** The interview has ended and the feedback is about to open. */
+  over: boolean;
   extras?: React.ReactNode;
 }) {
   const [text, setText] = useState("");
@@ -45,8 +48,8 @@ export function TextInterviewer({
         <h2 className="label">Interviewer</h2>
         {extras}
       </div>
-      <TranscriptView lines={lines} pending={sending ? "Interviewer is typing…" : null} />
-      {error && <ErrorText>{error}</ErrorText>}
+      <TranscriptView lines={lines} pending={over ? "Interview over. Opening your feedback…" : sending ? "Interviewer is typing…" : null} />
+      {error && !over && <ErrorText>{error}</ErrorText>}
       <form onSubmit={(e) => void send(e)} className="flex gap-2">
         <textarea
           aria-label="Message to the interviewer"
@@ -63,7 +66,7 @@ export function TextInterviewer({
           placeholder="Explain your thinking…"
           className="flex-1 resize-none rounded-[10px] border border-black/12 bg-white px-3 py-2 text-sm transition-colors placeholder:text-ink/35 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
         />
-        <Button type="submit" disabled={sending || !text.trim()}>
+        <Button type="submit" disabled={sending || over || !text.trim()}>
           Send
         </Button>
       </form>

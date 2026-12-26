@@ -2,6 +2,7 @@ import { getMode, type EventDto, type Report, type ScoreEntry, type TestRunResul
 import { z } from "zod";
 import type { InterviewSessionDoc } from "../models/interviewSession";
 import { getPart, getProblem } from "../problems";
+import { currentPart } from "../services/parts";
 
 /** What the model writes. Scores are 1 to 5, or 0 for "not enough evidence". */
 export const ReportDraft = z.object({
@@ -136,6 +137,9 @@ export function endLine(session: InterviewSessionDoc): string {
   const length = lasted === null ? "" : ` It lasted about ${lasted} minutes.`;
   if (session.endReason === "time") return `How it ended: the time ran out.${length}`;
   if (session.endReason === "technical") return `How it ended: a technical problem cut it short.${length} Don't hold unfinished work against the candidate.`;
+  if (session.problemId && currentPart(session).passed && !currentPart(session).hasNext) {
+    return `How it ended: every part was solved, so it closed${unused ? ` with about ${unused} minutes unused` : ""}.${length} Never say that time ran out.`;
+  }
   return `How it ended: the candidate chose to end it${unused ? ` with about ${unused} minutes unused` : ""}.${length} Never say that time ran out. Unfinished work was left by choice: say it wasn't finished, without guessing why.`;
 }
 

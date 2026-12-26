@@ -13,6 +13,8 @@ import { appendEvent } from "./events";
 
 /** A new part isn't started with less time than this left. */
 export const MIN_PART_MS = 5 * 60_000;
+/** With this little time left, the interview is wrapping up. */
+export const WRAP_UP_MS = 3 * 60_000;
 
 export interface CurrentPart {
   index: number;
@@ -37,6 +39,11 @@ export function currentPart(session: Pick<InterviewSessionDoc, "problemId" | "pa
     startedAt: state?.startedAt ?? (index === 0 ? (session.startedAt ?? null) : null),
     hasNext: index + 1 < count,
   };
+}
+
+/** Whether another part is prepared and there is time to start it. */
+export function canStartNext(session: InterviewSessionDoc, now: Date): boolean {
+  return currentPart(session).hasNext && (!session.deadlineAt || session.deadlineAt.getTime() - now.getTime() >= MIN_PART_MS);
 }
 
 /** Records the first time the current part's hidden tests all pass. */
