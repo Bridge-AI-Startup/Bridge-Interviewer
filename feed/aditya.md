@@ -42,3 +42,11 @@
   replaces: the "Don't end the interview yourself" rule in `apps/server/src/interviewer/record.ts`. Builds on 2026-12-20 decision: interviews may end early
 2026-12-26 ask: Saaz, say if you disagree with the interviewer ending the interview itself. It touches `apps/server/src/interviewer`, as does removing Agent-led: can Agent-led go first, so the ending is built only once, for Server-led?
 2026-12-26 finding: the opening-line fix is pushed to `main` (03ba5c0). Saaz: after pulling, rerun `setup:voice` with your tunnel address
+2026-12-26 finding: Aditya noticed part 2 doesn't open by itself. In text chat it can't open at all, even if asked: the text interviewer knows only part 1 and nothing in that mode calls `advancePart`. In spoken interviews the interviewer is told to move on by itself; not yet seen on Aditya's Mac
+  why it matters: his 35-minute text interview (3:21 AM) passed part 1's hidden tests after 7 minutes, then got about 27 more minutes of questions on the same part. When he asked "can we end?" it asked another question
+  why: the text instructions (`interviewer/prompts.ts`, `interviewer/director.ts`) say to keep going with follow-up questions if someone finishes early and never to close
+  checked: through the API, passing part 1 and calling next-part opens part 2
+  unexplained: that interview stored part 1 as passed at the end (3:56), not at the first full hidden pass (3:29). A fresh interview stored it correctly. Watch for it: a spoken interview with this fault couldn't move on
+2026-12-26 decision: text chat gets the same parts and the same ending as spoken interviews. The interviewer moves to part 2 by itself once part 1's tests pass and at most two more questions are asked. Not built yet
+  why: text is the fallback when voice fails, and it is where the endless questions happened
+  replaces: the part of today's earlier notes that put the endless questions down to the spoken instructions in `record.ts` and asked for the ending to be built only for Server-led. The text half doesn't need to wait for Agent-led's removal

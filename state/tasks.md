@@ -9,7 +9,8 @@ Both people's sessions load this list. When the user says "next", take their top
 ## Aditya
 
 - **Bring back a spending limit.** Ready. Changes: server config, session model. Done when a guest can't exceed the limit.
-- **Let the interviewer end the interview.** Waits on Saaz: whether Agent-led is removed first (same files). Changes: `apps/server/src/interviewer`, `voiceLlm.ts`, `live.ts`, the room page. Done when a finished spoken interview says goodbye and opens its report without a click, and the interviewer can't end one mid-problem.
+- **Give text chat the prepared parts and a real ending.** Ready. Changes: `interviewer/prompts.ts`, `interviewer/director.ts`, `live.ts`, `conversation.ts`. Done when passing part 1 in text chat opens part 2 without being asked, and a finished interview, or one the candidate asks to stop, says goodbye and opens its report.
+- **Let the interviewer end spoken interviews.** Waits on Saaz: whether Agent-led is removed first (same files). Changes: `apps/server/src/interviewer`, `voiceLlm.ts`, `live.ts`, the room page. Done when a finished spoken interview says goodbye and opens its report without a click, and the interviewer can't end one mid-problem.
 - **Deploy to a public address.** Waits on the spending limit. Done when an interview works from a public link.
 - **Test the code replay and wider feedback evidence where they weren't tried.** Ready. (1) A spoken interview, (2) one that reaches part 2, (3) the browser tests other than `e2e/report.spec.ts`; `text-interview.spec.ts` still expects the removed "3 remaining" message, so it likely fails. Done when all three are tried and any failures fixed.
 - **Store problems in the database.** Waits on the LeetCode decision. Changes: problem index, shared types. Done when a saved problem runs a full interview.
