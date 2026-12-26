@@ -28,3 +28,5 @@
 2026-12-26 decision: Aditya will use his own ElevenLabs account for local voice, with agents made there by `npm run setup:voice`, not Saaz's key or agent ids
   why: separate credits, and running the setup script can't overwrite Saaz's voice secret or agents. Not set up yet
   replaces: 2026-12-20 ask (Saaz): Aditya needs the shared ElevenLabs values
+2026-12-26 finding: voice is set up on Aditya's Mac with his own ElevenLabs account, both designs. The tunnel, the secret check and ElevenLabs call access were tested; no spoken interview yet
+  note: his ngrok address looks temporary, so `setup:voice` probably has to be rerun when ngrok restarts
