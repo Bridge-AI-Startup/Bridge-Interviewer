@@ -8,6 +8,7 @@ import { ErrorText } from "@/components/ui/field";
 import { api, errorMessage } from "@/lib/api";
 import { describeSession } from "@/lib/sessions";
 import { cn, mmss } from "@/lib/utils";
+import { Replay } from "./Replay";
 
 const POLL_MS = 3000;
 
@@ -15,6 +16,9 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
   const [events, setEvents] = useState<EventDto[]>([]);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [active, setActive] = useState<string | null>(null);
+  /** The moment the replay shows. Null is the end. */
+  const [at, setAt] = useState<number | null>(null);
+  const replay = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
   const video = useRef<HTMLVideoElement>(null);
   const navigate = useNavigate();
@@ -28,21 +32,24 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
     return () => window.clearTimeout(id);
   }, [onChange, session, started, waiting]);
 
+  // Again once nothing is pending: this page can open before the final code and test run are logged.
   useEffect(() => {
     if (!started) return;
     api.events(session.id).then(setEvents, () => undefined);
-  }, [session.id, started]);
+  }, [session.id, started, waiting]);
 
   const recordingReady = session.recording.status === "ready";
   useEffect(() => {
     if (recordingReady) api.recordingLink(session.id).then(setVideoUrl, () => setVideoUrl(null));
   }, [recordingReady, session.id]);
 
-  /** Jumps to a moment: in the video when there is one, and always in the timeline. */
+  /** Jumps to a moment: in the replay, the timeline, and the video when there is one. */
   const seek = useCallback(
     (eventId: string, t: number) => {
       setActive(eventId);
-      document.getElementById(`event-${eventId}`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+      setAt(t);
+      showInTimeline(eventId);
+      replay.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
       const player = video.current;
       if (player && session.recording.offsetMs !== null) {
         player.currentTime = Math.max(0, (t - session.recording.offsetMs) / 1000);
@@ -53,8 +60,16 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
     [session.recording.offsetMs],
   );
 
+  /** The replay's slider moved: point the timeline at the last thing that had happened by then. */
+  const scrub = (t: number) => {
+    setAt(t);
+    const last = events.filter((e) => e.type !== "note" && e.t <= t).pop();
+    setActive(last?.id ?? null);
+    if (last) showInTimeline(last.id);
+  };
+
   const remove = async () => {
-    if (!window.confirm("Delete this interview, its report and its recording? This can't be undone.")) return;
+    if (!window.confirm("Delete this interview and its report? This can't be undone.")) return;
     try {
       await api.deleteSession(session.id);
       navigate("/practice");
@@ -138,21 +153,15 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
       )}
 
       {started && (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Card className="space-y-3">
             <h2 className="label">Replay</h2>
-            {videoUrl ? (
-              <video ref={video} src={videoUrl} controls preload="metadata" className="w-full rounded-[10px] bg-black" data-testid="replay" />
-            ) : (
-              <p className="text-sm text-ink/60">
-                {session.recording.status === "processing" || session.recording.status === "recording"
-                  ? "Processing the recording…"
-                  : session.recording.status === "deleted"
-                    ? "The recording was deleted after 30 days. The timeline is still here."
-                    : session.recording.status === "failed"
-                      ? "The recording couldn't be processed. The timeline is still here."
-                      : "This interview wasn't recorded. Cited moments jump to the timeline."}
-              </p>
+            {videoUrl && <video ref={video} src={videoUrl} controls preload="metadata" className="w-full rounded-[10px] bg-black" data-testid="recording" />}
+            {!videoUrl && (session.recording.status === "processing" || session.recording.status === "recording") && <p className="text-sm text-ink/60">Processing the recording…</p>}
+            {session.language && events.length > 0 && (
+              <div ref={replay}>
+                <Replay events={events} language={session.language} at={at} onMove={scrub} />
+              </div>
             )}
             {session.latestRun && <TestResults run={session.latestRun} />}
           </Card>
@@ -164,6 +173,15 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
       )}
     </div>
   );
+}
+
+/** Centres a row in the timeline without moving the page. */
+function showInTimeline(eventId: string) {
+  const row = document.getElementById(`event-${eventId}`);
+  const list = row?.parentElement;
+  if (!row || !list) return;
+  const offset = row.getBoundingClientRect().top - list.getBoundingClientRect().top;
+  list.scrollTop += offset - (list.clientHeight - row.clientHeight) / 2;
 }
 
 function ScoreCard({ score, name, onSeek }: { score: ScoreEntry; name: string; onSeek: (id: string, t: number) => void }) {
@@ -213,7 +231,7 @@ function Timeline({ events, active, onSeek }: { events: EventDto[]; active: stri
                       ? `Interviewer wrote on the board: ${String(d.text)}`
                       : `Phase: ${String(d.to)}`;
         return (
-          <li key={e.id} id={`event-${e.id}`} className={cn("flex items-baseline gap-3 rounded-md px-2 py-1", active === e.id && "bg-accent/[.07] shadow-[inset_2px_0_0_var(--color-accent)]", e.type !== "transcript" && "text-ink/50")}>
+          <li key={e.id} id={`event-${e.id}`} aria-current={active === e.id || undefined} className={cn("flex items-baseline gap-3 rounded-md px-2 py-1", active === e.id && "bg-accent/[.07] shadow-[inset_2px_0_0_var(--color-accent)]", e.type !== "transcript" && "text-ink/50")}>
             <button type="button" className="shrink-0 cursor-pointer font-mono text-[11px] text-accent" onClick={() => onSeek(e.id, e.t)}>
               {mmss(e.t)}
             </button>
