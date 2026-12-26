@@ -123,7 +123,9 @@ export function useInterviewVoice(
       conversation.startSession({
         conversationToken: session.token,
         connectionType: "webrtc",
-        overrides: { agent: { prompt: { prompt: session.prompt }, firstMessage: session.firstMessage } },
+        overrides: { agent: { prompt: { prompt: session.prompt } } },
+        // The agent's first message is "{{opening_line}}" (setup-voice.ts).
+        dynamicVariables: { opening_line: session.firstMessage },
         clientTools: tools,
         ...(session.extraBody ? { customLlmExtraBody: session.extraBody } : {}),
       });

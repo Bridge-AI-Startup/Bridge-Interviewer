@@ -16,8 +16,9 @@
  *   address comes from a tunnel to VOICE_LLM_PORT and changes when the tunnel
  *   restarts: run this script again each time.
  *
- * The agents hold only placeholder prompts: the server sends the real prompt
- * and first message for each interview as overrides.
+ * The agents hold only placeholder prompts: the server writes the real prompt
+ * and first message for each interview. The browser sends the prompt as an
+ * override and the first message as the variable opening_line.
  */
 const API = "https://api.elevenlabs.io";
 const key = process.env.ELEVENLABS_API_KEY;
@@ -87,6 +88,8 @@ const turn = { turn_timeout: 30 };
 // 1 is the voice's normal pace; ElevenLabs accepts about 0.7 to 1.2.
 const speed = Number(process.env.ELEVENLABS_VOICE_SPEED ?? 1.2);
 const tts = { tts: { ...(voiceId ? { voice_id: voiceId } : {}), speed } };
+// Filled in by the browser for each call. ElevenLabs can refuse a first_message override even when it is allowed below.
+const FIRST_MESSAGE = "{{opening_line}}";
 const overrides = { conversation_config_override: { agent: { first_message: true, prompt: { prompt: true } } } };
 
 async function agent(name: string, existing: string | undefined, envName: string, body: Record<string, unknown>): Promise<string> {
@@ -103,7 +106,7 @@ async function agent(name: string, existing: string | undefined, envName: string
 const thinking = await agent("Practice interviewer", process.env.ELEVENLABS_AGENT_ID, "ELEVENLABS_AGENT_ID", {
   conversation_config: {
     agent: {
-      first_message: "Hi, thanks for joining.",
+      first_message: FIRST_MESSAGE,
       language: "en",
       prompt: {
         prompt: "You are a technical interviewer. Wait for instructions.",
@@ -131,7 +134,7 @@ if (publicUrl && llmSecret) {
   speaking = await agent("Practice interviewer (server replies)", process.env.ELEVENLABS_SERVER_AGENT_ID, "ELEVENLABS_SERVER_AGENT_ID", {
     conversation_config: {
       agent: {
-        first_message: "Hi, thanks for joining.",
+        first_message: FIRST_MESSAGE,
         language: "en",
         prompt: {
           prompt: "The server writes every reply.",
