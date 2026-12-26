@@ -1,6 +1,6 @@
 import request from "supertest";
 import { describe, expect, it } from "vitest";
-import { finalizeReport, packEvidence, type ReportDraft } from "../src/interviewer/report";
+import { finalizeReport, packEvidence, reportPrompt, type ReportDraft } from "../src/interviewer/report";
 import type { InterviewSessionDoc } from "../src/models/interviewSession";
 import { getProblem } from "../src/problems";
 import { as, clock, coding, FakeLlm, makeApp, makeContext, useTestDatabase } from "./helpers";
@@ -103,6 +103,25 @@ describe("evidence checks", () => {
     { id: "b", t: 1000, type: "transcript", data: { speaker: "candidate", text: "I’d sort   the words first." } },
     { id: "c", t: 2000, type: "test-run", data: { kind: "examples", summary: "Ran example tests: 2 of 3 passed." } },
   ];
+
+  it("shows the code behind recent test runs, not every save", () => {
+    const log: EventDto[] = Array.from({ length: 12 }, (_, i) => [
+      { id: `draft${i}`, t: i * 10, type: "code-snapshot" as const, data: { code: `draft ${i};` } },
+      { id: `tried${i}`, t: i * 10 + 1, type: "code-snapshot" as const, data: { code: `tried ${i};` } },
+      { id: `run${i}`, t: i * 10 + 2, type: "test-run" as const, data: { kind: "examples", summary: "Ran example tests: 0 of 3 passed." } },
+    ]).flat();
+    const text = packEvidence(log).lines.join("\n");
+    expect(text).not.toContain("draft");
+    expect(text).not.toContain("tried 1;");
+    expect(text).toContain("tried 2;");
+    expect(text).toContain("tried 11;");
+  });
+
+  it("gives the model the candidate's notes as context outside the evidence log", () => {
+    const session = { mode: "coding", language: "python", problemId: "pair-sum", partIndex: 0, parts: [], board: { notes: "try a map" } } as unknown as InterviewSessionDoc;
+    const { prompt } = reportPrompt(session, ["E1 line"]);
+    expect(prompt).toMatch(/not citable\):\n<candidate_notes>\ntry a map\n<\/candidate_notes>\n\nEvidence log:\nE1 line/);
+  });
 
   it("matches quotes despite curly quotes, case and spacing", () => {
     const { packed } = packEvidence(events);
