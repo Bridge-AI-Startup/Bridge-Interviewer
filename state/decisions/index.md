@@ -33,6 +33,7 @@ Reasons and rejected options are not here. When a line affects your work, look u
 
 - Every problem has prepared, harder follow-up parts, the same for everyone. Follow-ups the interviewer makes up are only talked through. `apps/server/src/problems` (saaz 2026-12-20)
 - The interviewer moves to the next part itself, by voice, with no button. `apps/server/src/services/parts.ts` (saaz 2026-12-20)
+- The interviewer closes the interview itself: at most two more questions once a part's tests pass, then the next part or a short goodbye that ends the interview and opens the report. The server allows it only after the last part, when time is nearly up, or when the candidate asks to stop. The End button and 40-minute limit stay. Not built yet. (aditya 2026-12-26)
 - No warm-up: a first interview gets a problem of the chosen difficulty like any other. A start request may name a problem, which is then the one asked. `apps/server/src/problems/index.ts`, `packages/shared/src/session.ts` (saaz 2026-12-22)
 - Code runs in an E2B sandbox and the server compares results. Expected answers never enter the sandbox. `apps/server/src/runner` (2026-12-16-code-runner.md)
 
