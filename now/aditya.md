@@ -10,4 +10,4 @@ Updated: 2026-12-26
 - Saaz: after pulling `main`, rerun `setup:voice` with your tunnel address, or the interviewer opens with only "Hi, thanks for joining."
 - Saaz: your uncommitted app-screen changes will need a small merge in `Finished.tsx`, `History.tsx`, `Preflight.tsx` and `Privacy.tsx`.
 **Not tested yet:** the replay and new feedback evidence in a spoken interview or one that reaches part 2; browser tests other than `e2e/report.spec.ts` (see tasks.md).
-**Where the code is:** `main` at 03ba5c0 is pushed; the text chat parts and ending are committed locally, not pushed.
+**Where the code is:** `main` at 356d520, pushed.

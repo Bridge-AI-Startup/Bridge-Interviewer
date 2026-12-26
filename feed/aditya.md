@@ -53,3 +53,4 @@
 2026-12-26 finding: text chat now has the prepared parts and a real ending, committed on local `main`, not pushed. The interviewer opens part 2 by itself and ends when the work is done or the candidate asks to stop; the server enforces both
   checked: 170 server tests (9 new), a scripted interview with the real model (OpenAI), and the browser tests for text chat and the report. How it works is in state/architecture.md
   replaces: "Not built yet" in today's decision on text chat parts and ending. Spoken interviews still can't end themselves
+2026-12-26 finding: text chat parts and ending are pushed to `main` (356d520)
