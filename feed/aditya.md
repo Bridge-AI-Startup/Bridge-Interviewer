@@ -25,3 +25,6 @@
 
 2026-12-26 finding: the recording archive, code replay and wider report evidence are pushed to `main` (1a64174). Not tested: a spoken interview, an interview that reaches part 2, and the browser tests other than `e2e/report.spec.ts`. `text-interview.spec.ts` still looks for the removed "3 remaining" message, so it likely fails
   replaces: 2026-12-26 finding: the recording archive, code replay and wider report evidence are built and committed on local `main`, not pushed
+2026-12-26 decision: Aditya will use his own ElevenLabs account for local voice, with agents made there by `npm run setup:voice`, not Saaz's key or agent ids
+  why: separate credits, and running the setup script can't overwrite Saaz's voice secret or agents. Not set up yet
+  replaces: 2026-12-20 ask (Saaz): Aditya needs the shared ElevenLabs values
