@@ -73,9 +73,10 @@ Updated: 2026-12-19
 
 ## Design documents
 
-When you make a design document, report or diagram page for the user (an
-artifact or any standalone page), also save its source in `docs/` and add a
-line to `docs/index.md`: file, one-sentence summary, date, author, and the
+Required, without being asked: whenever you make or change an artifact or
+visualization for this project (page, report, diagram, chart, mockup, slides),
+save its source in `docs/` before the turn ends and add or update its
+line in `docs/index.md`: file, one-sentence summary, date, author, and the
 artifact link if there is one. Then add a `finding` note pointing to it. The
 other person's AI reads the file here; the artifact link itself is private to
 its owner unless they share it.

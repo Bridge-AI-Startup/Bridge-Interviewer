@@ -18,6 +18,7 @@ Reasons and rejected options are not here. When a line affects your work, look u
 - No usage cap for now, but a spending limit must come back before any public deploy. (saaz 2026-12-18)
 - Local development and tests use the Firebase emulator, never a sign-in bypass. (2026-12-16-sign-in-emulator.md)
 - Stay on React 18, React Router 7 and TypeScript 6.0. (2026-12-16-dependency-versions.md)
+- Every artifact or visualization made for this project is also saved in `.ctx/docs/` and listed in `.ctx/docs/index.md`, in the same turn, without being asked. (aditya 2026-12-26)
 
 ## Interviewer and voice
 
