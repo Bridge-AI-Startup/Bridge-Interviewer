@@ -15,7 +15,7 @@ export function HistoryPage() {
   }, []);
 
   const remove = async (session: SessionDto) => {
-    if (!window.confirm(`Delete "${describeSession(session)}", its feedback and its recording? This can't be undone.`)) return;
+    if (!window.confirm(`Delete "${describeSession(session)}" and its feedback? This can't be undone.`)) return;
     setError(null);
     try {
       await api.deleteSession(session.id);
@@ -29,8 +29,7 @@ export function HistoryPage() {
     <AppShell>
       <h1 className="rise text-[clamp(34px,4.6vw,52px)] leading-[1.06] tracking-[-.02em]">History</h1>
       <p className="mb-9 mt-3 max-w-xl text-lg leading-snug text-ink/80">
-        Every interview you've done, newest first. Recordings are deleted after 30 days; feedback stays until you delete
-        it.
+        Every interview you've done, newest first. Each one stays until you delete it.
       </p>
       {error && <ErrorText className="mb-4">{error}</ErrorText>}
       {sessions ? <SessionList sessions={sessions} onDelete={(s) => void remove(s)} /> : !error && <Spinner />}

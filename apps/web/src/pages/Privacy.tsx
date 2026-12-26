@@ -3,15 +3,15 @@ import { AppShell } from "@/components/AppShell";
 const SECTIONS: [string, string][] = [
   [
     "What we keep",
-    "No account or email address. For each interview: what you and the interviewer said, snapshots of your code, test results, hints and your feedback report, tied to an anonymous ID kept in this browser. If you choose to record, a video of your screen and microphone.",
+    "No account or email address. For each interview: what you and the interviewer said, snapshots of your code, test results, hints and your feedback report, tied to an anonymous ID kept in this browser.",
   ],
   [
     "Who processes it",
-    "Voice runs through ElevenLabs. Your code runs in isolated E2B sandboxes with no internet access. The interviewer and the report use an AI model provider (Anthropic or OpenAI). Recordings are stored in our cloud storage.",
+    "Voice runs through ElevenLabs. Your code runs in isolated E2B sandboxes with no internet access. The interviewer and the report use an AI model provider (Anthropic or OpenAI).",
   ],
   [
     "How long",
-    "Recordings are deleted after 30 days. Everything else stays until you delete the interview from your history, which removes its transcript, code, report and recording.",
+    "Everything stays until you delete the interview from your history, which removes its transcript, code and report.",
   ],
   ["What we don't do", "We don't sell your data, share it with employers, or judge your accent or how you sound."],
 ];

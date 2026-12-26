@@ -117,16 +117,18 @@ export function Preflight({ session, onStarted }: { session: SessionDto; onStart
 
       {channel === "voice" && <MicCheck onResult={setMicOk} />}
 
-      <label className="flex cursor-pointer gap-3 rounded-[10px] border border-black/12 p-3.5 text-sm transition-colors hover:border-black/30">
-        <input type="checkbox" className="mt-0.5 accent-accent" checked={record} onChange={(e) => setRecord(e.target.checked)} />
-        <span>
-          <span className="block font-medium">Record my screen and voice for replay</span>
-          <span className="text-ink/55">
-            Optional. Lets you replay the moments your feedback points to. Only you can see it, it's deleted after 30
-            days, and you can delete it any time. Your feedback doesn't depend on it.
+      {settings?.recordingAvailable && (
+        <label className="flex cursor-pointer gap-3 rounded-[10px] border border-black/12 p-3.5 text-sm transition-colors hover:border-black/30">
+          <input type="checkbox" className="mt-0.5 accent-accent" checked={record} onChange={(e) => setRecord(e.target.checked)} />
+          <span>
+            <span className="block font-medium">Record my screen and voice for replay</span>
+            <span className="text-ink/55">
+              Optional. Lets you replay the moments your feedback points to. Only you can see it, it's deleted after 30
+              days, and you can delete it any time. Your feedback doesn't depend on it.
+            </span>
           </span>
-        </span>
-      </label>
+        </label>
+      )}
 
       {error && <ErrorText>{error}</ErrorText>}
       <Button disabled={!canStart} onClick={() => void start()}>
