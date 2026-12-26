@@ -54,6 +54,7 @@ export function createApp({ verifyToken, isDatabaseReady, webOrigin, ctx }: AppD
         settings: {
           minutesPerInterview: ctx.limits.interviewMinutes,
           voiceAvailable: Boolean(ctx.voice),
+          recordingAvailable: ctx.recordingEnabled,
           engines: ctx.voice?.engines ?? { agent: false, server: false },
         },
       });

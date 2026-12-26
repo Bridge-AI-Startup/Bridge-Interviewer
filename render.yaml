@@ -34,6 +34,7 @@ services:
         sync: false
       - key: ELEVENLABS_AGENT_ID
         sync: false
+      # The S3 and AWS values are only needed with RECORDING_ENABLED=true.
       - key: S3_BUCKET
         sync: false
       - key: S3_REGION

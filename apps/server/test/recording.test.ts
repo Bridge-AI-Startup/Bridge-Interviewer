@@ -18,7 +18,7 @@ beforeAll(() => {
   video = readFileSync(out);
 });
 
-const ctx = makeContext({ waitForBackground: true });
+const ctx = makeContext({ waitForBackground: true, recordingEnabled: true });
 const app = makeApp(ctx);
 
 async function begin(recording: boolean, uid = "alice") {
@@ -42,6 +42,14 @@ describe("recording", () => {
   it("needs consent from the start screen", async () => {
     const id = await begin(false);
     expect((await request(app).post(`/api/sessions/${id}/recording/start`).set(as("alice")).send({})).status).toBe(403);
+  });
+
+  it("can't be turned on by a request while the server has it off", async () => {
+    const off = makeApp(makeContext());
+    const id = (await request(off).post("/api/sessions").set(as("alice")).send(coding)).body.session.id;
+    const started = await request(off).post(`/api/sessions/${id}/start`).set(as("alice")).send({ channel: "text", recording: true });
+    expect(started.body.session.recording.consent).toBe(false);
+    expect((await request(off).post(`/api/sessions/${id}/recording/start`).set(as("alice")).send({})).status).toBe(403);
   });
 
   it("joins chunks into one seekable file when the interview ends", async () => {

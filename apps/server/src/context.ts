@@ -16,6 +16,8 @@ export interface ServerContext {
   llm: Llm | null;
   /** Null when ElevenLabs is not set up: interviews run in text mode. */
   voice: VoiceProvider | null;
+  /** Off by default: screen recording is archived. */
+  recordingEnabled: boolean;
   storage: Storage;
   signingSecret: string;
   retentionDays: number;

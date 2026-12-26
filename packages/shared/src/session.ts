@@ -64,6 +64,7 @@ export interface SessionDto {
 export interface SettingsDto {
   minutesPerInterview: number;
   voiceAvailable: boolean;
+  recordingAvailable: boolean;
   /** Which voice designs this server can run. */
   engines: Record<Engine, boolean>;
 }

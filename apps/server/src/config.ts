@@ -44,6 +44,8 @@ const ConfigSchema = z
     VOICE_LLM_PORT: z.preprocess(emptyToUndefined, z.coerce.number().int().positive().default(4010)),
 
     // Recordings.
+    /** Archived: off unless set to true. How to bring it back is in state/architecture.md in the shared notes. */
+    RECORDING_ENABLED: z.preprocess(emptyToUndefined, z.stringbool().default(false)),
     STORAGE_DIR: z.preprocess(emptyToUndefined, z.string().default("storage")),
     S3_BUCKET: optionalString,
     S3_REGION: optionalString,

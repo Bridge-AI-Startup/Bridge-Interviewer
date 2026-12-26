@@ -14,7 +14,7 @@ async function begin(app: ReturnType<typeof makeApp>, channel: "voice" | "text",
 describe("voice", () => {
   it("reports whether voice is available", async () => {
     const off = await request(makeApp()).get("/api/settings").set(as("alice"));
-    expect(off.body.settings).toEqual({ voiceAvailable: false, minutesPerInterview: 40, engines: { agent: false, server: false } });
+    expect(off.body.settings).toEqual({ voiceAvailable: false, recordingAvailable: false, minutesPerInterview: 40, engines: { agent: false, server: false } });
     const on = await request(makeApp(makeContext({ voice: new FakeVoice() }))).get("/api/settings").set(as("alice"));
     expect(on.body.settings.voiceAvailable).toBe(true);
   });

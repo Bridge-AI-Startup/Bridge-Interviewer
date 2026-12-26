@@ -40,6 +40,7 @@ export function makeContext(overrides: Partial<ServerContext> = {}): ServerConte
     runner: new LocalRunner(),
     llm: null,
     voice: null,
+    recordingEnabled: false,
     storage: new LocalStorage(TEST_STORAGE),
     signingSecret: "test-secret-test-secret-test-secret",
     retentionDays: 30,
