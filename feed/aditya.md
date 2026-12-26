@@ -50,3 +50,6 @@
 2026-12-26 decision: text chat gets the same parts and the same ending as spoken interviews. The interviewer moves to part 2 by itself once part 1's tests pass and at most two more questions are asked. Not built yet
   why: text is the fallback when voice fails, and it is where the endless questions happened
   replaces: the part of today's earlier notes that put the endless questions down to the spoken instructions in `record.ts` and asked for the ending to be built only for Server-led. The text half doesn't need to wait for Agent-led's removal
+2026-12-26 finding: text chat now has the prepared parts and a real ending, committed on local `main`, not pushed. The interviewer opens part 2 by itself and ends when the work is done or the candidate asks to stop; the server enforces both
+  checked: 170 server tests (9 new), a scripted interview with the real model (OpenAI), and the browser tests for text chat and the report. How it works is in state/architecture.md
+  replaces: "Not built yet" in today's decision on text chat parts and ending. Spoken interviews still can't end themselves

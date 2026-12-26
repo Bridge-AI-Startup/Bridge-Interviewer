@@ -191,7 +191,8 @@ candidate gets the same parts in order; nothing is generated live.
   are talk-only and never judged against the code.
 - Report: the prompt lists every part reached; correctness is 5 once part 1
   passed and a later part was reached, with the summary saying how far.
-- Text chat does not use parts yet: its interviewer prompt knows only part 1.
+- Text chat uses the same parts (added 2026-12-26). `interviewerTurn` in `services/conversation.ts` is every interviewer turn. The model writes `[[next_part]]` or `[[end_interview]]` and the server decides. Once a part has passed and the interviewer has spoken twice since, the candidate's next message opens the next part, or ends the interview if there is none or under 5 minutes are left. A new part puts the phase back to "approach". Once a part has passed, the director stops and `nudgeByRules` takes over.
+- Text chat ends early only after the last part, in the last 3 minutes, or when the candidate's message could be asking to stop (`ASKS_TO_STOP`). The goodbye stays on screen about 4 seconds before the feedback opens. Spoken interviews can't end themselves yet.
 
 ## Recording and report
 
