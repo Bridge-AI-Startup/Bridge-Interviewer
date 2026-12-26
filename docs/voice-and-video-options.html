@@ -17,24 +17,24 @@ p{max-width:68ch;margin:14px 0 0}a{color:var(--acc)}.mute{color:var(--mute);font
 .two p{margin-top:8px}
 .bars{margin-top:36px}.row{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:4px 20px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
 .row small{display:block;color:var(--mute);font-size:13px}.track{display:flex;align-items:center;gap:12px}
-.track i{height:34px;background:var(--bar);border-radius:3px;flex:none}.on .track i{background:var(--acc)}
+.track i{width:calc(var(--w)*1%);height:34px;background:var(--bar);border-radius:3px;flex:none}.on .track i{background:var(--acc)}
 .track b{font:600 22px Inter,sans-serif;font-variant-numeric:tabular-nums}
 table{width:100%;border-collapse:collapse;margin-top:28px;font-size:15px}th{text-align:start;font-weight:500;color:var(--mute);font-size:14px}
 th,td{padding:14px 18px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-weight:700}
 tr.on td{background:var(--soft)}tr.on td:first-child{padding-inline-start:12px}
 ol,ul{max-width:72ch;padding-inline-start:22px}li{margin:9px 0}
-@media(max-width:640px){.row{grid-template-columns:1fr}.track i{height:26px;max-width:70%}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}.stack tr.on{background:var(--soft);padding-inline:12px}tr.on td:first-child{padding-inline-start:0}.stack td:first-child{font-size:17px}.stack td+td::before{content:attr(data-l) ": ";color:var(--mute)}}
+@media(max-width:640px){.row{grid-template-columns:1fr}.track i{width:calc(var(--w)*.85%);height:26px}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}.stack tr.on{background:var(--soft);padding-inline:12px}tr.on td:first-child{padding-inline-start:0}.stack td:first-child{font-size:17px}.stack td+td::before{content:attr(data-l) ": ";color:var(--mute)}}
 </style></head><body>
 <header>
 <h1>Keep ElevenLabs. Replace screen recording with a rebuilt replay.</h1>
 <p>Voice is the expensive part of an interview, and the current design works. Recording costs pennies, but it asks for a screen share and the feedback report never looks at it.</p>
 <div class="bars" role="group" aria-label="Voice cost for a 40-minute interview">
 <h3>Voice cost for one 40-minute interview</h3><p class="mute" style="margin:4px 0 16px">List prices checked December 25, 2026. The model that writes the replies costs extra, except where noted.</p>
-<div class="row on"><div><strong>ElevenLabs</strong><small>In use now. $0.08 a minute</small></div><div class="track"><i style="width:80%"></i><b>$3.20</b></div></div>
-<div class="row"><div><strong>Deepgram Voice Agent</strong><small>With our own model. $0.065 a minute</small></div><div class="track"><i style="width:65%"></i><b>$2.60</b></div></div>
-<div class="row"><div><strong>LiveKit, assembled ourselves</strong><small>About $0.047 a minute, before any monthly plan</small></div><div class="track"><i style="width:46.5%"></i><b>$1.86</b></div></div>
-<div class="row"><div><strong>OpenAI Realtime 2.1</strong><small>Estimate. Audio model included</small></div><div class="track"><i style="width:38.5%"></i><b>$1.54+</b></div></div>
-<div class="row"><div><strong>Text chat</strong><small>Today's fallback</small></div><div class="track"><i style="width:2px"></i><b>$0</b></div></div>
+<div class="row on"><div><strong>ElevenLabs</strong><small>In use now. $0.08 a minute</small></div><div class="track"><i style="--w:80"></i><b>$3.20</b></div></div>
+<div class="row"><div><strong>Deepgram Voice Agent</strong><small>With our own model. $0.065 a minute</small></div><div class="track"><i style="--w:65"></i><b>$2.60</b></div></div>
+<div class="row"><div><strong>LiveKit, assembled ourselves</strong><small>About $0.047 a minute, before any monthly plan</small></div><div class="track"><i style="--w:46.5"></i><b>$1.86</b></div></div>
+<div class="row"><div><strong>OpenAI Realtime 2.1</strong><small>Estimate. Audio model included</small></div><div class="track"><i style="--w:38.5"></i><b>$1.54+</b></div></div>
+<div class="row"><div><strong>Text chat</strong><small>Today's fallback</small></div><div class="track"><i style="--w:.4"></i><b>$0</b></div></div>
 </div>
 </header>
 
