@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Voice and video options</title>
+<meta name="claude:search" content="A decision page comparing voice providers and interview replay options for Bridge, an AI practice interviewer. It shows a cost bar chart for a 40-minute interview, trade-off tables, a recommendation and the open checks. White and near-black with indigo highlights. Also a vendor comparison or decision memo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fcfcfa,#171613);--ink:light-dark(#21201c,#f1f1ee);--mute:light-dark(#5e5d57,#b5b4ad);--line:light-dark(#d8d7d1,#3b3a34);--soft:light-dark(#ecebfc,#25234a);--acc:light-dark(#4f46e5,#a5a0ff);--bar:light-dark(#a9a8a1,#6b6a63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+section,header,footer{padding:clamp(32px,5vw,64px) max(20px,calc((100vw - 1120px)/2))}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);max-width:19ch}h2{font-size:clamp(26px,3.4vw,36px);max-width:26ch}h3{font-size:19px;line-height:1.3}
+p{max-width:68ch;margin:14px 0 0}a{color:var(--acc)}.mute{color:var(--mute);font-size:14px}
+.pick{background:var(--soft)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 48px;margin-top:28px}
+.two p{margin-top:8px}
+.bars{margin-top:36px}.row{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:4px 20px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.row small{display:block;color:var(--mute);font-size:13px}.track{display:flex;align-items:center;gap:12px}
+.track i{height:34px;background:var(--bar);border-radius:3px;flex:none}.on .track i{background:var(--acc)}
+.track b{font:600 22px Inter,sans-serif;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;margin-top:28px;font-size:15px}th{text-align:start;font-weight:500;color:var(--mute);font-size:14px}
+th,td{padding:14px 18px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-weight:700}
+tr.on td{background:var(--soft)}tr.on td:first-child{padding-inline-start:12px}
+ol,ul{max-width:72ch;padding-inline-start:22px}li{margin:9px 0}
+@media(max-width:640px){.row{grid-template-columns:1fr}.track i{height:26px;max-width:70%}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}.stack tr.on{background:var(--soft);padding-inline:12px}tr.on td:first-child{padding-inline-start:0}.stack td:first-child{font-size:17px}.stack td+td::before{content:attr(data-l) ": ";color:var(--mute)}}
+</style></head><body>
+<header>
+<h1>Keep ElevenLabs. Replace screen recording with a rebuilt replay.</h1>
+<p>Voice is the expensive part of an interview, and the current design works. Recording costs pennies, but it asks for a screen share and the feedback report never looks at it.</p>
+<div class="bars" role="group" aria-label="Voice cost for a 40-minute interview">
+<h3>Voice cost for one 40-minute interview</h3><p class="mute" style="margin:4px 0 16px">List prices checked December 25, 2026. The model that writes the replies costs extra, except where noted.</p>
+<div class="row on"><div><strong>ElevenLabs</strong><small>In use now. $0.08 a minute</small></div><div class="track"><i style="width:80%"></i><b>$3.20</b></div></div>
+<div class="row"><div><strong>Deepgram Voice Agent</strong><small>With our own model. $0.065 a minute</small></div><div class="track"><i style="width:65%"></i><b>$2.60</b></div></div>
+<div class="row"><div><strong>LiveKit, assembled ourselves</strong><small>About $0.047 a minute, before any monthly plan</small></div><div class="track"><i style="width:46.5%"></i><b>$1.86</b></div></div>
+<div class="row"><div><strong>OpenAI Realtime 2.1</strong><small>Estimate. Audio model included</small></div><div class="track"><i style="width:38.5%"></i><b>$1.54+</b></div></div>
+<div class="row"><div><strong>Text chat</strong><small>Today's fallback</small></div><div class="track"><i style="width:2px"></i><b>$0</b></div></div>
+</div>
+</header>
+
+<section class="pick"><h2>What I recommend</h2><div class="two">
+<div><h3>Voice: stay on ElevenLabs, Server-led</h3><p>Our server writes each reply from the candidate's current code, and ElevenLabs only listens and speaks. Moving to Deepgram would save $0.60 per full interview, which doesn't yet justify rebuilding and retesting the call.</p></div>
+<div><h3>Video: drop it and improve the timeline</h3><p>We already save the transcript, code snapshots, test runs and hints with their times. Playing those back in step would show the interview with no screen-share prompt or video file.</p></div>
+<div><h3>First: put the spending limit back</h3><p>Three full interviews cost $9.60 in ElevenLabs minutes alone. Guests don't sign in, so a per-guest limit needs a site-wide daily limit behind it.</p></div>
+</div></section>
+
+<section><h2>Voice: cheaper options mean taking on more of the call</h2>
+<table class="stack"><thead><tr><th>Option</th><th>What we gain</th><th>What we give up</th><th>Work to switch</th></tr></thead><tbody>
+<tr class="on"><td>ElevenLabs, Server-led</td><td data-l="Gain">Reads the current code on every reply. Hints and prompts stay on our server. Has been through real spoken interviews.</td><td data-l="Give up">Highest price here. Needs a public address for the reply service. One dropped call is still unexplained.</td><td data-l="Work">None</td></tr>
+<tr><td>ElevenLabs, Agent-led</td><td data-l="Gain">No reply service to expose. Can choose to stay silent.</td><td data-l="Give up">Same per-minute price. Spoke duplicate replies, and repeated one nudge five times in testing.</td><td data-l="Work">None, still in the code</td></tr>
+<tr><td>Deepgram Voice Agent</td><td data-l="Gain">19% cheaper. Also lets our own model write the replies, so the Server-led idea carries over.</td><td data-l="Give up">New voices and turn-taking to judge by ear.</td><td data-l="Work">Medium: new browser call and reply connection</td></tr>
+<tr><td>LiveKit, assembled</td><td data-l="Gain">42% cheaper. We choose the listening, thinking and speaking parts separately.</td><td data-l="Give up">We run and tune the voice agent. The Ship plan is $50 a month.</td><td data-l="Work">Large: a new voice service</td></tr>
+<tr><td>OpenAI Realtime</td><td data-l="Gain">Likely the lowest cost, with one model hearing and speaking directly.</td><td data-l="Give up">Replies no longer come from our chosen model, so the prompts, hints and part changes need rework.</td><td data-l="Work">Large: a new interviewer design</td></tr>
+</tbody></table>
+<p><strong>Already ruled out once.</strong> OpenAI Realtime was rejected on December 16 as a second voice stack to maintain. Building our own voice pipeline and speech-to-speech models were both rejected on December 18. Choosing either would reopen those decisions. Server-led was picked on December 24, without a same-problem test against Agent-led.</p>
+</section>
+
+<section class="pick"><h2>Video: the current recording misses half the conversation</h2>
+<p>The code records the screen and your microphone, but not the interviewer's voice. The report is written from the event log, so video only helps someone who watches it back.</p>
+<table class="stack"><thead><tr><th>Option</th><th>What the candidate gets</th><th>Main drawback</th><th>Work</th></tr></thead><tbody>
+<tr><td>Keep screen and mic</td><td data-l="Gets">The exact screen, with report moments that jump into the video.</td><td data-l="Drawback">Screen-share prompt, private content at risk, and no interviewer audio.</td><td data-l="Work">Small to keep. More to add the missing voice</td></tr>
+<tr><td>Audio only</td><td data-l="Gets">Hears their own pauses, pace and explanations.</td><td data-l="Drawback">Needs both voices to make sense. Still a sensitive file to store.</td><td data-l="Work">Medium</td></tr>
+<tr><td>Webcam</td><td data-l="Gets">Sees their eye contact and body language.</td><td data-l="Drawback">Feels like proctoring, and doesn't show the coding work.</td><td data-l="Work">Medium</td></tr>
+<tr><td>Rebuilt replay (my pick)</td><td data-l="Gets">Code, transcript and tests moving together, for every interview.</td><td data-l="Drawback">No tone of voice. Code moves in steps, saved at most every 5 seconds.</td><td data-l="Work">Medium: a player on top of today's timeline</td></tr>
+<tr><td>Remove, add nothing</td><td data-l="Gets">Today's report and clickable timeline.</td><td data-l="Drawback">Less vivid to look back on.</td><td data-l="Work">Small</td></tr>
+</tbody></table>
+<p><strong>Storage isn't the reason to remove it.</strong> A 40-minute video is about 180 MB. Keeping it for 30 days and watching it once costs roughly 2 cents. The case against it is the prompt, the privacy risk and the upload and ffmpeg code we'd maintain.</p>
+</section>
+
+<section><h2>What would change my mind</h2><ul>
+<li><strong>Move to Deepgram</strong> if voice cost starts limiting how many free interviews we can offer, and it sounds as good in a side-by-side test.</li>
+<li><strong>Keep recording</strong> if people who record go back and watch. We have no usage data on this yet.</li>
+<li><strong>Add audio to the replay</strong> if candidates ask to hear how they sounded. Check first whether ElevenLabs can supply both sides of the call.</li></ul>
+<h2 style="margin-top:44px">Decisions for Aditya and Saaz</h2><ol>
+<li>Remove screen recording, or keep it as an optional extra?</li>
+<li>If it goes, build the rebuilt replay before launch or after?</li>
+<li>Is $3.20 of voice per full interview acceptable for a free launch?</li></ol>
+</section>
+
+<footer class="pick"><h2>How the numbers were worked out</h2><ul>
+<li><strong>ElevenLabs and Deepgram:</strong> list rate times 40 minutes. ElevenLabs bills the reply model separately; its Creator plan ($22 a month) includes 275 minutes, or six full interviews. <a href="https://elevenlabs.io/pricing/agents">ElevenLabs prices</a>, <a href="https://deepgram.com/pricing">Deepgram prices</a>.</li>
+<li><strong>LiveKit:</strong> $0.01 for the agent, $0.0065 for Deepgram Flux listening and $0.03 for Cartesia Sonic 3 speaking, per minute. Connection minutes are left out. <a href="https://livekit.com/pricing">LiveKit prices</a>, <a href="https://livekit.com/pricing/inference">model prices</a>.</li>
+<li><strong>OpenAI:</strong> assumes 40 minutes of incoming audio and 10 minutes of interviewer speech, at $32 and $64 per million audio tokens. Text and re-reading earlier conversation add to it. The 2.1 rate is the one LiveKit lists; the older Realtime 2 shuts down June 1, 2027. OpenAI's newer GPT-Live models aren't priced here. <a href="https://developers.openai.com/api/docs/guides/realtime-costs">OpenAI cost guide</a>.</li>
+<li><strong>Video:</strong> 600 kilobits a second for 40 minutes, excluding audio. Uses Amazon S3 rates of $0.023 per GB a month and $0.09 per GB downloaded, taken from <a href="https://www.cloudzero.com/blog/s3-pricing">secondary</a> <a href="https://www.manageengine.com/eu/cloudspend/articles/s3-pricing-guide.html">sources</a> because Amazon's page didn't show them.</li>
+<li><strong>Not tested:</strong> no provider was compared by ear or timed for this page. The size of each switch is a judgment from reading the code.</li></ul></footer>
+</body></html>
