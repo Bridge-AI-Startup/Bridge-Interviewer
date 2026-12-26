@@ -22,3 +22,6 @@
 
 2026-12-26 finding: the recording archive, code replay and wider report evidence are built and committed on local `main`, not pushed. `npm run check` and `e2e/report.spec.ts` pass. Not tried in a spoken or multi-part interview
   note: the finished page could load its events before the final test run was logged and never reload them; fixed. `replaceCode` in `e2e/helpers.ts` didn't clear the editor on a Mac; fixed, which may affect other browser tests (not run)
+
+2026-12-26 finding: the recording archive, code replay and wider report evidence are pushed to `main` (1a64174). Not tested: a spoken interview, an interview that reaches part 2, and the browser tests other than `e2e/report.spec.ts`. `text-interview.spec.ts` still looks for the removed "3 remaining" message, so it likely fails
+  replaces: 2026-12-26 finding: the recording archive, code replay and wider report evidence are built and committed on local `main`, not pushed

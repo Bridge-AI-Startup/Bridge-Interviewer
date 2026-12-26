@@ -10,6 +10,7 @@ Both people's sessions load this list. When the user says "next", take their top
 
 - **Bring back a spending limit.** Ready. Changes: server config, session model. Done when a guest can't exceed the limit.
 - **Deploy to a public address.** Waits on the spending limit. Done when an interview works from a public link.
+- **Test the code replay and wider feedback evidence where they weren't tried.** Ready. (1) A spoken interview, (2) one that reaches part 2, (3) the browser tests other than `e2e/report.spec.ts`; `text-interview.spec.ts` still expects the removed "3 remaining" message, so it likely fails. Done when all three are tried and any failures fixed.
 - **Store problems in the database.** Waits on the LeetCode decision. Changes: problem index, shared types. Done when a saved problem runs a full interview.
 
 ## Saaz
