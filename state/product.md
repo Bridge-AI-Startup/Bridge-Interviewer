@@ -22,7 +22,7 @@ work, and every piece of feedback points to a specific moment.
 - Free, no sign-in for now (each browser is an anonymous guest)
 - No cap on interviews for now; 40 minutes each
 - Python and JavaScript
-- Screen recording is optional, and recordings are deleted after 30 days
+- Screen recording is archived (off by default); the replay is built from saved code
 
 ## Principles
 

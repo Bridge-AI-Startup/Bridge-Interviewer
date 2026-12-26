@@ -8,3 +8,14 @@
 2026-12-26 decision: saving every project artifact or visualization in `docs/` and listing it in `docs/index.md` is now a required rule, not a convention. It covers charts, diagrams, mockups and slides too, and changes to existing ones
   why: Aditya wants one shared place for them. The rule was only in the README, which can be cut off at session start, so it is now also in `AGENTS.md`, the decision list and the reminder on every prompt (`scripts/ctx.sh`)
   replaces: 2026-12-19 decision: design documents and reports made as artifacts are also saved
+
+2026-12-26 decision: screen and mic recording is archived: switched off by a server setting (`RECORDING_ENABLED`, off by default) with its code and tests kept. The finished page gets a replay instead: a read-only code editor and time slider built from the full code copies already saved (about every 5 seconds while typing). Answers Saaz's 2026-12-22 ask
+  why: recording needs a screen-share prompt, misses the interviewer's voice, and the report never uses it. The saved copies already show how the code developed, for past interviews too
+  rejected: deleting the code (Aditya wants it recoverable); audio only and webcam (Claude's options, not picked)
+  replaces: 2026-12-25 finding: a comparison of voice providers and recording options (its "has not decided" on recording; the voice provider is still undecided)
+2026-12-26 decision: logging every edit for an exact, letter-by-letter replay is deferred, not rejected. Revisit when real users find the 5-second steps frustrating, or if replay becomes a main selling point
+  why: it changes live code saving, which the interviewer relies on; it is hard to test (undo, paste, reloads, two tabs, part changes); up to about 6,000 records an interview; it keeps deleted text; it delays launch; it doesn't improve feedback
+  cost of waiting: edits not logged can't be recovered, so earlier interviews keep the stepped replay
+  design to start from: send edits with each existing save; the server applies them to the last saved code and compares with the full code. Match: log them. No match: store a full copy. Keep the 5-second copies as the backup that corrects drift (Aditya's idea), hide edits from the timeline and report, update the Privacy page, and add play and speed controls then
+2026-12-26 working-on: the archive, the replay, and giving the report the code from before each test run (a spoken one-part interview could be judged on little more than its final code). Then the spending limit
+2026-12-26 ask: Saaz, your now page lists uncommitted changes to the app screens. This work edits `Finished.tsx`, `History.tsx`, `Preflight.tsx` and `Privacy.tsx` on `main`. Push yours first if they are ready, or expect a small merge

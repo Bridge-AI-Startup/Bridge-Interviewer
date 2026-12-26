@@ -1,9 +1,10 @@
 # Aditya, now
-Updated: 2026-12-25
+Updated: 2026-12-26
 
-**Working on:** comparing voice and recording options (docs/voice-and-video-options.html).
-**Next:** add the ElevenLabs values to his own `apps/server/.env`.
+**Working on:** archiving screen recording, a replay built from the saved code, and giving the report the code from before each test run.
+**Next:** the spending limit. Also add the ElevenLabs values to his own `apps/server/.env`.
 **Open questions:**
-- Keep or remove screen and voice recording? Claude recommends replacing it with a replay built from saved events. Decided by Aditya after reading the comparison.
-**Open asks:** none
-**Where the code is:** `main` at f5bb076, pushed. No code changes of his since e39f9fb.
+- Log every edit for an exact replay? Deferred; decided by whether real users find the 5-second steps frustrating, or replay becomes a main selling point.
+**Open asks:**
+- Saaz: push your uncommitted app-screen changes if they are ready; this work edits some of the same files.
+**Where the code is:** `main`, local commits not pushed yet.

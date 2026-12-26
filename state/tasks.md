@@ -10,7 +10,7 @@ Both people's sessions load this list. When the user says "next", take their top
 
 - **Bring back a spending limit.** Ready. Changes: server config, session model. Done when a guest can't exceed the limit.
 - **Deploy to a public address.** Waits on the spending limit. Done when an interview works from a public link.
-- **Decide on screen and voice recording.** Ready. Saaz suggested Aditya takes it. Done when keep or remove is logged with a reason.
+- **Archive recording, add the code replay.** Started 2026-12-26. Changes: server config, context, shared session types, report evidence, finished page, start screen. Done when no one is offered recording, a finished interview replays its code, and checks pass.
 - **Store problems in the database.** Waits on the LeetCode decision. Changes: problem index, shared types. Done when a saved problem runs a full interview.
 
 ## Saaz
@@ -23,3 +23,4 @@ Both people's sessions load this list. When the user says "next", take their top
 - Whether GitHub should block code that fails its checks from `main`.
 - Whether a daily Claude run may write to these notes.
 - Whether to make the repo private.
+- Whether to log every edit for an exact replay. Deferred on 2026-12-26; revisit when real users find the 5-second steps frustrating, or if replay becomes a main selling point. Design in Aditya's feed.

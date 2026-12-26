@@ -38,6 +38,7 @@ Reasons and rejected options are not here. When a line affects your work, look u
 
 ## Report and landing page
 
+- Screen recording is archived: off unless `RECORDING_ENABLED=true`, code and tests kept. The replay is a read-only editor built from the saved code copies. Logging every edit is deferred, not rejected. `apps/web/src/components/interview/Replay.tsx` (aditya 2026-12-26)
 - Feedback cites real moments from the interview, or says there isn't enough evidence. `apps/server/src/services/report.ts` (state/architecture.md)
 - Once part 1 passes and a later part is reached, an unfinished later part doesn't lower the correctness score. (saaz 2026-12-20)
 - The landing page is a page in the app at `/`, in the Framer site's look; the mode cards and your interviews are at `/practice`. It replaces the Framer copy. The hero has no sound. `apps/web/src/pages/landing` (saaz 2026-12-22)
