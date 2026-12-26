@@ -235,7 +235,7 @@ out=$(
     changed=$(git diff --name-only "$seen" "$head" -- state README.md)
     [ -n "$changed" ] && echo "Shared pages changed in $dir:" && echo "$changed" | sed 's/^/- /'
   fi
-  [ -n "$remind" ] && echo "Shared notes: before this turn ends, if it produced a decision, a rejected option, a change of direction, a finding or an ask that the other person would act on, append it to $dir/feed/$me.md, and if what $me is working on, the next step, an open question or an open ask changed, rewrite $dir/now/$me.md (formats in $dir/README.md). If it was a big decision, also update $dir/state/decisions/index.md, and if a task started, got blocked or finished, $dir/state/tasks.md. Otherwise write nothing."
+  [ -n "$remind" ] && echo "Shared notes: before this turn ends, if it produced a decision, a rejected option, a change of direction, a finding or an ask that the other person would act on, append it to $dir/feed/$me.md, and if what $me is working on, the next step, an open question or an open ask changed, rewrite $dir/now/$me.md (formats in $dir/README.md). If it was a big decision, also update $dir/state/decisions/index.md, and if a task started, got blocked or finished, $dir/state/tasks.md. Required: if this turn made or changed an artifact or visualization for this project, save its source in $dir/docs/ and list it in $dir/docs/index.md. Otherwise write nothing."
 )
 [ -n "$out" ] || exit 0
 

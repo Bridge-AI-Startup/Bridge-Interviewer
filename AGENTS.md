@@ -29,6 +29,11 @@ by itself through `scripts/ctx.sh`. Do not add it to this file or to the code.
 - Record decisions, rejected options and asks in your feed in `.ctx/` as you
   go. Tools other than Claude Code: run `scripts/ctx.sh` before and after
   working. Git hooks also sync the notes on every commit, pull and push.
+- Every artifact or visualization made for this project (page, report, diagram,
+  chart, mockup, slides) must also be saved in `.ctx/docs/` and listed in
+  `.ctx/docs/index.md` before the turn ends, without being asked. Update the
+  saved copy whenever the artifact changes. Steps: "Design documents" in
+  `.ctx/README.md`. Leave out secrets and personal, non-project work.
 - Before building a proposal, the user's or yours, or reversing something, check
   it against `.ctx/state/decisions/index.md`. That list leaves out small,
   replaced and rejected decisions, so also search the full history for the topic,
