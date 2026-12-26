@@ -2,7 +2,7 @@
 Updated: 2026-12-26
 
 **Working on:** nothing in progress. Just finished archiving screen recording, the code replay, and giving the report the code from before each test run.
-**Next:** the spending limit. Also try a spoken interview: voice is set up on his own ElevenLabs account (both designs), not yet tried by voice.
+**Next:** the spending limit. Also try a spoken interview: voice is set up on his own ElevenLabs account (both designs), not yet tried by voice. Needs a working Anthropic key first; the opening-line fix (`setup-voice.ts`, `useInterviewVoice.ts`) is uncommitted.
 **Open questions:**
 - Log every edit for an exact replay? Deferred; decided by whether real users find the 5-second steps frustrating, or replay becomes a main selling point.
 **Open asks:**

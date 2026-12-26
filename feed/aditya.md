@@ -30,3 +30,6 @@
   replaces: 2026-12-20 ask (Saaz): Aditya needs the shared ElevenLabs values
 2026-12-26 finding: voice is set up on Aditya's Mac with his own ElevenLabs account, both designs. The tunnel, the secret check and ElevenLabs call access were tested; no spoken interview yet
   note: his ngrok address looks temporary, so `setup:voice` probably has to be rerun when ngrok restarts
+2026-12-26 finding: on Aditya's new ElevenLabs agents every call was dropped with "Override for field 'first_message' is not allowed by config", though the agents show it as allowed. Fixed locally, not committed: the opening line is now sent as the dynamic variable `opening_line`, and `setup-voice.ts` gives both agents the first message `{{opening_line}}`
+  why it matters: once this is on `main`, Saaz must rerun `setup:voice` (with the tunnel address, to update both agents). Until then those agents open with the generic "Hi, thanks for joining." and don't introduce the problem
+  checked: a typed test call in both designs stayed up with the right opening line; all checks pass. Not tried with a microphone. The Anthropic key in Aditya's `.env` is rejected, so Server-led replies and reports don't work there yet
