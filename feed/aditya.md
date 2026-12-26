@@ -19,3 +19,6 @@
   design to start from: send edits with each existing save; the server applies them to the last saved code and compares with the full code. Match: log them. No match: store a full copy. Keep the 5-second copies as the backup that corrects drift (Aditya's idea), hide edits from the timeline and report, update the Privacy page, and add play and speed controls then
 2026-12-26 working-on: the archive, the replay, and giving the report the code from before each test run (a spoken one-part interview could be judged on little more than its final code). Then the spending limit
 2026-12-26 ask: Saaz, your now page lists uncommitted changes to the app screens. This work edits `Finished.tsx`, `History.tsx`, `Preflight.tsx` and `Privacy.tsx` on `main`. Push yours first if they are ready, or expect a small merge
+
+2026-12-26 finding: the recording archive, code replay and wider report evidence are built and committed on local `main`, not pushed. `npm run check` and `e2e/report.spec.ts` pass. Not tried in a spoken or multi-part interview
+  note: the finished page could load its events before the final test run was logged and never reload them; fixed. `replaceCode` in `e2e/helpers.ts` didn't clear the editor on a Mac; fixed, which may affect other browser tests (not run)

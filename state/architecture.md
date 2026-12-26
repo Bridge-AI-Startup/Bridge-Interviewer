@@ -195,7 +195,20 @@ candidate gets the same parts in order; nothing is generated live.
 
 ## Recording and report
 
-- Recording is optional and asked at the start. The browser records the
+- **Recording is archived (2026-12-26):** off unless `RECORDING_ENABLED=true`.
+  With it off, the start screen doesn't offer it and the server never saves
+  consent, so the recording routes answer 403. The 30-day cleanup and deletion
+  still run. To bring it back: set `RECORDING_ENABLED=true` (plus the S3 values
+  in production), restore the recording text on the Privacy and History pages
+  from git, and decide how to capture the interviewer's voice, which the
+  recording never did.
+- **Replay** (`components/interview/Replay.tsx`): a read-only editor and time
+  slider on the finished page, showing the latest `code-snapshot` at or before
+  the chosen time. Quotes and timeline rows move it. No extra data is saved.
+- The report's evidence includes the code before each of the last 10 test runs,
+  before each phase or part change, and at the end. The candidate's final board
+  notes are given as context and can't be cited.
+- When recording is on, it is optional and asked at the start. The browser records the
   screen (this tab offered first) and mic with MediaRecorder, uploading a
   chunk every 10 s. Stopping the share stops only the recording. When it
   finishes (or the interview ends), the server joins the chunks, remuxes

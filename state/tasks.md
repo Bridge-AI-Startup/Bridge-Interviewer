@@ -10,7 +10,6 @@ Both people's sessions load this list. When the user says "next", take their top
 
 - **Bring back a spending limit.** Ready. Changes: server config, session model. Done when a guest can't exceed the limit.
 - **Deploy to a public address.** Waits on the spending limit. Done when an interview works from a public link.
-- **Archive recording, add the code replay.** Started 2026-12-26. Changes: server config, context, shared session types, report evidence, finished page, start screen. Done when no one is offered recording, a finished interview replays its code, and checks pass.
 - **Store problems in the database.** Waits on the LeetCode decision. Changes: problem index, shared types. Done when a saved problem runs a full interview.
 
 ## Saaz
