@@ -1,5 +1,5 @@
 # Saaz, now
-Updated: 2026-12-26
+Updated: 2026-12-27
 
 ## App screens
 **Working on:** the rebuilt screens (`/practice` as a home with a start panel, feedback by area, a problem table, recent interviews; `GET /api/problems`) are merged with Aditya's 2026-12-26 work, committed and pushed.
@@ -12,8 +12,8 @@ Updated: 2026-12-26
 **Open questions:** before it is public, Amazon and Microsoft in the offers line must be confirmed (Stripe is true), the track licensed, the address pointing at the app. `apps/web/public/animatic/` must be removed before any deploy.
 
 ## Shared notes
-**Working on:** the now page is now one section per chat, checked by `ctx.sh` for length and date; any chat deletes an ask once it is answered. Built, tests pass, not committed. Explained in `docs/shared-notes-owners.html`.
-**Next:** commit and push the `ctx.sh` change, so Aditya's chats get the checks too.
+**Working on:** the now page is one section per chat, checked by `ctx.sh` for length and date; any chat deletes an ask once it is answered. Committed on local `main` (d7cf35f), not pushed. Explained in `docs/shared-notes-owners.html`.
+**Next:** push it, so Aditya's chats get the checks too.
 
 ## Product, decided or waiting on Saaz
 - Does Saaz object to the interviewer ending spoken interviews itself (Aditya's 2026-12-26 ask)? Not answered.
@@ -24,5 +24,4 @@ Updated: 2026-12-26
 
 ## Asks
 - Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
-- Aditya: your now page can stay one section; the new format is in the README.
-**Where the code is:** `main` at 200c61b, pushed, plus the uncommitted `ctx.sh` change. `voice-designs` at 67afec2 and `app-landing` are older, pushed.
+**Where the code is:** `main` at d7cf35f, one commit ahead of GitHub (the `ctx.sh` checks). `voice-designs` at 67afec2 and `app-landing` are older, pushed.
