@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shared notes: who keeps what current</title>
-<meta name="claude:search" content="A report on the shared notes system two people use to keep their AI coding sessions in step on the Bridge interviewer project. It shows how notes sync through a git branch, what a daily automated run updates, which file has no owner and goes stale, and three ways to fix that. A plain document with one diagram and two tables.">
+<meta name="claude:search" content="A report on the shared notes system two people use to keep their AI coding sessions in step on the Bridge interviewer project. It explains in plain steps how notes sync through a git branch, what a daily automated run updates, which file went stale and why, and the fix that was built. A plain document with one diagram and two tables.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@500;600&family=DM+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: one reading column, the project's report style. Indigo marks the daily run; amber marks the gap. */
@@ -68,8 +68,8 @@ a{color:var(--acc)}
 
 <header>
 <p class="eyebrow">Bridge interviewer · shared notes · 26 December 2026</p>
-<h1>Every shared file has something keeping it current, except the now page.</h1>
-<p class="lede">The notes sync reliably and Adi's daily run now backs up the task list and the decision list. The page that says where each person is right now has no such backstop, and it breaks for whoever runs several chats at once. That is Saaz.</p>
+<h1>How the shared notes work, and the one page nothing kept current.</h1>
+<p class="lede">The notes sync reliably and Adi's daily run now backs up the task list and the decision list. The page that says where each person is right now had no such backstop, and it broke for whoever runs several chats at once. That is Saaz. A fix was built the same night and is described below.</p>
 <div class="facts">
 <div><b>306</b>note commits on the notes branch since 17 December</div>
 <div><b>285 / 20 / 1</b>from Saaz's chats, Adi's chats and the daily run</div>
@@ -77,6 +77,20 @@ a{color:var(--acc)}
 <div><b>4</b>asks on that page that Adi had already answered</div>
 </div>
 </header>
+
+<section class="band">
+<h2>The whole system in six steps</h2>
+<p>You never run any of this yourself. It happens around every chat you open in this repo.</p>
+<ol>
+<li><strong>Each chat writes notes into one folder, <code>.ctx/</code>.</strong> Your <em>feed</em> is a diary that only grows: decisions, things you rejected, findings, asks for Adi. Your <em>now page</em> is a short status card that gets rewritten. Two shared lists hold the to-dos and the big decisions.</li>
+<li><strong>A script copies that folder to GitHub and back.</strong> It runs when you send a message, when a tool finishes and when a turn ends, so a note reaches Adi's machine within about a minute of being written.</li>
+<li><strong>A new chat is handed the state of the project.</strong> It gets the decision list, the task list, the rules, both now pages and Adi's latest notes before it does anything.</li>
+<li><strong>A working chat hears what changed.</strong> New notes from Adi, and from your own other chats, are passed to it between tool calls. That is how one of your chats knows what another just decided.</li>
+<li><strong>Every message carries a reminder.</strong> It tells the chat to write down anything Adi would act on before the turn ends. Most turns write nothing.</li>
+<li><strong>Once a day, Adi's run tidies the two lists.</strong> It compares them with the code and the notes and rewrites them.</li>
+</ol>
+<p>What you can say in any chat: "what's on my list" to see your tasks, "next" to start the top one, or ask what Adi has been doing and it will read his feed.</p>
+</section>
 
 <section>
 <h2>How a note travels</h2>
@@ -163,7 +177,7 @@ a{color:var(--acc)}
 <thead><tr><th>File</th><th>What it holds</th><th>Written by</th><th>What keeps it current</th></tr></thead>
 <tbody>
 <tr><td>feed/&lt;name&gt;.md</td><td>Append-only log of decisions, rejected options, findings and asks.</td><td>That person's chats</td><td>It can't go stale: notes are only added, and a newer note names the one it replaces.</td></tr>
-<tr class="hole"><td>now/&lt;name&gt;.md <span class="tag w">gap</span></td><td>Where the person is right now. The first thing the other person's AI reads.</td><td>That person's chats, each editing in place</td><td>Only the reminder. No chat owns the whole page, nothing checks its length or date, and the daily run skips it.</td></tr>
+<tr class="hole"><td>now/&lt;name&gt;.md <span class="tag w">was the gap</span></td><td>Where the person is right now. The first thing the other person's AI reads.</td><td>That person's chats, each editing in place</td><td>Until 26 December, only the reminder: no chat owned the whole page, nothing checked it, and the daily run skips it. Now each chat owns a section and the script checks length and date.</td></tr>
 <tr><td>state/tasks.md <span class="tag a">daily run</span></td><td>One ordered list per person, plus what waits on both.</td><td>Chats as they work, and the daily run</td><td>The daily run rebuilds it from the code and the notes.</td></tr>
 <tr><td>state/decisions/index.md <span class="tag a">daily run</span></td><td>Big decisions in force. Every chat loads it.</td><td>Chats as they decide, and the daily run</td><td>The daily run, and a check in the script that warns past 50 decisions.</td></tr>
 <tr><td>state/architecture.md</td><td>How the system works now.</td><td>Whichever chat changes the code</td><td>A rule in the README. No check.</td></tr>
@@ -187,14 +201,18 @@ a{color:var(--acc)}
 </section>
 
 <section>
-<h2>Three ways to close the gap</h2>
-<div class="opt pick"><b>1</b><div><h3>Give each chat its own section, and add two mechanical checks <span class="tag a">recommended</span></h3>
-<p>Split the now page into one short section per thread of work. A chat rewrites its whole section and nothing else, which is what chats already do, so the page stops needing a single owner. Then have <code>ctx.sh</code> warn when the page passes 25 lines or its date is older than the newest feed note. Both checks are a few lines of shell and need no model.</p></div></div>
-<div class="opt"><b>2</b><div><h3>Make closing asks an explicit rule</h3>
-<p>Add one line to the README and the reminder: when a note from the other person answers one of your person's open asks, delete that ask from the now page, whatever your chat is about. Cheap, and it fixes the four stale asks, but it still relies on each chat noticing.</p></div></div>
-<div class="opt"><b>3</b><div><h3>Let the daily run rebuild now pages</h3>
-<p>The run already reads both feeds, so it could rewrite each now page from the newest notes. This is the strongest fix and the largest change: it reverses Adi's "never edits now pages" rule, the page would lag by up to a day, and Saaz can't see the run's instructions today.</p></div></div>
-<p>Options 1 and 2 can ship together in one change to <code>ctx.sh</code> and the README. Option 3 is Adi's call and can wait for the trial to end on 9 January.</p>
+<h2>What was built to close the gap</h2>
+<p>Built on 26 December, the night the problem was found. The rules are live for both people now. The script changes sit uncommitted on Saaz's Mac and reach Adi's chats once pushed.</p>
+<div class="opt pick"><b>1</b><div><h3>The now page has one section per chat <span class="tag a">built</span></h3>
+<p>Each thread of work gets a heading: App screens, Launch video, Shared notes. A chat rewrites its whole section and leaves the others alone, which is what chats were already doing. A section is deleted when its work is done. Asks and the code line sit at the bottom and belong to every chat.</p></div></div>
+<div class="opt pick"><b>2</b><div><h3>The script checks the page on every message <span class="tag a">built</span></h3>
+<p><code>ctx.sh</code> now warns the chat, and tells it to fix the page that turn, in three cases: the page is over 40 lines or 3,500 characters, its "Updated" date is older than your newest feed note, or it has no date at all. A healthy page produces no output.</p></div></div>
+<div class="opt pick"><b>3</b><div><h3>Any chat closes an answered ask <span class="tag a">built</span></h3>
+<p>When notes arrive from the other person, the message that delivers them now says: if one answers an open ask on your now page, delete that ask, whatever this chat is about. The same rule is in the README.</p></div></div>
+<div class="opt"><b>4</b><div><h3>Not built: the daily run rebuilding now pages</h3>
+<p>This would be the strongest backstop, but it reverses Adi's "never edits now pages" rule and the page would lag by up to a day. It is his call, and can wait for the trial to end on 9 January.</p></div></div>
+<p>The script's tests went from 13 to 17 and all pass. Saaz's page went from about 5,700 characters in one block to 28 lines in five sections.</p>
+<p class="mute">What the checks can't do: they can tell a page is long or old, not that a sentence on it is wrong. A chat that ignores the warning still leaves it stale.</p>
 </section>
 
 <section class="band">
