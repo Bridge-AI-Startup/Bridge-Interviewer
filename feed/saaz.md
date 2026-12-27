@@ -787,3 +787,4 @@
 2026-12-26 ask (Saaz): the offers line says Bridge was used to get those offers; it must be true of the founders before the video is public. Also needed: a five-second webcam clip and the person's own voice for bars 5 to 7
 2026-12-26 finding: the board shot in bar 4 of `/animatic-3` now gets three beats, not two (one beat on the room, then the board: two beats of writing and a one-beat hold). Saaz found two beats slightly too fast
 2026-12-26 finding: ending of `/animatic-3` retimed at Saaz's ask (less time on the text, more on the companies): the closing line lands in two beats, then Stripe, Amazon and Microsoft get two beats each, then the chord. Same length
+2026-12-26 finding: ending of `/animatic-3` retimed again at Saaz's ask: the three companies land one a beat, the same pace as "It talks. It reads. It writes.", after two beats for the closing line and two for "Used to get offers from", with one beat held before the chord
