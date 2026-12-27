@@ -1,3 +1,4 @@
+import { bookings, integers, printable, productsFit, words } from "./accepts";
 import { randomInts, randomString, type ProblemDef } from "./types";
 
 function groupAnagrams(words: string[]): string[][] {
@@ -21,6 +22,7 @@ Return the list of groups. The order of the groups, and of the words inside each
 - 0 ≤ number of words ≤ 10,000
 - Each word has 0 to 20 lowercase letters`,
   params: ["words"],
+  accepts: [words],
   functionName: { python: "group_anagrams", javascript: "groupAnagrams" },
   examples: [
     { args: [["rat", "tar", "art", "star", "tsar", "cat"]] },
@@ -98,6 +100,7 @@ Merge every set of bookings that overlap or touch (\`[1, 3]\` and \`[3, 5]\` tou
 - 0 ≤ number of intervals ≤ 20,000
 - 0 ≤ start ≤ end ≤ 10⁹`,
   params: ["intervals"],
+  accepts: [bookings],
   functionName: { python: "merge_intervals", javascript: "mergeIntervals" },
   examples: [
     { args: [[[8, 10], [1, 3], [2, 6]]], explanation: "[1, 3] and [2, 6] overlap." },
@@ -174,6 +177,7 @@ export const longestUniqueProblem: ProblemDef = {
 - 0 ≤ length of \`s\` ≤ 100,000
 - \`s\` contains printable ASCII characters`,
   params: ["s"],
+  accepts: [printable],
   functionName: { python: "longest_unique", javascript: "longestUnique" },
   examples: [
     { args: ["abcabd"], explanation: "\"cabd\" has no repeats." },
@@ -257,6 +261,8 @@ Solve it **without division**, in O(n) time.
 - 2 ≤ length of \`nums\` ≤ 50,000
 - -10 ≤ each value ≤ 10, and every product fits in a 32-bit signed integer`,
   params: ["nums"],
+  accepts: [integers(2, -10, 10)],
+  acceptsTogether: (nums: number[]) => productsFit(productsExceptSelf(nums)),
   functionName: { python: "products_except_self", javascript: "productsExceptSelf" },
   examples: [
     { args: [[2, 3, 4]], explanation: "3·4, 2·4, 2·3." },

@@ -9,19 +9,19 @@ const MAX_OUTPUT = 1000;
 const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0, max)}…` : text);
 
 /**
- * Runs code against the tests of one part of a problem and compares the results. Example cases
- * show inputs and outputs; hidden cases only say whether they passed, so the
+ * Runs code against the tests of one part of a problem and compares the results. Example and
+ * custom cases show inputs and outputs; hidden cases only say whether they passed, so the
  * hidden tests can't be read back through the results.
  */
 export async function runTests(
   runner: CodeRunner,
-  input: { sessionId: string; problemId: string; partIndex?: number; language: Language; code: string; kind: RunKind },
+  input: { sessionId: string; problemId: string; partIndex?: number; language: Language; code: string; kind: RunKind; customArgs?: unknown[] },
 ): Promise<TestRunResult> {
   const partIndex = input.partIndex ?? 0;
   const problem = getPart(getProblem(input.problemId), partIndex);
   const examples = problem.examples.map((e) => e.args);
-  const visible = input.kind === "examples" ? examples : input.kind === "final" ? examples : [];
-  const hidden = input.kind === "examples" ? [] : problem.tests;
+  const visible = input.kind === "examples" ? examples : input.kind === "final" ? examples : input.customArgs ? [input.customArgs] : [];
+  const hidden = input.kind === "hidden" || input.kind === "final" ? problem.tests : [];
   const cases = [...visible, ...hidden];
 
   const raw = await runner.run({

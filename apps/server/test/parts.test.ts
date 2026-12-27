@@ -84,6 +84,28 @@ describe("moving between parts", () => {
     expect(await InterviewEvent.countDocuments({ sessionId: id, type: "part-change" })).toBe(2);
   });
 
+  it("runs a custom test against our solution, without counting it as passing", async () => {
+    const app = makeApp(makeContext({ voice: new FakeVoice() }));
+    const id = await begin(app, "agent");
+    const custom = (code: string, input: string[]) => request(app).post(`/api/sessions/${id}/runs`).set(as("alice")).send({ code, kind: "custom", input });
+    const right = (await custom(one, ["[4, -1, 12]"])).body.run;
+    expect(right).toMatchObject({ kind: "custom", passed: 1, total: 1, cases: [{ status: "passed", input: "nums = [4,-1,12]", expected: "12", actual: "12" }] });
+    // A custom test that passes says nothing about the hidden ones.
+    expect((await next(app, id)).body.result.advanced).toBe(false);
+
+    const wrong = (await custom("def largest_number(nums):\n    return nums[0]", ["[4, -1, 12]"])).body.run;
+    expect(wrong.cases[0]).toMatchObject({ status: "failed", expected: "12", actual: "4" });
+    const logged = await InterviewEvent.find({ sessionId: id, type: "test-run" }).sort({ _id: 1 }).lean();
+    expect((logged[1]!.data as { summary: string }).summary).toBe("Ran custom test with nums = [4,-1,12], where the right answer is 12: wrong answer, returned 4.");
+
+    const refused = await custom(one, ["[]"]);
+    expect(refused.status).toBe(400);
+    expect(refused.body.error.message).toBe("nums needs at least 1 item.");
+    expect((await custom(one, [`[${"1,".repeat(1500)}1]`])).status).toBe(400);
+    const { InterviewSession } = await import("../src/models/interviewSession");
+    expect((await InterviewSession.findById(id).lean())!.runCount).toBe(2);
+  });
+
   it("tells the interviewer once when a part passes, and never starts a part with little time left", async () => {
     const app = makeApp(makeContext({ voice: new FakeVoice(), waitForBackground: true }));
     const id = await begin(app, "agent");

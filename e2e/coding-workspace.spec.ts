@@ -9,6 +9,7 @@ test("solve a problem: wrong answer, right answer, hidden tests, final grade", a
   await coding.getByLabel("Difficulty").selectOption("easy");
   await coding.getByLabel("Language").selectOption("javascript");
   await coding.getByRole("button", { name: "Start coding interview" }).click();
+  await page.getByLabel(/Text chat/).check();
   await page.getByRole("button", { name: "Start interview" }).click();
 
   const title = await page.getByRole("region", { name: "Problem" }).getByRole("heading").first().textContent();
@@ -25,6 +26,16 @@ test("solve a problem: wrong answer, right answer, hidden tests, final grade", a
   await replaceCode(page, solution!);
   await page.getByRole("button", { name: "Run examples" }).click();
   await expect(results).toContainText(/Examples: (\d+) of \1 passed/, { timeout: 30_000 });
+
+  // A test of their own, starting from the first example. A typo is explained and doesn't run.
+  await page.getByRole("button", { name: "Custom test", exact: true }).click();
+  const custom = page.getByRole("form", { name: "Custom test" });
+  await custom.getByRole("button", { name: "Run custom test" }).click();
+  await expect(results).toContainText("Custom test: 1 of 1 passed", { timeout: 30_000 });
+  await expect(results).toContainText("Expected:");
+  await custom.getByRole("textbox").first().fill("oops");
+  await custom.getByRole("button", { name: "Run custom test" }).click();
+  await expect(custom.getByText("isn't written as a value")).toBeVisible();
 
   await page.getByRole("button", { name: "Run hidden tests" }).click();
   await expect(results).toContainText(/Hidden tests: (\d+) of \1 passed/, { timeout: 30_000 });

@@ -11,6 +11,8 @@ export interface PublicPart {
   examples: { input: string; output: string; explanation?: string }[];
   /** The function this part asks for, in the interview's language. */
   functionName: string;
+  /** What the function takes, each with the first example's value: where a custom test starts. */
+  inputs: { name: string; example: string }[];
   starterCode: Record<Language, string>;
 }
 

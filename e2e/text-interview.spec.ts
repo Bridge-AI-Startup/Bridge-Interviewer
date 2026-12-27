@@ -42,10 +42,12 @@ test("text mode: part 2 opens by itself, and asking to stop opens the feedback",
   // The interviewer finishes testing and complexity first, and is never asked for the next part.
   const partTwo = page.getByRole("tab", { name: /Part 2/ });
   const messageBox = page.getByLabel("Message to the interviewer");
-  for (let i = 0; i < 6 && !(await partTwo.isVisible()); i++) {
+  for (let i = 0; i < 8 && !(await partTwo.isVisible()); i++) {
     await page.waitForTimeout(5000);
     if (await partTwo.isVisible()) break;
-    await say(page, "I traced an empty input, a one-item input and one where every item is the same, and each gives the right answer. It is one pass over the input with a hash map, so O(n) time and O(n) space.");
+    // Asked whether to leave a section incomplete, say yes; otherwise answer both sections.
+    const asksToLeave = /incomplete and move on\?\s*$/.test((await page.getByTestId("transcript").textContent()) ?? "");
+    await say(page, asksToLeave ? "Yes, let's move on." : "I traced an empty input, a one-item input and one where every item is the same, and each gives the right answer. It is one pass over the input with a hash map, so O(n) time and O(n) space.");
     await expect(messageBox).toHaveValue("", { timeout: 60_000 });
   }
   await expect(partTwo).toBeVisible({ timeout: 20_000 });

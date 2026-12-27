@@ -73,6 +73,34 @@ export function formatInput(problem: Pick<PartDef, "params">, args: unknown[], l
   return problem.params.map((name, i) => `${name} = ${formatValue(args[i], language)}`).join(", ");
 }
 
+/** Reads one box of a custom test: JSON, or Python's single-quoted text. */
+function parseValue(source: string): unknown {
+  try {
+    return JSON.parse(source);
+  } catch {
+    // Only where swapping the quotes can't change what the text says.
+    if (/["\\]/.test(source)) return undefined;
+    try {
+      return JSON.parse(source.replaceAll("'", '"'));
+    } catch {
+      return undefined;
+    }
+  }
+}
+
+/** A custom test's arguments from what the person typed, one entry per parameter, or what's wrong with it. */
+export function readCustomInput(part: PartDef, typed: string[]): { args: unknown[] } | { wrong: string } {
+  if (typed.length !== part.params.length) return { wrong: `This part takes ${part.params.length} ${part.params.length === 1 ? "input" : "inputs"}.` };
+  const args = typed.map(parseValue);
+  for (const [i, name] of part.params.entries()) {
+    if (args[i] === undefined) return { wrong: `${name} isn't written as a value. Use something like ${formatValue(part.examples[0]!.args[i], "javascript")}` };
+    const wrong = part.accepts[i]!(args[i]);
+    if (wrong) return { wrong: `${name} ${wrong}.` };
+  }
+  const wrong = (part.acceptsTogether as ((...a: unknown[]) => string | null) | undefined)?.(...args);
+  return wrong ? { wrong } : { args };
+}
+
 export function formatOutput(value: unknown, language: Language = "javascript"): string {
   return formatValue(value, language);
 }
@@ -101,6 +129,7 @@ function toPublicPart(part: PartDef, index: number, language: Language): PublicP
     statement: part.statement,
     examples: formatExamples(part, language),
     functionName: part.functionName[language],
+    inputs: part.params.map((name, i) => ({ name, example: formatValue(part.examples[0]!.args[i], language) })),
     starterCode: { python: starterCode(part, "python", index), javascript: starterCode(part, "javascript", index) },
   };
 }

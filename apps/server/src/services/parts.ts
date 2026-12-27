@@ -110,7 +110,7 @@ export function canStartNext(session: InterviewSessionDoc, now: Date): boolean {
 
 /** Records the first time the current part's hidden tests all pass. */
 export async function notePartRun(session: InterviewSessionDoc, run: TestRunResult, now: Date): Promise<void> {
-  if (run.kind === "examples" || run.loadError || run.total === 0 || run.passed !== run.total) return;
+  if ((run.kind !== "hidden" && run.kind !== "final") || run.loadError || run.total === 0 || run.passed !== run.total) return;
   const index = run.part ?? 0;
   if (index !== (session.partIndex ?? 0)) return;
   await InterviewSession.updateOne(

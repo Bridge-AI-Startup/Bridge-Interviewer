@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LANGUAGES } from "@interviewer/shared";
-import { chooseProblem, expectedOutput, getPart, partCount, PROBLEMS, STARTER_PROBLEM_ID, toPublicProblem } from "../src/problems";
+import { chooseProblem, expectedOutput, getPart, partCount, getProblem, PROBLEMS, readCustomInput, STARTER_PROBLEM_ID, toPublicProblem } from "../src/problems";
 import { matches } from "../src/runner/compare";
 import { LocalRunner } from "../src/runner/local";
 
@@ -75,4 +75,40 @@ describe("problem bank", () => {
       }
     }
   }
+});
+
+describe("custom test input", () => {
+  const parts = PROBLEMS.flatMap((p) => Array.from({ length: partCount(p) }, (_, i) => getPart(p, i)));
+
+  it("accepts every part's own examples and hidden tests", () => {
+    for (const part of parts) {
+      expect(part.accepts, part.title).toHaveLength(part.params.length);
+      for (const args of [...part.examples.map((e) => e.args), ...part.tests]) {
+        const read = readCustomInput(part, args.map((a) => JSON.stringify(a)));
+        expect("wrong" in read ? read.wrong : null, part.title).toBeNull();
+      }
+    }
+  });
+
+  it("refuses the wrong kind of value for every part, without throwing", () => {
+    for (const part of parts) {
+      for (const junk of ["", "null", "{}", "[[[]]]", "1.5", "[null]", "solve()"]) {
+        expect("wrong" in readCustomInput(part, part.params.map(() => junk)), `${part.title}: ${junk}`).toBe(true);
+      }
+      expect("wrong" in readCustomInput(part, [])).toBe(true);
+    }
+  });
+
+  it("says what is wrong when an input breaks the problem's rules", () => {
+    const wrong = (id: string, typed: string[], part = 0) => (readCustomInput(getPart(getProblem(id), part), typed) as { wrong?: string }).wrong;
+    expect(wrong("merge-bookings", ["[[1, 3], [5, 2]]"])).toBe("intervals item 2 has a start after its end.");
+    expect(wrong("merge-bookings", ["[[1, 2, 3]]"])).toBe("intervals item 1 must be a [start, end] pair.");
+    expect(wrong("pair-sum", ["[1, 2]", "9"])).toContain("Here none does");
+    expect(wrong("pair-sum", ["[1, 1, 1]", "2"])).toContain("Here 3 do");
+    expect(wrong("largest-number", ["[7, 7]"], 1)).toContain("two different values");
+    expect(wrong("largest-number", ["[7]", "2"], 2)).toContain("k can't be larger");
+    expect(wrong("everyone-elses-product", [JSON.stringify(Array(40).fill(10))])).toContain("32-bit");
+    expect(wrong("longest-unique-stretch", ["abc"])).toContain("isn't written as a value");
+    expect(readCustomInput(getProblem("longest-unique-stretch"), ["'abc'"])).toEqual({ args: ["abc"] });
+  });
 });

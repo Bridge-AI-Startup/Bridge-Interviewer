@@ -1,3 +1,4 @@
+import { bookings, brackets, integer, integers, letters, lowercase, printable, productsFit, windowFits } from "./accepts";
 import { randomInts, randomString, type FollowUpDef, type PartDef } from "./types";
 
 /**
@@ -41,6 +42,8 @@ Repeats of the largest value don't count: in \`[7, 7, 4]\` the answer is \`4\`.
 - The list holds at least two different values
 - Values fit in a 32-bit signed integer and may be negative`,
   params: ["nums"],
+  accepts: [integers(2)],
+  acceptsTogether: (nums: number[]) => (new Set(nums).size < 2 ? "nums needs at least two different values." : null),
   functionName: { python: "second_largest", javascript: "secondLargest" },
   examples: [
     { args: [[3, 9, 14, 4]], explanation: "14 is the largest, so 9 is next." },
@@ -113,6 +116,8 @@ Repeats count this time: for \`[7, 7, 4]\` and \`k = 2\` the answer is \`[7, 7]\
 - 1 ≤ \`k\` ≤ length of \`nums\` ≤ 100,000
 - Values fit in a 32-bit signed integer and may be negative`,
   params: ["nums", "k"],
+  accepts: [integers(1), integer(1, 100_000)],
+  acceptsTogether: windowFits,
   functionName: { python: "largest_k", javascript: "largestK" },
   examples: [{ args: [[3, 9, 14, 4], 2] }, { args: [[7, 7, 4], 2] }, { args: [[-7, -2, -30], 3] }],
   tests: [
@@ -177,6 +182,7 @@ Positions matter, not values: in \`[3, 3, 3]\` with target \`6\` there are three
 - 0 ≤ length of \`nums\` ≤ 100,000
 - Values and \`target\` fit in a 32-bit signed integer`,
   params: ["nums", "target"],
+  accepts: [integers(), integer()],
   functionName: { python: "count_pairs", javascript: "countPairs" },
   examples: [
     { args: [[3, 9, 14, 4], 13], explanation: "Only 9 + 4." },
@@ -256,6 +262,7 @@ const firstUnbalancedPart: FollowUpDef = {
 **Constraints**
 - 0 ≤ length of \`s\` ≤ 100,000`,
   params: ["s"],
+  accepts: [brackets],
   functionName: { python: "first_unbalanced", javascript: "firstUnbalanced" },
   examples: [
     { args: ["([]{})"] },
@@ -338,6 +345,7 @@ Return an empty list for an empty list.
 **Constraints**
 - 0 ≤ length of \`nums\` ≤ 100,000`,
   params: ["nums"],
+  accepts: [integers()],
   functionName: { python: "run_lengths", javascript: "runLengths" },
   examples: [
     { args: [[4, 4, 4, 1, 1, 4]], explanation: "The final 4 starts a new run: it doesn't join the first three." },
@@ -424,6 +432,7 @@ Return an empty list if \`word\` is empty or longer than \`text\`.
 - 0 ≤ length of \`text\`, \`word\` ≤ 100,000
 - Lowercase letters only`,
   params: ["text", "word"],
+  accepts: [lowercase, lowercase],
   functionName: { python: "find_anagrams", javascript: "findAnagrams" },
   examples: [
     { args: ["tarxrat", "rat"], explanation: "\"tar\" at 0 and \"rat\" at 4." },
@@ -535,6 +544,7 @@ As before, \`[1, 3]\` and \`[3, 5]\` touch, so they need different rooms. Return
 - 0 ≤ number of intervals ≤ 20,000
 - 0 ≤ start ≤ end ≤ 10⁹`,
   params: ["intervals"],
+  accepts: [bookings],
   functionName: { python: "rooms_needed", javascript: "roomsNeeded" },
   examples: [
     { args: [[[1, 4], [2, 5], [7, 9]]], explanation: "The first two overlap; the third can reuse a room." },
@@ -630,6 +640,7 @@ const longestKDistinctPart: FollowUpDef = {
 - 0 ≤ \`k\` ≤ 100
 - \`s\` contains printable ASCII characters`,
   params: ["s", "k"],
+  accepts: [printable, integer(0, 100)],
   functionName: { python: "longest_k_distinct", javascript: "longestKDistinct" },
   examples: [
     { args: ["aabcbbc", 2], explanation: "\"bcbbc\" uses only b and c." },
@@ -729,6 +740,8 @@ When nothing is left to multiply, the product is \`1\`. Still **without division
 - 1 ≤ length of \`nums\` ≤ 50,000
 - -10 ≤ each value ≤ 10, and every product fits in a 32-bit signed integer`,
   params: ["nums"],
+  accepts: [integers(1, -10, 10)],
+  acceptsTogether: (nums: number[]) => productsFit(productsExceptNeighbours(nums)),
   functionName: { python: "products_except_neighbours", javascript: "productsExceptNeighbours" },
   examples: [
     { args: [[2, 3, 4, 5, 6]], explanation: "out[0] leaves out 2 and 3: 4 × 5 × 6 = 120. out[2] leaves out 3, 4 and 5: 2 × 6 = 12." },
@@ -825,6 +838,8 @@ const windowSpreadsPart: FollowUpDef = {
 - 1 ≤ \`k\` ≤ length of \`nums\` ≤ 100,000
 - -10⁴ ≤ each value ≤ 10⁴`,
   params: ["nums", "k"],
+  accepts: [integers(1, -1e4, 1e4), integer(1, 100_000)],
+  acceptsTogether: windowFits,
   functionName: { python: "window_spreads", javascript: "windowSpreads" },
   examples: [
     { args: [[4, 2, 12, 3, 8], 3], explanation: "Windows [4, 2, 12], [2, 12, 3] and [12, 3, 8]." },
@@ -938,6 +953,7 @@ Return the amount of water in the **largest pool**, or \`0\` if no water is held
 - 0 ≤ length of \`heights\` ≤ 100,000
 - 0 ≤ each height ≤ 10⁴`,
   params: ["heights"],
+  accepts: [integers(0, 0, 1e4)],
   functionName: { python: "largest_pool", javascript: "largestPool" },
   examples: [
     { args: [[3, 0, 3, 1, 1, 4]], explanation: "A pool of 3 between the first two 3s, then a pool of 4 over the two 1s." },
@@ -1058,6 +1074,7 @@ Return \`0\` if \`t\` is empty.
 - 0 ≤ length of \`s\`, \`t\` ≤ 100,000
 - Letters only, case-sensitive`,
   params: ["s", "t"],
+  accepts: [letters, letters],
   functionName: { python: "count_covering_windows", javascript: "countCoveringWindows" },
   examples: [
     { args: ["abca", "ab"], explanation: "\"ab\", \"abc\", \"abca\" and \"bca\"." },

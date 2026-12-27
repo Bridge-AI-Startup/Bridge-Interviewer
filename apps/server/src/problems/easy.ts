@@ -1,3 +1,4 @@
+import { brackets, integer, integers, onePair } from "./accepts";
 import { randomInts, type ProblemDef } from "./types";
 
 function pairSum(nums: number[], target: number): number[] {
@@ -31,6 +32,8 @@ Every input has exactly one such pair.
 - 2 ≤ length of \`nums\` ≤ 20,000
 - Values and \`target\` fit in a 32-bit signed integer`,
   params: ["nums", "target"],
+  accepts: [integers(2), integer()],
+  acceptsTogether: onePair,
   functionName: { python: "pair_sum", javascript: "pairSum" },
   examples: [
     { args: [[3, 9, 14, 4], 13], explanation: "9 + 4 = 13, at positions 1 and 3." },
@@ -103,6 +106,7 @@ Return \`true\` if every opening bracket is closed by the same kind of bracket, 
 **Constraints**
 - 0 ≤ length of \`s\` ≤ 100,000`,
   params: ["s"],
+  accepts: [brackets],
   functionName: { python: "is_balanced", javascript: "isBalanced" },
   examples: [
     { args: ["([]{})"] },
@@ -180,6 +184,7 @@ Return \`0\` for an empty list.
 **Constraints**
 - 0 ≤ length of \`nums\` ≤ 100,000`,
   params: ["nums"],
+  accepts: [integers()],
   functionName: { python: "longest_run", javascript: "longestRun" },
   examples: [
     { args: [[4, 4, 1, 1, 1, 4]], explanation: "The three 1s in a row." },
@@ -248,6 +253,7 @@ Return the **largest** value in the list.
 - 1 ≤ length of \`nums\` ≤ 100,000
 - Values fit in a 32-bit signed integer and may be negative`,
   params: ["nums"],
+  accepts: [integers(1)],
   functionName: { python: "largest_number", javascript: "largestNumber" },
   examples: [
     { args: [[3, 9, 14, 4]], explanation: "14 is larger than every other value." },

@@ -1,4 +1,5 @@
 import type { Difficulty, Language } from "@interviewer/shared";
+import type { Accepts } from "./accepts";
 
 export type Compare = "exact" | "unordered" | "unordered-groups";
 
@@ -14,6 +15,9 @@ export interface PartDef {
   statement: string;
   /** Parameter names, the same in every language. */
   params: string[];
+  /** What the statement promises about each parameter, and about them together. Custom tests must keep to it. */
+  accepts: Accepts[];
+  acceptsTogether?: (...args: never[]) => string | null;
   functionName: Record<Language, string>;
   examples: { args: unknown[]; explanation?: string }[];
   /** Hidden test inputs. Expected outputs come from `solve`. */

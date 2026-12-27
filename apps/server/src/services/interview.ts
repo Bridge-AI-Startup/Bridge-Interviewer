@@ -1,12 +1,12 @@
-import { getMode, StartSessionRequest, type RunKind, type SessionDto, type TestRunResult } from "@interviewer/shared";
+import { getMode, MAX_CUSTOM_INPUT, StartSessionRequest, type RunKind, type SessionDto, type TestRunResult } from "@interviewer/shared";
 import { z } from "zod";
 import type { ServerContext } from "../context";
 import { HttpError } from "../errors";
 import { InterviewSession, type InterviewSessionDoc } from "../models/interviewSession";
-import { chooseProblem, getProblem } from "../problems";
+import { chooseProblem, getProblem, readCustomInput } from "../problems";
 import { appendEvent } from "./events";
 import { greetInText } from "./conversation";
-import { notePartRun } from "./parts";
+import { currentPart, notePartRun } from "./parts";
 import { describeRun, runTests } from "./runs";
 import { loadOwned, toDto } from "./sessions";
 import { releaseInterview, reserveInterview } from "./usage";
@@ -22,7 +22,10 @@ export const MAX_RUNS_PER_INTERVIEW = 200;
 export const SNAPSHOT_GAP_MS = 5000;
 
 const CodeBody = z.strictObject({ code: z.string().max(MAX_CODE_CHARS) });
-const RunBody = z.strictObject({ code: z.string().max(MAX_CODE_CHARS), kind: z.enum(["examples", "hidden"]) });
+const RunBody = z.discriminatedUnion("kind", [
+  z.strictObject({ code: z.string().max(MAX_CODE_CHARS), kind: z.enum(["examples", "hidden"]) }),
+  z.strictObject({ code: z.string().max(MAX_CODE_CHARS), kind: z.literal("custom"), input: z.array(z.string().max(MAX_CUSTOM_INPUT)).max(10) }),
+]);
 const EndBody = z.strictObject({ reason: z.enum(["finished", "abandoned", "technical"]).default("finished") });
 
 export type EndHook = (session: InterviewSessionDoc) => void;
@@ -136,10 +139,20 @@ export async function runCode(
   body: unknown,
   onEnd?: EndHook,
 ): Promise<TestRunResult> {
-  const { code, kind } = RunBody.parse(body);
+  const request = RunBody.parse(body);
+  const { code, kind } = request;
   const session = await loadOwned(userId, id);
   requireInProgress(session);
   if (await endIfExpired(ctx, session, onEnd)) throw new HttpError(409, "not_in_progress", "Time is up for this interview.");
+
+  // Checked before anything is counted: a typo in a custom test doesn't use up a run.
+  let customArgs: unknown[] | undefined;
+  if (request.kind === "custom") {
+    if (request.input.join("").length > MAX_CUSTOM_INPUT) throw new HttpError(400, "invalid_input", `Keep a custom test under ${MAX_CUSTOM_INPUT} characters.`);
+    const read = readCustomInput(currentPart(session).def, request.input);
+    if ("wrong" in read) throw new HttpError(400, "invalid_input", read.wrong);
+    customArgs = read.args;
+  }
 
   const now = ctx.now();
   // Claim the run lock atomically, so one person can't run code in parallel.
@@ -168,7 +181,7 @@ export async function runCode(
       await logPendingSnapshot(ctx, session, true);
     }
 
-    const result = await runWithFallback(ctx, session, code, kind);
+    const result = await runWithFallback(ctx, session, code, kind, customArgs);
     const finished = ctx.now();
     await InterviewSession.updateOne(
       { _id: session._id, userId },
@@ -187,6 +200,7 @@ async function runWithFallback(
   session: InterviewSessionDoc,
   code: string,
   kind: RunKind,
+  customArgs?: unknown[],
 ): Promise<TestRunResult> {
   try {
     return await runTests(ctx.runner, {
@@ -196,6 +210,7 @@ async function runWithFallback(
       language: session.language!,
       code,
       kind,
+      customArgs,
     });
   } catch (error) {
     console.error("[runs] runner failed:", error);

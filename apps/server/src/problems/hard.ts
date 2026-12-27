@@ -1,3 +1,4 @@
+import { integer, integers, letters, windowFits } from "./accepts";
 import { randomInts, randomString, type ProblemDef } from "./types";
 
 function windowMaximums(nums: number[], k: number): number[] {
@@ -24,6 +25,8 @@ Return the largest value in each window position, in order.
 - 1 ≤ \`k\` ≤ length of \`nums\` ≤ 100,000
 - -10⁴ ≤ each value ≤ 10⁴`,
   params: ["nums", "k"],
+  accepts: [integers(1, -1e4, 1e4), integer(1, 100_000)],
+  acceptsTogether: windowFits,
   functionName: { python: "window_maximums", javascript: "windowMaximums" },
   examples: [
     { args: [[1, 4, 2, 0, 5, 3], 3], explanation: "Windows: [1,4,2] [4,2,0] [2,0,5] [0,5,3]." },
@@ -36,7 +39,7 @@ Return the largest value in each window position, in order.
     [[-3, -1, -2], 1],
     [[5, 1, 1, 1, 1, 5], 3],
     [randomInts(61, 100000, -10000, 10000), 5000],
-    [Array.from({ length: 100000 }, (_, i) => 100000 - i), 50000],
+    [Array.from({ length: 100000 }, (_, i) => 10000 - Math.floor(i / 5)), 50000],
   ],
   compare: "exact",
   solve: windowMaximums as ProblemDef["solve"],
@@ -115,6 +118,7 @@ After heavy rain, water settles in the dips between columns. Return the total un
 - 0 ≤ length of \`heights\` ≤ 100,000
 - 0 ≤ each height ≤ 10⁴`,
   params: ["heights"],
+  accepts: [integers(0, 0, 1e4)],
   functionName: { python: "trapped_water", javascript: "trappedWater" },
   examples: [
     { args: [[3, 0, 2, 0, 4]], explanation: "3 + 1 + 3 units above columns 1, 2 and 3." },
@@ -211,6 +215,7 @@ If several parts tie for shortest, return the one that starts first. If none exi
 - 0 ≤ length of \`s\`, \`t\` ≤ 100,000
 - Letters only, case-sensitive`,
   params: ["s", "t"],
+  accepts: [letters, letters],
   functionName: { python: "shortest_window", javascript: "shortestWindow" },
   examples: [
     { args: ["xaybzcab", "abc"], explanation: "\"zcab\" is the shortest part with an a, a b and a c." },

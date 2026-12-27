@@ -77,8 +77,8 @@ export const api = {
     apiRequest<{ session: SessionDto }>(`${session(id)}/start`, { method: "POST", body }).then((r) => r.session),
   saveCode: (id: string, code: string, keepalive = false) =>
     apiRequest<{ saved: boolean }>(`${session(id)}/code`, { method: "POST", body: { code }, keepalive }),
-  runCode: (id: string, code: string, kind: "examples" | "hidden") =>
-    apiRequest<{ run: TestRunResult }>(`${session(id)}/runs`, { method: "POST", body: { code, kind } }).then((r) => r.run),
+  runCode: (id: string, code: string, kind: "examples" | "hidden" | "custom", input?: string[]) =>
+    apiRequest<{ run: TestRunResult }>(`${session(id)}/runs`, { method: "POST", body: { code, kind, input } }).then((r) => r.run),
   endSession: (id: string, reason: "finished" | "abandoned" | "technical" = "finished") =>
     apiRequest<{ session: SessionDto }>(`${session(id)}/end`, { method: "POST", body: { reason } }).then((r) => r.session),
   transcript: (id: string) => apiRequest<{ lines: TranscriptEntry[] }>(`${session(id)}/transcript`).then((r) => r.lines),

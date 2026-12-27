@@ -7,6 +7,7 @@ import { api, errorMessage } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { Board } from "./Board";
 import { CodeEditor } from "./CodeEditor";
+import { CustomTest } from "./CustomTest";
 import { PhaseSteps } from "./PhaseSteps";
 import { ProblemPanel } from "./ProblemPanel";
 import { TestResults } from "./TestResults";
@@ -41,7 +42,9 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
   const language = session.language!;
   const { code, setCode, flush, clearBackup } = useCodeSync(session.id, session.latestCode, problem.starterCode[language]);
   const [run, setRun] = useState<TestRunResult | null>(session.latestRun);
-  const [running, setRunning] = useState<"examples" | "hidden" | null>(null);
+  const [running, setRunning] = useState<"examples" | "hidden" | "custom" | null>(null);
+  const [customOpen, setCustomOpen] = useState(false);
+  const [customError, setCustomError] = useState<string | null>(null);
   const [ending, setEnding] = useState(false);
   // The spoken designs: the problem and the board sit on the left, and test results are a
   // one-line bar under the code that opens when a run has something to look at.
@@ -76,16 +79,17 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
   }, [language, part, setCode]);
   const partLabel = part.index > 0 ? `part ${part.index + 1} ` : "";
 
-  const runTests = async (kind: "examples" | "hidden") => {
+  const runTests = async (kind: "examples" | "hidden" | "custom", input?: string[]) => {
     setRunning(kind);
     setError(null);
+    setCustomError(null);
     try {
-      const result = await api.runCode(session.id, code, kind);
+      const result = await api.runCode(session.id, code, kind, input);
       setRun(result);
-      setDetailsOpen(Boolean(result.loadError) || result.passed < result.total);
+      setDetailsOpen(kind === "custom" || Boolean(result.loadError) || result.passed < result.total);
       onRun?.(result);
     } catch (err) {
-      setError(errorMessage(err, "Couldn't run your code."));
+      (kind === "custom" ? setCustomError : setError)(errorMessage(err, "Couldn't run your code."));
     } finally {
       setRunning(null);
     }
@@ -110,7 +114,7 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
     [beforeEnd, clearBackup, flush, onEnded, session.id],
   );
   const onExpire = useCallback(() => void end(false), [end]);
-  const showDetails = detailsOpen && run !== null;
+  const showDetails = customOpen || (detailsOpen && run !== null);
 
   return (
     <div className="flex h-[calc(100vh-5.5rem)] flex-col gap-3">
@@ -157,12 +161,15 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
               <Button size="sm" className="shrink-0 whitespace-nowrap" disabled={!!running || ending} onClick={() => void runTests("hidden")}>
                 {running === "hidden" ? "Running…" : `Run ${partLabel}hidden tests`}
               </Button>
+              <Button size="sm" variant="ghost" className="shrink-0 whitespace-nowrap" aria-expanded={customOpen} disabled={ending} onClick={() => setCustomOpen(!customOpen)}>
+                Custom test
+              </Button>
               {spoken ? (
                 <>
                   <span data-testid="run-summary" role="status" className={cn("ml-auto font-mono text-[11px]", !run ? "text-ink/45" : run.loadError || run.passed < run.total ? "font-bold text-amber-700" : "font-bold text-pass")}>
                     {run ? (run.loadError ? "Your code didn't load" : `${run.passed} of ${run.total} passed`) : "Not run yet"}
                   </span>
-                  {run && (
+                  {run && !customOpen && (
                     <Button size="sm" variant="ghost" className="shrink-0" aria-expanded={showDetails} onClick={() => setDetailsOpen(!showDetails)}>
                       {showDetails ? "Hide details" : "Show details"}
                     </Button>
@@ -174,6 +181,7 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
             </div>
             {(!spoken || showDetails) && (
               <div className="min-h-0 flex-1 overflow-y-auto p-3">
+                {customOpen && <CustomTest key={part.index} inputs={part.inputs} error={customError} running={running === "custom"} disabled={!!running || ending} onRun={(input) => void runTests("custom", input)} />}
                 {run ? <TestResults run={run} /> : <p className="text-sm text-ink/50">Run your code to see results here.</p>}
               </div>
             )}
