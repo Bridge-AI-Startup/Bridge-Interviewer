@@ -64,3 +64,4 @@
   cost: clearing the browser gives a new guest 3 more, so the total bill has no ceiling in our code. Provider budgets have to cover that before a deploy. If it is abused, next would be a limit per network address or optional sign-in
   replaces: 2026-12-18 decision (Saaz): the free-beta cap is removed
   note: server only, so Saaz's app screens don't conflict. The message is shown by the existing error text on both Start buttons
+2026-12-26 finding: the interview limits are pushed to `main` (a730005)
