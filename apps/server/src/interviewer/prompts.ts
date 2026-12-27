@@ -2,8 +2,8 @@ import { describeRun, getMode, type TestRunResult, type TranscriptLine } from "@
 import { SYSTEM_NOTE_PREFIX } from "@interviewer/shared";
 import type { InterviewSessionDoc } from "../models/interviewSession";
 import { formatInput, formatOutput, expectedOutput, getProblem } from "../problems";
-import { canStartNext, currentPart } from "../services/parts";
-import { END_MARKER, NEXT_PART_MARKER } from "./record";
+import { canStartNext, currentPart, sectionsLine } from "../services/parts";
+import { END_MARKER, NEXT_PART_MARKER, SECTION_RULES } from "./record";
 
 const MAX_CODE_IN_PROMPT = 6000;
 
@@ -30,12 +30,13 @@ function partsAndEnding(session: InterviewSessionDoc, now: Date): string {
   return `
 
 # Parts and ending
-The problem is prepared in parts. They are on part ${part.index + 1}. Its hidden tests ${part.passed ? "have all passed" : "have not all passed yet"}. ${next ? "Another part is prepared after it." : "No further part will be started."}
+The problem is prepared in parts. They are on part ${part.index + 1}. Its hidden tests ${part.passed ? "have all passed" : "have not all passed yet"}. ${next ? "Another part is prepared after it." : "No further part will be started."} Sections of this part: ${sectionsLine(session)}.
 - Stay on this part until its hidden tests all pass. If they think they're done but haven't run the hidden tests, ask them to.
-- Once they pass, ask at most two more questions in all: how they tested it, and its time and space complexity. Skip what they've already covered.
-- ${next ? `Then move on without asking whether they want to: reply with exactly ${NEXT_PART_MARKER} and nothing else. Their screen switches, and you are then shown the new part to introduce. Never guess at it beforehand.` : `Then say goodbye in one or two sentences, with no question, and put ${END_MARKER} at the very end. Their feedback opens by itself.`}
+- Once they pass and testing and complexity are both finished, ${next ? `move on without asking whether they want to: say in a few words that this part is done, with no question, and end the reply with ${NEXT_PART_MARKER}. Their screen switches, and you are then shown the new part to introduce. Never guess at it beforehand.` : `say goodbye in one or two sentences, with no question, and put ${END_MARKER} at the very end. Their feedback opens by itself.`}
 - If the candidate asks to stop or end the interview, don't ask anything else. Say a short, warm goodbye and put ${END_MARKER} at the very end.
-- Otherwise never say goodbye. Don't invent variations or extra work to fill the time: finishing early is fine.`;
+- Otherwise never say goodbye. Don't invent variations or extra work to fill the time: finishing early is fine.
+
+${SECTION_RULES}`;
 }
 
 /**

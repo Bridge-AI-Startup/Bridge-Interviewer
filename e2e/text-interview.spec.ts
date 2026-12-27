@@ -32,20 +32,20 @@ test("text mode: the interviewer greets, replies and gives a hint", async ({ pag
 });
 
 test("text mode: part 2 opens by itself, and asking to stop opens the feedback", async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   await startTextInterview(page);
   const title = await page.getByRole("region", { name: "Problem" }).getByRole("heading").first().textContent();
   await replaceCode(page, EASY_SOLUTIONS[title!.trim()]!);
   await page.getByRole("button", { name: "Run hidden tests" }).click();
   await expect(page.getByText(/Hidden tests: (\d+) of \1 passed/)).toBeVisible({ timeout: 30_000 });
 
-  // The interviewer may ask up to two questions first, and is never asked for the next part.
+  // The interviewer finishes testing and complexity first, and is never asked for the next part.
   const partTwo = page.getByRole("tab", { name: /Part 2/ });
   const messageBox = page.getByLabel("Message to the interviewer");
-  for (let i = 0; i < 3 && !(await partTwo.isVisible()); i++) {
+  for (let i = 0; i < 6 && !(await partTwo.isVisible()); i++) {
     await page.waitForTimeout(5000);
     if (await partTwo.isVisible()) break;
-    await say(page, "I tested it on an empty and a one-item input. It takes O(n) time.");
+    await say(page, "I traced an empty input, a one-item input and one where every item is the same, and each gives the right answer. It is one pass over the input with a hash map, so O(n) time and O(n) space.");
     await expect(messageBox).toHaveValue("", { timeout: 60_000 });
   }
   await expect(partTwo).toBeVisible({ timeout: 20_000 });

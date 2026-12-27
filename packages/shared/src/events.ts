@@ -5,6 +5,7 @@ export const EVENT_TYPES = [
   "hint",
   "phase-change",
   "part-change",
+  "section",
   "board",
   "note",
 ] as const;

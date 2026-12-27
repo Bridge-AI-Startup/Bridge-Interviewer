@@ -10,7 +10,7 @@ import type { ChatMessage } from "../llm";
 import { InterviewSession, type InterviewSessionDoc } from "../models/interviewSession";
 import { transcriptLines } from "./conversation";
 import { showOnBoard } from "./board";
-import { advancePart } from "./parts";
+import { advancePart, askedToLeave, canStartNext, currentPart, leaveQuestion, markSections, SECTION_SIGNAL, toSignal, unfinishedSections, type Section, type SectionSignal } from "./parts";
 import { countReply } from "./usage";
 
 /**
@@ -101,18 +101,27 @@ export function toReplyMessages(incoming: IncomingMessage[], record: string): Ch
   return messages;
 }
 
+export interface Seen {
+  marker: boolean;
+  said: string;
+  signals?: SectionSignal[];
+  ask?: Section;
+}
+
 /**
  * Passes a reply through, keeping what isn't meant to be spoken:
  * - Text between the board markers goes to `onBoard` instead of being passed on.
  * - The "move to the next part" marker ends the reply: text before it is passed
  *   on, the marker and anything after it are not. `seen.marker` says it was found.
+ * - Section signals are collected in `seen.signals`. One that leaves a section
+ *   incomplete before the candidate agreed ends the reply: `seen.ask` names it.
  */
 export async function* untilMarker(
   pieces: AsyncIterable<string>,
-  seen: { marker: boolean; said: string },
+  seen: Seen,
   onBoard?: (text: string) => Promise<void> | void,
+  mayLeave: (section: Section) => boolean = () => true,
 ): AsyncIterable<string> {
-  const openers = [NEXT_PART_MARKER, BOARD_OPEN];
   let held = "";
   let inBoard = false;
   const say = function* (piece: string) {
@@ -133,6 +142,19 @@ export async function* untilMarker(
         inBoard = false;
         continue;
       }
+      const signal = SECTION_SIGNAL.exec(held);
+      if (signal && ![NEXT_PART_MARKER, BOARD_OPEN].some((m) => held.slice(0, signal.index).includes(m))) {
+        yield* say(held.slice(0, signal.index));
+        held = held.slice(signal.index + signal[0].length);
+        const read = toSignal(signal);
+        if (read.status === "incomplete" && !mayLeave(read.section)) {
+          seen.ask = read.section;
+          held = "";
+          break reading;
+        }
+        (seen.signals ??= []).push(read);
+        continue;
+      }
       const next = held.indexOf(NEXT_PART_MARKER);
       const board = held.indexOf(BOARD_OPEN);
       if (board >= 0 && (next < 0 || board < next)) {
@@ -147,15 +169,7 @@ export async function* untilMarker(
         break reading;
       }
       // Keep back any ending that could still turn into a marker.
-      let keep = 0;
-      for (const marker of openers) {
-        for (let n = Math.min(held.length, marker.length - 1); n > keep; n--) {
-          if (marker.startsWith(held.slice(-n))) {
-            keep = n;
-            break;
-          }
-        }
-      }
+      const keep = UNFINISHED_MARKER.exec(held)?.[0].length ?? 0;
       yield* say(held.slice(0, held.length - keep));
       held = held.slice(held.length - keep);
       break;
@@ -166,9 +180,12 @@ export async function* untilMarker(
     await onBoard?.(held);
     return;
   }
-  const rest = held.trimEnd();
+  const rest = held.replace(CUT_OFF_MARKER, "").trimEnd();
   if (rest.trim()) yield* say(rest);
 }
+
+const UNFINISHED_MARKER = /\[(\[[a-z_:\d]*\]?)?$/;
+const CUT_OFF_MARKER = /\[\[[a-z_:]+\]?$/;
 
 async function* replyWords(
   ctx: ServerContext,
@@ -199,15 +216,33 @@ async function* replyWords(
   const onBoard = async (text: string) => {
     if (stillWanted()) await showOnBoard(ctx, current, text);
   };
-  const seen = { marker: false, said: "" };
-  yield* untilMarker(write(session, null), seen, onBoard);
-  if (!seen.marker) return;
+  const lastSaid = [...incoming].reverse().find((m) => m.role === "assistant");
+  const lastHeard = incoming.at(-1);
+  const answering = lastHeard?.role === "user" && !textOf(lastHeard).trimStart().startsWith(SYSTEM_NOTE_PREFIX);
+  const seen: Seen = { marker: false, said: "" };
+  yield* untilMarker(write(session, null), seen, onBoard, (section) => answering && lastSaid !== undefined && askedToLeave(section, textOf(lastSaid)));
   if (!stillWanted()) return;
+  const gap = seen.said.trim() && !/\s$/.test(seen.said) ? " " : "";
+  if (seen.ask) {
+    yield gap + leaveQuestion(seen.ask);
+    return;
+  }
 
-  const moved = await advancePart(ctx, session);
+  // A section finishes only on something the candidate said, never on a note from the interview system.
+  const marked = answering && seen.signals ? await markSections(ctx, session, seen.signals) : session;
+  const silent = !seen.said.trim();
+  // A reply that asks something waits for the answer: the part can change next time.
+  if (seen.said.includes("?") || (!seen.marker && !silent)) return;
+  if (!seen.marker && !(currentPart(marked).passed && canStartNext(marked, ctx.now()) && unfinishedSections(marked).length === 0)) {
+    // Only signals and nothing to hear: have the words written.
+    yield* untilMarker(write(marked, "Your signal is recorded. Now write what you say to the candidate, with no signals."), { marker: false, said: "" }, onBoard);
+    return;
+  }
+
+  const moved = await advancePart(ctx, marked);
   const already = seen.said.trim() ? ` You have just said: "${seen.said.trim()}" Carry on from there without repeating it.` : "";
   const note = `${moved.text}${already} Do not write ${NEXT_PART_MARKER} in this reply.`;
-  if (seen.said.trim() && !/\s$/.test(seen.said)) yield " ";
+  if (gap) yield gap;
   current = moved.session;
   yield* untilMarker(write(moved.session, note), { marker: false, said: "" }, onBoard);
 }

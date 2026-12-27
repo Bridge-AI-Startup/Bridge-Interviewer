@@ -23,7 +23,19 @@ import { InterviewSession, type InterviewSessionDoc } from "../models/interviewS
 import { getProblem } from "../problems";
 import { appendEvent } from "./events";
 import { endIfExpired, endInterview, type EndHook } from "./interview";
-import { advancePart, canStartNext, currentPart, WRAP_UP_MS } from "./parts";
+import {
+  advancePart,
+  askedToLeave,
+  canStartNext,
+  currentPart,
+  leaveQuestion,
+  markSections,
+  SECTION_SIGNAL,
+  toSignal,
+  unfinishedSections,
+  WRAP_UP_MS,
+  type SectionSignal,
+} from "./parts";
 import { loadOwned } from "./sessions";
 import { countReply, replyLimitReached } from "./usage";
 import { sessionToken } from "./voiceLlm";
@@ -164,17 +176,14 @@ export async function postMessage(
   }
 }
 
-/** Questions the interviewer may ask about a part once its hidden tests have passed. */
-export const MAX_QUESTIONS_AFTER_PASS = 2;
 /** A last check on the model: it may only end early for someone whose message could be asking to stop. */
 const ASKS_TO_STOP = /\b(end|stop|finish|finished|done|quit|exit|leave|wrap|enough|bye|goodbye|go now|gotta go|call it)\b/i;
 const GOODBYE = "That's everything from me. Thanks for working through this today. Your feedback is on its way.";
 const CLOSE_NOTE = "The interview is over. If their last message needs an answer, give it in one sentence. Then say goodbye in one sentence. Don't ask anything.";
 
 /**
- * Text chat: the interviewer's next turn, saved. The model may ask to move to
- * the next part or to end; this decides whether it can. When the candidate has
- * answered enough questions about a part that passed, it happens regardless.
+ * Text chat: the interviewer's next turn, saved. The model may ask to finish a
+ * section, to move to the next part or to end; this decides whether it can.
  */
 export async function interviewerTurn(
   ctx: ServerContext,
@@ -183,24 +192,33 @@ export async function interviewerTurn(
   /** `answering`: the candidate's message this turn replies to, if any. */
   { answering = null, onEnd }: { answering?: string | null; onEnd?: EndHook } = {},
 ): Promise<EventDto> {
-  const doc = (await InterviewSession.findById(session._id).lean<InterviewSessionDoc>()) ?? session;
+  let doc = (await InterviewSession.findById(session._id).lean<InterviewSessionDoc>()) ?? session;
   const now = ctx.now();
   const part = currentPart(doc);
   const next = canStartNext(doc, now);
-  const run = doc.latestRun as TestRunResult | null;
-  // Someone who passed and then broke their code while improving it gets to finish that first.
-  const settled = part.passed && run !== null && run.passed === run.total;
-  const asked = settled
-    ? await InterviewEvent.countDocuments({
-        sessionId: doc._id.toString(),
-        type: "transcript",
-        "data.speaker": "interviewer",
-        createdAt: { $gte: doc.parts![part.index]!.passedAt },
-      })
-    : 0;
-  const due = answering !== null && settled && asked >= MAX_QUESTIONS_AFTER_PASS;
+  const previous = answering === null ? "" : ((await transcriptLines(doc._id.toString(), 6)).filter((l) => l.speaker === "interviewer").at(-1)?.text ?? "");
 
-  let reply = due ? (next ? NEXT_PART_MARKER : END_MARKER) : await interviewerReply(ctx, doc, note);
+  let reply = ctx.llm ? await interviewerReply(ctx, doc, note) : await replyWithoutModel(ctx, doc, answering);
+  const signals: SectionSignal[] = [];
+  for (let match = SECTION_SIGNAL.exec(reply); match; match = SECTION_SIGNAL.exec(reply)) {
+    signals.push(toSignal(match));
+    reply = reply.replace(match[0], "");
+  }
+  const leaving = signals.find((s) => s.status === "incomplete" && !askedToLeave(s.section, previous));
+  if (leaving) {
+    reply = leaveQuestion(leaving.section);
+  } else if (signals.length > 0) {
+    // A section finishes only on something the candidate said, never on a note from the interview system.
+    if (answering !== null) doc = await markSections(ctx, doc, signals);
+    if (!reply.trim()) {
+      reply =
+        part.passed && next && unfinishedSections(doc).length === 0
+          ? NEXT_PART_MARKER
+          : await interviewerReply(ctx, doc, "Your signal is recorded. Now write what you say to the candidate, with no signals.");
+    }
+  }
+  // A reply that asks something waits for the answer: the part can change next time.
+  if (withoutMarkers(reply).includes("?")) reply = reply.replaceAll(NEXT_PART_MARKER, "");
   let ending = false;
   if (reply.includes(NEXT_PART_MARKER)) {
     const before = withoutMarkers(reply);
@@ -215,7 +233,7 @@ export async function interviewerTurn(
     reply = [before, withoutMarkers(intro)].filter(Boolean).join("\n");
   } else if (reply.includes(END_MARKER)) {
     const left = doc.deadlineAt ? doc.deadlineAt.getTime() - now.getTime() : Infinity;
-    ending = (part.passed && !next) || left <= WRAP_UP_MS || (answering !== null && ASKS_TO_STOP.test(answering));
+    ending = (part.passed && !next && unfinishedSections(doc).length === 0) || left <= WRAP_UP_MS || (answering !== null && ASKS_TO_STOP.test(answering));
     const said = withoutMarkers(reply);
     reply = ending
       ? said || (await interviewerReply(ctx, doc, CLOSE_NOTE, GOODBYE))
@@ -227,7 +245,21 @@ export async function interviewerTurn(
   return line;
 }
 
-const withoutMarkers = (text: string) => text.replaceAll(NEXT_PART_MARKER, "").replaceAll(END_MARKER, "").trim();
+const withoutMarkers = (text: string) =>
+  text.replaceAll(NEXT_PART_MARKER, "").replaceAll(END_MARKER, "").replaceAll(new RegExp(SECTION_SIGNAL, "g"), "").trim();
+
+/** Nobody can judge a section without a model, so once the tests pass each message finishes one, and the interview still moves on and ends. */
+async function replyWithoutModel(ctx: ServerContext, doc: InterviewSessionDoc, answering: string | null): Promise<string> {
+  const run = doc.latestRun as TestRunResult | null;
+  // Someone who passed and then broke their code while improving it gets to finish that first.
+  const settled = currentPart(doc).passed && run !== null && run.passed === run.total;
+  if (answering !== null && settled) {
+    const section = unfinishedSections(doc)[0];
+    if (!section) return canStartNext(doc, ctx.now()) ? NEXT_PART_MARKER : END_MARKER;
+    await markSections(ctx, doc, [{ status: "covered", section, part: null }]);
+  }
+  return interviewerReply(ctx, doc, null);
+}
 
 /** A new part starts again from its approach; the introductions are done. */
 async function restartPhases(session: InterviewSessionDoc, now: Date) {

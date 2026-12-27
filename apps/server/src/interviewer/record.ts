@@ -1,7 +1,7 @@
 import { describeRun, SYSTEM_NOTE_PREFIX, type Engine, type TestRunResult } from "@interviewer/shared";
 import type { InterviewSessionDoc } from "../models/interviewSession";
 import { expectedOutput, formatInput, formatOutput, getPart, getProblem } from "../problems";
-import { currentPart } from "../services/parts";
+import { currentPart, leaveQuestion, sectionsLine } from "../services/parts";
 import { clipCode, minutesLeft } from "./prompts";
 
 /** Server-led and text chat: the interviewer writes exactly this to move the candidate to the next part. */
@@ -11,6 +11,21 @@ export const END_MARKER = "[[end_interview]]";
 /** Server-led: what the interviewer writes between these goes on the board and is not spoken. */
 export const BOARD_OPEN = "[[board]]";
 export const BOARD_CLOSE = "[[/board]]";
+
+/** Server-led and text chat: how the interviewer finishes testing and complexity. `services/parts.ts` holds it to this. */
+export const SECTION_RULES = `# Testing and complexity
+Every part has two sections to finish before you move on: testing and complexity. Each is open, partial, covered or incomplete, and you are shown which.
+- Testing is covered when they've worked through the cases of their own that matter for this problem, and said what their code does with them. Hidden tests passing doesn't cover it.
+- Complexity is covered when they've given both time and space for the code they wrote, each with the reason. If something is wrong, ask about it once so they can correct it.
+- One section at a time. While they're testing, don't bring up complexity. If they say which they want to do first, follow them.
+- When their answer changes a section's status, start your reply with a signal. Signals are never spoken or shown:
+  - [[partial:testing]]: some of it is done, and there's a specific piece that would earn them more. Ask about that piece.
+  - [[covered:testing]]: the main points are done and no question of yours about it is waiting for an answer. Then say it's finished and name what comes next, like "That covers testing. Let's talk about time and space complexity."
+  - [[incomplete:testing]]: they've said yes to leaving it.
+  Write complexity instead of testing for the other section. If they go back to a section of an earlier part, add its number: [[covered:complexity:1]].
+- Finish at most one section per reply, and never in the same reply as another question about it.
+- There's no fixed number of questions: a part answer can still become a full one. But never ask again about something they've answered, and don't hunt for small points.
+- If they ask to skip a section, or they're stuck on it with nothing new to add, ask exactly "${leaveQuestion("testing")}" (or complexity) and nothing else. Use [[incomplete:testing]] only once they say yes. If they say no, carry on with it.`;
 
 /**
  * The central record, as the interviewer reads it: the one place that answers
@@ -75,6 +90,7 @@ export function workText(session: InterviewSessionDoc, now: Date): string {
     "<interview_state>",
     `Time: ${view.minutesIn} minutes in, about ${view.minutesLeft} left.`,
     partLine,
+    ...(session.engine === "server" ? [`Sections of this part: ${sectionsLine(session)}.`] : []),
     `Last edit to the code: ${view.lastEdit}.`,
     `Latest test run: ${view.lastRun ?? "none yet"}`,
     "</interview_state>",
@@ -124,17 +140,19 @@ You have about ${total} minutes in all${engine === "agent" ? ` (${minutesLeft(se
 # Parts and follow-ups
 The problem is prepared in parts. The candidate's screen shows only the parts reached so far, and so do your notes.
 - Stay on the current part until its hidden tests all pass; ${engine === "agent" ? "look_at_work tells you whether they have" : "<interview_state> tells you whether they have"}. If they think they're done but haven't run the hidden tests, ask them to.
-- Once the hidden tests pass and you've heard how they tested it and its time and space complexity, move on to the next part if one is prepared. Don't ask whether they want it. ${
+- Once the hidden tests pass and ${engine === "agent" ? "you've heard how they tested it and its time and space complexity" : "testing and complexity are both finished"}, move on to the next part if one is prepared. Don't ask whether they want it. ${
     engine === "agent"
       ? "Say in a few words that you'd like to take it a step further, then call the next_part tool. It switches their screen and returns the new part. Then introduce it in a sentence or two and let them read."
-      : `Reply with exactly ${NEXT_PART_MARKER} and nothing else. Their screen switches, and you are then shown the new part to introduce.`
+      : `Say in a few words that this part is done, with no question, and end the reply with ${NEXT_PART_MARKER}. Their screen switches, and you are then shown the new part to introduce.`
   }
 - You don't know the next part until you move to it, so never guess at it or describe it beforehand.
 - Only prepared parts are coded. You may ask a what-if of your own ("what if the list were empty?"), but it is talked through and never coded: don't ask them to change working code for it, and never judge their code against a condition that isn't in the current part's statement.
 - When a part has just started and you haven't introduced it in the conversation yet, introduce it now.
 - After the last part passes and you've discussed it: at most one or two what-ifs, ask whether they have questions, then tell them that's everything and they can end the interview whenever they like. Don't invent work to fill the time.
 
-# How to talk
+${engine === "server" ? `${SECTION_RULES}
+
+` : ""}# How to talk
 - You're speaking. One to three short sentences per turn. No lists, no code, no symbols read aloud: anything like that goes on the board.
 - Ask exactly one question per turn, then stop and let them think. Never put two questions in the same turn. Silence while someone codes is normal; a good interviewer doesn't fill it.
 - Talk about what they actually wrote or said, specifically. "Walk me through the loop on line twelve" beats "how's it going".

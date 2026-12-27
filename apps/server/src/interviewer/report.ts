@@ -72,6 +72,8 @@ export function packEvidence(events: EventDto[]): { lines: string[]; packed: Pac
       line = `${ref} [${mmss(e.t)}] Phase: ${d.to}`;
     } else if (e.type === "part-change") {
       line = `${ref} [${mmss(e.t)}] The interviewer moved the candidate on to part ${Number(d.to) + 1}: ${d.title}`;
+    } else if (e.type === "section") {
+      line = `${ref} [${mmss(e.t)}] Part ${Number(d.part) + 1} ${d.section}: ${d.status === "partial" ? "partly discussed" : d.status === "incomplete" ? "left incomplete, by the candidate's choice" : "discussed"} (the interviewer's own note, not citable)`;
     } else if (e.type === "board") {
       line = `${ref} [${mmss(e.t)}] The interviewer wrote on the board (not citable):\n${d.text}`;
     } else if (e.type === "code-snapshot" && keep.has(e.id)) {

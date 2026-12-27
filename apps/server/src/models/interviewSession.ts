@@ -50,6 +50,11 @@ const interviewSessionSchema = new Schema(
           passedAt: { type: Date, default: null },
           /** The interviewer has been told this part passed. */
           announced: { type: Boolean, default: false },
+          /** What the interviewer has finished discussing: open, partial, covered or incomplete (left so by the candidate). */
+          sections: {
+            testing: { type: String, default: "open" },
+            complexity: { type: String, default: "open" },
+          },
           hintsUsed: { type: Number, default: 0 },
           /** The run that passed it, or the final run if it never passed. */
           run: { type: Schema.Types.Mixed, default: null },

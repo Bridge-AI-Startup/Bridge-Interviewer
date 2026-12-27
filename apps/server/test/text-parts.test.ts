@@ -31,25 +31,82 @@ async function begin(onChat: (input: string) => string = () => "Tell me more.", 
 }
 
 describe("text chat: parts", () => {
-  it("opens the next part by itself after two questions, even if the model never asks to", async () => {
-    const i = await begin();
+  /** Replies with whatever `reply` holds at the time. */
+  const scripted = async () => {
+    const script = { reply: "Tell me more." };
+    const i = await begin((input) => (input.includes("screen now shows the next part") ? "Now the second largest." : script.reply));
+    return { ...i, answer: (reply: string, text = "Here's my answer.") => ((script.reply = reply), i.say(text)) };
+  };
+  const sections = async (i: { session: () => Promise<InterviewSessionDoc> }) => (await i.session()).parts![0]!.sections!;
+
+  it("opens the next part only once testing and complexity are both finished", async () => {
+    const i = await scripted();
     await i.pass(1);
-    await i.say("It passes."); // question 1
-    await i.say("O(n) time."); // question 2
+    // However many questions are asked, and even if the model tries, an unfinished section holds the part.
+    for (let n = 0; n < 4; n++) await i.answer("[[partial:testing]] What about an empty list?");
+    await i.answer("[[next_part]]");
     expect((await i.session()).partIndex).toBe(0);
-    await i.say("O(1) space.");
+    expect(i.llm.calls.at(-1)!.input).toContain("still to finish: testing and complexity");
+
+    expect(await i.answer("[[covered:testing]] That covers testing. What's the time and space complexity?")).toBe("That covers testing. What's the time and space complexity?");
+    expect(await sections(i)).toEqual({ testing: "covered", complexity: "open" });
+    expect(await i.answer("[[covered:complexity]] That covers this part. [[next_part]]")).toBe("That covers this part.\nNow the second largest.");
     const after = await i.session();
     expect(after.partIndex).toBe(1);
-    expect(after.status).toBe("in-progress");
     expect(after.phase).toBe("approach");
-    // The reply that introduces it was written knowing the new part.
-    const intro = i.llm.calls.filter((c) => c.kind === "chat").at(-1)!;
-    expect(intro.input).toContain("second_largest");
-    expect(intro.system).toContain("They are on part 2");
+    expect(after.parts![1]!.sections).toEqual({ testing: "open", complexity: "open" });
+    expect(i.llm.calls.filter((c) => c.kind === "chat").at(-1)!.system).toContain("They are on part 2");
+  });
+
+  it("finishes one section per reply, and doesn't move on while its question is unanswered", async () => {
+    const i = await scripted();
+    await i.pass(1);
+    await i.answer("[[covered:testing]][[covered:complexity]] All done. [[next_part]]");
+    expect(await sections(i)).toEqual({ testing: "covered", complexity: "open" });
+    expect((await i.session()).partIndex).toBe(0);
+    // What went wrong in the first spoken interview: it asked for one more case, then moved on.
+    expect(await i.answer("[[covered:complexity]] What does it return for one item? [[next_part]]")).toBe("What does it return for one item?");
+    expect((await i.session()).partIndex).toBe(0);
+  });
+
+  it("leaves a section incomplete only when the candidate confirms, and it can still be covered later", async () => {
+    const i = await scripted();
+    await i.pass(1);
+    const question = "Do you want to leave testing incomplete and move on?";
+    expect(await i.answer("[[incomplete:testing]] Sure, let's move on.", "Skip testing.")).toBe(question);
+    expect((await sections(i)).testing).toBe("open");
+    // They said no, so it carries on; a later signal needs the question again.
+    await i.answer("Okay, which case first?", "No, let me try one.");
+    expect(await i.answer("[[incomplete:testing]] Moving on.")).toBe(question);
+    await i.answer("[[incomplete:testing]] Let's talk about complexity.", "Yes.");
+    expect((await sections(i)).testing).toBe("incomplete");
+    await i.answer("[[covered:complexity]] That covers complexity. [[next_part]]");
+    expect((await i.session()).partIndex).toBe(1);
+    await i.answer("[[covered:testing:1]] Good, that covers testing part 1.", "Back to testing part 1: an empty list raises.");
+    const parts = (await i.session()).parts!;
+    expect(parts.map((p) => p.sections!.testing)).toEqual(["covered", "open"]);
+  });
+
+  it("a reply that is only a signal still gets words", async () => {
+    const i = await begin((input) => (input.includes("Your signal is recorded") ? "What's the complexity?" : "[[covered:testing]]"));
+    await i.pass(1);
+    expect(await i.say("An empty list raises.")).toBe("What's the complexity?");
   });
 
   it("reacts to the passing run without waiting for a message", async () => {
-    const i = await begin((input) => (input.includes("hidden tests all pass") ? "[[next_part]]" : "Here's the next part."));
+    const i = await begin((input) =>
+      input.includes("screen now shows the next part")
+        ? "Here's the next part."
+        : input.includes("hidden tests all pass")
+          ? "That's part one done. [[next_part]]"
+          : input.includes("Cases")
+            ? "[[covered:testing]] Good."
+            : "[[covered:complexity]] Good.",
+    );
+    // Both sections were finished while they talked, before the tests passed.
+    await i.say("It's O(n).");
+    await i.say("Cases: one item, all negative.");
+    expect((await i.session()).partIndex).toBe(0);
     await i.pass(1);
     expect((await i.live()).partIndex).toBe(1);
   });
@@ -60,8 +117,8 @@ describe("text chat: parts", () => {
     expect((await i.session()).partIndex).toBe(0);
   });
 
-  it("lets someone who broke their passing code fix it first", async () => {
-    const i = await begin();
+  it("without a model, lets someone who broke their passing code fix it first", async () => {
+    const i = await begin(undefined, false);
     await i.pass(1);
     await i.say("one");
     await i.say("two");
@@ -98,11 +155,17 @@ describe("text chat: ending", () => {
     expect((await i.session()).status).toBe("in-progress");
   });
 
-  it("closes after the last part, and the report knows it was solved", async () => {
-    const i = await begin();
+  it("closes after the last part only when its sections are finished, and the report knows it was solved", async () => {
+    const i = await begin((input) => (input.includes("The interview isn't over") ? "What's the complexity?" : (reply ?? "Go on.")));
+    let reply: string | undefined;
     for (let part = 1; part <= partCount(problem); part++) {
       await i.pass(part);
-      for (let n = 0; n < 3; n++) await i.say("It's O(n).");
+      reply = "Goodbye! [[end_interview]]";
+      if (part === partCount(problem)) expect(await i.say("It works.")).toBe("What's the complexity?");
+      reply = "[[covered:testing]] Good.";
+      await i.say("An empty list.");
+      reply = `[[covered:complexity]] Good. ${part < partCount(problem) ? "[[next_part]]" : "[[end_interview]]"}`;
+      await i.say("It's O(n).");
     }
     const session = await i.session();
     expect(session.status).toBe("completed");
@@ -110,7 +173,7 @@ describe("text chat: ending", () => {
   });
 
   it("closes instead of starting a part there's no time for", async () => {
-    const i = await begin();
+    const i = await begin(undefined, false);
     clock.advance(36 * 60_000);
     await i.pass(1);
     for (let n = 0; n < 3; n++) await i.say("It's O(n).");

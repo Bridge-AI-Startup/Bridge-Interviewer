@@ -276,9 +276,11 @@ function Timeline({ events, active, onSeek }: { events: EventDto[]; active: stri
                   ? `Code saved (${String(d.lines)} lines)`
                   : e.type === "part-change"
                     ? `Moved on to part ${Number(d.to) + 1}: ${String(d.title)}`
-                    : e.type === "board"
-                      ? `Interviewer wrote on the board: ${String(d.text)}`
-                      : `Phase: ${String(d.to)}`;
+                    : e.type === "section"
+                      ? `Part ${Number(d.part) + 1} ${String(d.section)}: ${d.status === "partial" ? "partly covered" : d.status === "incomplete" ? "left incomplete" : "covered"}`
+                      : e.type === "board"
+                        ? `Interviewer wrote on the board: ${String(d.text)}`
+                        : `Phase: ${String(d.to)}`;
         return (
           <li key={e.id} id={`event-${e.id}`} aria-current={active === e.id || undefined} className={cn("flex items-baseline gap-3 rounded-md px-2 py-1", active === e.id && "bg-accent/[.07] shadow-[inset_2px_0_0_var(--color-accent)]", e.type !== "transcript" && "text-ink/50")}>
             <button type="button" className="shrink-0 cursor-pointer font-mono text-[11px] text-accent" onClick={() => onSeek(e.id, e.t)}>

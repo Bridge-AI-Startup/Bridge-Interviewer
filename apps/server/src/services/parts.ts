@@ -16,6 +16,68 @@ export const MIN_PART_MS = 5 * 60_000;
 /** With this little time left, the interview is wrapping up. */
 export const WRAP_UP_MS = 3 * 60_000;
 
+/** What has to be discussed in every part before the next one opens. Internal: never shown to the candidate. */
+export const SECTIONS = ["testing", "complexity"] as const;
+export type Section = (typeof SECTIONS)[number];
+/** Covered means discussed, not correct. Incomplete means the candidate confirmed leaving it. */
+type SectionStatus = "open" | "partial" | "covered" | "incomplete";
+
+/** The interviewer writes `[[covered:testing]]`, or `[[covered:testing:1]]` for a section of an earlier part. */
+export const SECTION_SIGNAL = /\[\[(partial|covered|incomplete):(testing|complexity)(?::(\d))?\]\]/;
+export interface SectionSignal {
+  status: Exclude<SectionStatus, "open">;
+  section: Section;
+  /** Counted from 0. Null is the current part. */
+  part: number | null;
+}
+export const toSignal = (match: RegExpExecArray): SectionSignal => ({
+  status: match[1] as SectionSignal["status"],
+  section: match[2] as Section,
+  part: match[3] ? Number(match[3]) - 1 : null,
+});
+
+export const leaveQuestion = (section: Section) => `Do you want to leave ${section} incomplete and move on?`;
+/** Leaving a section unfinished is the candidate's choice, so it counts only as the answer to that question. */
+export const askedToLeave = (section: Section, previousLine: string) => new RegExp(`leave ${section}\\b.*\\bincomplete`, "i").test(previousLine);
+
+type PartsOf = Pick<InterviewSessionDoc, "partIndex" | "parts">;
+export function sectionStatus(session: PartsOf, section: Section, part = session.partIndex ?? 0): SectionStatus {
+  return (session.parts?.[part]?.sections?.[section] as SectionStatus | undefined) ?? "open";
+}
+const isClosed = (status: SectionStatus) => status === "covered" || status === "incomplete";
+export const unfinishedSections = (session: PartsOf): Section[] => SECTIONS.filter((s) => !isClosed(sectionStatus(session, s)));
+export const sectionsLine = (session: PartsOf): string => SECTIONS.map((s) => `${s} ${sectionStatus(session, s)}`).join(", ");
+
+/**
+ * Records what the interviewer says it has finished. At most one section
+ * closes per reply, so testing and complexity can't be waved through together.
+ */
+export async function markSections(ctx: ServerContext, session: InterviewSessionDoc, signals: SectionSignal[]): Promise<InterviewSessionDoc> {
+  const current = session.partIndex ?? 0;
+  let closed = false;
+  let doc = session;
+  for (const { status, section, part } of signals) {
+    const index = part ?? current;
+    if (index < 0 || index > current) continue;
+    const before = sectionStatus(doc, section, index);
+    if (before === status || before === "covered" || (before === "incomplete" && status === "partial")) continue;
+    if (isClosed(status) && !isClosed(before)) {
+      if (closed) continue;
+      closed = true;
+    }
+    const path = `parts.${index}.sections.${section}`;
+    const updated = await InterviewSession.findOneAndUpdate(
+      { _id: session._id, status: "in-progress", partIndex: current, [path]: before === "open" ? { $in: ["open", null] } : before },
+      { $set: { [path]: status } },
+      { returnDocument: "after", lean: true },
+    );
+    if (!updated) continue;
+    doc = updated as unknown as InterviewSessionDoc;
+    await appendEvent(doc, "section", { part: index, section, status }, ctx.now());
+  }
+  return doc;
+}
+
 export interface CurrentPart {
   index: number;
   def: PartDef;
@@ -101,6 +163,12 @@ export async function advancePart(ctx: ServerContext, session: InterviewSessionD
   }
   if (session.deadlineAt && session.deadlineAt.getTime() - now.getTime() < MIN_PART_MS) {
     return refuse("Too little time is left to start another part. Wrap up this one instead.");
+  }
+  // The hidden Agent-led design has no way to report sections, so it isn't held to them.
+  const reportsSections = session.channel === "text" || session.engine === "server";
+  const unfinished = reportsSections ? unfinishedSections(session) : [];
+  if (unfinished.length > 0) {
+    return refuse(`You can't move on yet. Part ${part.index + 1} still to finish: ${unfinished.join(" and ")}. Carry on with ${unfinished[0]} now, with one question.`);
   }
 
   const next = part.index + 1;

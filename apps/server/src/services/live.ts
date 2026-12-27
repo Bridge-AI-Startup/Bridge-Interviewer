@@ -10,7 +10,7 @@ import { workText } from "../interviewer/record";
 import { interviewerTurn, toLine, transcriptLines } from "./conversation";
 import { appendEvent } from "./events";
 import { endIfExpired, logPendingSnapshot, type EndHook } from "./interview";
-import { advancePart, currentPart, WRAP_UP_MS } from "./parts";
+import { advancePart, currentPart, sectionsLine, WRAP_UP_MS } from "./parts";
 import { loadOwned, toDto } from "./sessions";
 import { countReply, replyLimitReached } from "./usage";
 
@@ -233,9 +233,9 @@ async function nudgeByRules(ctx: ServerContext, session: InterviewSessionDoc, no
       if (state && !state.announced && (run.data.part ?? 0) === part.index) {
         await InterviewSession.updateOne({ _id: session._id }, { $set: { [`parts.${part.index}.announced`]: true } });
         const then = part.hasNext
-          ? "then move on to the next part, which is prepared. Don't ask whether they want it."
-          : "then wrap up: this is the last part, and finishing early is fine.";
-        say = `Part ${part.index + 1}'s hidden tests all pass. When there's a natural opening, cover how they tested it and its time and space complexity if you haven't yet, ${then}`;
+          ? "move on to the next part, which is prepared. Don't ask whether they want it."
+          : "wrap up: this is the last part, and finishing early is fine.";
+        say = `Part ${part.index + 1}'s hidden tests all pass. That alone doesn't cover testing. Sections: ${sectionsLine(session)}. Carry on with one unfinished section at a time, the one they're on or ask for first. Don't bring up complexity while they're still testing. Once both are finished, ${then}`;
         reason = "hidden tests passed";
       }
     } else if (passed < total && sinceLast >= NUDGE_GAP_MS) {
