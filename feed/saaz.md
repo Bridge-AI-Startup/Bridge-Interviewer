@@ -776,3 +776,5 @@
   why: Saaz wanted a different visual there, since the next scene is also a black background
 
 2026-12-26 rejected: the report card in the launch video's feedback bar (area, score, a sentence of feedback and a quoted moment). Saaz: far too much to read in two seconds; he wants a visual that needs no reading. Options offered, none picked yet: score bars with one short one lit, the room rewinding to the bug with a circle drawn on it, a timeline with one marked moment
+2026-12-26 decision: the feedback bar of the launch-video cut (`/animatic-3`) shows six score bars rising on the beat under "Then it tells you what to fix."; five stand tall in ink, the fourth stops short and turns indigo with the one label "Testing". Saaz picked it over the rewind and timeline ideas
+  replaces: 2026-12-26 decision: the feedback bar of the launch-video cut (`/animatic-3`) is now on paper, not black (the report card part)
