@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridge lime direction</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=DM+Sans:wght@400;500&family=Geist+Mono:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#e8e7e2;padding:32px 16px}
+.lb{max-width:860px;margin:0 auto;background:#fcfcfa;color:#21201c;border-radius:16px;padding:26px;border:1px solid rgba(0,0,0,.07);font-family:"DM Sans",system-ui,sans-serif}
+.lb *{box-sizing:border-box}
+.lb .lab{font-family:"Geist Mono",monospace;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:rgba(33,32,28,.5);margin:0 0 10px}
+.lb .row{display:grid;gap:10px;margin-bottom:22px}
+.lb .sw{border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;min-height:110px;border:1px solid rgba(0,0,0,.07);cursor:pointer}
+.lb .sw b{font-family:Inter,sans-serif;font-weight:500;font-size:16px;letter-spacing:-.01em}
+.lb .sw span{font-family:"Geist Mono",monospace;font-size:11px;opacity:.75;margin-top:2px}
+.lb .h{font-family:Inter,sans-serif;font-weight:500;font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 20px;color:#21201c}
+.lb .hl{background:var(--lime);padding:0 .12em;border-radius:6px}
+.lb .card{background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:14px;padding:14px}
+.lb pre{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.75;margin:0;color:#46453f}
+.lb pre span{display:block;padding:0 8px}
+.lb .pill{display:inline-block;font-family:"Geist Mono",monospace;font-size:11px;letter-spacing:.6px;text-transform:uppercase;padding:9px 14px;border-radius:999px}
+.lb .bars{display:flex;align-items:flex-end;gap:8px;height:70px}
+.lb .bars i{flex:1;border-radius:5px 5px 0 0;background:#21201c}
+.lb .big{font-family:Inter,sans-serif;font-weight:500;letter-spacing:-.02em;line-height:1.15}
+</style>
+</head>
+<body>
+<div class="lb" id="lb" style="--lime:#dff23c">
+  <p class="lab">Bridge · lime direction · 2026-12-26 · a try-out, not decided</p>
+  <p class="h">Interviews are <span class="hl">out loud.</span> <span style="color:rgba(33,32,28,.4)">Your practice isn't.</span></p>
+
+  <p class="lab">Pick a lime to restyle the board</p>
+  <div class="row" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="sw" data-c="#dff23c" style="background:#dff23c;color:#21201c"><b>Acid lime</b><span>#dff23c</span></div>
+    <div class="sw" data-c="#c8f04a" style="background:#c8f04a;color:#21201c"><b>Chartreuse</b><span>#c8f04a</span></div>
+    <div class="sw" data-c="#e6ec7a" style="background:#e6ec7a;color:#21201c"><b>Citron</b><span>#e6ec7a</span></div>
+  </div>
+
+  <p class="lab">Palette</p>
+  <div class="row" style="grid-template-columns:2fr 2fr 1.4fr 1fr">
+    <div class="sw" style="background:#fcfcfa;cursor:default"><b>Paper</b><span>#fcfcfa</span></div>
+    <div class="sw" style="background:#21201c;color:#fcfcfa;cursor:default"><b>Ink</b><span>#21201c</span></div>
+    <div class="sw" style="background:var(--lime);color:#21201c;cursor:default"><b>Lime</b><span id="lhex">#dff23c</span></div>
+    <div class="sw" style="background:#15803d;color:#fff;cursor:default"><b>Pass</b><span>#15803d</span></div>
+  </div>
+
+  <p class="lab">Bridge speaking, two ways</p>
+  <div class="row" style="grid-template-columns:1fr 1fr">
+    <div style="background:var(--lime);color:#21201c;border-radius:14px;padding:14px 16px"><p class="lab" style="color:rgba(33,32,28,.6);margin-bottom:4px">Bridge</p><div class="big" style="font-size:21px">Wait. What if the list is empty?</div></div>
+    <div style="background:#21201c;color:#fcfcfa;border-radius:14px;padding:14px 16px"><p class="lab" style="color:var(--lime);margin-bottom:4px">&#9679; Bridge</p><div class="big" style="font-size:21px">Wait. What if the list is empty?</div></div>
+  </div>
+
+  <p class="lab">In the product</p>
+  <div class="row" style="grid-template-columns:1.2fr 1fr">
+    <div class="card" style="padding:10px 6px"><pre><span>def merge_intervals(intervals):</span><span>    intervals.sort()</span><span style="background:var(--lime);border-radius:4px;color:#21201c">    merged = [intervals[0]]</span><span>    for start, end in intervals[1:]:</span></pre></div>
+    <div class="card"><p class="lab" style="margin-bottom:8px">Then it tells you what to fix</p><div class="bars"><i style="height:100%"></i><i style="height:80%"></i><i style="height:100%"></i><i style="height:40%;background:var(--lime);outline:1px solid rgba(33,32,28,.25)"></i><i style="height:80%"></i><i style="height:100%"></i></div></div>
+  </div>
+
+  <div class="row" style="grid-template-columns:1fr 1.2fr;margin-bottom:0">
+    <div class="card" style="display:flex;flex-direction:column;gap:10px;align-items:flex-start;justify-content:center"><span class="pill" style="background:#21201c;color:#fcfcfa">Start an interview</span><span class="pill" style="background:var(--lime);color:#21201c">Hear an example</span><span style="font-size:13px;color:#7d7c76">Free. No sign-in.</span></div>
+    <div style="background:#161614;color:#fcfcfa;border-radius:14px;padding:18px"><div class="big" style="font-size:22px">Say it out loud <span style="color:rgba(252,252,250,.45)">before it counts.</span></div><p style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.6px;text-transform:uppercase;margin:14px 0 0;color:var(--lime)">bridge-jobs.com</p></div>
+  </div>
+</div>
+<script>
+var lb=document.getElementById("lb");
+Array.prototype.forEach.call(lb.querySelectorAll("[data-c]"),function(s){
+ s.addEventListener("click",function(){lb.style.setProperty("--lime",s.dataset.c);document.getElementById("lhex").textContent=s.dataset.c;});
+});
+</script>
+</body>
+</html>
