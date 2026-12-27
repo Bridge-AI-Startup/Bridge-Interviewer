@@ -1,6 +1,6 @@
 # Tasks
 
-Updated: 2026-12-26, from `main` d018b39 (local). Owners are suggestions until each person agrees.
+Updated: 2026-12-27, from `main` 04db2a1. Owners are suggestions until each person agrees.
 
 Both people's sessions load this list. When the user says "next", take their top task that isn't waiting on anything.
 - One owner per outcome. Open tasks must not change the same files. A change to a shared file (`packages/shared`, models, `config.ts`, `context.ts`, `errors.ts`, `problems/index.ts`) lands first, on its own.

@@ -83,3 +83,6 @@
   also: one Window Peaks hidden test used values above its stated limit and is fixed; `landing.spec.ts` was out of date with the landing page and is updated
 2026-12-26 ask: Saaz, after this is pushed: rerun `setup:voice`, and say whether Agent-led can be deleted
 2026-12-26 next: Aditya checks the ElevenLabs credits, then does one spoken Server-led interview through part 2
+2026-12-27 finding: the sections, part feedback and custom test work is pushed to `main` (11937c9, c004eea, 67a0dcc, 04db2a1). 04db2a1's message has the overview: current state, decisions and why, testing, and what isn't tested. It replaces d018b39, same code
+  replaces: 2026-12-26 finding: all of the above is committed on local `main`
+  not checked: a live voice call. A Server-led call also needs the app and a new tunnel running, then `setup:voice` rerun with the new address
