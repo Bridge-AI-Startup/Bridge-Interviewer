@@ -203,3 +203,44 @@ test("syncs running at the same time lose nothing", async () => {
   assert.match(shared("feed/saaz.md"), /s1/);
   assert.match(shared(TASKS), /a1/);
 });
+
+const NOW = "now/saaz.md";
+const writeNow = (text) => {
+  mkdirSync(join(saaz, ".ctx/now"), { recursive: true });
+  writeFileSync(join(saaz, ".ctx", NOW), text);
+};
+
+test("a now page older than its owner's newest note says so", () => {
+  bothJoin();
+  append(saaz, "feed/saaz.md", "2026-12-05 finding: something new\n");
+  writeNow("# Saaz, now\nUpdated: 2026-12-01\n\n## Video\n**Working on:** the cut\n");
+  assert.match(sync(saaz, "--remind"), /Now page out of date: .*says 2026-12-01 and saaz's newest note is from 2026-12-05/);
+  assert.match(sync(saaz, "--start", "--only", "notes"), /Now page out of date/);
+  writeNow("# Saaz, now\nUpdated: 2026-12-05\n\n## Video\n**Working on:** the cut\n");
+  assert.doesNotMatch(sync(saaz, "--remind"), /Now page/);
+});
+
+test("a now page that is too long, or has no date, says so", () => {
+  bothJoin();
+  writeNow(`# Saaz, now\nUpdated: 2026-12-05\n\n**Working on:** ${"a long story. ".repeat(300)}\n`);
+  assert.match(sync(saaz, "--remind"), /Now page too long: .* 4 lines and \d+ characters/);
+  writeNow(`# Saaz, now\nUpdated: 2026-12-05\n${"- a line\n".repeat(45)}`);
+  assert.match(sync(saaz, "--remind"), /Now page too long: .* 47 lines/);
+  writeNow("# Saaz, now\n**Working on:** the cut\n");
+  assert.match(sync(saaz, "--remind"), /Now page has no "Updated: YYYY-MM-DD" line/);
+});
+
+test("a person with no now page gets no warning", () => {
+  bothJoin();
+  assert.doesNotMatch(sync(aditya, "--remind"), /Now page/);
+});
+
+test("new notes from the other person say to close the asks they answer", () => {
+  bothJoin();
+  sync(saaz);
+  append(aditya, "feed/aditya.md", "2026-12-05 decision: yes, remove it\n");
+  sync(aditya);
+  const out = sync(saaz);
+  assert.match(out, /New shared notes from aditya\..*answers an open ask on .*now\/saaz\.md, delete that ask now/);
+  assert.match(out, /yes, remove it/);
+});

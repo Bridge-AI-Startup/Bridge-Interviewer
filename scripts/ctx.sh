@@ -19,6 +19,8 @@
 BRANCH=ctx
 MAX_DECISIONS=50 # lines in state/decisions/index.md
 MAX_OUTPUT=9500  # characters, to stay under Claude Code's cut-off
+MAX_NOW_LINES=40 # now/<name>.md: several chats share it, so it is checked here
+MAX_NOW_CHARS=3500
 
 # Git sets GIT_DIR and friends for its hooks. They would point every command
 # below at the code repo instead of .ctx/.
@@ -162,6 +164,27 @@ show_now() { # $1 = file, $2 = label
   cat "$1"
 }
 
+# Nothing else keeps a now page true: the daily run skips it, and each of a
+# person's chats only knows its own part. So say when it is too long, or older
+# than that person's newest note.
+check_now() {
+  page="now/$me.md"
+  [ -s "$page" ] || return 0
+  lines=$(wc -l < "$page" | tr -d ' ')
+  chars=$(wc -c < "$page" | tr -d ' ')
+  if [ "$lines" -gt "$MAX_NOW_LINES" ] || [ "$chars" -gt "$MAX_NOW_CHARS" ]; then
+    echo "Now page too long: $dir/$page has $lines lines and $chars characters (limits: $MAX_NOW_LINES and $MAX_NOW_CHARS). This turn, shorten this chat's section and drop anything finished or replaced."
+  fi
+  dated=$(sed -n 's/^Updated: *\([0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\).*/\1/p' "$page" | head -n 1)
+  newest=$(grep -oE '^[0-9]{4}-[0-9]{2}-[0-9]{2}' "feed/$me.md" 2>/dev/null | tail -n 1)
+  if [ -z "$dated" ]; then
+    echo "Now page has no \"Updated: YYYY-MM-DD\" line: $dir/$page. Add one this turn."
+  elif [ -n "$newest" ] && [ "$dated" != "$newest" ] &&
+    [ "$(printf '%s\n%s\n' "$dated" "$newest" | sort | head -n 1)" = "$dated" ]; then
+    echo "Now page out of date: $dir/$page says $dated and $me's newest note is from $newest. This turn, bring this chat's section, the asks and the code line in step with the feed, then set the date."
+  fi
+}
+
 show_lists() {
   index=state/decisions/index.md
   if [ -f "$index" ]; then
@@ -185,6 +208,7 @@ show_notes() {
     done
   )
   printf '%s\n' "$notes"
+  check_now
   # Recent notes get whatever room is left, newest kept.
   room=$((MAX_OUTPUT - $(printf %s "$notes" | wc -c)))
   for f in feed/*.md; do
@@ -213,7 +237,7 @@ out=$(
       who=$(basename "$f" .md)
       new=$(git diff -U0 "$seen" "$head" -- "$f" | grep '^+[^+]' | cut -c2-)
       if [ -n "$new" ]; then
-        echo "New shared notes from $who. If one affects the current work, tell the user and adjust:"
+        echo "New shared notes from $who. If one affects the current work, tell the user and adjust. If one answers an open ask on $dir/now/$me.md, delete that ask now, whatever this chat is about:"
         echo "$new"
       fi
       git diff --quiet "$seen" "$head" -- "now/$who.md" || show_now "now/$who.md" "$who updated where they are now:"
@@ -235,7 +259,8 @@ out=$(
     changed=$(git diff --name-only "$seen" "$head" -- state README.md)
     [ -n "$changed" ] && echo "Shared pages changed in $dir:" && echo "$changed" | sed 's/^/- /'
   fi
-  [ -n "$remind" ] && echo "Shared notes: before this turn ends, if it produced a decision, a rejected option, a change of direction, a finding or an ask that the other person would act on, append it to $dir/feed/$me.md, and if what $me is working on, the next step, an open question or an open ask changed, rewrite $dir/now/$me.md (formats in $dir/README.md). If it was a big decision, also update $dir/state/decisions/index.md, and if a task started, got blocked or finished, $dir/state/tasks.md. Required: if this turn made or changed an artifact or visualization for this project, save its source in $dir/docs/ and list it in $dir/docs/index.md. Otherwise write nothing."
+  [ -n "$remind" ] && echo "Shared notes: before this turn ends, if it produced a decision, a rejected option, a change of direction, a finding or an ask that the other person would act on, append it to $dir/feed/$me.md, and if what $me is working on, the next step, an open question or an open ask changed, rewrite this chat's section of $dir/now/$me.md and its Updated date, leaving other chats' sections as they are (formats in $dir/README.md). If it was a big decision, also update $dir/state/decisions/index.md, and if a task started, got blocked or finished, $dir/state/tasks.md. Required: if this turn made or changed an artifact or visualization for this project, save its source in $dir/docs/ and list it in $dir/docs/index.md. Otherwise write nothing."
+  [ -n "$remind" ] && check_now
 )
 [ -n "$out" ] || exit 0
 
