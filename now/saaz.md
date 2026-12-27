@@ -9,7 +9,7 @@ Updated: 2026-12-27
 ## Launch video
 **Working on:** `/animatic-3` (development only): 11 bars, about 21 seconds, close to finished. Research and history: `docs/launch-video-research.md`.
 **Next:** film Saaz for bars 5 to 7. Re-record landing clip `exchange-9.mp3`, which still says "slot" (the page now says "booking").
-**Open questions:** before it is public, Amazon and Microsoft in the offers line must be confirmed (Stripe is true), the track licensed, the address pointing at the app. `apps/web/public/animatic/` must be removed before any deploy. Brand accent: acid lime (`#dff23c`) is tried on the video and landing page, uncommitted on `main` (5 files in `apps/web/src/pages/landing/`); app screens are still indigo. Saaz decides whether to keep it; mood board in `docs/brand-mood-board.html`.
+**Open questions:** before it is public, Amazon and Microsoft in the offers line must be confirmed (Stripe is true), the track licensed, the address pointing at the app. `apps/web/public/animatic/` must be removed before any deploy. Brand accent: acid lime (`#dff23c`) is tried on the video and landing page, uncommitted on `main` (5 files in `apps/web/src/pages/landing/`); app screens are still indigo. A switch button on both compares lime with indigo and must come out once chosen. Saaz likes lime but doubts the mountain backdrop next to it; he decides both. mood board in `docs/brand-mood-board.html`.
 
 ## Shared notes
 **Working on:** the now page is one section per chat, checked by `ctx.sh` for length and date; any chat deletes an ask once it is answered. Committed on local `main` (d7cf35f), not pushed. Explained in `docs/shared-notes-owners.html`.
