@@ -837,3 +837,4 @@
   cost: the recorded clip `apps/web/public/landing/exchange-9.mp3` still says "One slot ends at 3" while its caption now says "booking". Re-record it
   replaces: 2026-12-26 leaning: Saaz wants one example across the landing page and the launch video
 2026-12-26 finding: the launch video's "practise" is now "practice", matching the landing page. Uncommitted
+2026-12-26 finding: a brand board is at `docs/brand-board.html`. Claude's view of the colours: the warm paper and ink and the single accent are the strongest part; the accent `#4f46e5` is Tailwind's stock indigo, the most common accent in software sites, so it is the one generic choice; the launch video's yellow address and red crash line are outside the palette
