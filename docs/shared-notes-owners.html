@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared notes: who keeps what current</title>
+<meta name="claude:search" content="A report on the shared notes system two people use to keep their AI coding sessions in step on the Bridge interviewer project. It shows how notes sync through a git branch, what a daily automated run updates, which file has no owner and goes stale, and three ways to fix that. A plain document with one diagram and two tables.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@500;600&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column, the project's report style. Indigo marks the daily run; amber marks the gap. */
+:root{
+  --bg:#fcfcfa; --ink:#21201c; --mute:#5e5d57; --line:#d8d7d1;
+  --soft:#ecebfc; --acc:#4f46e5; --warn:#a15c00; --warn-soft:#fbf0dc;
+  --display:Inter,system-ui,sans-serif; --body:"DM Sans",system-ui,sans-serif; --mono:"DM Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#171613; --ink:#f1f1ee; --mute:#b5b4ad; --line:#3b3a34;
+    --soft:#25234a; --acc:#a5a0ff; --warn:#f0b455; --warn-soft:#3a2c12;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#171613; --ink:#f1f1ee; --mute:#b5b4ad; --line:#3b3a34;
+  --soft:#25234a; --acc:#a5a0ff; --warn:#f0b455; --warn-soft:#3a2c12;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
+header,section,footer{padding:clamp(28px,4.5vw,56px) max(20px,calc((100vw - 1040px)/2))}
+header{padding-bottom:clamp(20px,3vw,32px)}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.02em;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,46px);max-width:20ch}
+h2{font-size:clamp(23px,3vw,31px);max-width:28ch}
+h3{font-size:18px;line-height:1.3;letter-spacing:-.01em}
+p{max-width:66ch;margin:14px 0 0}
+.lede{font-size:19px;line-height:1.45}
+.mute{color:var(--mute);font-size:14px}
+code{font:500 .88em var(--mono);background:color-mix(in srgb,var(--line) 45%,transparent);padding:1px 5px;border-radius:4px}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 14px}
+.band{background:var(--soft)}
+.gap{background:var(--warn-soft)}
+.facts{display:flex;flex-wrap:wrap;gap:14px 44px;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.facts div{font-size:14px;color:var(--mute);max-width:22ch}
+.facts b{display:block;font:600 26px var(--display);color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+figure{margin:28px 0 0}
+figure svg{display:block;width:100%;max-width:880px;height:auto}
+figcaption{font-size:14px;color:var(--mute);max-width:66ch;margin-top:12px}
+.scroll{overflow-x:auto;margin-top:24px}
+table{width:100%;min-width:680px;border-collapse:collapse;font-size:15px}
+th{text-align:start;font-weight:500;color:var(--mute);font-size:13px}
+th,td{padding:13px 18px 13px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:700;white-space:nowrap}
+tr.hole td{background:var(--warn-soft)}
+tr.hole td:first-child{padding-inline-start:12px;box-shadow:inset 3px 0 0 var(--warn)}
+.tag{display:inline-block;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;border:1px solid currentColor;border-radius:99px;padding:1px 8px;margin-inline-start:6px;vertical-align:1px}
+.tag.w{color:var(--warn)} .tag.a{color:var(--acc)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:26px 44px;margin-top:26px}
+.cols p{margin-top:8px}
+ol,ul{max-width:68ch;padding-inline-start:22px;margin:14px 0 0}
+li{margin:9px 0}
+.opt{border-top:1px solid var(--line);padding:20px 0 4px;display:grid;grid-template-columns:minmax(0,34px) minmax(0,1fr);gap:0 14px}
+.opt>b{font:600 22px var(--display);color:var(--mute)}
+.opt.pick>b{color:var(--acc)}
+.opt p{margin-top:6px}
+footer{border-top:1px solid var(--line)}
+a{color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style></head><body>
+
+<header>
+<p class="eyebrow">Bridge interviewer · shared notes · 26 December 2026</p>
+<h1>Every shared file has something keeping it current, except the now page.</h1>
+<p class="lede">The notes sync reliably and Adi's daily run now backs up the task list and the decision list. The page that says where each person is right now has no such backstop, and it breaks for whoever runs several chats at once. That is Saaz.</p>
+<div class="facts">
+<div><b>306</b>note commits on the notes branch since 17 December</div>
+<div><b>285 / 20 / 1</b>from Saaz's chats, Adi's chats and the daily run</div>
+<div><b>100</b>edits to Saaz's now page, which still read "Updated: 24 December" tonight</div>
+<div><b>4</b>asks on that page that Adi had already answered</div>
+</div>
+</header>
+
+<section>
+<h2>How a note travels</h2>
+<p>All shared context lives on one git branch, <code>ctx</code>, checked out into the <code>.ctx/</code> folder on each machine. A script, <code>scripts/ctx.sh</code>, commits whatever a chat wrote there, puts it on top of GitHub's copy and pushes. Hooks run that script, so nobody syncs by hand.</p>
+<figure>
+<svg viewBox="0 0 880 350" role="img" aria-label="Chats on both Macs sync notes to the ctx branch on GitHub on every hook. A daily run on Adi's Claude account reads the code and the notes and writes only the task list and the decision list." font-family="DM Sans, system-ui, sans-serif" font-size="13">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+</defs>
+<g fill="none" stroke="currentColor" stroke-width="1.2">
+<rect x="20" y="30" width="200" height="160" rx="10"/>
+<rect x="340" y="30" width="200" height="160" rx="10"/>
+<rect x="660" y="30" width="200" height="160" rx="10"/>
+<rect x="38" y="78" width="50" height="26" rx="13"/>
+<rect x="95" y="78" width="50" height="26" rx="13"/>
+<rect x="152" y="78" width="50" height="26" rx="13"/>
+<rect x="678" y="78" width="50" height="26" rx="13"/>
+<rect x="358" y="128" width="164" height="38" rx="6"/>
+<line x1="224" y1="110" x2="336" y2="110" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<line x1="544" y1="110" x2="656" y2="110" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<line x1="400" y1="194" x2="400" y2="256" marker-end="url(#ah)"/>
+</g>
+<rect x="358" y="78" width="164" height="38" rx="6" style="fill:var(--soft);stroke:var(--acc)" stroke-width="1.4"/>
+<rect x="340" y="260" width="200" height="66" rx="10" style="fill:var(--soft);stroke:var(--acc)" stroke-width="1.4"/>
+<line x1="480" y1="256" x2="480" y2="194" style="stroke:var(--acc)" stroke-width="1.6"/>
+<path d="M480 194l-5 9h10z" style="fill:var(--acc)"/>
+<g fill="currentColor">
+<text x="38" y="58" font-weight="700" font-size="14">Saaz's Mac</text>
+<text x="63" y="95" text-anchor="middle" font-size="12">chat</text>
+<text x="120" y="95" text-anchor="middle" font-size="12">chat</text>
+<text x="177" y="95" text-anchor="middle" font-size="12">chat</text>
+<text x="38" y="140">.ctx/ folder</text>
+<text x="38" y="160" font-size="12" opacity=".7">several chats, one copy</text>
+<text x="358" y="58" font-weight="700" font-size="14">GitHub</text>
+<text x="440" y="101" text-anchor="middle">ctx branch: the notes</text>
+<text x="440" y="151" text-anchor="middle">main: the code</text>
+<text x="678" y="58" font-weight="700" font-size="14">Adi's Mac</text>
+<text x="703" y="95" text-anchor="middle" font-size="12">chat</text>
+<text x="678" y="140">.ctx/ folder</text>
+<text x="280" y="98" text-anchor="middle" font-size="12">sync on</text>
+<text x="280" y="128" text-anchor="middle" font-size="12">every hook</text>
+<text x="600" y="98" text-anchor="middle" font-size="12">sync on</text>
+<text x="600" y="128" text-anchor="middle" font-size="12">every hook</text>
+<text x="390" y="230" text-anchor="end" font-size="12">reads code and notes</text>
+<text x="490" y="222" font-size="12">writes the task list</text>
+<text x="490" y="239" font-size="12">and the decision list</text>
+<text x="440" y="288" text-anchor="middle" font-weight="700" font-size="14">Daily run</text>
+<text x="440" y="308" text-anchor="middle" font-size="12">Claude, on Adi's account</text>
+</g>
+</svg>
+<figcaption>The daily run writes two files and nothing else. Now pages are written only by chats, and Saaz's Mac has several chats writing the same one.</figcaption>
+</figure>
+
+<h3 style="margin-top:40px">When the script runs</h3>
+<div class="scroll"><table>
+<thead><tr><th>Moment</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td>A chat starts</td><td>Pulls <code>main</code> if it can fast-forward. Prints the decision list and task list, then the rules, everyone's now page and the last 15 lines of the other person's feed. Each print is capped near 9,500 characters.</td></tr>
+<tr><td>You send a message</td><td>Checks <code>main</code> again, at most every 5 minutes. Adds the one-paragraph reminder to write notes this turn.</td></tr>
+<tr><td>A tool finishes</td><td>Syncs, at most once a minute. Tells the chat about new notes from the other person and from your own other chats.</td></tr>
+<tr><td>A turn ends</td><td>Syncs silently, so what the chat wrote gets pushed.</td></tr>
+<tr><td>A commit, pull or push</td><td>Git hooks sync silently. This covers tools other than Claude Code.</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="band">
+<h2>What Adi added on 26 December</h2>
+<p>There was no page describing these until this one. The older report, <code>docs/shared-notes-system.html</code> from 19 December, predates both lists and the daily run.</p>
+<div class="cols">
+<div><h3>The daily run</h3>
+<p>A scheduled Claude session on Adi's account, set for 7:43 AM Eastern. It reads <code>main</code> and the notes, then rewrites <code>state/tasks.md</code> and <code>state/decisions/index.md</code>. It never edits now pages and never pushes to <code>main</code>. It is a two-week trial ending 9 January 2027.</p>
+<p>It has run once. That run committed at 02:35 UTC on 27 December, which is 9:35 PM Eastern on the 26th, so it was probably started by hand. It added six tasks and one decision line, and appended a note about itself to Adi's feed.</p></div>
+<div><h3>The task list</h3>
+<p>The file existed since 22 December. Adi's run turned it into the list both people's chats load at start, with one owner per outcome and a rule that open tasks must not touch the same files. Saying "next" starts your top unblocked task.</p></div>
+<div><h3>The artifact rule</h3>
+<p>Saving every artifact or visualization in <code>docs/</code> and listing it in <code>docs/index.md</code> went from a convention to a requirement. It now sits in <code>AGENTS.md</code>, the decision list and the reminder on every message, because the README alone could be cut off at session start.</p></div>
+</div>
+<p class="mute" style="margin-top:26px">Not visible from the repo: the daily run's instructions. They live in Adi's Claude account, so Saaz can't read or change what the run is told to do.</p>
+</section>
+
+<section>
+<h2>Who writes each file, and what stops it going stale</h2>
+<div class="scroll"><table>
+<thead><tr><th>File</th><th>What it holds</th><th>Written by</th><th>What keeps it current</th></tr></thead>
+<tbody>
+<tr><td>feed/&lt;name&gt;.md</td><td>Append-only log of decisions, rejected options, findings and asks.</td><td>That person's chats</td><td>It can't go stale: notes are only added, and a newer note names the one it replaces.</td></tr>
+<tr class="hole"><td>now/&lt;name&gt;.md <span class="tag w">gap</span></td><td>Where the person is right now. The first thing the other person's AI reads.</td><td>That person's chats, each editing in place</td><td>Only the reminder. No chat owns the whole page, nothing checks its length or date, and the daily run skips it.</td></tr>
+<tr><td>state/tasks.md <span class="tag a">daily run</span></td><td>One ordered list per person, plus what waits on both.</td><td>Chats as they work, and the daily run</td><td>The daily run rebuilds it from the code and the notes.</td></tr>
+<tr><td>state/decisions/index.md <span class="tag a">daily run</span></td><td>Big decisions in force. Every chat loads it.</td><td>Chats as they decide, and the daily run</td><td>The daily run, and a check in the script that warns past 50 decisions.</td></tr>
+<tr><td>state/architecture.md</td><td>How the system works now.</td><td>Whichever chat changes the code</td><td>A rule in the README. No check.</td></tr>
+<tr><td>docs/</td><td>Reports, mockups and diagrams, with an index.</td><td>Whichever chat makes one</td><td>The required rule, repeated on every message.</td></tr>
+<tr><td>archive/</td><td>Old feed notes.</td><td>Nobody yet</td><td>Empty. The reconciler that would move notes here was never built.</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="gap">
+<h2>Why Saaz's now page went stale</h2>
+<p>Before tonight's rewrite it was about 5,700 characters against a 25-line rule, dated 24 December, and said <code>main</code> was at a commit eight behind GitHub. One of Saaz's chats had edited it at 10:51 PM on the 26th and changed one bullet.</p>
+<div class="cols">
+<div><h3>One page, several writers</h3>
+<p>Saaz runs three or more chats at once: the app screens, the launch video, the notes system. Each knows only its own thread, so each edits its own bullet and leaves the header, the date and everyone else's lines alone. The reminder says to rewrite the page "if what Saaz is working on changed", and every chat reads that as its part.</p></div>
+<div><h3>Nothing closes an ask</h3>
+<p>An ask sits on your now page. The answer lands in the other person's feed. Your chats are told about the new note and to act "if one affects the current work". A chat cutting a video correctly ignores an answer about voice keys, and no chat is told to delete the ask.</p></div>
+<div><h3>A rule with no check</h3>
+<p>The decision list has a line count the script enforces. The now page has "under 25 lines" in the README and nothing that measures it. Once the page is long, chats patch it instead of rewriting it, and it grows further.</p></div>
+</div>
+<p>Adi's page stays current because, as far as the history shows, one chat at a time writes it: 20 commits against Saaz's 285. The design works for one writer per person and was never adjusted for several.</p>
+</section>
+
+<section>
+<h2>Three ways to close the gap</h2>
+<div class="opt pick"><b>1</b><div><h3>Give each chat its own section, and add two mechanical checks <span class="tag a">recommended</span></h3>
+<p>Split the now page into one short section per thread of work. A chat rewrites its whole section and nothing else, which is what chats already do, so the page stops needing a single owner. Then have <code>ctx.sh</code> warn when the page passes 25 lines or its date is older than the newest feed note. Both checks are a few lines of shell and need no model.</p></div></div>
+<div class="opt"><b>2</b><div><h3>Make closing asks an explicit rule</h3>
+<p>Add one line to the README and the reminder: when a note from the other person answers one of your person's open asks, delete that ask from the now page, whatever your chat is about. Cheap, and it fixes the four stale asks, but it still relies on each chat noticing.</p></div></div>
+<div class="opt"><b>3</b><div><h3>Let the daily run rebuild now pages</h3>
+<p>The run already reads both feeds, so it could rewrite each now page from the newest notes. This is the strongest fix and the largest change: it reverses Adi's "never edits now pages" rule, the page would lag by up to a day, and Saaz can't see the run's instructions today.</p></div></div>
+<p>Options 1 and 2 can ship together in one change to <code>ctx.sh</code> and the README. Option 3 is Adi's call and can wait for the trial to end on 9 January.</p>
+</section>
+
+<section class="band">
+<h2>Smaller loose ends</h2>
+<ul>
+<li><strong>A second identity for Adi.</strong> <code>feed/aditheawesome.md</code> and <code>now/aditheawesome.md</code> date from 22 December, before his name was set. Every chat still prints that stale now page at start.</li>
+<li><strong>Saaz's feed is 142 KB and about 800 lines.</strong> Most of it is launch-video timing. With no archive step, searches over it get noisier each day.</li>
+<li><strong>Only the last 15 lines of the other person's feed are shown at start.</strong> Adi wrote more than 60 lines on the 26th, so a chat starting late that day saw a quarter of them.</li>
+<li><strong>The daily run wrote to a feed.</strong> Its own rule says it never edits feeds, and its first run appended four lines to Adi's.</li>
+<li><strong>One manual sync hung tonight</strong> for more than two minutes while the hooks kept syncing normally. Not explained yet.</li>
+</ul>
+</section>
+
+<footer>
+<p class="mute">Sources: <code>scripts/ctx.sh</code>, <code>scripts/sync-main.sh</code>, <code>.claude/settings.json</code>, <code>.githooks/</code>, <code>.ctx/README.md</code> and the history of the <code>ctx</code> branch, read on 26 December 2026. Written by Claude for Saaz.</p>
+</footer>
+</body></html>
