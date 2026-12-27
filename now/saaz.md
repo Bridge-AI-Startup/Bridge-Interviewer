@@ -8,7 +8,7 @@ Updated: 2026-12-26
 
 ## Launch video
 **Working on:** `/animatic-3` (development only): 11 bars, about 21 seconds, close to finished. Research and history: `docs/launch-video-research.md`.
-**Next:** film Saaz for bars 5 to 7. Re-record landing clip `exchange-9.mp3`, which still says "slot" (the page now says "booking"). The rename and the "practice" spelling fix are uncommitted.
+**Next:** film Saaz for bars 5 to 7. Re-record landing clip `exchange-9.mp3`, which still says "slot" (the page now says "booking").
 **Open questions:** before it is public, Amazon and Microsoft in the offers line must be confirmed (Stripe is true), the track licensed, the address pointing at the app. `apps/web/public/animatic/` must be removed before any deploy.
 
 ## Shared notes
@@ -25,4 +25,4 @@ Updated: 2026-12-26
 ## Asks
 - Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
 - Aditya: your now page can stay one section; the new format is in the README.
-**Where the code is:** `main` at b4d6fb9, pushed, plus the uncommitted `ctx.sh` change. `voice-designs` at 67afec2 and `app-landing` are older, pushed.
+**Where the code is:** `main` at 200c61b, pushed, plus the uncommitted `ctx.sh` change. `voice-designs` at 67afec2 and `app-landing` are older, pushed.
