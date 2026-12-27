@@ -2,10 +2,10 @@
 import type { ReactNode } from "react";
 
 export const CODE = [
-    "def merge_slots(slots):",
-    "    slots.sort()",
-    "    merged = [slots[0]]",
-    "    for start, end in slots[1:]:",
+    "def merge_intervals(intervals):",
+    "    intervals.sort()",
+    "    merged = [intervals[0]]",
+    "    for start, end in intervals[1:]:",
     "        last = merged[-1]",
     "        # does it overlap the last one?",
     "        if start < last[1]:",

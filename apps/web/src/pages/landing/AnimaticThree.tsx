@@ -436,7 +436,7 @@ function frameAt(played: number): Frame {
     const typing: RoomState = { ...ROOM, typed: Math.floor(Math.min(1, b / (COLD ? 3.8 : 11.6)) * CODE_CHARS) }
     const working: Cam = { x: 760, y: 300, zoom: b < 0.2 ? 1 : 1.25, ms: 1900 }
     if (B < 4) return { screen: "room", cam: working, room: typing, words: B >= 1 ? <h1 className="a3-does plain">Coding interview coming up?</h1> : undefined }
-    if (B < 8) return { screen: "room", cam: working, room: typing, dim: true, big: true, words: <h1 className="a3-huge"><Words text="You can practise alone." upTo={B - 3} /></h1> }
+    if (B < 8) return { screen: "room", cam: working, room: typing, dim: true, big: true, words: <h1 className="a3-huge"><Words text="You can practice alone." upTo={B - 3} /></h1> }
     if (B < 12) return { screen: "room", cam: working, room: typing, dim: true, big: true, words: <h1 className="a3-huge"><Words text="But an interview talks back." upTo={B === 8 ? 1 : B - 6} dimFrom={3} /></h1> }
     // bar 4: the music stops. Bridge cuts in, in a speech bubble over the room, as the camera
     // starts towards the line it is asking about

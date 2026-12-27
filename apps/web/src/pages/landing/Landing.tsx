@@ -216,7 +216,7 @@ export function Shader({ mode, scroll }: { mode: number; scroll?: MutableRefObje
 
 /* ------------------------------------------------------------------ */
 // The hero exchange advances and rewinds with the scroll position.
-const H_Q = "Look at line 7. What if one slot ends at 3 and the next starts at 3?"
+const H_Q = "Look at line 7. What if one booking ends at 3 and the next starts at 3?"
 const H_A = "They touch, so they should merge. Less than or equal."
 
 function HeroExchange({ progress }: { progress: number }) {
@@ -234,7 +234,7 @@ function HeroExchange({ progress }: { progress: number }) {
                 <div className="bw-room">
                     <div className="bw-bar">
                         <span className="bw-dot" />
-                        <span className="bw-name">Merge Slots</span>
+                        <span className="bw-name">Merge Bookings</span>
                         <span className="bw-label">Medium · Python</span>
                         <span className="bw-clock">{clock}</span>
                     </div>
@@ -300,7 +300,7 @@ function HeroExchange({ progress }: { progress: number }) {
                                             <span className="bw-area">From your report</span>
                                             <span className="bw-score mid">3/5</span>
                                         </div>
-                                        <p>Missed slots that touch. Fixed it as soon as it was asked about.</p>
+                                        <p>Missed bookings that touch. Fixed it as soon as it was asked about.</p>
                                         <div className="bw-cite">
                                             <span>12:58</span> “They touch, so they should merge.”
                                         </div>
@@ -319,11 +319,11 @@ function HeroExchange({ progress }: { progress: number }) {
 /* The same 40 minutes, twice. The page scroll is the clock.           */
 /* ------------------------------------------------------------------ */
 
-// One exchange from an interview on Merge Slots, read by scrolling. This one is written
+// One exchange from an interview on Merge Bookings, read by scrolling. This one is written
 // by us as an example; swap in a real session's words when there is one.
 // who, which clip in /landing (exchange-N.mp3) and how long it is, words, and how much of the code exists once the turn is over.
 const TURNS: { who: "Interviewer" | "You"; clip: number; secs: number; say: string; lines: number }[] = [
-    { who: "Interviewer", clip: 9, secs: 8.12, say: "Look at line 7. I'll draw it on the whiteboard. One slot ends at 3, and the next one starts at 3. What happens?", lines: 11 },
+    { who: "Interviewer", clip: 9, secs: 8.12, say: "Look at line 7. I'll draw it on the whiteboard. One booking ends at 3, and the next one starts at 3. What happens?", lines: 11 },
     { who: "You", clip: 10, secs: 4.21, say: "I guess they'd stay separate, right? They don't actually overlap.", lines: 11 },
     { who: "Interviewer", clip: 11, secs: 3.0, say: "Right, but is there any gap between them?", lines: 11 },
     { who: "You", clip: 6, secs: 4.99, say: "They touch, so they should merge. That needs to be less than or equal.", lines: 11 },
@@ -527,7 +527,7 @@ function Exchange({ listenButton }: { listenButton: MutableRefObject<HTMLButtonE
                 <div className="s-dusk">
                     <Shader mode={1} scroll={prog} />
                     <div className="x-top">
-                        <span>Merge Slots · Medium · Python</span>
+                        <span>Merge Bookings · Medium · Python</span>
                         <span>Example exchange</span>
                         <button ref={listenButton} type="button" className={"x-switch x-listen" + (playing ? " on" : "")} onClick={listen}>
                             {playing ? "Pause" : "Listen to demo"}
@@ -574,7 +574,7 @@ function Exchange({ listenButton }: { listenButton: MutableRefObject<HTMLButtonE
                             </p>
                         </div>
                         {/* The room's board: the interviewer puts its example there as it asks about it.
-                            It is drawn when the question comes, and the two slots join once the fix is in. */}
+                            It is drawn when the question comes, and the two bookings join once the fix is in. */}
                         <div className={"x-board" + (hot ? " on" : "") + (fixed ? " ok" : "")}>
                             <div className="x-brow" aria-hidden="true">
                                 <code>[1, 3] [3, 5]</code>
@@ -895,10 +895,10 @@ const SPOTS = [
         mark: "14:20 · two minutes of silence",
         quote: "Oh, I'm merging into the last one I kept.",
         explanation: "You explained the merge after you wrote it. Give the interviewer your plan before you start typing.",
-        example: "I’ll compare each slot with the last one I kept. If they overlap, I’ll extend that slot.",
+        example: "I’ll compare each booking with the last one I kept. If they overlap, I’ll extend that booking.",
         connection: "At first, Bridge asks you to talk through your plan. A few interviews later, you start there on your own.",
         then: "Last time you went quiet while you coded. What’s your plan for this one?",
-        reply: "I’ll sort the slots by start time, then work from left to right.",
+        reply: "I’ll sort the bookings by start time, then work from left to right.",
         later: "Here’s my plan. I’ll keep a map of the numbers I’ve seen and look up the number I need.",
         followUp: "Why a map instead of a set?",
     },
@@ -908,11 +908,11 @@ const SPOTS = [
         kind: "tests",
         mark: "18:40 · called it done",
         quote: "I think that covers it.",
-        explanation: "Both tests passed, but neither checked what happens when one slot starts exactly where another ends.",
-        example: "Let me try [1, 3] and [3, 5]. They touch, so I should get one slot back, [1, 5].",
+        explanation: "Both tests passed, but neither checked what happens when one booking starts exactly where another ends.",
+        example: "Let me try [1, 3] and [3, 5]. They touch, so I should get one booking back, [1, 5].",
         connection: "Bridge asks you to test the smallest input. On a different problem, you think to try it yourself.",
         then: "Last time a boundary case slipped through. What’s the smallest input you can test?",
-        reply: "An empty list. Oh, I’m reading the first slot before I check if there is one.",
+        reply: "An empty list. Oh, I’m reading the first booking before I check if there is one.",
         later: "Let me test the smallest case first. One three, target six. I can’t use that three twice.",
         followUp: "What if I add a second three?",
     },
@@ -926,7 +926,7 @@ const SPOTS = [
         example: "Sorting takes O(n log n). I scan the list once after that, so the total is still O(n log n).",
         connection: "You missed a step in your runtime analysis. Once you account for both steps, Bridge moves on to memory.",
         then: "Last time you counted the loop but missed a step. What runs before this loop?",
-        reply: "I sort the slots first. That’s where the n log n comes from.",
+        reply: "I sort the bookings first. That’s where the n log n comes from.",
         later: "I’ll count both steps. Building the map takes O(n), and so does the scan on average.",
         followUp: "How much memory does the map need?",
     },
@@ -1007,8 +1007,8 @@ function Feedback() {
                             )}
                             {s.kind === "cost" && (
                                 <div className="f-rows f-code">
-                                    <div className="in">slots.sort()<b>n log n</b></div>
-                                    <div>for start, end in slots[1:]:<b>n</b></div>
+                                    <div className="in">intervals.sort()<b>n log n</b></div>
+                                    <div>for start, end in intervals[1:]:<b>n</b></div>
                                     <div>{"    "}merged.append([start, end])<b>1</b></div>
                                 </div>
                             )}
@@ -1031,7 +1031,7 @@ function Feedback() {
                     <div className="f-flow" role="group" aria-label="Example interview excerpts">
                         <VoiceRidge seed={i * 2} />
                         <div className="f-excerpt">
-                            <h3>Next interview <span>Merge Slots</span></h3>
+                            <h3>Next interview <span>Merge Bookings</span></h3>
                             <p><span>Bridge</span>{s.then}</p>
                             <p className="f-you"><span>You</span>{s.reply}</p>
                         </div>
