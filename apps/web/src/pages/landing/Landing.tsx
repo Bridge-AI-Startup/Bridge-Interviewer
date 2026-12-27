@@ -85,7 +85,9 @@ function useSmoothScroll() {
 
 /* ------------------------------------------------------------------ */
 /* Live backdrops. One fragment shader, four looks:                    */
-/* 0 grey-teal fog, 1 dusk mountains, 2 dark swirl, 3 pale lilac fog   */
+/* 0 grey-violet fog, 1 dusk mountains, 2 dark swirl, 3 pale foothills */
+/* Top to bottom the page goes down: cloud, mountains, the valley      */
+/* under them, then underground. All four share one violet family.     */
 /* ------------------------------------------------------------------ */
 
 const FRAG = `
@@ -112,20 +114,31 @@ void main(){
       lc=mix(lc,sky,.30*smoothstep(ridge-.22,ridge,uv.y)*(1.-fi/5.));
       c=mix(c,lc,smoothstep(ridge+.003,ridge-.003,uv.y));
     }
+  } else if(mode>2.5){
+    // the valley under the mountains: the same ridges, pale, low and far off in dusk haze
+    vec3 sky=mix(vec3(.975,.89,.885),vec3(.90,.87,.945),smoothstep(.18,.95,uv.y));
+    float mist=fbm(p*1.4+vec2(t*.012,t*.008));
+    c=mix(sky,vec3(.955,.93,.965),mist*.35);
+    for(int i=0;i<4;i++){
+      float fi=float(i);
+      float base=.40-fi*.105;
+      float x=p.x*(.9+fi*.4)+fi*5.1+t*.004*(fi+1.)+m.x*.03*(fi+1.);
+      float ridge=base+(fbm(vec2(x,fi*3.+9.))-.5)*(.24-fi*.03);
+      vec3 lc=mix(vec3(.885,.845,.935),vec3(.735,.70,.885),fi/3.);
+      lc=mix(lc,sky,.55*smoothstep(ridge-.20,ridge,uv.y));
+      c=mix(c,lc,smoothstep(ridge+.004,ridge-.004,uv.y));
+    }
   } else {
     vec2 q=p*1.5+m*.18;
     float w=fbm(q+vec2(t*.030,t*.020));
     float f=fbm(q*1.3+w*1.7+vec2(-t*.020,t*.016));
     if(mode<.5){
-      c=mix(vec3(.47,.54,.60),vec3(.79,.87,.87),smoothstep(.22,.78,f));
-      c=mix(c,vec3(.63,.71,.75),w*.45);
-    } else if(mode<2.5){
+      c=mix(vec3(.53,.53,.66),vec3(.85,.84,.91),smoothstep(.22,.78,f));
+      c=mix(c,vec3(.69,.68,.80),w*.45);
+    } else {
       c=mix(vec3(.085,.085,.08),vec3(.15,.19,.19),f);
       float band=smoothstep(.44,.58,f)*smoothstep(.74,.58,f);
       c+=vec3(.80,.48,.58)*pow(band,4.)*.32+vec3(.30,.58,.58)*pow(w,3.)*.45;
-    } else {
-      c=mix(vec3(.76,.74,.86),vec3(.95,.90,.92),smoothstep(.25,.75,f));
-      c=mix(c,vec3(.80,.84,.92),w*.5);
     }
   }
   c+=(h(gl_FragCoord.xy+fract(t))-.5)*.035;
@@ -606,33 +619,38 @@ function Exchange({ listenButton }: { listenButton: MutableRefObject<HTMLButtonE
 /* A shelf of real problems you can drag                               */
 /* ------------------------------------------------------------------ */
 
-// Titles and function names are the real ones in apps/server/src/problems.
-// title, level, signature, and the id of the problem a click starts (a follow-up starts its parent)
-const PROBLEMS: [string, string, string, string][] = [
-    ["Pair Sum", "Easy", "pair_sum(nums, target)", "pair-sum"],
-    ["Count the Pairs", "Follow-up", "count_pairs(nums, target)", "pair-sum"],
-    ["Merge Bookings", "Medium", "merge_intervals(intervals)", "merge-bookings"],
-    ["Rooms Needed", "Follow-up", "rooms_needed(intervals)", "merge-bookings"],
-    ["Rainwater Wall", "Hard", "trapped_water(heights)", "rainwater-wall"],
-    ["Balanced Brackets", "Easy", "is_balanced(s)", "balanced-brackets"],
-    ["Where It Breaks", "Follow-up", "first_unbalanced(s)", "balanced-brackets"],
-    ["Anagram Groups", "Medium", "group_anagrams(words)", "anagram-groups"],
-    ["Anagrams Inside a Text", "Follow-up", "find_anagrams(text, word)", "anagram-groups"],
-    ["Longest Run", "Easy", "longest_run(nums)", "longest-run"],
-    ["Every Run", "Follow-up", "run_lengths(nums)", "longest-run"],
-    ["Shortest Covering Window", "Hard", "shortest_window(s, t)", "shortest-covering-window"],
-    ["Count the Covering Windows", "Follow-up", "count_covering_windows(s, t)", "shortest-covering-window"],
-    ["Longest Unique Stretch", "Medium", "longest_unique(s)", "longest-unique-stretch"],
-    ["At Most K Different", "Follow-up", "longest_k_distinct(s, k)", "longest-unique-stretch"],
-    ["Largest Number", "Easy", "largest_number(nums)", "largest-number"],
-    ["Second Largest", "Follow-up", "second_largest(nums)", "largest-number"],
-    ["Top K", "Follow-up", "largest_k(nums, k)", "largest-number"],
-    ["Everyone Else's Product", "Medium", "products_except_self(nums)", "everyone-elses-product"],
-    ["Skip the Neighbours Too", "Follow-up", "products_except_neighbours(nums)", "everyone-elses-product"],
-    ["Window Peaks", "Hard", "window_maximums(nums, k)", "window-peaks"],
-    ["Window Spread", "Follow-up", "window_spreads(nums, k)", "window-peaks"],
-    ["Largest Pool", "Follow-up", "largest_pool(heights)", "rainwater-wall"],
+// Titles, function names, wording and examples are the real ones in apps/server/src/problems:
+// the line is the problem's own sentence (a follow-up's "what's new" line), cut short, and the
+// example is one of its own, with the answer its reference solution gives.
+// title, level, function, the id of the problem a click starts (a follow-up starts its parent),
+// the line, the example's arguments, its answer
+const PROBLEMS: [string, string, string, string, string, string, string][] = [
+    ["Pair Sum", "Easy", "pair_sum", "pair-sum", "Find the two different positions whose values add up to target.", "[3, 9, 14, 4], 13", "[1, 3]"],
+    ["Count the Pairs", "Follow-up", "count_pairs", "pair-sum", "There can now be many pairs, or none. Count them all.", "[3, 3, 3], 6", "3"],
+    ["Merge Bookings", "Medium", "merge_intervals", "merge-bookings", "Merge every set of bookings that overlap or touch, sorted by start time.", "[[8, 10], [1, 3], [2, 6]]", "[[1, 6], [8, 10]]"],
+    ["Rooms Needed", "Follow-up", "rooms_needed", "merge-bookings", "The bookings can no longer share one room. How many rooms are needed?", "[[1, 4], [2, 5], [7, 9]]", "2"],
+    ["Rainwater Wall", "Hard", "trapped_water", "rainwater-wall", "After heavy rain, water settles in the dips between columns. Return the total held.", "[3, 0, 2, 0, 4]", "7"],
+    ["Balanced Brackets", "Easy", "is_balanced", "balanced-brackets", "Is every opening bracket closed by the same kind of bracket, in the right order?", "'([]{})'", "True"],
+    ["Where It Breaks", "Follow-up", "first_unbalanced", "balanced-brackets", "Instead of true or false, return the position of the bracket that breaks the balance.", "'(]'", "1"],
+    ["Anagram Groups", "Medium", "group_anagrams", "anagram-groups", "Put words that are anagrams of each other into the same group.", "['rat', 'tar', 'art', 'star', 'tsar', 'cat']", "[['rat', 'tar', 'art'], ['star', 'tsar'], ['cat']]"],
+    ["Anagrams Inside a Text", "Follow-up", "find_anagrams", "anagram-groups", "Find every place an anagram of one word appears inside a longer text.", "'tarxrat', 'rat'", "[0, 4]"],
+    ["Longest Run", "Easy", "longest_run", "longest-run", "Return the length of the longest stretch of positions that all hold the same value.", "[4, 4, 1, 1, 1, 4]", "3"],
+    ["Every Run", "Follow-up", "run_lengths", "longest-run", "Return every run, in order, not only the length of the longest.", "[4, 4, 4, 1, 1, 4]", "[[4, 3], [1, 2], [4, 1]]"],
+    ["Shortest Covering Window", "Hard", "shortest_window", "shortest-covering-window", "Return the shortest part of s that contains every character of t, including repeats.", "'xaybzcab', 'abc'", "'cab'"],
+    ["Count the Covering Windows", "Follow-up", "count_covering_windows", "shortest-covering-window", "Count every part of s that covers t, not just the shortest.", "'abca', 'ab'", "4"],
+    ["Longest Unique Stretch", "Medium", "longest_unique", "longest-unique-stretch", "Return the length of the longest part of s in which no character appears twice.", "'abcabd'", "4"],
+    ["At Most K Different", "Follow-up", "longest_k_distinct", "longest-unique-stretch", "Repeats are now allowed, but the stretch may use at most k different characters.", "'aabcbbc', 2", "5"],
+    ["Largest Number", "Easy", "largest_number", "largest-number", "Return the largest value in the list.", "[3, 9, 14, 4]", "14"],
+    ["Second Largest", "Follow-up", "second_largest", "largest-number", "Return the second largest distinct value instead of the largest.", "[7, 7, 4]", "4"],
+    ["Top K", "Follow-up", "largest_k", "largest-number", "Return the k largest values, not just one or two.", "[3, 9, 14, 4], 2", "[14, 9]"],
+    ["Everyone Else's Product", "Medium", "products_except_self", "everyone-elses-product", "Each position gets the product of every other value. No division.", "[2, 3, 4]", "[12, 8, 6]"],
+    ["Skip the Neighbours Too", "Follow-up", "products_except_neighbours", "everyone-elses-product", "Each position now also leaves out the values next to it.", "[2, 3, 4, 5, 6]", "[120, 30, 12, 6, 24]"],
+    ["Window Peaks", "Hard", "window_maximums", "window-peaks", "Slide a window of k values along the list. Return the largest value at each step.", "[1, 4, 2, 0, 5, 3], 3", "[4, 4, 5, 5]"],
+    ["Window Spread", "Follow-up", "window_spreads", "window-peaks", "For each window, return the gap between its largest and smallest value.", "[4, 2, 12, 3, 8], 3", "[10, 10, 9]"],
+    ["Largest Pool", "Follow-up", "largest_pool", "rainwater-wall", "Return the water in the single largest pool, not the total.", "[3, 0, 3, 1, 1, 4]", "4"],
 ]
+// the problem a follow-up comes after
+const PARENT = new Map(PROBLEMS.filter((p) => p[1] !== "Follow-up").map((p) => [p[3], p[0]]))
 
 // The finale, pinned for a few screens. Cards stand in a ring around the heading. Scrolling
 // drops you into the ring: the cards turn to face you and open into a curved wall, then
@@ -773,16 +791,20 @@ function Finale({ start }: { start: Start }) {
     // 32 cards: every problem once, and nine again to fill the ring and both rows of the wall
     const cards = [...PROBLEMS, ...PROBLEMS.slice(0, 9)]
     const N = cards.length
-    const face = (c: [string, string, string, string], i: number, back = false) => (
+    const face = (c: (typeof PROBLEMS)[number], i: number, back = false) => (
         <div className={"r-face" + (back ? " back" : "")} data-pid={c[3]} title={"Start " + c[0]}>
-            <span className="r-top">
-                <span className="r-tag">{ASKED[((i % PROBLEMS.length) * 5 + 2) % ASKED.length]}</span>
-                <span className={"r-level " + c[1].toLowerCase()}>{c[1]}</span>
+            <span className="r-head">
+                <span className="r-asked">{ASKED[((i % PROBLEMS.length) * 5 + 2) % ASKED.length]}</span>
+                <span className="r-level">{c[1]}</span>
             </span>
             <span className="r-title">{c[0]}</span>
-            {LC[c[0]] && <span className="r-lc">LeetCode {LC[c[0]]}</span>}
-            <span className="r-sig">
-                <b>def</b> {c[2]}
+            {(LC[c[0]] || c[1] === "Follow-up") && <span className="r-lc">{LC[c[0]] ? "LeetCode " + LC[c[0]] : "After " + PARENT.get(c[3])}</span>}
+            <span className="r-say">{c[4]}</span>
+            <span className="r-ex">
+                <span>
+                    <i>&gt;&gt;&gt;</i> {c[2]}({c[5]})
+                </span>
+                <span className="r-out">{c[6]}</span>
             </span>
         </div>
     )
@@ -1100,6 +1122,9 @@ function Hero({ start, hear }: { start: Start; hear: () => void }) {
                     <div className="s-cta w" style={{ animationDelay: "380ms" }}>
                         <StartButton start={start} />
                         <button type="button" className="s-hear" onClick={hear}>
+                            <span className="s-bars" aria-hidden>
+                                <i /><i /><i /><i /><i />
+                            </span>
                             Hear a {Math.floor(TOTAL)}-second example
                         </button>
                         <span className="s-free">Free. No sign-in.</span>
@@ -1262,10 +1287,10 @@ const CSS = `
 .s-error{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;padding:10px 16px;border-radius:12px;background:#21201c;color:#fff;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.2)}
 .s-free{font-size:14px;color:rgba(33,32,28,.6)}
 .s-shader{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block}
-.s-shader0{background:linear-gradient(135deg,#8c9da8,#b4c8ca)}
+.s-shader0{background:linear-gradient(135deg,#9897b4,#c9c7dc)}
 .s-shader1{background:linear-gradient(#e9bdd0,#7d86cf 55%,#131f6b)}
 .s-shader2{background:#161614}
-.s-shader3{background:linear-gradient(135deg,#c6c2dc,#efe6ea)}
+.s-shader3{background:linear-gradient(#e6def1,#f8e3e2 62%,#c9c1e6)}
 
 /* hero scene */
 .s-hero{height:178vh}
@@ -1280,13 +1305,21 @@ const CSS = `
 .s-herotext h1 .w{display:block}
 .s-herotext .s-sub{font-size:clamp(18px,1.6vw,23px);margin-top:22px;max-width:820px}
 .s-herotext .s-cta{margin-top:34px;flex-wrap:wrap}
-.s-cta .s-hear{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:500;min-height:38px;color:#263447;cursor:pointer}
-.s-hear::before{content:"";border-left:9px solid currentColor;border-block:6px solid transparent}
-.s-hear:hover{color:#4943bf}
+.s-cta .s-hear{display:inline-flex;align-items:center;gap:10px;height:34px;padding:0 14px 0 12px;border:1px solid rgba(33,32,28,.28);border-radius:999px;background:rgba(255,255,255,.55);font-family:"Geist Mono","JetBrains Mono",monospace;font-size:14px;letter-spacing:.42px;text-transform:uppercase;white-space:nowrap;color:#21201c;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+.s-hear:hover{border-color:#4f46e5;background:#fff;transform:translateY(-1px)}
+.s-bars{display:inline-flex;align-items:center;gap:2px;height:16px}
+.s-bars i{width:2px;border-radius:2px;background:#4f46e5;animation:s-bar 1.5s ease-in-out infinite}
+.s-bars i:nth-child(1){height:6px}
+.s-bars i:nth-child(2){height:14px;animation-delay:-.4s}
+.s-bars i:nth-child(3){height:9px;animation-delay:-.9s}
+.s-bars i:nth-child(4){height:16px;animation-delay:-.2s}
+.s-bars i:nth-child(5){height:7px;animation-delay:-.7s}
+@keyframes s-bar{50%{transform:scaleY(.45)}}
+@media(prefers-reduced-motion:reduce){.s-bars i{animation:none}}
 .s-herotext .s-free{order:1;flex-basis:100%;margin-top:-9px}
 @media(max-width:860px){
   .s-herotext .s-free{order:0;flex-basis:auto;margin:0}
-  .s-herotext .s-hear{order:1;width:100%}
+  .s-herotext .s-hear{order:1}
   .s-herotext .s-offers{order:2;margin-top:0}
 }
 .s-herocard{position:absolute;left:50%;top:50%;z-index:2;width:min(1004px,calc(100% - 96px));
@@ -1454,25 +1487,28 @@ const CSS = `
 .s-finale{height:338vh}
 .r-pin{position:sticky;top:0;height:100vh;overflow:hidden;isolation:isolate;border-radius:44px 44px 0 0;cursor:grab;user-select:none;touch-action:pan-y}
 .r-pin:active{cursor:grabbing}
+/* as the wall blurs away its lower part fades to nothing, so the bottom edge of the pinned scene never shows as a line across the fog below */
+.r-pin{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - var(--out,0)*70%),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - var(--out,0)*70%),transparent)}
 .r-stage{position:absolute;inset:0;perspective:1000px;opacity:calc(1 - var(--out,0)*.7);filter:blur(calc(var(--out,0)*14px));transform:scale(calc(1 + var(--out,0)*.3))}
 .r-tilt{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;
   transform:scale(var(--rs,1)) translateZ(calc(var(--m,0)*680px)) rotateX(calc((1 - var(--m,0))*-50deg))}
 .r-ring,.r-spoke,.r-card{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
 .r-ring{transform:rotateY(var(--spin,0deg))}
 .r-card{transform:translateX(calc(430px + var(--m,0)*113px)) translateY(calc(var(--row)*var(--m,0)*146px)) rotateY(calc(var(--m,0)*-90deg))}
-.r-face{opacity:var(--o,1);cursor:pointer;position:absolute;left:-95px;top:-135px;width:190px;height:270px;box-sizing:border-box;padding:14px 14px 13px;border-radius:12px;display:flex;flex-direction:column;color:#fff;
-  -webkit-backface-visibility:hidden;backface-visibility:hidden;border:1px solid rgba(255,255,255,.16);filter:blur(var(--b,0px));
-  background:radial-gradient(130% 70% at 20% 0%,rgba(196,150,172,.2),transparent 62%),linear-gradient(#2a2a28,#1c1c1a)}
+/* a problem card: a flat white sheet in the hero card's ink and type, no glow or glass, with the company first */
+.s-finale{--cb:#f7f7f4;--ci:#21201c;--cd:rgba(33,32,28,.5);--cs:rgba(33,32,28,.72);--cl:rgba(33,32,28,.1);--ca:#4f46e5}
+.r-face{opacity:var(--o,1);cursor:pointer;position:absolute;left:-95px;top:-135px;width:190px;height:270px;box-sizing:border-box;padding:13px 14px;border-radius:10px;display:flex;flex-direction:column;overflow:hidden;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;filter:blur(var(--b,0px));background:var(--cb);color:var(--ci)}
 .r-face.back{transform:rotateY(180deg)}
-.r-top{display:flex;justify-content:space-between;align-items:center;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.4)}
-.r-level{display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.72)}
-.r-level::before{content:"";width:5px;height:5px;border-radius:50%;background:#c496ac}
-.r-level.easy::before{background:#7fd6a3}.r-level.medium::before{background:#e6b566}.r-level.hard::before{background:#e8857c}
-.r-tag{padding:4px 10px;margin:-3px 0 -3px -2px;border-radius:999px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);font-family:"DM Sans",sans-serif;font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;color:#fff}
-.r-lc{margin-top:8px;font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.8px;text-transform:uppercase;color:rgba(255,255,255,.42)}
-.r-title{margin-top:26px;font-family:"Inter Display",Inter,sans-serif;font-weight:500;font-size:24px;line-height:1.06;letter-spacing:-.4px}
-.r-sig{margin-top:auto;padding-top:11px;border-top:1px solid rgba(255,255,255,.1);font-family:"JetBrains Mono",monospace;font-size:10px;line-height:1.45;color:rgba(255,255,255,.5);overflow-wrap:anywhere}
-.r-sig b{font-weight:400;color:#c9a0b4}
+.r-head{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:22px}
+.r-asked{font-family:"DM Sans",sans-serif;font-size:14.5px;font-weight:600;line-height:1;letter-spacing:-.2px;white-space:nowrap}
+.r-level,.r-lc{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:9px;letter-spacing:.7px;text-transform:uppercase;white-space:nowrap;color:var(--cd)}
+.r-lc{margin-top:7px;overflow:hidden;text-overflow:ellipsis}
+.r-title{margin-top:14px;font-family:"Inter Display",Inter,sans-serif;font-weight:500;font-size:21px;line-height:1.08;letter-spacing:-.5px}
+.r-say{margin-top:9px;font-family:"DM Sans",sans-serif;font-size:11.5px;line-height:1.36;color:var(--cs)}
+.r-ex{margin-top:auto;display:flex;flex-direction:column;gap:3px;padding-top:9px;border-top:1px solid var(--cl);font-family:"JetBrains Mono",monospace;font-size:9.5px;line-height:1.45;overflow-wrap:anywhere;color:var(--cs)}
+.r-ex i{font-style:normal;color:var(--cd)}
+.r-out{color:var(--ca)}
 .r-mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(calc(.9 + var(--txt,1)*.1));opacity:var(--txt,1);width:min(430px,calc(100% - 48px));display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;pointer-events:none}
 .r-mid h2{font-size:clamp(24px,2.6vw,34px)}
 .r-mid h2 .dim{color:rgba(255,255,255,.5)}

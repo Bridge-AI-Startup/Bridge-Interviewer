@@ -25,3 +25,12 @@ export interface PublicProblem {
   /** Parts reached so far, in order. The last one is the current part. */
   parts: PublicPart[];
 }
+
+/** One line of the problem list: what anyone may see before an interview starts. */
+export interface ProblemSummary {
+  id: string;
+  title: string;
+  difficulty: Difficulty;
+  /** Titles of its prepared follow-up parts, in order. */
+  followUps: string[];
+}

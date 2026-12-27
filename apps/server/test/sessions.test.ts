@@ -25,6 +25,18 @@ describe("sign-in", () => {
   });
 });
 
+describe("the problem list", () => {
+  it("lists every problem by title, without statements, tests or hints", async () => {
+    const res = await request(app).get("/api/problems").set(as("alice"));
+    expect(res.status).toBe(200);
+    expect(res.body.problems.length).toBeGreaterThan(5);
+    for (const problem of res.body.problems) {
+      expect(Object.keys(problem).sort()).toEqual(["difficulty", "followUps", "id", "title"]);
+    }
+    expect((await request(app).get("/api/problems")).status).toBe(401);
+  });
+});
+
 describe("creating sessions", () => {
   it("creates a coding session", async () => {
     const res = await request(app).post("/api/sessions").set(as("alice")).send(coding);

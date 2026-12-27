@@ -7,6 +7,7 @@ import type {
   HintResult,
   LiveState,
   NextPartResult,
+  ProblemSummary,
   SessionDto,
   StartSessionRequest,
   TestRunResult,
@@ -67,6 +68,7 @@ const session = (id: string) => `/sessions/${encodeURIComponent(id)}`;
 
 export const api = {
   settings: () => apiRequest<{ settings: SettingsDto }>("/settings").then((r) => r.settings),
+  problems: () => apiRequest<{ problems: ProblemSummary[] }>("/problems").then((r) => r.problems),
   listSessions: () => apiRequest<{ sessions: SessionDto[] }>("/sessions").then((r) => r.sessions),
   getSession: (id: string) => apiRequest<{ session: SessionDto }>(session(id)).then((r) => r.session),
   createSession: (body: CreateSessionRequest) =>

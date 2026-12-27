@@ -1,7 +1,9 @@
 import type { SessionDto } from "@interviewer/shared";
 import { useEffect, useState } from "react";
-import { AppShell, Spinner } from "@/components/AppShell";
+import { Link } from "react-router";
+import { AppShell, PageHeader, Spinner } from "@/components/AppShell";
 import { SessionList } from "@/components/SessionList";
+import { Button } from "@/components/ui/button";
 import { ErrorText } from "@/components/ui/field";
 import { api, errorMessage } from "@/lib/api";
 import { describeSession } from "@/lib/sessions";
@@ -15,7 +17,8 @@ export function HistoryPage() {
   }, []);
 
   const remove = async (session: SessionDto) => {
-    if (!window.confirm(`Delete "${describeSession(session)}" and its feedback? This can't be undone.`)) return;
+    const name = session.problemTitle ? `${session.problemTitle} (${describeSession(session)})` : describeSession(session);
+    if (!window.confirm(`Delete "${name}" and its feedback? This can't be undone.`)) return;
     setError(null);
     try {
       await api.deleteSession(session.id);
@@ -25,12 +28,38 @@ export function HistoryPage() {
     }
   };
 
+  const unstarted = sessions?.filter((s) => s.status === "created") ?? [];
+  /** Clears out interviews that were set up and never started: they hold no work. */
+  const clearUnstarted = async () => {
+    if (!window.confirm(`Delete ${unstarted.length} interviews that were never started? This can't be undone.`)) return;
+    setError(null);
+    const done = await Promise.allSettled(unstarted.map((s) => api.deleteSession(s.id)));
+    const gone = new Set(unstarted.filter((_, i) => done[i]?.status === "fulfilled").map((s) => s.id));
+    setSessions((prev) => prev?.filter((s) => !gone.has(s.id)) ?? null);
+    if (gone.size < unstarted.length) setError("Couldn't delete some of them. Try again.");
+  };
+
+  const finished = sessions?.filter((s) => s.status === "completed").length ?? 0;
+
   return (
     <AppShell>
-      <h1 className="rise text-[clamp(34px,4.6vw,52px)] leading-[1.06] tracking-[-.02em]">History</h1>
-      <p className="mb-9 mt-3 max-w-xl text-lg leading-snug text-ink/80">
-        Every interview you've done, newest first. Each one stays until you delete it.
-      </p>
+      <PageHeader
+        title="History"
+        sub={
+          sessions
+            ? `${finished} finished${unstarted.length > 0 ? `, ${unstarted.length} never started` : ""}. Each one stays until you delete it.`
+            : "Every interview you've done, newest first."
+        }
+      >
+        {unstarted.length > 1 && (
+          <Button variant="outline" size="sm" onClick={() => void clearUnstarted()}>
+            Clear {unstarted.length} never started
+          </Button>
+        )}
+        <Link to="/practice">
+          <Button size="sm">New interview</Button>
+        </Link>
+      </PageHeader>
       {error && <ErrorText className="mb-4">{error}</ErrorText>}
       {sessions ? <SessionList sessions={sessions} onDelete={(s) => void remove(s)} /> : !error && <Spinner />}
     </AppShell>

@@ -1,4 +1,4 @@
-import { AppShell } from "@/components/AppShell";
+import { AppShell, PageHeader } from "@/components/AppShell";
 
 const SECTIONS: [string, string][] = [
   [
@@ -19,8 +19,8 @@ const SECTIONS: [string, string][] = [
 export function PrivacyPage() {
   return (
     <AppShell>
-      <h1 className="rise text-[clamp(34px,4.6vw,52px)] leading-[1.06] tracking-[-.02em]">Privacy</h1>
-      <div className="panel rise mt-9 max-w-3xl divide-y divide-black/[.07]" style={{ animationDelay: "120ms" }}>
+      <PageHeader title="Privacy" sub="What Bridge keeps about your interviews, and for how long." />
+      <div className="panel max-w-3xl divide-y divide-black/[.07]">
         {SECTIONS.map(([title, body]) => (
           <section key={title} className="grid gap-2 p-6 md:grid-cols-[180px_1fr] md:gap-6">
             <h2 className="label pt-1">{title}</h2>

@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, NavLink } from "react-router";
 import { cn } from "@/lib/utils";
-import { Shader } from "@/pages/landing/Landing";
 
 const NAV = [
   ["/practice", "Practice"],
@@ -9,28 +8,30 @@ const NAV = [
   ["/privacy", "Privacy"],
 ] as const;
 
-/** The frame around every page but the landing page. `wide` is the interview room: full width, no backdrop. */
+/**
+ * The frame around every page but the landing page: a plain bar that stays put and a plain
+ * background. The landing page's fog and big headlines stop at the door. `wide` is the
+ * interview room: full width.
+ */
 export function AppShell({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   return (
-    <div className="relative min-h-screen">
-      {!wide && (
-        <div className="app-fog" aria-hidden>
-          <Shader mode={0} />
-        </div>
-      )}
-      <header className="relative z-10">
-        <div className={cn("mx-auto flex items-center gap-7", wide ? "h-14 max-w-none px-4" : "h-[68px] max-w-5xl px-6")}>
-          <Link to="/practice" className="mr-auto flex items-center gap-2 font-display text-lg">
-            <img src="/logo.png" alt="" width="32" height="32" className="size-8 object-cover" />
+    <div className="min-h-screen">
+      <header className="hairline sticky top-0 z-20 border-b bg-paper/90 backdrop-blur">
+        <div className={cn("mx-auto flex h-14 items-center gap-1", wide ? "max-w-none px-4" : "max-w-6xl px-6")}>
+          <Link to="/practice" className="mr-auto flex items-center gap-2 font-display text-[17px]">
+            <img src="/logo.png" alt="" width="28" height="28" className="size-7 object-cover" />
             Bridge
           </Link>
-          <nav className="flex items-center gap-6">
+          <nav className="flex items-center gap-1">
             {NAV.map(([to, name]) => (
               <NavLink
                 key={to}
                 to={to}
                 className={({ isActive }) =>
-                  cn("font-label text-[12.5px] uppercase tracking-[.42px] transition-colors hover:text-ink", isActive ? "text-ink" : "text-ink/60")
+                  cn(
+                    "rounded-md px-3 py-1.5 text-sm transition-colors hover:text-ink",
+                    isActive ? "bg-black/[.05] font-medium text-ink" : "text-ink/60",
+                  )
                 }
               >
                 {name}
@@ -39,7 +40,20 @@ export function AppShell({ children, wide = false }: { children: ReactNode; wide
           </nav>
         </div>
       </header>
-      <main className={cn("relative z-10 mx-auto", wide ? "max-w-none px-4 py-4" : "max-w-5xl px-6 pb-24 pt-12")}>{children}</main>
+      <main className={cn("mx-auto", wide ? "max-w-none px-4 py-4" : "max-w-6xl px-6 pb-20 pt-8")}>{children}</main>
+    </div>
+  );
+}
+
+/** A page's title row: small, with room for the page's main actions on the right. */
+export function PageHeader({ title, sub, children }: { title: ReactNode; sub?: ReactNode; children?: ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="text-[22px] leading-tight tracking-[-.01em]">{title}</h1>
+        {sub && <p className="mt-1 text-sm text-ink/60">{sub}</p>}
+      </div>
+      {children && <div className="flex items-center gap-2">{children}</div>}
     </div>
   );
 }

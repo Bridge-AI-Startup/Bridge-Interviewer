@@ -6,11 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ErrorText } from "@/components/ui/field";
 import { api, errorMessage } from "@/lib/api";
-import { describeSession } from "@/lib/sessions";
+import { describeSession, lengthMinutes, overallScore, scoreTone } from "@/lib/sessions";
 import { cn, mmss } from "@/lib/utils";
 import { Replay } from "./Replay";
 
 const POLL_MS = 3000;
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 export function Finished({ session, onChange }: { session: SessionDto; onChange: (s: SessionDto) => void }) {
   const [events, setEvents] = useState<EventDto[]>([]);
@@ -90,54 +91,103 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
   const mode = getMode(session.mode);
   const report = session.report.data;
 
+  const overall = overallScore(session);
+  const minutes = lengthMinutes(session);
+  const facts = [
+    describeSession(session),
+    session.endedAt ? dateFormat.format(new Date(session.endedAt)) : null,
+    minutes === null ? null : `${minutes} min`,
+    session.endReason === "time" ? "ended when time ran out" : null,
+  ].filter(Boolean);
+
   return (
-    <div className="rise mt-6 space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-[clamp(30px,4vw,44px)] capitalize leading-[1.08] tracking-[-.02em]">{describeSession(session)}</h1>
-          <p className="mt-2 text-[15px] text-ink/60">
-            {!started ? "This interview was never started." : `${session.problemTitle} · ${session.endedAt ? new Date(session.endedAt).toLocaleString() : ""}`}
-            {session.endReason === "time" && " · ended when time ran out"}
+    <div className="mt-4 space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-[26px] leading-tight tracking-[-.015em]">{session.problemTitle ?? "Interview never started"}</h1>
+          <p className="mt-1 text-sm text-ink/60">
+            <span className="capitalize">{facts[0]}</span>
+            {facts.slice(1).map((fact) => ` · ${fact}`)}
           </p>
         </div>
         <div className="flex gap-2">
           <Link to="/practice">
-            <Button variant="outline">Practice again</Button>
+            <Button size="sm">Practice again</Button>
           </Link>
-          <Button variant="ghost" onClick={() => void remove()}>
+          <Button size="sm" variant="ghost" onClick={() => void remove()}>
             Delete
           </Button>
         </div>
       </div>
       {error && <ErrorText>{error}</ErrorText>}
 
+      {started && session.report.status === "ready" && report && (
+        <nav aria-label="Scores" className="panel grid grid-cols-2 divide-x divide-y divide-black/[.06] overflow-hidden sm:grid-cols-4 lg:grid-cols-7 lg:divide-y-0">
+          <div className="p-4">
+            <p className="label">Overall</p>
+            <p className="mt-1 font-mono text-xs text-ink/50">
+              {overall === null ? (
+                <span title="Not enough evidence to score">No score</span>
+              ) : (
+                <>
+                  <b className={cn("text-xl", scoreTone(overall))}>{overall.toFixed(1)}</b>/5
+                </>
+              )}
+            </p>
+          </div>
+          {report.scores.map((score) => (
+            <a key={score.rubricId} href={`#score-${score.rubricId}`} className="block p-4 transition-colors hover:bg-black/[.02]">
+              <p className="label truncate">{mode.rubric.find((r) => r.id === score.rubricId)?.name ?? score.rubricId}</p>
+              <p className="mt-1 font-mono text-xs text-ink/50">
+                {score.score === null ? (
+                  <span className="text-ink/35" title="Not enough evidence to score">
+                    —
+                  </span>
+                ) : (
+                  <>
+                    <b className={cn("text-xl", scoreTone(score.score))}>{score.score}</b>/5
+                  </>
+                )}
+              </p>
+            </a>
+          ))}
+        </nav>
+      )}
+
       {started && (
-        <div className="frame">
-        <Card className="space-y-5 p-7" data-testid="report">
-          <h2 className="label">Feedback</h2>
+        <Card className="space-y-6 p-6" data-testid="report">
           {session.report.status === "ready" && report ? (
             <>
-              {report.summary && <p className="max-w-3xl font-display text-[19px] font-medium leading-[1.4] tracking-[-.01em]">{report.summary}</p>}
-              <div className="grid gap-x-10 md:grid-cols-2">
-                {report.scores.map((score) => (
-                  <ScoreCard key={score.rubricId} score={score} name={mode.rubric.find((r) => r.id === score.rubricId)?.name ?? score.rubricId} onSeek={seek} />
-                ))}
-              </div>
-              {report.practiceNext.length > 0 && (
+              <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[1.4fr_1fr]">
                 <div>
-                  <h3 className="label mb-3">What to practice next</h3>
-                  <ol className="list-decimal space-y-1.5 pl-5 text-[15px] marker:font-mono marker:text-xs marker:text-accent">
-                    {report.practiceNext.map((item, i) => (
-                      <li key={i}>
-                        <span className="font-medium text-accent">{item.title}.</span> <span className="text-ink/60">{item.why}</span>
-                      </li>
-                    ))}
-                  </ol>
+                  <h2 className="label mb-2">Feedback</h2>
+                  {report.summary && <p className="text-[15px] leading-relaxed">{report.summary}</p>}
                 </div>
-              )}
+                {report.practiceNext.length > 0 && (
+                  <div>
+                    <h2 className="label mb-2">What to practice next</h2>
+                    <ol className="list-decimal space-y-2 pl-5 text-sm marker:font-mono marker:text-xs marker:text-accent">
+                      {report.practiceNext.map((item, i) => (
+                        <li key={i}>
+                          <span className="font-medium">{item.title}.</span> <span className="text-ink/60">{item.why}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
+              </div>
+              <div>
+                <h2 className="label mb-1">By area</h2>
+                <div className="grid gap-x-10 md:grid-cols-2">
+                  {report.scores.map((score) => (
+                    <ScoreCard key={score.rubricId} score={score} name={mode.rubric.find((r) => r.id === score.rubricId)?.name ?? score.rubricId} onSeek={seek} />
+                  ))}
+                </div>
+              </div>
             </>
           ) : session.report.status === "failed" ? (
             <div className="space-y-2">
+              <h2 className="label">Feedback</h2>
               <ErrorText>{session.report.error ?? "The report failed."}</ErrorText>
               <Button size="sm" onClick={() => void retry()}>
                 Try again
@@ -149,7 +199,6 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
             </p>
           )}
         </Card>
-        </div>
       )}
 
       {started && (
@@ -186,14 +235,14 @@ function showInTimeline(eventId: string) {
 
 function ScoreCard({ score, name, onSeek }: { score: ScoreEntry; name: string; onSeek: (id: string, t: number) => void }) {
   return (
-    <div className="hairline border-t py-4" data-testid={`score-${score.rubricId}`}>
+    <div id={`score-${score.rubricId}`} className="hairline scroll-mt-20 border-b py-4" data-testid={`score-${score.rubricId}`}>
       <div className="flex items-center justify-between">
-        <h3 className="font-sans text-[9px] font-semibold uppercase tracking-[1.2px] text-ink/55">{name}</h3>
-        <span className={cn("font-mono text-[13px] font-bold", score.score === null ? "text-[11px] font-normal text-ink/45" : score.score >= 4 ? "text-pass" : score.score === 3 ? "text-amber-700" : "text-red-600")}>
+        <h3 className="font-sans text-sm font-semibold tracking-normal">{name}</h3>
+        <span className={cn("font-mono text-[13px] font-bold", score.score === null ? "text-[11px] font-normal text-ink/45" : scoreTone(score.score))}>
           {score.score === null ? "Not enough evidence" : `${score.score}/5`}
         </span>
       </div>
-      <p className="mt-1.5 text-sm font-medium leading-[1.4] text-neutral-900">{score.summary}</p>
+      <p className="mt-1.5 text-sm leading-[1.5] text-ink/75">{score.summary}</p>
       {score.citations.length > 0 && (
         <ul className="mt-2 space-y-1">
           {score.citations.map((c, i) => (

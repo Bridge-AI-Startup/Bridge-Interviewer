@@ -46,11 +46,11 @@ export function Preflight({ session, onStarted }: { session: SessionDto; onStart
   };
 
   return (
-    <div className="frame rise mx-auto mt-6 max-w-2xl">
+    <div className="mx-auto mt-6 max-w-2xl">
     <Card className="space-y-7 p-7">
       <div>
         <p className="label">Before you start</p>
-        <h1 className="mt-2 text-[34px] capitalize leading-[1.08] tracking-[-.02em]">{describeSession(session)}</h1>
+        <h1 className="mt-2 text-2xl capitalize leading-tight tracking-[-.01em]">{describeSession(session)}</h1>
         <p className="mt-3 text-[15px] leading-relaxed text-ink/70">
           About {settings?.minutesPerInterview ?? 40} minutes. You'll talk through the problem, plan an approach, code it,
           test it and discuss its complexity. Explain your thinking as you go, as you would in a real interview.
