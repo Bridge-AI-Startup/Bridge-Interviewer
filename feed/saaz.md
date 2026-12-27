@@ -780,3 +780,8 @@
   replaces: 2026-12-26 decision: the feedback bar of the launch-video cut (`/animatic-3`) is now on paper, not black (the report card part)
 
 2026-12-26 finding: in `/animatic-3` the feedback bar now has three pictures to compare: score bars (default), the room rewound to the bug with a circle drawn round it (`?after=2`), and a row of ticks with one flagged (`?after=3`). The marked area is labelled "Edge cases", not "Testing" (Saaz asked for that; it is not one of the app's six scoring area names). Saaz has not picked one. On the end card the closing line no longer jumps up when the logo row appears, and the smoke is running before the final beat so it fades in on it
+
+2026-12-26 decision: the launch-video cut (`/animatic-3`) gains a bar and is now 12 bars, about 23 seconds. New bar 11: "Used to get offers from" then Stripe, Amazon, Microsoft, one a beat, under the closing line while the beat still runs; the held chord, smoke, Bridge logo, "Free. No sign-in." and bridge-jobs.com land after it and end the video
+  why: Saaz wanted the offers line in the video, one company per beat, with the end sound last. The address is the old site's; the app is still not deployed there
+2026-12-26 finding: also in `/animatic-3`: line 3 turns red with "IndexError" when the person says it crashes; in bar 4 the camera spends two beats on the board while Bridge writes `intervals = []` there, so "It writes." points at something seen. No time was added for either
+2026-12-26 ask (Saaz): the offers line says Bridge was used to get those offers; it must be true of the founders before the video is public. Also needed: a five-second webcam clip and the person's own voice for bars 5 to 7
