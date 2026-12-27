@@ -832,3 +832,8 @@
   replaces: 2026-12-26 leaning: Claude recommends splitting the now page into one section per chat's thread
 2026-12-26 finding: correction to the brand comparison: the landing page does close on "Say it out loud before it counts.", the same line the launch video ends on, so the headlines are consistent (page opens on "Interviews are out loud. Your practice isn't.", both end on the same line)
 2026-12-26 leaning: Saaz wants one example across the landing page and the launch video. Claude recommends not moving the page to the video's empty-list bug: the page's touching-slots example carries the whiteboard drawing and four recorded clips, and an empty list gives nothing to draw. Cheaper: keep both bugs (two edge cases of the same problem) and give them one problem name. Not decided
+2026-12-26 decision: the landing page's example is renamed from Merge Slots to Merge Bookings, with `merge_intervals(intervals)` and "booking" in the prose, so the page, the app and the launch video name one problem. The two bugs stay different: touching bookings on the page, the empty list in the video. Done in `Landing.tsx` and `landing/code.tsx`, uncommitted
+  why: Saaz wanted the examples consolidated; moving either bug would lose the page's whiteboard drawing or the video's two-second read
+  cost: the recorded clip `apps/web/public/landing/exchange-9.mp3` still says "One slot ends at 3" while its caption now says "booking". Re-record it
+  replaces: 2026-12-26 leaning: Saaz wants one example across the landing page and the launch video
+2026-12-26 finding: the launch video's "practise" is now "practice", matching the landing page. Uncommitted

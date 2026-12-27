@@ -8,7 +8,7 @@ Updated: 2026-12-26
 
 ## Launch video
 **Working on:** `/animatic-3` (development only): 11 bars, about 21 seconds, close to finished. Research and history: `docs/launch-video-research.md`.
-**Next:** film Saaz for bars 5 to 7.
+**Next:** film Saaz for bars 5 to 7. Re-record landing clip `exchange-9.mp3`, which still says "slot" (the page now says "booking"). The rename and the "practice" spelling fix are uncommitted.
 **Open questions:** before it is public, Amazon and Microsoft in the offers line must be confirmed (Stripe is true), the track licensed, the address pointing at the app. `apps/web/public/animatic/` must be removed before any deploy.
 
 ## Shared notes
