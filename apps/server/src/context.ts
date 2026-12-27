@@ -6,6 +6,8 @@ import type { VoiceProvider } from "./voice/elevenlabs";
 
 export interface Limits {
   interviewMinutes: number;
+  /** Per person, per UTC day. */
+  interviewsPerDay: number;
 }
 
 /** Everything a request handler needs besides the database. Tests pass fakes. */

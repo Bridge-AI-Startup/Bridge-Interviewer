@@ -13,6 +13,12 @@ describe("loadConfig", () => {
     expect(loadConfig({ RECORDING_ENABLED: "true" }).RECORDING_ENABLED).toBe(true);
   });
 
+  it("limits interviews per day in production, but not in development", () => {
+    expect(loadConfig({}).INTERVIEWS_PER_DAY).toBe(1000);
+    const production = { NODE_ENV: "production", MONGODB_URI: "mongodb://db/x", FIREBASE_PROJECT_ID: "p", E2B_API_KEY: "k", SIGNING_SECRET: "s".repeat(32) };
+    expect(loadConfig(production).INTERVIEWS_PER_DAY).toBe(3);
+  });
+
   it("requires real settings in production", () => {
     expect(() => loadConfig({ NODE_ENV: "production" })).toThrow(/MONGODB_URI/);
   });

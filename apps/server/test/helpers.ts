@@ -5,6 +5,7 @@ import type { TokenVerifier } from "../src/auth/firebase";
 import type { ServerContext } from "../src/context";
 import { InterviewEvent } from "../src/models/interviewEvent";
 import { InterviewSession } from "../src/models/interviewSession";
+import { Usage } from "../src/models/usage";
 import type { Llm } from "../src/llm";
 import { LocalRunner } from "../src/runner/local";
 import { finishRecording } from "../src/services/recording";
@@ -36,7 +37,7 @@ export const TEST_STORAGE = `${process.env.TMPDIR ?? "/tmp"}/interviewer-test-st
 
 export function makeContext(overrides: Partial<ServerContext> = {}): ServerContext {
   const ctx: ServerContext = {
-    limits: { interviewMinutes: 40 },
+    limits: { interviewMinutes: 40, interviewsPerDay: 1000 },
     runner: new LocalRunner(),
     llm: null,
     voice: null,
@@ -68,13 +69,14 @@ export function makeApp(ctx: ServerContext = makeContext()) {
 export function useTestDatabase() {
   beforeAll(async () => {
     await mongoose.connect(TEST_DB, { serverSelectionTimeoutMS: 5000 });
-    await Promise.all([InterviewSession.syncIndexes(), InterviewEvent.syncIndexes()]);
+    await Promise.all([InterviewSession.syncIndexes(), InterviewEvent.syncIndexes(), Usage.syncIndexes()]);
   });
   beforeEach(async () => {
     clock.time = new Date("2026-12-16T12:00:00Z").getTime();
     await Promise.all([
       InterviewSession.deleteMany({}),
       InterviewEvent.deleteMany({}),
+      Usage.deleteMany({}),
     ]);
   });
   afterAll(async () => {

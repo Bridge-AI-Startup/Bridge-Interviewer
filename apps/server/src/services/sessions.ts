@@ -7,9 +7,11 @@ import {
   type SessionDto,
   type TestRunResult,
 } from "@interviewer/shared";
+import type { ServerContext } from "../context";
 import { HttpError, notFound } from "../errors";
 import { InterviewSession, type InterviewSessionDoc } from "../models/interviewSession";
 import { getProblem, PROBLEMS, toPublicProblem } from "../problems";
+import { requireInterviewLeft } from "./usage";
 
 const LIST_LIMIT = 50;
 
@@ -51,7 +53,7 @@ export function toDto(doc: InterviewSessionDoc): SessionDto {
   };
 }
 
-export async function createSession(userId: string, body: unknown): Promise<SessionDto> {
+export async function createSession(ctx: ServerContext, userId: string, body: unknown): Promise<SessionDto> {
   const request = CreateSessionRequest.parse(body);
   const mode = getMode(request.mode);
   if (mode.status !== "live") {
@@ -65,6 +67,8 @@ export async function createSession(userId: string, body: unknown): Promise<Sess
     throw new HttpError(400, "invalid_request", "That problem doesn't exist.");
   }
 
+  // Starting is what uses an interview; this only saves someone from setting one up for nothing.
+  await requireInterviewLeft(ctx.limits, userId, ctx.now());
   const doc = await InterviewSession.create({
     userId,
     mode: request.mode,

@@ -5,6 +5,7 @@ const DEVELOPMENT_DEFAULTS = {
   MONGODB_URI: "mongodb://127.0.0.1:27017/interviewer",
   FIREBASE_PROJECT_ID: "demo-interviewer",
   FIREBASE_AUTH_EMULATOR_HOST: "127.0.0.1:9099",
+  INTERVIEWS_PER_DAY: "1000",
 };
 
 const emptyToUndefined = (value: unknown) => (value === "" ? undefined : value);
@@ -21,6 +22,8 @@ const ConfigSchema = z
     WEB_ORIGIN: z.string().url().default("http://localhost:5173"),
 
     INTERVIEW_MINUTES: positiveInt(40),
+    /** How many interviews one person can start per UTC day. */
+    INTERVIEWS_PER_DAY: positiveInt(3),
 
     // Running code.
     CODE_RUNNER: z.preprocess(emptyToUndefined, z.enum(["e2b", "local"]).optional()),

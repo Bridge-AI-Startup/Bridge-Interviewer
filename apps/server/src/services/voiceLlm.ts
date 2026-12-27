@@ -11,6 +11,7 @@ import { InterviewSession, type InterviewSessionDoc } from "../models/interviewS
 import { transcriptLines } from "./conversation";
 import { showOnBoard } from "./board";
 import { advancePart } from "./parts";
+import { countReply } from "./usage";
 
 /**
  * Voice design "server": ElevenLabs listens and speaks, and asks this route
@@ -43,6 +44,7 @@ export async function onceTypingPauses(ctx: ServerContext, session: InterviewSes
   }
 }
 
+const LIMIT_LINE = "We've covered as much as we can in this interview. Press End interview to see your feedback.";
 const FALLBACK_LINE = "Sorry, give me one second. Could you say that again?";
 
 const sign = (secret: string, id: string) => createHmac("sha256", secret).update(`voice-llm:${id}`).digest("hex").slice(0, 32);
@@ -241,7 +243,8 @@ async function handle(ctx: ServerContext, secret: string, req: Request, res: Res
   });
   try {
     const settled = await onceTypingPauses(ctx, session);
-    for await (const piece of replyWords(ctx, settled, req.body.messages ?? [], () => open)) {
+    const reply = (await countReply(session)) ? replyWords(ctx, settled, req.body.messages ?? [], () => open) : [LIMIT_LINE];
+    for await (const piece of reply) {
       if (!piece) continue;
       firstAt ??= Date.now();
       res.write(chunk(replyId, words ? { content: piece } : { role: "assistant", content: piece }));

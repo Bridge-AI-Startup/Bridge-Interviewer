@@ -71,6 +71,8 @@ const interviewSessionSchema = new Schema(
     runCount: { type: Number, default: 0 },
     runLockedUntil: { type: Date, default: null },
     voiceTokens: { type: Number, default: 0 },
+    /** Interviewer replies asked for so far, to cap what one interview can cost. */
+    replyCount: { type: Number, default: 0 },
     hintsUsed: { type: Number, default: 0 },
     /** The panel beside the code: the interviewer's latest example and the candidate's notes. */
     board: {

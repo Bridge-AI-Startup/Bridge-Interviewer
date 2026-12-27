@@ -66,9 +66,9 @@ describe("voice", () => {
   it("limits reconnects per interview", async () => {
     const app = makeApp(makeContext({ voice: new FakeVoice() }));
     const { id } = await begin(app, "voice");
-    let last = 200;
-    for (let i = 0; i < 26; i++) last = (await request(app).post(`/api/sessions/${id}/voice/token`).set(as("alice")).send({ resume: true })).status;
-    expect(last).toBe(429);
+    const connect = async () => (await request(app).post(`/api/sessions/${id}/voice/token`).set(as("alice")).send({ resume: true })).status;
+    for (let i = 0; i < 12; i++) expect(await connect()).toBe(200);
+    expect(await connect()).toBe(429);
   });
 
   it("stores transcript lines but never notes to the agent", async () => {

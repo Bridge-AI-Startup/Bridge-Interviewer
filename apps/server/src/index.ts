@@ -25,7 +25,7 @@ if (runnerKind === "local") {
 }
 
 const ctx: ServerContext = {
-  limits: { interviewMinutes: config.INTERVIEW_MINUTES },
+  limits: { interviewMinutes: config.INTERVIEW_MINUTES, interviewsPerDay: config.INTERVIEWS_PER_DAY },
   runner:
     runnerKind === "e2b"
       ? new E2BRunner(config.E2B_API_KEY!, (config.INTERVIEW_MINUTES + 10) * 60_000)

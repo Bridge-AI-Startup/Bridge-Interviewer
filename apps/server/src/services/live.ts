@@ -12,6 +12,7 @@ import { appendEvent } from "./events";
 import { endIfExpired, logPendingSnapshot, type EndHook } from "./interview";
 import { advancePart, currentPart, WRAP_UP_MS } from "./parts";
 import { loadOwned, toDto } from "./sessions";
+import { countReply, replyLimitReached } from "./usage";
 
 export const MOVE_TTL_MS = 3 * 60_000;
 export const DIRECTOR_GAP_MS = 45_000;
@@ -296,6 +297,7 @@ export async function requestHint(ctx: ServerContext, userId: string, id: string
   const { reason } = HintBody.parse(body ?? {});
   const session = await loadOwned(userId, id);
   if (session.status !== "in-progress") throw new HttpError(409, "not_in_progress", "This interview isn't in progress.");
+  if (session.channel === "text" && !(await countReply(session))) throw replyLimitReached();
   const hint = await takeHint(ctx, session, "candidate");
   const used = hint?.level ?? MAX_HINTS;
   const result: HintResult = hint

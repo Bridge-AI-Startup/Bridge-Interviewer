@@ -48,7 +48,7 @@ await mongoose.connect("mongodb://127.0.0.1:27017/interviewer_simulations");
 async function play(persona: Persona) {
   let time = Date.now();
   const ctx: ServerContext = {
-    limits: { interviewMinutes: 40 },
+    limits: { interviewMinutes: 40, interviewsPerDay: 1000 },
     runner: new LocalRunner(),
     llm,
     voice: null,
@@ -56,7 +56,7 @@ async function play(persona: Persona) {
     waitForBackground: true,
   };
   const userId = `sim-${persona}-${Date.now()}`;
-  const created = await createSession(userId, { mode: "coding", difficulty: "medium", language: "python" });
+  const created = await createSession(ctx, userId, { mode: "coding", difficulty: "medium", language: "python" });
   const started = await startInterview(ctx, userId, created.id, { channel: "text", recording: false });
   const problem = getProblem(started.problem!.id);
   let code = started.problem!.starterCode.python;

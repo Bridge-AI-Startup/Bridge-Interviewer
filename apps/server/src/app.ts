@@ -73,7 +73,7 @@ export function createApp({ verifyToken, isDatabaseReady, webOrigin, ctx }: AppD
     "/api/sessions",
     signedIn,
     asyncHandler(async (req, res) => {
-      res.status(201).json({ session: await createSession(uid(req), req.body) });
+      res.status(201).json({ session: await createSession(ctx, uid(req), req.body) });
     }),
   );
 

@@ -9,9 +9,9 @@ import { greetInText } from "./conversation";
 import { notePartRun } from "./parts";
 import { describeRun, runTests } from "./runs";
 import { loadOwned, toDto } from "./sessions";
+import { releaseInterview, reserveInterview } from "./usage";
 
 export const MAX_CODE_CHARS = 50_000;
-/** Ending sooner than this gives the interview back, as long as little was said. */
 /** A run holds the lock at most this long, in case the server dies mid-run. */
 export const RUN_LOCK_MS = 60_000;
 export const MAX_RUNS_PER_INTERVIEW = 200;
@@ -54,6 +54,7 @@ export async function startInterview(ctx: ServerContext, userId: string, id: str
     ? getProblem(session.wantedProblemId)
     : chooseProblem(session.difficulty, seen as string[]);
   const firstPhase = getMode(session.mode).phases[0]!.id;
+  await reserveInterview(ctx.limits, userId, now);
   const started = await InterviewSession.findOneAndUpdate(
     { _id: session._id, userId, status: "created" },
     {
@@ -73,9 +74,13 @@ export async function startInterview(ctx: ServerContext, userId: string, id: str
       },
     },
     { returnDocument: "after", lean: true },
-  );
+  ).catch(async (error: unknown) => {
+    await releaseInterview(userId, now);
+    throw error;
+  });
   if (!started) {
     // Started by another request at the same moment.
+    await releaseInterview(userId, now);
     return toDto(await loadOwned(userId, id));
   }
   const doc = started as unknown as InterviewSessionDoc;

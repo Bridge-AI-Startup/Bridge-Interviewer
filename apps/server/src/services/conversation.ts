@@ -25,9 +25,11 @@ import { appendEvent } from "./events";
 import { endIfExpired, endInterview, type EndHook } from "./interview";
 import { advancePart, canStartNext, currentPart, WRAP_UP_MS } from "./parts";
 import { loadOwned } from "./sessions";
+import { countReply, replyLimitReached } from "./usage";
 import { sessionToken } from "./voiceLlm";
 
-export const MAX_VOICE_TOKENS = 25;
+/** Joining, plus two outages of five reconnect attempts each, with one to spare. Each can open a paid call. */
+export const MAX_VOICE_TOKENS = 12;
 
 const TranscriptBody = z.strictObject({
   lines: z
@@ -150,6 +152,7 @@ export async function postMessage(
   if (busy.has(id)) throw new HttpError(429, "reply_in_progress", "The interviewer is still replying.");
   busy.add(id);
   try {
+    if (!(await countReply(session))) throw replyLimitReached();
     const now = ctx.now();
     const candidate = await appendEvent(session, "transcript", { speaker: "candidate", text }, now);
     await InterviewSession.updateOne({ _id: session._id }, { $set: { "director.lastActivityAt": now } });
