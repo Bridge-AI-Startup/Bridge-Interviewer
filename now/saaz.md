@@ -13,5 +13,7 @@ Updated: 2026-12-26
 - Next-interview card: hide the problem title until the start? Are the picking rules in the 2026-12-24 feed note right?
 - Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
 - Is a separate director still needed, or only event triggers?
-**Open asks:** none for Aditya right now.
+- Fix the now page going stale with several chats? Three options in `docs/shared-notes-owners.html`; Claude recommends a section per chat plus two checks in `ctx.sh`. Needs Saaz's pick.
+**Open asks:**
+- Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
 **Where the code is:** `main` at a730005, level with GitHub, plus the uncommitted app screens and video cut. `voice-designs` at 67afec2 and `app-landing` are older, pushed.
