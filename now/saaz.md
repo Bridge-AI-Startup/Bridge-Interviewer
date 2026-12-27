@@ -1,23 +1,17 @@
 # Saaz, now
-Updated: 2026-12-24
+Updated: 2026-12-26
 
-**Working on:** three things in separate chats, plus a proposal (not started) for a LeetCode browser extension and problem import: docs/leetcode-extension.html. (1) Rethinking the interview from first principles: two voice designs built side by side, "Agent-led" (the ElevenLabs agent thinks) and "Server-led" (our server writes every reply), with a switch on the start screen. Server-led was picked on 2026-12-24; Agent-led is still in the code, its removal not agreed yet. (2) This shared-notes system. (3) The landing page is now in the app at `/` (`apps/web/src/pages/landing`), replacing the Framer copy: scroll-driven hero, a scroll-through example exchange with generated voices and a whiteboard, a pick-your-weak-spot scene (plain scrolling) where the chosen note travels from this interview's report into the next interview's opening question ("An interviewer that remembers you", not true of the product yet), a ring of problem cards that opens into a wall (click a card to start that problem), a dark close. Every Start button creates a medium coding interview and opens it. The mode cards and "Your interviews" moved to `/practice`. All of it is committed and pushed. The older in-app page stays parked on branch `app-landing`. **Next:** try a spoken interview with the new room layout (call joins by itself, board under the problem, one-line test bar) and the fixes from the last one (replies wait for typing to pause; feedback knows how the interview ended). All built, none tried by voice.
-**Also, uncommitted on `main`:** the app screens rebuilt as working screens (plain bar, no fog): `/practice` is a home with a start panel, feedback so far by area, a problem table and recent interviews; history rows and the report lead with the problem name and scores. New `GET /api/problems`. Also the landing page's problem cards, restyled as white sheets with the company first and each problem's real sentence and example (Saaz picked white, 2026-12-24).
-**Decided, not built:** the app picks the next interview by default and says why, following a track worked backwards from a goal the user sets (kept simple). The goal includes companies, from a short hand-written list of styles. All of it is drawn in docs/product-map.html, which Saaz has not reviewed yet (a "Your next interview" card on `/practice`); the library is the second path. Needs topic tags on problems and the interviewer reading past reports. The app's map is agreed too: Landing, Home, Problems (its own page), Room, Report, History; the report ends with the next-interview card; returning visitors land on Home; optional sign-in offered after the first report.
+**Working on:** (1) The rebuilt app screens: `/practice` as a home with a start panel, feedback by area, a problem table and recent interviews; new `GET /api/problems`. Merged with Aditya's 2026-12-26 work, checks pass, still uncommitted. (2) The launch video cut `/animatic-3` (uncommitted, development only): 11 bars, about 21 seconds, close to finished. Research and history: `docs/launch-video-research.md`. (3) This shared-notes system.
+**Next:** look over the app screens, run the browser tests, commit and push. Then rerun `setup:voice` and try a spoken interview. For the video: film Saaz for bars 5 to 7.
+**Decided, not built:** the app picks the next interview and says why, from a goal the user sets; Home and Problems become separate pages. Drawn in `docs/product-map.html`, which Saaz has not reviewed.
 **Open questions:**
-- Next-interview card: hide the problem's title until the interview starts? Where do settings live? Are the picking rules in the 2026-12-24 feed note right?
-- App rebuild: is the mean of the scored areas the right "overall" score? Does Saaz like the new screens? Browser tests and phone width not run.
-- Launch video: `/animatic-3` (uncommitted, development only) is the working cut and close to finished: 11 bars at 124 bpm, about 21 seconds, the app's real room as the picture. Bar 4 is one shot with Bridge writing `intervals = []`; the crash shows in red; score bars for feedback; the offers logos land with the end card and yellow bridge-jobs.com on the last chord. Next: film Saaz for bars 5 to 7 (real voice, looking at the screen). Before it is public: offers line true of the founders, a licensed track, the address pointing at the app. Research and history: `docs/launch-video-research.md`
-- Landing page exchange: one turn at a time (decided). It has generated voices behind a Listen button; Saaz has still to say whether the two voices sound right.
-- Landing page: "Now you try" is now a pick-your-weak-spot scene that opens a piece of the report. Its three cases and the exchange are written examples; both need a real session's words. Does Saaz like the scene?
-- Remove the Agent-led code and the start-screen switch now, or leave it in for a while?
+- Does Saaz object to the interviewer ending spoken interviews itself (Aditya's 2026-12-26 ask)? Not answered.
+- Remove Agent-led and the start-screen switch now? Aditya's spoken ending waits on this. Needs Saaz's go-ahead.
+- App screens: is the mean of the scored areas the right "overall"? Phone width not checked.
+- Launch video, before it is public: the offers line true of the founders, a licensed track, the address pointing at the app.
+- Landing page: "straight from past interviews", "Thousands of problems" and the company names are not true yet (the app has 11 problems). Reword or build. Its example exchange and voices also await Saaz's verdict.
+- Next-interview card: hide the problem title until the start? Are the picking rules in the 2026-12-24 feed note right?
+- Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
 - Is a separate director still needed, or only event triggers?
-- Build the LeetCode extension and import? Saaz likes it; decided by reading docs/leetcode-extension.html and writing down what LeetCode agreed to.
-- Keep the optional screen and voice recording, or remove it? If kept, how should it work? Decided by what the video adds to the report over the transcript, code timeline and test runs, against its cost (screen-share prompt, storage, ffmpeg). Maybe Aditya's to work out.
-- Landing page claims problems come "straight from past interviews at companies and LeetCode". Not true yet: build the feature or reword before going public. The company names on the cards are random placeholders too. So is "Thousands of problems" (the app has 11).
-**Open asks:**
-- Aditya (tentative): take the recording question: keep or remove, and how it should work if kept.
-- Aditya: pull `main` once so your Claude Code sessions start syncing.
-- Aditya: say if you disagree with "work on `main` unless asked for a branch" replacing the PR rule.
-- Aditya: for voice, put the ElevenLabs key and agent id in your own `apps/server/.env`.
-**Where the code is:** `main` is at f5bb076, pushed (the landing page rework and the Bridge Notes page at `/notes`). `voice-designs` is at 67afec2, pushed. The older in-app landing page is on `app-landing`, pushed.
+**Open asks:** none for Aditya right now.
+**Where the code is:** `main` at a730005, level with GitHub, plus the uncommitted app screens and video cut. `voice-designs` at 67afec2 and `app-landing` are older, pushed.

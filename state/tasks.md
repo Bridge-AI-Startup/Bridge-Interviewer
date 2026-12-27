@@ -16,7 +16,7 @@ Both people's sessions load this list. When the user says "next", take their top
 
 ## Saaz
 
-- **Push the rebuilt app screens.** In progress, uncommitted since 2026-12-23. Changes: `apps/web/src/pages`, `packages/shared/src/problems.ts`, new `GET /api/problems`. Done when it is on `main` with checks passing. Needs a small merge with `Finished.tsx`, `History.tsx`, `Preflight.tsx` and `Privacy.tsx`, which changed on `main` on 2026-12-26. Lands before anything else that touches shared types.
+- **Push the rebuilt app screens.** In progress, uncommitted since 2026-12-23. Changes: `apps/web/src/pages`, `packages/shared/src/problems.ts`, new `GET /api/problems`. Done when it is on `main` with checks passing. Merged with `main` a730005 on 2026-12-26 and checks pass; still uncommitted. Left: Saaz's look at the screens, the browser tests, commit and push. Lands before anything else that touches shared types.
 - **Rerun `setup:voice` after pulling `main`.** Ready. Changes no code; updates Saaz's two ElevenLabs agents, with the tunnel address. Done when a spoken interview opens by introducing the problem instead of "Hi, thanks for joining."
 - **Remove the Agent-led design and the start-screen switch.** Waits on Saaz's go-ahead and on the app screens. Changes: `apps/server/src/interviewer`, start panel, shared session types. Done when Server-led is the only spoken design and checks pass. Aditya's spoken ending waits on this answer.
 - **Finish the launch video cut.** In progress. Changes: `apps/web/src/pages/landing/Animatic.tsx`, `apps/web/public/animatic`. Needs a five-second webcam clip from Saaz. Done when the picture is agreed; remove the generated audio before a deploy.
