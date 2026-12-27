@@ -819,3 +819,4 @@
 2026-12-26 ask: Aditya, the daily run's instructions live only in your Claude account. Can you save them in `.ctx/state/prompts/` so Saaz can read and change them? Also: its first run appended to your feed though its rule says it never edits feeds, and `feed/aditheawesome.md` and `now/aditheawesome.md` are leftovers from 2026-12-22 that every chat still prints at start
 2026-12-26 rejected: the Bridge logo and name in the opening caption of `/animatic-3`. Saaz: it adds little and looks less clean. Removed; the caption is the question alone again
   replaces: 2026-12-26 decision: the opening caption of `/animatic-3` carries the Bridge logo and name
+2026-12-26 finding: Saaz is interning at Stripe as a software engineer, so the Stripe logo in "Used to get offers from" (landing page and launch video) is true of a founder. Amazon and Microsoft are still to be confirmed before either is public
