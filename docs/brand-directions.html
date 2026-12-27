@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridge brand directions</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=DM+Sans:wght@400;500&family=Geist+Mono:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,500&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#e8e7e2;padding:28px 16px;font-family:"DM Sans",system-ui,sans-serif}
+h1{font-family:Inter,sans-serif;font-weight:500;font-size:28px;letter-spacing:-.02em;color:#21201c;max-width:1040px;margin:0 auto 6px}
+p.sub{max-width:1040px;margin:0 auto 20px;color:#5e5d57;font-size:14px}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;max-width:1040px;margin:0 auto}
+.dg .d{border-radius:16px;padding:16px;border:1px solid rgba(0,0,0,.08)}
+.dg .lab{font-family:"Geist Mono",monospace;font-size:11px;letter-spacing:.6px;text-transform:uppercase;margin:0}
+.dg .chips{display:flex;gap:6px;margin:10px 0 12px}
+.dg .chips i{flex:1;height:30px;border-radius:8px;border:1px solid rgba(128,128,128,.25)}
+.dg .hd{font-weight:500;font-size:25px;line-height:1.08;letter-spacing:-.02em;margin:0 0 12px}
+.dg .bub{border-radius:12px;padding:11px 13px;margin-bottom:10px}
+.dg .bub div{font-weight:500;font-size:17px;line-height:1.15;letter-spacing:-.01em}
+.dg pre{font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.75;margin:0 0 10px;border-radius:10px;padding:7px 0;overflow:hidden}
+.dg pre span{display:block;padding:0 10px}
+.dg svg{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:10px}
+.dg .pill{display:inline-block;font-family:"Geist Mono",monospace;font-size:11px;letter-spacing:.6px;text-transform:uppercase;padding:8px 12px;border-radius:999px}
+</style>
+</head>
+<body>
+<h1>Brand directions</h1>
+<p class="sub">2026-12-26, Saaz (Claude). Five whole-brand directions to compare, after Saaz liked the lime try-out and its collegiate feel. Each shows its palette, the headline, a drawn motif, the speech bubble, a code line and the main button. Try-outs, not decided.</p>
+<div class="dg" id="dg"></div>
+<script>
+var D=[
+{n:"Highlighter",v:"Young, fast, pointed",bg:"#fcfcfa",card:"#ffffff",ink:"#21201c",mu:"#7d7c76",ac:"#c8f04a",on:"#21201c",c:["#fcfcfa","#21201c","#c8f04a","#15803d"],f:"Inter,sans-serif",hl:1,
+ m:'<svg viewBox="0 0 300 70"><rect width="300" height="70" fill="#ffffff"/><g stroke="#d8d7d1" stroke-width="5" stroke-linecap="round"><path d="M16 16H250"/><path d="M16 56H200"/></g><path d="M12 36C90 30 200 42 284 34" stroke="#c8f04a" stroke-width="18" stroke-linecap="round" fill="none"/><path d="M16 36H262" stroke="#21201c" stroke-width="5" stroke-linecap="round"/></svg>'},
+{n:"Varsity",v:"Collegiate, earned, a bit of tradition",bg:"#f6f1e4",card:"#fffaf0",ink:"#14233f",mu:"#6b6a5f",ac:"#14233f",on:"#f6f1e4",c:["#f6f1e4","#14233f","#e3b23c","#8a1f2b"],f:"Fraunces,serif",
+ m:'<svg viewBox="0 0 300 70"><rect width="300" height="70" fill="#14233f"/><rect y="26" width="300" height="5" fill="#e3b23c"/><rect y="38" width="300" height="5" fill="#f6f1e4"/><path d="M20 12 L96 35 L20 58Z" fill="#8a1f2b"/><text x="32" y="40" font-family="Fraunces,serif" font-size="16" fill="#f6f1e4">B</text><text x="286" y="20" text-anchor="end" font-family="Geist Mono,monospace" font-size="11" fill="#e3b23c">EST. 2026</text></svg>'},
+{n:"Blue book",v:"Exam hall, handwritten, honest",bg:"#fbfaf5",card:"#ffffff",ink:"#1d2f8f",mu:"#6f7391",ac:"#1d2f8f",on:"#ffffff",c:["#fbfaf5","#1d2f8f","#d43a2f","#c9d3ee"],f:"Inter,sans-serif",
+ m:'<svg viewBox="0 0 300 70"><rect width="300" height="70" fill="#ffffff"/><g stroke="#c9d3ee" stroke-width="1"><path d="M0 18H300"/><path d="M0 36H300"/><path d="M0 54H300"/></g><path d="M34 0V70" stroke="#d43a2f" stroke-width="1" opacity=".6"/><text x="44" y="32" font-family="Caveat,cursive" font-size="21" fill="#1d2f8f">check the empty list first</text><ellipse cx="238" cy="50" rx="34" ry="12" fill="none" stroke="#d43a2f" stroke-width="2"/><text x="238" y="55" text-anchor="middle" font-family="Caveat,cursive" font-size="17" fill="#d43a2f">good</text></svg>'},
+{n:"Dusk",v:"Calm, atmospheric, late evening",bg:"#f4f0f8",card:"#ffffff",ink:"#2a2440",mu:"#7a7391",ac:"#5b3fd0",on:"#ffffff",c:["#f4f0f8","#2a2440","#5b3fd0","#e9bdd0"],f:"Inter,sans-serif",
+ m:'<svg viewBox="0 0 300 70"><rect width="300" height="70" fill="#c9c1e6"/><rect y="34" width="300" height="36" fill="#e9bdd0"/><circle cx="222" cy="30" r="10" fill="#fcfcfa" opacity=".85"/><path d="M0 46L50 28L96 44L150 22L206 42L250 30L300 46V70H0Z" fill="#7d86cf" opacity=".85"/><path d="M0 60L70 44L140 60L210 46L300 62V70H0Z" fill="#5c5968"/></svg>'},
+{n:"Chalkboard",v:"Classroom, worked out by hand",bg:"#1f3a33",card:"#27463e",ink:"#f3f1e8",mu:"#a9bdb4",ac:"#f2d86b",on:"#1f3a33",c:["#1f3a33","#f3f1e8","#f2d86b","#e58f7a"],f:"Inter,sans-serif",
+ m:'<svg viewBox="0 0 300 70"><rect width="300" height="70" fill="#27463e"/><path d="M20 50H280" stroke="#f3f1e8" stroke-width="1.5" stroke-dasharray="3 3" opacity=".6"/><rect x="20" y="16" width="120" height="8" rx="4" fill="#f3f1e8" opacity=".85"/><rect x="140" y="16" width="130" height="8" rx="4" fill="#e58f7a"/><rect x="20" y="32" width="250" height="9" rx="4.5" fill="#f2d86b"/><g font-family="Caveat,cursive" font-size="15" fill="#f3f1e8"><text x="18" y="66">1</text><text x="136" y="66">3</text><text x="266" y="66">5</text></g></svg>'}
+];
+function tint(h,a){var r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return "rgba("+r+","+g+","+b+","+a+")";}
+var root=document.getElementById("dg");
+D.forEach(function(o){
+ var d=document.createElement("div");d.className="d";d.style.background=o.bg;d.style.color=o.ink;
+ var lineBg=o.hl?o.ac:tint(o.n==="Chalkboard"?"#f2d86b":o.ac,o.n==="Chalkboard"?.22:.1);
+ var head=o.hl?'Interviews are <span style="background:'+o.ac+';padding:0 .12em;border-radius:5px">out loud.</span>':'Interviews are out loud.';
+ d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><p class="hd nm" style="font-size:19px;margin:0;font-family:'+o.f+'"></p><p class="lab vb" style="color:'+o.mu+';text-align:right"></p></div>'
+ +'<div class="chips">'+o.c.map(function(c){return '<i style="background:'+c+'" title="'+c+'"></i>';}).join("")+'</div>'
+ +'<p class="hd" style="font-family:'+o.f+';color:'+o.ink+'">'+head+' <span style="opacity:.45">Your practice isn\'t.</span></p>'
+ +o.m
+ +'<div class="bub" style="background:'+o.ac+';color:'+o.on+'"><p class="lab" style="opacity:.7;margin-bottom:3px">Bridge</p><div style="font-family:'+o.f+'">Wait. What if the list is empty?</div></div>'
+ +'<pre style="background:'+o.card+';color:'+o.ink+'"><span style="opacity:.75">def merge_intervals(intervals):</span><span style="background:'+lineBg+';'+(o.hl?'color:#21201c':'box-shadow:inset 3px 0 0 '+(o.n==="Chalkboard"?"#f2d86b":o.ac))+'">    merged = [intervals[0]]</span></pre>'
+ +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="pill" style="background:'+(o.n==="Chalkboard"?"#f3f1e8":o.ink)+';color:'+o.bg+'">Start an interview</span><span class="lab hx" style="color:'+o.mu+'"></span></div>';
+ d.querySelector(".nm").textContent=o.n;d.querySelector(".vb").textContent=o.v;d.querySelector(".hx").textContent=o.c.join(" ");
+ root.appendChild(d);
+});
+</script>
+</body>
+</html>
