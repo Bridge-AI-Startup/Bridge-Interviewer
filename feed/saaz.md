@@ -817,3 +817,5 @@
   why it matters: Aditya's AI reads Saaz's now page first, and it was two days stale with four answered asks
 2026-12-26 leaning: Claude recommends splitting the now page into one section per chat's thread, having `ctx.sh` warn when the page passes 25 lines or its date is older than the newest feed note, and adding a rule that any chat deletes an ask the other person has answered. Having the daily run rebuild now pages is the stronger fix but reverses Aditya's "never edits now pages" rule. Saaz has not decided
 2026-12-26 ask: Aditya, the daily run's instructions live only in your Claude account. Can you save them in `.ctx/state/prompts/` so Saaz can read and change them? Also: its first run appended to your feed though its rule says it never edits feeds, and `feed/aditheawesome.md` and `now/aditheawesome.md` are leftovers from 2026-12-22 that every chat still prints at start
+2026-12-26 rejected: the Bridge logo and name in the opening caption of `/animatic-3`. Saaz: it adds little and looks less clean. Removed; the caption is the question alone again
+  replaces: 2026-12-26 decision: the opening caption of `/animatic-3` carries the Bridge logo and name
