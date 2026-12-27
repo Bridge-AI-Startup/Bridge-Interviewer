@@ -69,6 +69,15 @@ var mb=document.getElementById("mb"),w=document.getElementById("mbwave"),hs=[8,1
 hs.forEach(function(h,i){var b=document.createElement("i");b.style.cssText="display:block;width:4px;border-radius:2px;height:"+h+"px;background:"+(i%5===2?"var(--lime)":"#21201c");w.appendChild(b);});
 var names={"#dff23c":"acid lime","#c8f04a":"chartreuse","#e6ec7a":"citron","#4f46e5":"current indigo, for comparison"};
 Array.prototype.forEach.call(mb.querySelectorAll("[data-c]"),function(s){s.addEventListener("click",function(){mb.style.setProperty("--lime",s.dataset.c);document.getElementById("mbhex").textContent=s.dataset.c+" "+names[s.dataset.c];});});
+var tgs=mb.querySelectorAll("[data-h]");
+Array.prototype.forEach.call(tgs,function(b){b.addEventListener("click",function(){
+ var serif=b.dataset.h==="serif";
+ mb.style.setProperty("--head",serif?"Fraunces, Georgia, serif":"Inter, sans-serif");
+ mb.style.setProperty("--headw",serif?"400":"500");
+ mb.style.setProperty("--heads",serif?"-.015em":"-.025em");
+ Array.prototype.forEach.call(tgs,function(x){x.classList.toggle("on",x===b);});
+ document.getElementById("mbfont").textContent=serif?"Fraunces, a try-out serif":"Inter, as on the site now";
+});});
 </script>
 </body>
 </html>
