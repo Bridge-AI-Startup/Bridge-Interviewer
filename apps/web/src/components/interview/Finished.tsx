@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ErrorText } from "@/components/ui/field";
 import { api, errorMessage } from "@/lib/api";
-import { describeSession, lengthMinutes, overallScore, scoreTone } from "@/lib/sessions";
+import { describeSession, lengthMinutes, meanScore, scoreTone } from "@/lib/sessions";
 import { cn, mmss } from "@/lib/utils";
 import { Replay } from "./Replay";
 
@@ -21,6 +21,8 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
   const [at, setAt] = useState<number | null>(null);
   const replay = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
+  /** Which part's feedback is showing. Null is the whole interview. */
+  const [partShown, setPartShown] = useState<number | null>(null);
   const video = useRef<HTMLVideoElement>(null);
   const navigate = useNavigate();
   const waiting = session.report.status === "generating" || session.report.status === "not-started" || session.recording.status === "processing" || session.recording.status === "recording";
@@ -90,8 +92,10 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
 
   const mode = getMode(session.mode);
   const report = session.report.data;
+  /** The feedback on screen: the whole interview, or one part of it. */
+  const shown = report?.parts?.find((p) => p.index === partShown) ?? report;
 
-  const overall = overallScore(session);
+  const overall = shown ? meanScore(shown.scores) : null;
   const minutes = lengthMinutes(session);
   const facts = [
     describeSession(session),
@@ -121,7 +125,28 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
       </div>
       {error && <ErrorText>{error}</ErrorText>}
 
-      {started && session.report.status === "ready" && report && (
+      {session.report.status === "ready" && report?.parts && (
+        <div role="tablist" aria-label="Feedback for" className="flex flex-wrap gap-1.5">
+          {[null, ...report.parts.map((p) => p.index)].map((index) => (
+            <button
+              key={index ?? "all"}
+              type="button"
+              role="tab"
+              aria-selected={index === partShown}
+              title={index === null ? "The whole interview" : report.parts!.find((p) => p.index === index)!.title}
+              onClick={() => setPartShown(index)}
+              className={cn(
+                "cursor-pointer rounded-full border px-3 py-1 font-label text-[11px] uppercase tracking-[.42px] transition-colors",
+                index === partShown ? "border-ink bg-ink text-white" : "border-black/15 text-ink/60 hover:border-ink hover:text-ink",
+              )}
+            >
+              {index === null ? "Combined" : `Part ${index + 1}`}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {started && session.report.status === "ready" && shown && (
         <nav aria-label="Scores" className="panel grid grid-cols-2 divide-x divide-y divide-black/[.06] overflow-hidden sm:grid-cols-4 lg:grid-cols-7 lg:divide-y-0">
           <div className="p-4">
             <p className="label">Overall</p>
@@ -135,7 +160,7 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
               )}
             </p>
           </div>
-          {report.scores.map((score) => (
+          {shown.scores.map((score) => (
             <a key={score.rubricId} href={`#score-${score.rubricId}`} className="block p-4 transition-colors hover:bg-black/[.02]">
               <p className="label truncate">{mode.rubric.find((r) => r.id === score.rubricId)?.name ?? score.rubricId}</p>
               <p className="mt-1 font-mono text-xs text-ink/50">
@@ -156,14 +181,14 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
 
       {started && (
         <Card className="space-y-6 p-6" data-testid="report">
-          {session.report.status === "ready" && report ? (
+          {session.report.status === "ready" && report && shown ? (
             <>
               <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[1.4fr_1fr]">
                 <div>
-                  <h2 className="label mb-2">Feedback</h2>
-                  {report.summary && <p className="text-[15px] leading-relaxed">{report.summary}</p>}
+                  <h2 className="label mb-2">{shown === report ? "Feedback" : `Part ${partShown! + 1}: ${report.parts!.find((p) => p.index === partShown)!.title}`}</h2>
+                  {shown.summary && <p className="text-[15px] leading-relaxed">{shown.summary}</p>}
                 </div>
-                {report.practiceNext.length > 0 && (
+                {shown === report && report.practiceNext.length > 0 && (
                   <div>
                     <h2 className="label mb-2">What to practice next</h2>
                     <ol className="list-decimal space-y-2 pl-5 text-sm marker:font-mono marker:text-xs marker:text-accent">
@@ -179,7 +204,7 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
               <div>
                 <h2 className="label mb-1">By area</h2>
                 <div className="grid gap-x-10 md:grid-cols-2">
-                  {report.scores.map((score) => (
+                  {shown.scores.map((score) => (
                     <ScoreCard key={score.rubricId} score={score} name={mode.rubric.find((r) => r.id === score.rubricId)?.name ?? score.rubricId} onSeek={seek} />
                   ))}
                 </div>

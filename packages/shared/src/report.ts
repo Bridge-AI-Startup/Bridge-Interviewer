@@ -16,11 +16,23 @@ export const ScoreEntry = z.object({
 });
 export type ScoreEntry = z.infer<typeof ScoreEntry>;
 
+/** Feedback on one part of the problem alone. */
+export const PartReport = z.object({
+  /** 0 for the problem itself, 1 for its first follow-up. */
+  index: z.number(),
+  title: z.string(),
+  summary: z.string(),
+  scores: z.array(ScoreEntry),
+});
+export type PartReport = z.infer<typeof PartReport>;
+
 export const Report = z.object({
   summary: z.string(),
   scores: z.array(ScoreEntry),
   practiceNext: z.array(z.object({ title: z.string(), why: z.string() })),
   model: z.string(),
+  /** One per part reached. Missing for a single part, and in reports written before Dec 26, 2026. */
+  parts: z.array(PartReport).optional(),
 });
 export type Report = z.infer<typeof Report>;
 

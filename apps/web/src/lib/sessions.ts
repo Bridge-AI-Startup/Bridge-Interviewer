@@ -19,10 +19,12 @@ function givenScores(session: SessionDto) {
 }
 
 /** The mean of the scores given, or null when none could be given. */
-export function overallScore(session: SessionDto): number | null {
-  const scores = givenScores(session);
-  return scores.length === 0 ? null : scores.reduce((sum, s) => sum + s.score, 0) / scores.length;
+export function meanScore(scores: { score: number | null }[]): number | null {
+  const given = scores.flatMap((s) => (s.score === null ? [] : [s.score]));
+  return given.length === 0 ? null : given.reduce((sum, score) => sum + score, 0) / given.length;
 }
+
+export const overallScore = (session: SessionDto): number | null => meanScore(givenScores(session));
 
 /** The lowest-scored area of one interview, when at least two areas were scored and they differ. */
 export function weakestArea(session: SessionDto): { name: string; score: number } | null {

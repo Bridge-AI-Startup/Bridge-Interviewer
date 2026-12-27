@@ -32,7 +32,7 @@ test("text mode: the interviewer greets, replies and gives a hint", async ({ pag
 });
 
 test("text mode: part 2 opens by itself, and asking to stop opens the feedback", async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(270_000);
   await startTextInterview(page);
   const title = await page.getByRole("region", { name: "Problem" }).getByRole("heading").first().textContent();
   await replaceCode(page, EASY_SOLUTIONS[title!.trim()]!);
@@ -53,4 +53,12 @@ test("text mode: part 2 opens by itself, and asking to stop opens the feedback",
   await say(page, "Can we end the interview here?");
   await expect(page.getByText("Interview over. Opening your feedback…")).toBeVisible({ timeout: 60_000 });
   await expect(page.getByRole("button", { name: "Run hidden tests" })).toBeHidden({ timeout: 20_000 });
+
+  // The feedback can be read for the whole interview or for one part.
+  const feedback = page.getByRole("tablist", { name: "Feedback for" });
+  await expect(feedback.getByRole("tab")).toHaveText(["Combined", "Part 1", "Part 2"], { timeout: 90_000 });
+  await expect(page.getByText("What to practice next")).toBeVisible();
+  await feedback.getByRole("tab", { name: "Part 2" }).click();
+  await expect(page.getByRole("heading", { name: /^Part 2: / })).toBeVisible();
+  await expect(page.getByText("What to practice next")).toBeHidden();
 });

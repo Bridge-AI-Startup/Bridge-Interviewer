@@ -24,6 +24,7 @@ function draftFrom(prompt: string): ReportDraft {
       { rubricId: "correctness", score: 1, summary: "Model must not score this.", citations: [] },
       { rubricId: "made-up", score: 5, summary: "", citations: [] },
     ],
+    parts: [],
     practiceNext: [
       { title: "Test edge cases", why: "a" },
       { title: "State complexity", why: "b" },
@@ -134,14 +135,51 @@ describe("evidence checks", () => {
           { rubricId: "approach", score: 3, summary: "ok", citations: [{ ref: "E2", quote: "\"i'd sort the WORDS\"" }] },
           { rubricId: "testing", score: 3, summary: "ok", citations: [{ ref: "E3", quote: "2 of 3 passed" }, { ref: "E1", quote: "Hello there" }] },
         ],
+        parts: [],
         practiceNext: [],
       },
       packed,
       null,
       "m",
     );
+    expect(report.parts).toBeUndefined();
     expect(report.scores.find((s) => s.rubricId === "approach")!.citations).toEqual([{ eventId: "b", t: 1000, quote: "i'd sort the WORDS" }]);
     expect(report.scores.find((s) => s.rubricId === "testing")!.citations.map((c) => c.eventId)).toEqual(["c"]);
     expect(report.scores.find((s) => s.rubricId === "correctness")!.score).toBeNull();
+  });
+
+  it("scores each part on its own evidence and its own tests", () => {
+    const log: EventDto[] = [
+      { id: "b", t: 1000, type: "transcript", data: { speaker: "candidate", text: "Sorting makes it n log n." } },
+      { id: "p1", t: 2000, type: "test-run", data: { kind: "hidden", part: 0, passed: 7, total: 7, summary: "Ran hidden tests: 7 of 7 passed." } },
+      { id: "p2", t: 3000, type: "test-run", data: { kind: "final", part: 1, passed: 0, total: 11, summary: "Ran part 2 final tests: 0 of 11 passed." } },
+    ];
+    const session = {
+      mode: "coding",
+      problemId: "merge-bookings",
+      partIndex: 1,
+      parts: [{ passedAt: new Date() }, { passedAt: null }],
+      latestRun: { kind: "final", part: 1, passed: 0, total: 11, loadError: null, cases: [] },
+    } as unknown as InterviewSessionDoc;
+    const complexity = (ref: string, quote: string) => [{ rubricId: "complexity", score: 4, summary: "ok", citations: [{ ref, quote }] }];
+    const draft: ReportDraft = {
+      summary: "Overall.",
+      scores: complexity("E1", "n log n"),
+      parts: [
+        { part: 1, summary: "First.", scores: complexity("E1", "n log n") },
+        { part: 2, summary: "Second.", scores: complexity("E1", "never said this") },
+      ],
+      practiceNext: [],
+    };
+    const report = finalizeReport(session, draft, packEvidence(log).packed, log[2]!, "m");
+    const of = (scores: { rubricId: string; score: number | null }[], id: string) => scores.find((s) => s.rubricId === id)!;
+    expect(report.parts!.map((p) => [p.title, p.summary])).toEqual([["Merge Bookings", "First."], ["Rooms Needed", "Second."]]);
+    expect(report.parts!.map((p) => of(p.scores, "complexity").score)).toEqual([4, null]);
+    expect(report.parts!.map((p) => of(p.scores, "correctness"))).toMatchObject([
+      { score: 5, citations: [{ eventId: "p1" }] },
+      { score: 1, citations: [{ eventId: "p2" }] },
+    ]);
+    // The whole interview still isn't marked down for an unfinished follow-up.
+    expect(of(report.scores, "correctness").score).toBe(5);
   });
 });
