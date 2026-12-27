@@ -24,7 +24,7 @@ Reasons and rejected options are not here. When a line affects your work, look u
 
 ## Interviewer and voice
 
-- Server-led is the voice design: our server writes every reply and ElevenLabs only listens and speaks. Agent-led is still in the code until its removal is agreed; don't build new things on it. `apps/server/src/services/voiceLlm.ts` (saaz 2026-12-24)
+- Server-led is the voice design: our server writes every reply and ElevenLabs only listens and speaks, with its backup model off. Agent-led is hidden, and stays in the code until its removal is agreed; don't build new things on it. `apps/server/src/services/voiceLlm.ts` (saaz 2026-12-24, aditya 2026-12-26)
 - Voice runs on our own private ElevenLabs agents. Text chat is the fallback, and the LLM provider can be swapped. `apps/server/src/llm` (2026-12-16-voice-and-llm-providers.md)
 - Spoken interviews have no hint button, tool or count. The interviewer has the prepared hints and decides when to help. Text chat keeps its button. (saaz 2026-12-22)
 - The interviewer opens with the problem, not "tell me about yourself". (saaz 2026-12-20)
@@ -35,7 +35,9 @@ Reasons and rejected options are not here. When a line affects your work, look u
 
 - Every problem has prepared, harder follow-up parts, the same for everyone. Follow-ups the interviewer makes up are only talked through. `apps/server/src/problems` (saaz 2026-12-20)
 - The interviewer moves to the next part itself, by voice, with no button. `apps/server/src/services/parts.ts` (saaz 2026-12-20)
-- In spoken interviews and text chat, the interviewer closes the interview itself: at most two more questions once a part's tests pass, then the next part or a short goodbye that ends the interview and opens the report. The server allows it only after the last part, when time is nearly up, or when the candidate asks to stop. The End button and 40-minute limit stay. Text chat also has the prepared parts. Built for text chat; not yet for spoken interviews. `apps/server/src/services/conversation.ts` (aditya 2026-12-26)
+- The next part opens only when testing and complexity are both covered, or left incomplete with the candidate's spoken yes. The checklist is never shown; the interviewer says when a section is finished. No limit on questions, because a part answer can still earn more. `apps/server/src/services/parts.ts` (aditya 2026-12-26)
+- Candidates can run a custom test, and we show the right answer. Every problem part must define `accepts`, the checks on its inputs. `apps/server/src/problems/accepts.ts` (aditya 2026-12-26)
+- In spoken interviews and text chat, the interviewer closes the interview itself: once testing and complexity are finished, the next part or a short goodbye that ends the interview and opens the report. The server allows it only after the last part, when time is nearly up, or when the candidate asks to stop. The End button and 40-minute limit stay. Text chat also has the prepared parts. Built for text chat; not yet for spoken interviews. `apps/server/src/services/conversation.ts` (aditya 2026-12-26)
 - No warm-up: a first interview gets a problem of the chosen difficulty like any other. A start request may name a problem, which is then the one asked. `apps/server/src/problems/index.ts`, `packages/shared/src/session.ts` (saaz 2026-12-22)
 - Code runs in an E2B sandbox and the server compares results. Expected answers never enter the sandbox. `apps/server/src/runner` (2026-12-16-code-runner.md)
 
@@ -43,7 +45,7 @@ Reasons and rejected options are not here. When a line affects your work, look u
 
 - Screen recording is archived: off unless `RECORDING_ENABLED=true`, code and tests kept. The replay is a read-only editor built from the saved code copies. Logging every edit is deferred, not rejected. `apps/web/src/components/interview/Replay.tsx` (aditya 2026-12-26)
 - Feedback cites real moments from the interview, or says there isn't enough evidence. `apps/server/src/services/report.ts` (state/architecture.md)
-- Once part 1 passes and a later part is reached, an unfinished later part doesn't lower the correctness score. (saaz 2026-12-20)
+- Once part 1 passes and a later part is reached, an unfinished later part doesn't lower the combined correctness score. Each part also has its own feedback, scored on that part alone. (saaz 2026-12-20)
 - The landing page is a page in the app at `/`, in the Framer site's look; the mode cards and your interviews are at `/practice`. It replaces the Framer copy. The hero has no sound. `apps/web/src/pages/landing` (saaz 2026-12-22)
 - App screens share the landing page's type, colours and components (`apps/web/src/styles.css`: `label`, `panel`, `chip`; `components/ui`) but not its staging: no fog, hero headlines or entrance motion. A plain bar and small titles. `apps/web/src/components/AppShell.tsx` (saaz 2026-12-23)
 - Six screens: Landing, Home (`/practice`), Problems, Room, Report, History. Home is short: the next-interview card, progress by area, recent interviews; the problem table gets its own page. The report ends with the next-interview card. Partly built: `apps/web/src/pages/Home.tsx` still holds the start panel and table. (saaz 2026-12-24)

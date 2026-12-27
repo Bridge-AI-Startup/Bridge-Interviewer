@@ -1,13 +1,20 @@
 # Aditya, now
 Updated: 2026-12-26
 
-**Working on:** nothing in progress. Just finished archiving screen recording, the code replay, and giving the report the code from before each test run.
-**Next:** the deploy settings for Server-led voice. Also try a spoken interview: voice is set up on his own ElevenLabs account (both designs), not yet tried by voice. His server uses OpenAI for now (`LLM_PROVIDER=openai`) because his Anthropic key is rejected. After that, give spoken interviews the same ending text chat now has (waits on Saaz).
+## Interviewer: sections, part feedback, custom tests
+**Working on:** built and committed on local `main`, not pushed. Part 2 waits for testing and complexity; feedback has Combined, Part 1 and Part 2; candidates can run a custom test; Agent-led is hidden.
+**Next:** check his ElevenLabs credits, since both agents refuse calls as of 11:55 PM. Then one spoken Server-led interview through part 2.
+**Open questions:**
+- Can the interviewer stay on one section too long, now that questions aren't limited? The spoken interview decides it.
+
+## Deploy
+**Next:** the deploy settings for Server-led voice (`render.yaml`), then provider budgets.
+
+## Replay
 **Open questions:**
 - Log every edit for an exact replay? Deferred; decided by whether real users find the 5-second steps frustrating, or replay becomes a main selling point.
-**Open asks:**
-- Saaz: say if you disagree with the interviewer ending the interview itself, and whether Agent-led can be removed first.
-- Saaz: after pulling `main`, rerun `setup:voice` with your tunnel address, or the interviewer opens with only "Hi, thanks for joining."
-- Saaz: your uncommitted app-screen changes will need a small merge in `Finished.tsx`, `History.tsx`, `Preflight.tsx` and `Privacy.tsx`.
-**Not tested yet:** the replay and new feedback evidence in a spoken interview or one that reaches part 2; browser tests other than `e2e/report.spec.ts` (see tasks.md).
-**Where the code is:** `main` at a730005, pushed.
+
+## Asks
+- Saaz: rerun `setup:voice` after pulling. It fixes the opening line and stops double answers.
+- Saaz: can Agent-led be deleted, and do you object to the interviewer ending spoken interviews itself?
+**Where the code is:** `main` at d018b39, local. Pushed up to 200c61b. His server uses OpenAI because his Anthropic key is rejected.

@@ -65,3 +65,21 @@
   replaces: 2026-12-18 decision (Saaz): the free-beta cap is removed
   note: server only, so Saaz's app screens don't conflict. The message is shown by the existing error text on both Start buttons
 2026-12-26 finding: the interview limits are pushed to `main` (a730005)
+
+2026-12-26 finding: Aditya's first long spoken interview (Agent-led, Merge Bookings, 12.5 min) moved to part 2 six seconds after asking for another test case, and before any complexity answer. It answered twice in three turns: both Sonnet and ElevenLabs' backup, Haiku, wrote text in each. The backup most likely took over partway
+  why it matters: the Server-led agent had the same backup setting. It is off now in `setup-voice.ts`, so Saaz must rerun `setup:voice`
+  also: Agent-led's page sent the full code 531 times, 475 identical, and prompts reached about 88,000 tokens. Not fixed, because Agent-led is hidden
+2026-12-26 decision: the next part opens only when testing and complexity are both finished. The checklist is internal and the interviewer says when a section is done. A section can be left incomplete only if the candidate confirms it. Still no button and no "want another part?", as Saaz decided on 2026-12-20
+  rejected: showing a live checklist on screen (Claude's recommendation; Aditya chose spoken only)
+2026-12-26 decision: no limit on questions about a part. Aditya: passing often means partly passing, with more score possible later
+  replaces: 2026-12-26 decision: text chat gets the same parts and the same ending as spoken interviews (its "at most two more questions" rule only)
+2026-12-26 decision: feedback has Combined, Part 1 and Part 2 views. Combined keeps Saaz's rule that an unfinished later part doesn't lower correctness; the part's own view scores it honestly
+2026-12-26 decision: candidates can run a custom test, and we show the right answer from our reference solution. Inputs are checked against each part's stated limits
+  rejected: the candidate predicting the answer (Claude's recommendation), and showing only their output
+2026-12-26 decision: Agent-led is hidden from the start screen now; its code stays until Saaz agrees to delete it
+  rejected: deleting it now, or fixing it too
+2026-12-26 finding: all of the above is committed on local `main` (11937c9, c004eea, 67a0dcc, d018b39), not pushed. 187 server tests and all 7 browser tests pass, and a replay of Aditya's own lines against the real model (OpenAI) held part 2 until complexity was answered
+  not checked: a live voice call. Since 11:55 PM both of Aditya's agents refuse calls ("agent not available"), including the Agent-led one that worked at 11:13. Possibly out of credits; the API key can't read billing
+  also: one Window Peaks hidden test used values above its stated limit and is fixed; `landing.spec.ts` was out of date with the landing page and is updated
+2026-12-26 ask: Saaz, after this is pushed: rerun `setup:voice`, and say whether Agent-led can be deleted
+2026-12-26 next: Aditya checks the ElevenLabs credits, then does one spoken Server-led interview through part 2

@@ -49,7 +49,7 @@ All errors are `{ error: { code, message } }`, and messages are safe to show.
 | `GET /api/sessions/:id` | Yes | 404 for someone else's session, same as a missing one |
 | `POST /api/sessions/:id/start` | Yes | Picks a problem, starts the clock. Idempotent |
 | `POST /api/sessions/:id/code` | Yes | Saves code; logs a snapshot when it changed |
-| `POST /api/sessions/:id/runs` | Yes | `{ code, kind: examples or hidden }`. One run at a time |
+| `POST /api/sessions/:id/runs` | Yes | `{ code, kind: examples or hidden }`, or `{ code, kind: custom, input: [text per parameter] }`. One run at a time |
 | `GET/POST /api/sessions/:id/transcript` | Yes | Voice lines from the browser, batched. Agent notes are dropped |
 | `POST /api/sessions/:id/messages` | Yes | Text mode: saves the message, returns the interviewer's reply |
 | `POST /api/sessions/:id/voice/token` | Yes | `{ resume }`. Token, prompt, first message. 25 per interview |
@@ -81,6 +81,7 @@ Session routes also end an interview whose deadline has passed.
 - `E2BRunner`: one sandbox per interview, no internet, created on the first
   run and killed at the end. `LocalRunner` runs on the host with no
   isolation; it is for tests and development only and refused in production.
+- A custom run is one test the candidate writes, compared with our reference solution. `readCustomInput` holds it to the limits in the part's `accepts` (`problems/accepts.ts`, required for every part) before a run is counted. It never marks a part passed.
 - Example runs show inputs, outputs and prints. Hidden runs show only
   pass or fail per case. Ending runs everything ("final"); the report takes
   correctness from that run.
@@ -147,7 +148,7 @@ Shared by both:
 - The browser tells apart "started speaking" from the call's `vad_score`
   events and saves the code at that moment.
 
-`agent` ("Agent-led" on the start screen): the ElevenLabs agent thinks, on a model ElevenLabs hosts
+`agent` ("Agent-led"; hidden since 2026-12-26, the start screen always uses Server-led): the ElevenLabs agent thinks, on a model ElevenLabs hosts
 (`claude-sonnet-5-5`, set by `setup-voice.ts`). The browser sends it the
 changed lines 0.6 s after each typing pause and when the candidate starts to
 speak (`lib/codeChange.ts`), and a full copy every 12 notes. The agent's
@@ -191,7 +192,8 @@ candidate gets the same parts in order; nothing is generated live.
   are talk-only and never judged against the code.
 - Report: the prompt lists every part reached; correctness is 5 once part 1
   passed and a later part was reached, with the summary saying how far.
-- Text chat uses the same parts (added 2026-12-26). `interviewerTurn` in `services/conversation.ts` is every interviewer turn. The model writes `[[next_part]]` or `[[end_interview]]` and the server decides. Once a part has passed and the interviewer has spoken twice since, the candidate's next message opens the next part, or ends the interview if there is none or under 5 minutes are left. A new part puts the phase back to "approach". Once a part has passed, the director stops and `nudgeByRules` takes over.
+- **Sections (added 2026-12-26).** Each entry in `parts[]` has `sections: { testing, complexity }`: `open`, `partial`, `covered` or `incomplete`. `advancePart` refuses until both are covered or incomplete (Agent-led is exempt: it can't report them). The model starts a reply with `[[partial:testing]]`, `[[covered:testing]]` or `[[incomplete:testing]]`, with `:1` added for an earlier part; `SECTION_RULES` in `interviewer/record.ts` tells it when. `markSections` in `services/parts.ts` applies them for voice and text: one section closes per reply, only on something the candidate said, and `incomplete` only right after the question "Do you want to leave testing incomplete and move on?". A reply that asks a question never changes the part. There is no limit on questions. Each change is a `section` event; nothing is shown during the interview.
+- Text chat uses the same parts. `interviewerTurn` in `services/conversation.ts` is every interviewer turn. The model writes `[[next_part]]` or `[[end_interview]]` and the server decides. Without a model, each message after the tests pass finishes one section, so the interview still moves on.
 - Text chat ends early only after the last part, in the last 3 minutes, or when the candidate's message could be asking to stop (`ASKS_TO_STOP`). The goodbye stays on screen about 4 seconds before the feedback opens. Spoken interviews can't end themselves yet.
 
 ## Recording and report
@@ -222,6 +224,7 @@ candidate gets the same parts in order; nothing is generated live.
   interviewer line) and contains the quote; a score with none becomes "Not
   enough evidence". Correctness comes from the final test run. Without an
   LLM the report holds the test results only.
+- When more than one part was reached, the report also holds `parts`: a summary and scores for each part, written in the same model call. Each part's correctness comes from its own tests, so an unfinished part can score 1 there while the combined score stays 5. The page has Combined, Part 1 and Part 2 tabs.
 - The report page: scores with clickable moments that seek the video and
   highlight the timeline, three things to practice, retry, delete.
 - Sweepers: recordings deleted after `RECORDING_RETENTION_DAYS` (the report
