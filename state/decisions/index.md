@@ -15,7 +15,7 @@ Reasons and rejected options are not here. When a line affects your work, look u
 - Practice, not proctoring: never accuse, and help when someone is stuck. (state/product.md)
 - Coding interviews ship first. Behavioral and system design stay "planned": the app doesn't show them and the server refuses to start them. `packages/shared/src/modes` (2026-12-16-coding-first.md)
 - No sign-in screen: each browser is an anonymous Firebase guest. The server still checks tokens and ownership. `apps/web/src/lib/auth.tsx`, `apps/server/src/auth` (saaz 2026-12-17)
-- No usage cap for now, but a spending limit must come back before any public deploy. (saaz 2026-12-18)
+- Each person can start 3 interviews per UTC day (`INTERVIEWS_PER_DAY`). There is deliberately no limit across everyone. One interview gets at most 300 interviewer replies and 12 voice connections. `apps/server/src/services/usage.ts` (aditya 2026-12-26)
 - Local development and tests use the Firebase emulator, never a sign-in bypass. (2026-12-16-sign-in-emulator.md)
 - Stay on React 18, React Router 7 and TypeScript 6.0. (2026-12-16-dependency-versions.md)
 - Every artifact or visualization made for this project is also saved in `.ctx/docs/` and listed in `.ctx/docs/index.md`, in the same turn, without being asked. (aditya 2026-12-26)

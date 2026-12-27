@@ -281,3 +281,7 @@ The two spoken designs have no hint button, no `request_hint` tool and no hint c
 - `useCodeSync` saves code every 0.4 s while it is changing, not only at a pause. Server-led: `onceTypingPauses` in `services/voiceLlm.ts` holds a reply until no save has arrived for 0.9 s, at most 2 s (`ctx.typingWaitMs`, 0 in tests), so a reply is not written from a half-typed line.
 - The feedback prompt includes `endLine(session)`: how the interview ended and how long it lasted.
 - Voice room: the call joins by itself when the room opens (`VoicePanel` in `Live.tsx`, shown in the top bar through `Room`'s `interviewerInHeader`). In the spoken designs the board sits under the problem on the left and test results are a one-line bar under the code that opens when a run fails.
+
+## Limits on use (added 2026-12-26)
+
+`services/usage.ts` holds them. Starting an interview takes one of the person's `INTERVIEWS_PER_DAY` (3; 1000 in development) from a counter per guest per UTC day (`models/usage.ts`, deleted after a week). Creating an interview only checks the counter, so the message appears before the start screen. Deleting an interview gives nothing back. Each text message, hint in text chat and Server-led reply raises `replyCount` on the session, up to `MAX_REPLIES_PER_INTERVIEW` (300). After that, text chat returns 429 and a call says one fixed line; neither calls the model. `MAX_VOICE_TOKENS` is 12.

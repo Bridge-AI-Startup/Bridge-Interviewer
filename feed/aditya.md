@@ -58,3 +58,9 @@
 2026-12-26 decision: a daily Claude run, at 7:43 AM Eastern on Aditya's account, updates `state/tasks.md` and `state/decisions/index.md` here. It never edits feeds or now pages, and never pushes to `main`. Sessions keep updating both lists as they work
   why: Aditya wants one current task list and decision list on GitHub, and says Saaz agreed too. It is a two-week trial, ending 2027-01-09
   note: today's first update added six tasks (deploy settings for Aditya; app screens, `setup:voice`, launch video, landing page claims and the Home split for Saaz). Owners are still suggestions
+2026-12-26 decision: each person can start 3 interviews a day, with no limit across everyone. One interview gets at most 300 interviewer replies and 12 voice connections (was 25). Built and committed on local `main` (a730005), not pushed
+  why: a standard 40-minute interview must fit; Aditya's 35-minute text interview used about 60 replies
+  rejected: a daily total across everyone (suggested by Claude at 5, 10 or 20 a day). Aditya: "cant be a universal spending limit"
+  cost: clearing the browser gives a new guest 3 more, so the total bill has no ceiling in our code. Provider budgets have to cover that before a deploy. If it is abused, next would be a limit per network address or optional sign-in
+  replaces: 2026-12-18 decision (Saaz): the free-beta cap is removed
+  note: server only, so Saaz's app screens don't conflict. The message is shown by the existing error text on both Start buttons

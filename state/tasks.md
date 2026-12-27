@@ -8,10 +8,9 @@ Both people's sessions load this list. When the user says "next", take their top
 
 ## Aditya
 
-- **Bring back a spending limit.** Ready. Changes: server config, session model. Done when a guest can't exceed the limit.
 - **Let the interviewer end spoken interviews.** Waits on Saaz: whether Agent-led is removed first (same files). Changes: `apps/server/src/interviewer`, `voiceLlm.ts`, `live.ts`, the room page. Done when a finished spoken interview says goodbye and opens its report without a click, and the interviewer can't end one mid-problem.
 - **Make the deploy settings cover Server-led voice.** Ready. Changes: `render.yaml`. It has neither `VOICE_LLM_SECRET` nor `ELEVENLABS_SERVER_AGENT_ID`, and voice replies listen on a second port, `VOICE_LLM_PORT`. Done when the settings list both values and say how ElevenLabs reaches that port.
-- **Deploy to a public address.** Waits on the spending limit, the deploy settings and the landing page claims. Done when a spoken interview works from a public link.
+- **Deploy to a public address.** Waits on the deploy settings and the landing page claims. Before it goes live, Aditya sets monthly budgets or alerts at ElevenLabs, the AI provider and E2B: the app has no limit across everyone. Done when a spoken interview works from a public link.
 - **Test the code replay and wider feedback evidence where they weren't tried.** Ready. (1) A spoken interview, (2) one that reaches part 2, (3) the browser tests other than `e2e/report.spec.ts`; `text-interview.spec.ts` was fixed and passes. Done when all three are tried and any failures fixed.
 - **Store problems in the database.** Waits on the LeetCode decision and on Saaz pushing the app screens. Changes: problem index, shared types. Keep `GET /api/problems` working. Done when a saved problem runs a full interview.
 
