@@ -141,6 +141,10 @@ if (publicUrl && llmSecret) {
           llm: "custom-llm",
           custom_llm: { url: publicUrl, model_id: "interviewer", api_key: { secret_id: secretId } },
           tool_ids: [],
+          // Without this, a slow reply is handed to a model ElevenLabs hosts, and the candidate hears both answers.
+          backup_llm_config: { preference: "disabled" },
+          // How long to wait for our server to start answering; 15 is the most ElevenLabs allows.
+          cascade_timeout_seconds: 15,
         },
       },
       ...tts,
@@ -160,7 +164,7 @@ for (const id of [thinking, speaking]) {
   const prompt = saved.conversation_config?.agent?.prompt ?? {};
   console.log(
     `${saved.name}: model ${prompt.llm}${prompt.custom_llm ? ` at ${prompt.custom_llm.url}` : ""}, tools ${(prompt.tools ?? []).map((t: { name: string }) => t.name).join(", ") || "none"}, ` +
-      `skip_turn ${prompt.built_in_tools?.skip_turn ? "on" : "off"}, turn timeout ${saved.conversation_config?.turn?.turn_timeout}s, ` +
+      `backup model ${prompt.backup_llm_config?.preference ?? "default"}, waits ${prompt.cascade_timeout_seconds}s for a reply, skip_turn ${prompt.built_in_tools?.skip_turn ? "on" : "off"}, turn timeout ${saved.conversation_config?.turn?.turn_timeout}s, ` +
       `extra body ${saved.platform_settings?.overrides?.custom_llm_extra_body ? "on" : "off"}`,
   );
 }
