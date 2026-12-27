@@ -83,7 +83,7 @@ a{color:var(--acc)}
 <p>You never run any of this yourself. It happens around every chat you open in this repo.</p>
 <ol>
 <li><strong>Each chat writes notes into one folder, <code>.ctx/</code>.</strong> Your <em>feed</em> is a diary that only grows: decisions, things you rejected, findings, asks for Adi. Your <em>now page</em> is a short status card that gets rewritten. Two shared lists hold the to-dos and the big decisions.</li>
-<li><strong>A script copies that folder to GitHub and back.</strong> It runs when you send a message, when a tool finishes and when a turn ends, so a note reaches Adi's machine within about a minute of being written.</li>
+<li><strong>A script copies that folder to GitHub and back.</strong> It runs when you send a message, when a tool finishes and when a turn ends, so a note is on GitHub within about a minute of being written, and Adi's chats pick it up the next time they sync.</li>
 <li><strong>A new chat is handed the state of the project.</strong> It gets the decision list, the task list, the rules, both now pages and Adi's latest notes before it does anything.</li>
 <li><strong>A working chat hears what changed.</strong> New notes from Adi, and from your own other chats, are passed to it between tool calls. That is how one of your chats knows what another just decided.</li>
 <li><strong>Every message carries a reminder.</strong> It tells the chat to write down anything Adi would act on before the turn ends. Most turns write nothing.</li>
