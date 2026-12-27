@@ -54,3 +54,7 @@
   checked: 170 server tests (9 new), a scripted interview with the real model (OpenAI), and the browser tests for text chat and the report. How it works is in state/architecture.md
   replaces: "Not built yet" in today's decision on text chat parts and ending. Spoken interviews still can't end themselves
 2026-12-26 finding: text chat parts and ending are pushed to `main` (356d520)
+
+2026-12-26 decision: a daily Claude run, at 7:43 AM Eastern on Aditya's account, updates `state/tasks.md` and `state/decisions/index.md` here. It never edits feeds or now pages, and never pushes to `main`. Sessions keep updating both lists as they work
+  why: Aditya wants one current task list and decision list on GitHub, and says Saaz agreed too. It is a two-week trial, ending 2027-01-09
+  note: today's first update added six tasks (deploy settings for Aditya; app screens, `setup:voice`, launch video, landing page claims and the Home split for Saaz). Owners are still suggestions
