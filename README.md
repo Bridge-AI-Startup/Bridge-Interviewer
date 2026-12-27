@@ -57,19 +57,39 @@ next, or it changes, append a new one. The newest `next` is the plan.
 
 ## The now page
 
-`now/<your-name>.md` is the first thing the other person's AI reads. Rewrite
-it whenever one of its parts changes; keep it under 25 lines. It must agree
-with your newest feed notes and never list anything that was replaced.
+`now/<your-name>.md` is the first thing the other person's AI reads. It must
+agree with your newest feed notes and never list anything that was replaced.
+
+One person often runs several chats at once, and each chat knows only its own
+work. So the page has one section per thread of work, and a chat rewrites only
+its own:
 
 ```
 # Saaz, now
-Updated: 2026-12-19
+Updated: 2026-12-26
+
+## Launch video
 **Working on:** ...
 **Next:** ... (or "not stated")
 **Open questions:** each with what would decide it
-**Open asks:** who it is for, and what
+
+## App screens
+...
+
+## Asks
+- Aditya: what you need from him
 **Where the code is:** branch, pushed or not
 ```
+
+- Find the section for this chat's work, or add one. Rewrite the whole
+  section whenever one of its parts changes; leave the other sections alone.
+- Set `Updated:` to today every time you touch the page.
+- `## Asks` and the code line belong to every chat. Add to them, and correct
+  them when you know they are wrong.
+- When a section's work is finished or dropped, delete the section.
+- Keep the page under 40 lines and 3,500 characters. `scripts/ctx.sh` warns
+  when it is longer, and when its date is older than your newest feed note.
+  Act on the warning in the same turn.
 
 ## Design documents
 
@@ -92,5 +112,8 @@ one no longer holds. Do not edit the old note.
 If a note from the other person affects the current work, tell the user and
 adjust. If it contradicts what the user is doing, stop and say so. An `ask`
 addressed to the user should be raised with them once.
+When a note from the other person answers an open ask on your person's now
+page, delete that ask at once, whatever your chat is about. The answer is in
+their feed; the ask is on your page, and no other chat will remove it.
 Notes labelled as coming from another of the same person's chats are that
 person's own decisions made elsewhere: treat them as already agreed.
