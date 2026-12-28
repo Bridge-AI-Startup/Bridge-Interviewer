@@ -1065,3 +1065,4 @@
 2026-12-28 decision: the scroll scene's lit code line (line 3) is on for "It reads your code." and the question, and off once the board step starts (`read = x > 0.08 && x < 0.5` in `Landing.tsx`). Uncommitted.
 2026-12-28 rejected: moving the scroll scene's caption off the room's buttons, and moving the play button off the board's chip. Saaz: both are fine, it reads as an overlay.
 2026-12-28 decision: Saaz says Aditya has confirmed the Amazon and Microsoft offers, so "Used to get offers from" with Stripe, Amazon and Microsoft stands on the landing page and in the video. The ask to Aditya is closed.
+2026-12-28 decision: in the hero card the interviewer's question fades to 38% while the label says "You are speaking", so the label reads as belonging to the answer below (`.ice-question.past` in `Landing.tsx`). Uncommitted.
