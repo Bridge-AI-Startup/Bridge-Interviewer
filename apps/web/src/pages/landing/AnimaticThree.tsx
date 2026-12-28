@@ -5,7 +5,6 @@
 // fix it lands one line of feedback, then runs through other problems, each with a question
 // from Bridge. Those questions are written examples. 11 bars, 21 seconds.
 // Nothing here ships.
-import { useAccent } from "./accent"
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type ReactNode } from "react";
 import { hl } from "./code";
 import { Shader } from "./Landing";
@@ -643,7 +642,6 @@ export function RoomView({ read, ask, board, view, ratio }: { read: boolean; ask
 }
 
 export function AnimaticThreePage() {
-    useAccent()
     return <Player />
 }
 
@@ -863,7 +861,7 @@ const CSS = `
 .a3-words.full{display:flex;align-items:center;padding:0 110px}
 .a3 h1{margin:0;font-family:"Inter Display",Inter,system-ui,sans-serif;font-weight:500;letter-spacing:-.025em;line-height:1.02}
 .a3-huge{font-size:168px;max-width:1640px}
-.a3-does{position:absolute;left:96px;bottom:96px;margin:0;padding:22px 40px 26px;border-radius:22px;background:#4f46e5;color:#fff;font-size:150px;line-height:1;letter-spacing:-.03em;font-weight:500;white-space:nowrap}
+.a3-does{position:absolute;left:96px;bottom:96px;margin:0;padding:22px 40px 26px;border-radius:22px;background:#dff23c;color:#21201c;font-size:150px;line-height:1;letter-spacing:-.03em;font-weight:500;white-space:nowrap}
 .a3-caption{position:absolute;left:96px;bottom:92px;font-size:150px}
 .a3 .dim,.a3-word.dim{color:rgba(33,32,28,.45)}
 .a3-stage.dark .dim,.a3-stage.dark .a3-word.dim{color:rgba(255,255,255,.5)}
@@ -872,18 +870,16 @@ const CSS = `
 @keyframes a3-pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 .a3-label{position:absolute;left:110px;top:96px;color:rgba(255,255,255,.6);font-family:"Geist Mono","JetBrains Mono",monospace;font-size:24px;letter-spacing:1.6px;text-transform:uppercase}
 .a3-label.ink{color:rgba(33,32,28,.55)}
-.a3-sub.bridge{background:#4f46e5}
-.a3-sub.bridge b{color:rgba(255,255,255,.75)}
-.a3-mark{position:absolute;right:56px;top:36px;display:flex;align-items:center;gap:16px;height:74px;padding:0 30px 0 22px;border-radius:999px;background:#4f46e5;color:#fff;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:26px;letter-spacing:1.4px;text-transform:uppercase;white-space:nowrap;box-shadow:0 10px 30px rgba(33,32,28,.14)}
-.a3-mark img{filter:invert(1)}
+.a3-sub.bridge{background:#dff23c;color:#21201c}
+.a3-sub.bridge b{color:rgba(33,32,28,.6)}
+.a3-mark{position:absolute;right:56px;top:36px;display:flex;align-items:center;gap:16px;height:74px;padding:0 30px 0 22px;border-radius:999px;background:#fff;color:#21201c;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:26px;letter-spacing:1.4px;text-transform:uppercase;white-space:nowrap;box-shadow:0 10px 30px rgba(33,32,28,.14);border:1px solid rgba(33,32,28,.14)}
+.a3-mark img{filter:none}
 .a3-mark span{display:flex;align-items:center;gap:4px;height:26px;margin-left:4px}
 .a3-mark i{width:4px;height:100%;border-radius:2px;background:currentColor;transform:scaleY(.2);opacity:.45}
 .a3-mark.on i{opacity:1;animation:a3-liveb 700ms ease-in-out infinite}
 .a3-mark.on i:nth-child(2){animation-delay:-420ms}
 .a3-mark.on i:nth-child(3){animation-delay:-180ms}
 .a3-mark.on i:nth-child(4){animation-delay:-560ms}
-.lime .a3-mark{background:#fff;color:#21201c;border:1px solid rgba(33,32,28,.14)}
-.lime .a3-mark img{filter:none}
 .a3-live{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:inherit;background:#fcfcfa;font-family:"DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .a3-live.a3-live h2{font-size:26px;line-height:1.1;letter-spacing:-.015em}
 .a3-live.a3-live h2.font-sans{font-family:"DM Sans",system-ui,sans-serif;font-size:14px;font-weight:600;letter-spacing:0;line-height:1.4}
@@ -896,14 +892,14 @@ const CSS = `
 .a3-liveask span{display:flex;align-items:center;gap:4px;height:26px;margin-top:16px}
 .a3-liveask i{width:4px;height:100%;border-radius:2px;background:#21201c;transform:scaleY(.25);animation:a3-liveb 900ms ease-in-out infinite}
 @keyframes a3-liveb{50%{transform:scaleY(1)}}
-.a3-caret{display:inline-block;width:.55em;height:1.05em;margin-left:1px;vertical-align:-.15em;background:#4f46e5}
-.a3-does.plain{background:#21201c;font-size:104px}
-.a3-bubble{position:absolute;right:56px;top:128px;max-width:1000px;padding:26px 40px 34px;border-radius:40px 10px 40px 40px;background:#4f46e5;color:#fff;box-shadow:0 30px 80px rgba(79,70,229,.3);animation:a3-pop .18s cubic-bezier(.2,.7,.2,1) both}
-.a3-bubble b{display:block;margin-bottom:8px;font-family:"Geist Mono","JetBrains Mono",monospace;font-weight:400;font-size:20px;letter-spacing:1.6px;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.a3-caret{display:inline-block;width:.55em;height:1.05em;margin-left:1px;vertical-align:-.15em;background:#21201c}
+.a3-does.plain{background:#21201c;font-size:104px;color:#fff}
+.a3-bubble{position:absolute;right:56px;top:128px;max-width:1000px;padding:26px 40px 34px;border-radius:40px 10px 40px 40px;background:#dff23c;color:#21201c;box-shadow:0 30px 80px rgba(33,32,28,.22);animation:a3-pop .18s cubic-bezier(.2,.7,.2,1) both}
+.a3-bubble b{display:block;margin-bottom:8px;font-family:"Geist Mono","JetBrains Mono",monospace;font-weight:400;font-size:20px;letter-spacing:1.6px;text-transform:uppercase;color:rgba(33,32,28,.6)}
 .a3-bubble p{margin:0;font-size:84px;line-height:1.04;letter-spacing:-.03em;font-weight:500}
 .a3-music{display:flex;gap:4px;flex:none}
 .a3-music a{width:28px;height:28px;display:grid;place-items:center;border-radius:6px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.6);font:12px "Geist Mono",monospace;text-decoration:none}
-.a3-music a.on{background:#4f46e5;color:#fff}
+.a3-music a.on{background:#dff23c;color:#21201c}
 .a3-you a{width:auto;padding:0 9px}
 .a3-bubble.you{right:auto;top:auto;left:56px;bottom:56px;border-radius:40px 40px 40px 10px;background:#21201c;color:#fff;box-shadow:0 30px 80px rgba(33,32,28,.3)}
 .a3-bubble.you b{color:rgba(255,255,255,.6)}
@@ -919,7 +915,7 @@ const CSS = `
 .a3-tile{position:absolute;right:56px;bottom:56px;width:430px;height:300px;border-radius:26px;background:#21201c;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:26px 28px;box-shadow:0 30px 80px rgba(0,0,0,.28);outline:3px dashed rgba(255,255,255,.35);outline-offset:-14px}
 .a3-tile b{font-family:"Geist Mono","JetBrains Mono",monospace;font-weight:400;font-size:20px;letter-spacing:1.6px;text-transform:uppercase;color:rgba(255,255,255,.6)}
 .a3-tile span{font-size:34px;line-height:1.15}
-.a3-tile i{position:absolute;left:28px;top:26px;font-style:normal;font-family:"Geist Mono",monospace;font-size:18px;letter-spacing:1.4px;text-transform:uppercase;color:#e6b566}
+.a3-tile i{position:absolute;left:28px;top:26px;font-style:normal;font-family:"Geist Mono",monospace;font-size:18px;letter-spacing:1.4px;text-transform:uppercase;color:#dff23c}
 .a3-sub{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);margin:0;padding:18px 34px;border-radius:18px;background:rgba(22,22,20,.92);color:#fff;font-size:44px;line-height:1.15;white-space:nowrap;display:flex;align-items:baseline;gap:22px}
 .a3-sub b{font-family:"Geist Mono","JetBrains Mono",monospace;font-weight:400;font-size:22px;letter-spacing:1.6px;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .a3-after{display:flex;flex-direction:column;gap:120px;width:100%}
@@ -927,11 +923,11 @@ const CSS = `
 .a3-bars6{display:flex;align-items:flex-end;gap:44px;height:430px;padding-bottom:50px}
 .a3-bars6 .bar{position:relative;width:170px;border-radius:18px 18px 4px 4px;background:#21201c;transform:scaleY(0);transform-origin:50% 100%;transition:transform 240ms cubic-bezier(.2,.9,.25,1.15),background 160ms}
 .a3-bars6 .bar.up{transform:none}
-.a3-bars6 .bar.fix{background:#4f46e5;animation:a3-nudge .32s cubic-bezier(.2,.7,.2,1)}
-.a3-bars6 .bar span{white-space:nowrap;position:absolute;left:50%;top:calc(100% + 16px);transform:translateX(-50%);font-family:"Geist Mono","JetBrains Mono",monospace;font-size:26px;letter-spacing:1.6px;text-transform:uppercase;color:#4f46e5;opacity:0;transition:opacity 160ms}
+.a3-bars6 .bar.fix{background:#dff23c;animation:a3-nudge .32s cubic-bezier(.2,.7,.2,1);box-shadow:inset 0 0 0 4px #21201c}
+.a3-bars6 .bar span{white-space:nowrap;position:absolute;left:50%;top:calc(100% + 16px);transform:translateX(-50%);font-family:"Geist Mono","JetBrains Mono",monospace;font-size:26px;letter-spacing:1.6px;text-transform:uppercase;color:#21201c;opacity:0;transition:opacity 160ms}
 .a3-bars6 .bar.fix span{opacity:1}
 @keyframes a3-nudge{0%{transform:scaleY(1)}40%{transform:scaleY(1.14)}100%{transform:scaleY(1)}}
-.a3-circle{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#4f46e5;stroke-width:9;stroke-linecap:round}
+.a3-circle{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#dff23c;stroke-width:20;stroke-linecap:round;mix-blend-mode:multiply}
 .a3-circle ellipse{stroke-dasharray:1;stroke-dashoffset:1;animation:a3-draw .38s cubic-bezier(.3,.7,.2,1) forwards}
 @keyframes a3-draw{to{stroke-dashoffset:0}}
 .a3-ticks{display:flex;gap:56px;padding-bottom:50px}
@@ -939,8 +935,8 @@ const CSS = `
 .a3-ticks .tick.up{transform:none}
 .a3-ticks .tick svg{width:110px;height:110px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .a3-ticks .tick.miss{background:#d8d7d1}
-.a3-ticks .tick.fix{background:#4f46e5;animation:a3-bump .32s cubic-bezier(.2,.7,.2,1)}
-.a3-ticks .tick span{white-space:nowrap;position:absolute;left:50%;top:calc(100% + 18px);transform:translateX(-50%);font-family:"Geist Mono","JetBrains Mono",monospace;font-size:26px;letter-spacing:1.6px;text-transform:uppercase;color:#4f46e5;opacity:0;transition:opacity 160ms}
+.a3-ticks .tick.fix{background:#dff23c;animation:a3-bump .32s cubic-bezier(.2,.7,.2,1)}
+.a3-ticks .tick span{white-space:nowrap;position:absolute;left:50%;top:calc(100% + 18px);transform:translateX(-50%);font-family:"Geist Mono","JetBrains Mono",monospace;font-size:26px;letter-spacing:1.6px;text-transform:uppercase;color:#21201c;opacity:0;transition:opacity 160ms}
 .a3-ticks .tick.fix span{opacity:1}
 @keyframes a3-bump{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
 .a3-end{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:52px;padding:0 110px}
@@ -955,7 +951,7 @@ const CSS = `
 @keyframes a3-shake{0%,100%{transform:none}20%{transform:translateX(-5px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}
 .a3-sign img{filter:invert(1)}
 .a3-sign em{font-style:normal;margin-left:40px;font-family:"Geist Mono",monospace;font-size:26px;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,.6)}
-.a3-sign em.url{color:#e6b566}
+.a3-sign em.url{color:#dff23c}
 
 .a3-transport{position:relative;flex:none;display:flex;align-items:center;gap:16px;width:100%;height:76px;padding:0 20px;color:#fff;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:11px;letter-spacing:.5px;text-transform:uppercase}
 .a3-full{flex:none;height:28px;padding:0 10px;border:0;border-radius:6px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
@@ -964,28 +960,12 @@ const CSS = `
 .a3-go{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:0 0 4%;border:0;background:none;cursor:pointer}
 .a3-go span{padding:12px 20px;border-radius:999px;border:1px solid #21201c;background:#dff23c;color:#21201c;font:13px "Geist Mono","JetBrains Mono",monospace;letter-spacing:.5px;text-transform:uppercase;box-shadow:0 10px 30px rgba(33,32,28,.25)}
 .a3-go:focus-visible{outline:3px solid #21201c;outline-offset:-6px}
-/* Acid lime try-out: see accent.ts. Lime is only ever a fill with ink text on it. */
-.lime .a3-does{background:#dff23c;color:#21201c}
-.lime .a3-does.plain{background:#21201c;color:#fff}
-.lime .a3-sub.bridge{background:#dff23c;color:#21201c}
-.lime .a3-sub.bridge b{color:rgba(33,32,28,.6)}
-.lime .a3-caret{background:#21201c}
-.lime .a3-bubble{background:#dff23c;color:#21201c;box-shadow:0 30px 80px rgba(33,32,28,.22)}
-.lime .a3-bubble b{color:rgba(33,32,28,.6)}
-.lime .a3-bubble.you{background:#21201c;color:#fff;box-shadow:0 30px 80px rgba(33,32,28,.3)}
-.lime .a3-bubble.you b{color:rgba(255,255,255,.6)}
-.lime .a3-music a.on{background:#dff23c;color:#21201c}
-.lime .a3-tile i{color:#dff23c}
-.lime .a3-bars6 .bar.fix{background:#dff23c;box-shadow:inset 0 0 0 4px #21201c}
-.lime .a3-bars6 .bar span,.lime .a3-ticks .tick span{color:#21201c}
-.lime .a3-circle{stroke:#dff23c;stroke-width:20;mix-blend-mode:multiply}
-.lime .a3-ticks .tick.fix{background:#dff23c}
-.lime .a3-ticks .tick.fix svg{stroke:#21201c}
-.lime .a3-sign em.url{color:#dff23c}
-.lime .a3-lime{background:#dff23c;color:#21201c;padding:4px 10px;border-radius:999px}
-.lime .a3-board-on{border-color:#21201c;box-shadow:0 0 0 4px #dff23c}
-.lime .a3-hl{background:#dff23c;box-shadow:none}
-.lime pre.a3-hl{color:#21201c}
+/* Lime accent. Lime is only ever a fill with ink text on it. */
+.a3-ticks .tick.fix svg{stroke:#21201c}
+.a3-lime{background:#dff23c;color:#21201c;padding:4px 10px;border-radius:999px}
+.a3-board-on{border-color:#21201c;box-shadow:0 0 0 4px #dff23c}
+.a3-hl{background:#dff23c;box-shadow:none}
+pre.a3-hl{color:#21201c}
 .a3-play{flex:none;width:84px;height:36px;border:0;border-radius:999px;background:#fff;color:#21201c;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
 .a3-bars{position:relative;flex:1;display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:2px;min-width:0}
 .a3-bars button{display:flex;flex-direction:column;gap:3px;min-width:0;padding:7px 6px;border:0;border-top:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:rgba(255,255,255,.6);font:inherit;font-size:9px;letter-spacing:inherit;text-transform:inherit;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden}

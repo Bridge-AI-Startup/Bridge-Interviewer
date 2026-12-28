@@ -9,7 +9,6 @@ import { Link } from "react-router";
 import { CODE, hl, reduced } from "./code";
 import { useStart, type Start } from "./useStart";
 import "./hero-visual.css";
-import { useAccent } from "./accent";
 
 // The launch video stands where the scroll demo was.
 import { BW_CSS, Line } from "./Walkthrough";
@@ -1340,7 +1339,6 @@ function Hero({ start, hear }: { start: Start; hear: () => void }) {
 }
 
 export function LandingPage() {
-    useAccent()
     const [scrolled, setScrolled] = useState(false)
     useSmoothScroll()
     const start = useStart()
