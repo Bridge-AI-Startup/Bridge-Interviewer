@@ -14,7 +14,7 @@ export function TranscriptView({ lines, pending }: { lines: Pick<TranscriptLine,
         const interviewer = line.speaker === "interviewer";
         return (
           <div key={i} className="grid grid-cols-[84px_1fr] items-baseline gap-3">
-            <span className={cn("text-[9px] font-semibold uppercase tracking-[1.2px]", interviewer ? "text-indigo-400" : "text-ink/45")}>
+            <span className={cn("text-[9px] font-semibold uppercase tracking-[1.2px]", interviewer ? "text-ink" : "text-ink/45")}>
               {interviewer ? "Interviewer" : "You"}
               <span className="sr-only">: </span>
             </span>
@@ -22,7 +22,7 @@ export function TranscriptView({ lines, pending }: { lines: Pick<TranscriptLine,
           </div>
         );
       })}
-      {pending && <p className="chip chip-pulse text-accent">{pending}</p>}
+      {pending && <p className="chip chip-pulse chip-lime">{pending}</p>}
       <div ref={end} />
     </div>
   );

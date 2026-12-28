@@ -191,7 +191,7 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
                 {shown === report && report.practiceNext.length > 0 && (
                   <div>
                     <h2 className="label mb-2">What to practice next</h2>
-                    <ol className="list-decimal space-y-2 pl-5 text-sm marker:font-mono marker:text-xs marker:text-accent">
+                    <ol className="list-decimal space-y-2 pl-5 text-sm marker:font-mono marker:text-xs marker:text-ink/50">
                       {report.practiceNext.map((item, i) => (
                         <li key={i}>
                           <span className="font-medium">{item.title}.</span> <span className="text-ink/60">{item.why}</span>
@@ -219,7 +219,7 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
               </Button>
             </div>
           ) : (
-            <p className="chip chip-pulse text-accent" role="status">
+            <p className="chip chip-pulse chip-lime" role="status">
               Writing your feedback. This usually takes under a minute…
             </p>
           )}
@@ -273,7 +273,7 @@ function ScoreCard({ score, name, onSeek }: { score: ScoreEntry; name: string; o
           {score.citations.map((c, i) => (
             <li key={i}>
               <button type="button" className="cursor-pointer text-left text-[12.5px] text-ink/60 transition-colors hover:text-ink" onClick={() => onSeek(c.eventId, c.t)}>
-                <span className="mr-1 font-mono text-[11px] text-accent">{mmss(c.t)}</span> “{c.quote}”
+                <span className="mark-lime mr-1 font-mono text-[11px]">{mmss(c.t)}</span> “{c.quote}”
               </button>
             </li>
           ))}
@@ -307,8 +307,8 @@ function Timeline({ events, active, onSeek }: { events: EventDto[]; active: stri
                         ? `Interviewer wrote on the board: ${String(d.text)}`
                         : `Phase: ${String(d.to)}`;
         return (
-          <li key={e.id} id={`event-${e.id}`} aria-current={active === e.id || undefined} className={cn("flex items-baseline gap-3 rounded-md px-2 py-1", active === e.id && "bg-accent/[.07] shadow-[inset_2px_0_0_var(--color-accent)]", e.type !== "transcript" && "text-ink/50")}>
-            <button type="button" className="shrink-0 cursor-pointer font-mono text-[11px] text-accent" onClick={() => onSeek(e.id, e.t)}>
+          <li key={e.id} id={`event-${e.id}`} aria-current={active === e.id || undefined} className={cn("flex items-baseline gap-3 rounded-md px-2 py-1", active === e.id && "bg-accent", e.type !== "transcript" && "text-ink/50")}>
+            <button type="button" className="shrink-0 cursor-pointer font-mono text-[11px] text-ink underline decoration-ink/30 underline-offset-2 hover:decoration-ink" onClick={() => onSeek(e.id, e.t)}>
               {mmss(e.t)}
             </button>
             <span>{text}</span>

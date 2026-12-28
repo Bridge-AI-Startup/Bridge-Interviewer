@@ -61,14 +61,14 @@ export function Board({
       data-testid="board"
       className={cn(
         "panel flex min-h-0 flex-1 flex-col transition-colors",
-        fresh && "border-accent",
+        fresh && "border-ink shadow-[0_0_0_4px_var(--color-accent)]",
       )}
     >
       <div className="hairline flex h-11 items-center justify-between border-b px-4">
         <h2 className="font-sans text-sm font-semibold tracking-normal">Board</h2>
         <span
           className={cn(
-            fresh ? "chip chip-pulse text-accent" : "label",
+            fresh ? "chip chip-pulse chip-lime" : "label",
           )}
           role="status"
         >
@@ -81,7 +81,7 @@ export function Board({
             data-testid="board-shown"
             className={cn(
               "overflow-x-auto whitespace-pre rounded-[10px] px-3 py-2 font-mono text-[15px] leading-relaxed",
-              fresh ? "bg-accent/[.07] text-indigo-950 shadow-[inset_2px_0_0_var(--color-accent)]" : "bg-black/[.03] text-ink",
+              fresh ? "bg-accent text-ink" : "bg-black/[.03] text-ink",
             )}
           >
             {shown}
@@ -106,7 +106,7 @@ export function Board({
             timer.current = window.setTimeout(save, SAVE_DELAY_MS);
           }}
           onBlur={save}
-          className="min-h-[56px] flex-1 resize-none rounded-[10px] border border-black/10 px-3 py-2 font-mono text-[13px] outline-none transition-colors placeholder:text-ink/35 focus:border-accent"
+          className="min-h-[56px] flex-1 resize-none rounded-[10px] border border-black/10 px-3 py-2 font-mono text-[13px] outline-none transition-colors placeholder:text-ink/35 focus:border-ink"
         />
       </div>
     </section>

@@ -41,7 +41,7 @@ export function Progress({ areas, interviews }: { areas: AreaProgress[]; intervi
       <div className="hairline mt-5 border-t pt-4 text-sm">
         {weakest ? (
           <p className="line-clamp-2" title={weakest.latest ?? undefined}>
-            <span className="label mr-2 text-accent">Work on</span>
+            <span className="label mark-lime mr-2">Work on</span>
             <span className="font-medium">{weakest.name}.</span> <span className="text-ink/60">{weakest.latest}</span>
           </p>
         ) : (

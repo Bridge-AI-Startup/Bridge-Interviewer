@@ -53,7 +53,7 @@ export function HomePage() {
       {unfinished && (
         <Link
           to={`/interviews/${unfinished.id}`}
-          className="panel mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-sm transition-colors hover:border-accent/50"
+          className="panel mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-sm transition-colors hover:border-ink/40"
         >
           <span className={unfinished.status === "in-progress" ? "chip chip-pulse text-amber-700" : "chip chip-hollow text-ink/50"}>
             {unfinished.status === "in-progress" ? "In progress" : "Set up, not started"}
@@ -62,7 +62,7 @@ export function HomePage() {
             {unfinished.problemTitle ? `${unfinished.problemTitle} · ` : ""}
             {describeSession(unfinished)}
           </span>
-          <span className="ml-auto text-accent">{unfinished.status === "in-progress" ? "Go back in →" : "Continue →"}</span>
+          <span className="ml-auto font-medium text-ink">{unfinished.status === "in-progress" ? "Go back in →" : "Continue →"}</span>
         </Link>
       )}
 

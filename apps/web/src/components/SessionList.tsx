@@ -12,7 +12,7 @@ function statusLabel(session: SessionDto): { text: string; tone: string } {
   if (session.status === "abandoned") return { text: "Cancelled", tone: "chip-hollow text-ink/45" };
   if (session.report.status === "ready") return { text: "No score", tone: "chip-hollow text-ink/45" };
   if (session.report.status === "failed") return { text: "Feedback failed", tone: "text-red-600" };
-  return { text: "Writing feedback", tone: "chip-pulse text-accent" };
+  return { text: "Writing feedback", tone: "chip-pulse chip-lime" };
 }
 
 const COLUMNS = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 md:grid-cols-[minmax(0,1fr)_150px_170px_64px_128px]";

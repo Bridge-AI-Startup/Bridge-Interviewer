@@ -2,7 +2,7 @@ import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react
 import { cn } from "@/lib/utils";
 
 const control =
-  "h-10 w-full rounded-[10px] border border-black/12 bg-white px-3 text-sm transition-colors hover:border-black/30 focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/25";
+  "h-10 w-full rounded-[10px] border border-black/12 bg-white px-3 text-sm transition-colors hover:border-black/30 focus-visible:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/15";
 
 export function Label({ htmlFor, children }: { htmlFor: string; children: ReactNode }) {
   return (

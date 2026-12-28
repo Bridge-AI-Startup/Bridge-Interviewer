@@ -64,7 +64,7 @@ export function TextInterviewer({
           rows={2}
           maxLength={2000}
           placeholder="Explain your thinking…"
-          className="flex-1 resize-none rounded-[10px] border border-black/12 bg-white px-3 py-2 text-sm transition-colors placeholder:text-ink/35 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
+          className="flex-1 resize-none rounded-[10px] border border-black/12 bg-white px-3 py-2 text-sm transition-colors placeholder:text-ink/35 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/15"
         />
         <Button type="submit" disabled={sending || over || !text.trim()}>
           Send

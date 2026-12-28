@@ -63,11 +63,11 @@ export function Preflight({ session, onStarted }: { session: SessionDto; onStart
                 key={option}
                 className={cn(
                   "flex cursor-pointer gap-3 rounded-[10px] border p-3.5 text-sm transition-colors",
-                  channel === option ? "border-accent bg-accent/[.04]" : "border-black/12 hover:border-black/30",
+                  channel === option ? "border-ink bg-accent/25" : "border-black/12 hover:border-black/30",
                   disabled && "cursor-not-allowed opacity-50",
                 )}
               >
-                <input type="radio" className="mt-0.5 accent-accent" name="channel" value={option} checked={channel === option} disabled={disabled} onChange={() => setChannel(option)} />
+                <input type="radio" className="mt-0.5 accent-ink" name="channel" value={option} checked={channel === option} disabled={disabled} onChange={() => setChannel(option)} />
                 <span>
                   <span className="block font-medium">{option === "voice" ? "Voice" : "Text chat"}</span>
                   <span className="text-ink/55">
@@ -88,7 +88,7 @@ export function Preflight({ session, onStarted }: { session: SessionDto; onStart
 
       {settings?.recordingAvailable && (
         <label className="flex cursor-pointer gap-3 rounded-[10px] border border-black/12 p-3.5 text-sm transition-colors hover:border-black/30">
-          <input type="checkbox" className="mt-0.5 accent-accent" checked={record} onChange={(e) => setRecord(e.target.checked)} />
+          <input type="checkbox" className="mt-0.5 accent-ink" checked={record} onChange={(e) => setRecord(e.target.checked)} />
           <span>
             <span className="block font-medium">Record my screen and voice for replay</span>
             <span className="text-ink/55">

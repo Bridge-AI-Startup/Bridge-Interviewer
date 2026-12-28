@@ -21,7 +21,7 @@ export function Replay({ events, language, at, onMove }: { events: EventDto[]; l
         <span className="sr-only">Moment in the interview</span>
         <input
           type="range"
-          className="min-w-0 flex-1 cursor-pointer accent-accent"
+          className="min-w-0 flex-1 cursor-pointer accent-ink"
           min={0}
           max={end}
           step={1000}

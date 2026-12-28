@@ -10,7 +10,8 @@
 
   --color-ink: #21201c;
   --color-paper: #fcfcfa;
-  --color-accent: #4f46e5;
+  /* Lime is only ever a fill, with ink text on it. Text, borders and focus rings are ink. */
+  --color-accent: #dff23c;
   --color-pass: #15803d;
 
   /* Warm greys built from the ink colour. */
@@ -75,6 +76,20 @@
     height: 6px;
     border-radius: 50%;
     background: currentColor;
+  }
+  /* A chip that is the accent: a lime pill with ink type. */
+  .chip-lime {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+  /* A short lime mark behind a few ink words or a timestamp. */
+  .mark-lime {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--color-accent);
+    color: var(--color-ink);
   }
   .chip-hollow::before {
     background: transparent;

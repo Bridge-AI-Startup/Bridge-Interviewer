@@ -47,7 +47,7 @@ export function ProblemPanel({ problem, passed = [] }: { problem: PublicProblem;
             Part {part.index + 1}: {part.title}
           </h3>
           {part.whatsNew && (
-            <p className="rounded-[10px] bg-accent/[.07] px-3 py-2 text-sm text-indigo-950 shadow-[inset_2px_0_0_var(--color-accent)]" data-testid="whats-new">
+            <p className="rounded-[10px] bg-accent px-3 py-2 text-sm text-ink" data-testid="whats-new">
               <span className="font-medium">What&apos;s new: </span>
               {part.whatsNew}
             </p>

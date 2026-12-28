@@ -132,7 +132,7 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
       </div>
       {error && <ErrorText>{error}</ErrorText>}
       {announce !== null && (
-        <div role="status" data-testid="part-banner" className="rounded-[10px] bg-accent/[.07] px-4 py-2.5 text-sm text-indigo-950 shadow-[inset_2px_0_0_var(--color-accent)]">
+        <div role="status" data-testid="part-banner" className="rounded-[10px] bg-accent px-4 py-2.5 text-sm text-ink">
           <span className="font-semibold">Part {announce + 1}.</span> The problem on the left has a new part, and a starting function for it is at the bottom of your code. Your earlier solution is unchanged.
         </div>
       )}

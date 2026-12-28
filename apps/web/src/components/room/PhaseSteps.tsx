@@ -9,7 +9,7 @@ export function PhaseSteps({ mode, current }: { mode: ModeDefinition; current: s
         <li
           key={phase.id}
           aria-current={i === index ? "step" : undefined}
-          className={cn("chip", i === index ? "text-accent" : i < index ? "text-ink/45" : "chip-hollow text-ink/35")}
+          className={cn("chip", i === index ? "chip-lime" : i < index ? "text-ink/45" : "chip-hollow text-ink/35")}
         >
           {phase.name}
         </li>

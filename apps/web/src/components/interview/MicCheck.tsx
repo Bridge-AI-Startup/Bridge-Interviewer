@@ -54,7 +54,7 @@ export function MicCheck({ onResult }: { onResult: (ok: boolean) => void }) {
         </Button>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-black/[.06]" aria-hidden>
-        <div className="h-full rounded-full bg-accent transition-[width] duration-75" style={{ width: `${Math.min(100, (level / METER_RMS_FULL) * 100)}%` }} />
+        <div className="h-full rounded-full bg-ink transition-[width] duration-75" style={{ width: `${Math.min(100, (level / METER_RMS_FULL) * 100)}%` }} />
       </div>
       {copy && (
         <div role="alert" className="text-sm">

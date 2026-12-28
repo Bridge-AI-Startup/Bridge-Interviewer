@@ -325,7 +325,7 @@ function VoicePanel({
         className={cn(
           "chip",
           status === "live" && "chip-mark",
-          status === "live" ? (voice.isMuted ? "chip-hollow text-ink/50" : voice.isSpeaking ? "chip-pulse text-accent" : "text-pass") : status === "failed" ? "text-red-600" : "chip-pulse text-ink/50",
+          status === "live" ? (voice.isMuted ? "chip-hollow text-ink/50" : voice.isSpeaking ? "chip-pulse chip-lime" : "text-pass") : status === "failed" ? "text-red-600" : "chip-pulse text-ink/50",
         )}
       >
         {/* once the call is live the logo stands in for the dot, so the chip reads as the interviewer */}
