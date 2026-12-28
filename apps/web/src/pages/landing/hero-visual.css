@@ -40,8 +40,14 @@
 
 /* Acid lime try-out: see accent.ts. */
 :where(.lime) .bw-root[data-hero]{--ice:#21201c;--dot:#dff23c;--ring:#21201c}
-:where(.lime) .bw-root[data-hero][data-fixed=true]{--ice:#15803d;--dot:#15803d;--ring:transparent}
-:where(.lime) .bw-root[data-hero] .bw-ln.hot{background:#dff23c;box-shadow:none}
+/* the fixed state stays ink and lime too: dark green beside lime read as a mismatch. Green is left only on the passed tests */
+.lime .bw-root[data-hero][data-fixed=true]{--ice:#21201c}
+/* passed tests and the score are ink too: lime dots with an ink edge, so nothing on the card is a third colour */
+.lime .bw-root[data-hero] :is(.bw-test.pass,.bw-result.pass,.bw-score){color:#21201c}
+.lime .bw-root[data-hero] .bw-test.pass i{background:#dff23c;border-color:#21201c}
+:where(.lime) .bw-root[data-hero] .bw-ln:is(.hot,.ok){background:#dff23c;box-shadow:none}
+:where(.lime) .bw-root[data-hero] .bw-fixed{color:#21201c}
+:where(.lime) .bw-root[data-hero] .h-voice .bw-label{background:#dff23c;padding:3px 6px;border-radius:4px}
 @media(min-width:861px){
   :where(.lime) .bw-root[data-hero] .h-right::before{background:var(--dot);box-shadow:0 0 0 1.5px var(--ring),0 0 0 8px color-mix(in srgb,var(--dot) 45%,transparent)}
 }

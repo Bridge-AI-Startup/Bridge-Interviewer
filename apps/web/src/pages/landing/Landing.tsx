@@ -4,7 +4,7 @@ import { Roadmap } from "./Roadmap"
 // The landing page at "/". Live shader backdrops, a scroll-driven hero,
 // a section the scroll drives, the clickable walkthrough, and a shelf of real
 // problems. Every Start button opens a real coding interview.
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Link } from "react-router";
 import { CODE, hl, reduced } from "./code";
 import { useStart, type Start } from "./useStart";
@@ -202,6 +202,7 @@ export function Shader({ mode, scroll }: { mode: number; scroll?: MutableRefObje
         })
         io.observe(cv)
         const move = (e: PointerEvent) => {
+            if (!visible) return
             const b = cv.getBoundingClientRect()
             tx = (e.clientX - b.left) / b.width - 0.5
             ty = (e.clientY - b.top) / b.height - 0.5
@@ -485,13 +486,18 @@ function Exchange({ listenButton }: { listenButton: MutableRefObject<HTMLButtonE
         raf = requestAnimationFrame(follow)
     }
     useEffect(() => {
+        let open = ""
         const on = () => {
             const el = wrap.current!
             const b = el.getBoundingClientRect()
             const total = b.height - window.innerHeight
             const x = Math.min(1, Math.max(0, -b.top / total))
             // 0 while the section is still below the screen, 1 once it fills it
-            el.style.setProperty("--e", Math.min(1, Math.max(0, 1 - b.top / window.innerHeight)).toFixed(3))
+            const e = Math.min(1, Math.max(0, 1 - b.top / window.innerHeight)).toFixed(3)
+            if (e !== open) {
+                open = e
+                el.querySelector<HTMLElement>(".s-dusk")!.style.setProperty("--e", e)
+            }
             if (!live.current) show.current(x)
         }
         show.current = (x: number) => {
@@ -682,75 +688,404 @@ const LC: Record<string, number> = {
 // Replace with a real mapping, or take the tags off, before the page goes public.
 const ASKED = ["Amazon", "Google", "Meta", "Stripe", "Microsoft", "Apple", "Uber", "Netflix"]
 
+// Try-out: a small drawing of the problem on its card, in place of the sentence and the example, so the
+// cards stop being 48 copies of one text layout. Each shows the card's own example.
+// Ink is the card's text colour; --ah is the accent and --at the text that sits on it.
+const W = 162
+const lay = (n: number, max = 26, gap = 3) => {
+    const w = Math.min(max, (W - gap * (n - 1)) / n)
+    const x0 = (W - n * w - (n - 1) * gap) / 2
+    return { w, x: (i: number) => x0 + i * (w + gap), c: (i: number) => x0 + i * (w + gap) + w / 2 }
+}
+// a row of boxed values; `hot` ones are filled with the accent, `dim` ones are the ones left out
+const cells = (vals: (string | number)[], y: number, hot: number[] = [], dim: number[] = [], max = 26) => {
+    const L = lay(vals.length, max)
+    return vals.map((v, i) => (
+        <g key={y + "-" + i} opacity={dim.includes(i) ? 0.3 : 1}>
+            <rect x={L.x(i)} y={y} width={L.w} height="26" rx="4" fill={hot.includes(i) ? "var(--ah)" : "none"} stroke="currentColor" strokeOpacity={hot.includes(i) ? 0 : 0.28} />
+            <text x={L.c(i)} y={y + 17.5} textAnchor="middle" fontSize={String(v).length > 2 ? 10 : 12} fill={hot.includes(i) ? "var(--at)" : "currentColor"}>
+                {v}
+            </text>
+        </g>
+    ))
+}
+// an outline round boxes a to b of a row of n
+const win = (n: number, a: number, b: number, y: number) => {
+    const L = lay(n)
+    return <rect key={"w" + a} x={L.x(a) - 3} y={y - 4} width={L.x(b) + L.w - L.x(a) + 6} height="34" rx="7" fill="none" stroke="var(--ah)" strokeWidth="2" />
+}
+// a bracket under boxes a to b, with a number below it
+const under = (n: number, a: number, b: number, y: number, label?: string | number) => {
+    const L = lay(n)
+    const x1 = L.x(a) + 1, x2 = L.x(b) + L.w - 1
+    return (
+        <g key={"u" + a}>
+            <path d={`M${x1} ${y - 4}V${y}H${x2}V${y - 4}`} fill="none" stroke="var(--ah)" strokeWidth="2" />
+            {label !== undefined && note((x1 + x2) / 2, y + 16, label)}
+        </g>
+    )
+}
+const note = (x: number, y: number, label: string | number, faint = false) => (
+    <text key={"n" + x + "-" + y} x={x} y={y} textAnchor="middle" fontSize="12" fill="currentColor" fillOpacity={faint ? 0.5 : 1}>
+        {label}
+    </text>
+)
+const arc = (x1: number, x2: number, y: number, h: number) => <path key={"a" + x1 + "-" + x2} d={`M${x1} ${y}C${x1} ${y - h} ${x2} ${y - h} ${x2} ${y}`} fill="none" stroke="var(--ah)" strokeWidth="2" />
+const bars = (vals: number[], hot: number[]) => {
+    const L = lay(vals.length, 30, 10)
+    const u = 70 / Math.max(...vals)
+    return vals.map((v, i) => (
+        <g key={i}>
+            <rect x={L.x(i)} y={96 - v * u} width={L.w} height={v * u} rx="3" fill={hot.includes(i) ? "var(--ah)" : "currentColor"} fillOpacity={hot.includes(i) ? 1 : 0.22} />
+            <text x={L.c(i)} y={90 - v * u} textAnchor="middle" fontSize="11" fill="currentColor" fillOpacity={hot.includes(i) ? 1 : 0.6}>
+                {v}
+            </text>
+        </g>
+    ))
+}
+const pill = (x: number, y: number, word: string, look: 0 | 1 | 2) => (
+    <g key={word}>
+        <rect x={x} y={y} width={word.length * 7 + 12} height="22" rx="6" fill={look === 0 ? "var(--ah)" : "none"} stroke="currentColor" strokeOpacity={look === 0 ? 0 : look === 1 ? 0.6 : 0.28} />
+        <text x={x + (word.length * 7 + 12) / 2} y={y + 15} textAnchor="middle" fontSize="11" fill={look === 0 ? "var(--at)" : "currentColor"}>
+            {word}
+        </text>
+    </g>
+)
+const svg = (kids: ReactNode) => (
+    <svg viewBox="0 0 162 100" aria-hidden="true">
+        {kids}
+    </svg>
+)
+const L3 = lay(3), L4 = lay(4), L5 = lay(5)
+const ART: Record<string, ReactNode> = {
+    // pair_sum([3, 9, 14, 4], 13): 9 and 4
+    "Pair Sum": svg(
+        <>
+            {cells([3, 9, 14, 4], 50, [1, 3])}
+            {arc(L4.c(1), L4.c(3), 46, 26)}
+            {note((L4.c(1) + L4.c(3)) / 2, 18, 13)}
+        </>,
+    ),
+    // count_pairs([3, 3, 3], 6): three pairs
+    "Count the Pairs": svg(
+        <>
+            {cells([3, 3, 3], 56)}
+            {arc(L3.c(0), L3.c(1), 52, 20)}
+            {arc(L3.c(1), L3.c(2), 52, 20)}
+            {arc(L3.c(0) - 5, L3.c(2) + 5, 52, 56)}
+        </>,
+    ),
+    // merge_intervals([[8, 10], [1, 3], [2, 6]]) is [[1, 6], [8, 10]]
+    "Merge Bookings": svg(
+        <>
+            <g fill="none" stroke="currentColor" strokeOpacity=".55" strokeWidth="1.2">
+                <rect x="115" y="8" width="27" height="12" rx="4" />
+                <rect x="20" y="26" width="27" height="12" rx="4" />
+                <rect x="33" y="44" width="55" height="12" rx="4" />
+            </g>
+            <path d="M6 68H156" stroke="currentColor" strokeOpacity=".25" strokeDasharray="2 4" />
+            <rect x="20" y="80" width="68" height="14" rx="4" fill="var(--ah)" />
+            <rect x="115" y="80" width="27" height="14" rx="4" fill="var(--ah)" />
+        </>,
+    ),
+    // rooms_needed([[1, 4], [2, 5], [7, 9]]) is 2: two rows, one per room
+    "Rooms Needed": svg(
+        <>
+            <path d="M6 36H156M6 74H156" stroke="currentColor" strokeOpacity=".25" strokeDasharray="2 4" />
+            <rect x="24.5" y="28" width="43.5" height="16" rx="4" fill="var(--ah)" />
+            <rect x="111.5" y="28" width="29" height="16" rx="4" fill="var(--ah)" />
+            <rect x="39" y="66" width="43.5" height="16" rx="4" fill="var(--ah)" />
+        </>,
+    ),
+    // trapped_water([3, 0, 2, 0, 4]) is 7: the water sits level with the shorter of the two tall columns
+    "Rainwater Wall": svg(
+        <>
+            <rect x="30" y="30" width="102" height="66" fill="var(--ah)" />
+            <g fill="currentColor">
+                <rect x="4" y="30" width="26" height="66" rx="2" />
+                <rect x="68" y="52" width="26" height="44" rx="2" />
+                <rect x="132" y="8" width="26" height="88" rx="2" />
+            </g>
+            <path d="M0 96.5H162" stroke="currentColor" strokeOpacity=".4" />
+        </>,
+    ),
+    // largest_pool([3, 0, 3, 1, 1, 4]) is 4: the pool on the right holds 4, the one on the left 3
+    "Largest Pool": svg(
+        <>
+            <rect x="24.5" y="36" width="32" height="60" fill="currentColor" fillOpacity=".16" />
+            <rect x="78.5" y="36" width="59" height="60" fill="var(--ah)" />
+            <g fill="currentColor">
+                <rect x="2.5" y="36" width="22" height="60" rx="2" />
+                <rect x="56.5" y="36" width="22" height="60" rx="2" />
+                <rect x="83.5" y="76" width="22" height="20" rx="2" />
+                <rect x="110.5" y="76" width="22" height="20" rx="2" />
+                <rect x="137.5" y="16" width="22" height="80" rx="2" />
+            </g>
+            <path d="M0 96.5H162" stroke="currentColor" strokeOpacity=".4" />
+        </>,
+    ),
+    // is_balanced('([]{})') is True: every bracket is joined to the one that closes it
+    "Balanced Brackets": svg(
+        <>
+            <g fill="none">
+                <path d="M21 52V34a16 16 0 0 1 16-16h88a16 16 0 0 1 16 16v18" stroke="currentColor" strokeOpacity=".4" strokeWidth="1.6" />
+                <path d="M45 52v-6a8 8 0 0 1 8-8h8a8 8 0 0 1 8 8v6M93 52v-6a8 8 0 0 1 8-8h8a8 8 0 0 1 8 8v6" stroke="var(--ah)" strokeWidth="2" />
+            </g>
+            <g fontSize="26" textAnchor="middle" fill="currentColor">
+                {"([]{})".split("").map((ch, i) => (
+                    <text key={i} x={21 + i * 24} y="84">
+                        {ch}
+                    </text>
+                ))}
+            </g>
+        </>,
+    ),
+    // first_unbalanced('(]') is 1
+    "Where It Breaks": svg(
+        <>
+            {cells(["(", "]"], 32, [1], [], 36)}
+            {note(lay(2, 36).c(0), 78, 0, true)}
+            {note(lay(2, 36).c(1), 78, 1)}
+        </>,
+    ),
+    // group_anagrams(['rat', 'tar', 'art', 'star', 'tsar', 'cat'])
+    "Anagram Groups": svg(
+        <>
+            {pill(4, 6, "rat", 0)}
+            {pill(41, 6, "tar", 0)}
+            {pill(78, 6, "art", 0)}
+            {pill(4, 39, "star", 1)}
+            {pill(48, 39, "tsar", 1)}
+            {pill(4, 72, "cat", 2)}
+        </>,
+    ),
+    // find_anagrams('tarxrat', 'rat') is [0, 4]
+    "Anagrams Inside a Text": svg(
+        <>
+            {cells("tarxrat".split(""), 34)}
+            {win(7, 0, 2, 34)}
+            {win(7, 4, 6, 34)}
+            {note(lay(7).c(0), 86, 0)}
+            {note(lay(7).c(4), 86, 4)}
+        </>,
+    ),
+    // longest_run([4, 4, 1, 1, 1, 4]) is 3
+    "Longest Run": svg(
+        <>
+            {cells([4, 4, 1, 1, 1, 4], 28, [2, 3, 4])}
+            {under(6, 2, 4, 66, 3)}
+        </>,
+    ),
+    // run_lengths([4, 4, 4, 1, 1, 4]) is [[4, 3], [1, 2], [4, 1]]
+    "Every Run": svg(
+        <>
+            {cells([4, 4, 4, 1, 1, 4], 28)}
+            {under(6, 0, 2, 66, 3)}
+            {under(6, 3, 4, 66, 2)}
+            {under(6, 5, 5, 66, 1)}
+        </>,
+    ),
+    // shortest_window('xaybzcab', 'abc') is 'cab'
+    "Shortest Covering Window": svg(
+        <>
+            {cells("xaybzcab".split(""), 36, [5, 6, 7])}
+            {win(8, 5, 7, 36)}
+        </>,
+    ),
+    // count_covering_windows('abca', 'ab') is 4: ab, abc, abca, bca
+    "Count the Covering Windows": svg(
+        <>
+            {cells(["a", "b", "c", "a"], 8)}
+            {[[0, 1], [0, 2], [0, 3], [1, 3]].map(([a, b], i) => (
+                <rect key={i} x={L4.x(a!)} y={48 + i * 12} width={L4.x(b!) + L4.w - L4.x(a!)} height="5" rx="2.5" fill="var(--ah)" />
+            ))}
+        </>,
+    ),
+    // longest_unique('abcabd') is 4: cabd
+    "Longest Unique Stretch": svg(
+        <>
+            {cells("abcabd".split(""), 30)}
+            {win(6, 2, 5, 30)}
+            {note((lay(6).c(2) + lay(6).c(5)) / 2, 84, 4)}
+        </>,
+    ),
+    // longest_k_distinct('aabcbbc', 2) is 5: bcbbc
+    "At Most K Different": svg(
+        <>
+            {cells("aabcbbc".split(""), 30)}
+            {win(7, 2, 6, 30)}
+            {note(lay(7).c(4), 84, 5)}
+        </>,
+    ),
+    "Largest Number": svg(bars([3, 9, 14, 4], [2])),
+    "Second Largest": svg(bars([7, 7, 4], [2])),
+    "Top K": svg(bars([3, 9, 14, 4], [1, 2])),
+    // products_except_self([2, 3, 4]) is [12, 8, 6]: the middle answer is 2 times 4
+    "Everyone Else's Product": svg(
+        <>
+            {cells([2, 3, 4], 6, [], [1])}
+            <path d={`M${L3.c(0)} 34L${L3.c(1) - 4} 64M${L3.c(2)} 34L${L3.c(1) + 4} 64`} stroke="var(--ah)" strokeWidth="2" />
+            {cells([12, 8, 6], 66, [1])}
+        </>,
+    ),
+    // products_except_neighbours([2, 3, 4, 5, 6]) is [120, 30, 12, 6, 24]: the middle answer is 2 times 6
+    "Skip the Neighbours Too": svg(
+        <>
+            {cells([2, 3, 4, 5, 6], 6, [], [1, 2, 3])}
+            <path d={`M${L5.c(0)} 34L${L5.c(2) - 5} 64M${L5.c(4)} 34L${L5.c(2) + 5} 64`} stroke="var(--ah)" strokeWidth="2" />
+            {cells([120, 30, 12, 6, 24], 66, [2])}
+        </>,
+    ),
+    // window_maximums([1, 4, 2, 0, 5, 3], 3): the window over 4, 2, 0 gives 4
+    "Window Peaks": svg(
+        <>
+            {cells([1, 4, 2, 0, 5, 3], 30, [1])}
+            {win(6, 1, 3, 30)}
+            {note(lay(6).c(2), 84, 4)}
+        </>,
+    ),
+    // window_spreads([4, 2, 12, 3, 8], 3): the first window gives 12 minus 2
+    "Window Spread": svg(
+        <>
+            {cells([4, 2, 12, 3, 8], 30, [2])}
+            {win(5, 0, 2, 30)}
+            {note(L5.c(1), 84, "12 − 2")}
+        </>,
+    ),
+}
+
+// a fixed "random" number from 0 to 1 for card i, so every visit scatters the cards the same way
+const rnd = (i: number, salt: number) => {
+    const x = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453
+    return x - Math.floor(x)
+}
 const sstep = (a: number, b: number, x: number) => {
     const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
     return t * t * (3 - 2 * t)
 }
 
+// Where card i stands when it is mi of the way from the ring (0) to the wall (1). In the ring the
+// three rows are three tiers, each a step lower and further out; in the wall they are three full
+// rows. Half way through its turn a card is thrown furthest off its place.
+const place = (i: number, mi: number) => {
+    const row = (i % 3) - 1, k = 4 * mi * (1 - mi)
+    const jx = rnd(i, 2) - 0.3, jy = rnd(i, 3) * 2 - 1, jr = rnd(i, 4) * 2 - 1, jz = rnd(i, 5) * 2 - 1
+    return `translateX(${(430 + mi * 113 + (1 - mi) * row * 34 + k * jx * 150).toFixed(2)}px) translateY(${(row * (40 + mi * 250) + k * jy * 90).toFixed(2)}px) rotateY(${(mi * -90 + k * jr * 34).toFixed(2)}deg) rotateZ(${(k * jz * 14).toFixed(2)}deg)`
+}
+
 function Finale({ start }: { start: Start }) {
     const wrap = useRef<HTMLElement>(null)
-    const drag = useRef<{ last: number } | null>(null)
-    const push = useRef(0)
+    const drag = useRef<{ last: number; dir: number } | null>(null)
+    // how far round the ring has turned, in degrees, for working out which side a grabbed card is on
+    const turned = useRef(0)
+    // how far the pointer has dragged the ring since the last frame, in degrees
+    const pull = useRef(0)
     const morph = useRef(0)
+    // where the pointer is over the scene, -1 to 1 each way: the view leans a little towards it
+    const look = useRef({ x: 0, y: 0 })
     useEffect(() => {
         const el = wrap.current!
         let raf = 0, on = false, angle = 0, t0 = 0, y0 = window.scrollY
         const still = reduced()
         const cardEls = Array.from(el.querySelectorAll<HTMLElement>(".r-card"))
-        const blurs: number[] = []
+        const faceEls = cardEls.map((c) => Array.from(c.querySelectorAll<HTMLElement>(".r-face")))
+        const n = cardEls.length
         const fades: number[] = []
+        const turns: number[] = []
+        const looks: string[] = []
+        let lx = 0, ly = 0
+        // how fast the ring is turning by itself, in degrees a millisecond: scrolling and letting go of a drag throw it
+        let vel = 0
+        // the slow idle turn stops while the ring is held and eases back afterwards
+        let idle = 1
         const tilt = el.querySelector<HTMLElement>(".r-tilt")!
-        let lastBl = 0
+        const ring = el.querySelector<HTMLElement>(".r-ring")!
+        const pin = el.querySelector<HTMLElement>(".r-pin")!
+        const mid = el.querySelector<HTMLElement>(".r-mid")!
+        const hint = el.querySelector<HTMLElement>(".r-hint")!
+        // Everything below is written straight onto the element it moves, and only when it changed.
+        // A variable set on the section would make the browser restyle all 48 cards on every frame.
+        const sent: Record<string, string> = {}
+        const put = (node: HTMLElement, name: string, v: string) => {
+            if (sent[name] === v) return
+            sent[name] = v
+            node.style.setProperty(name, v)
+        }
+        let rs = 1
+        const size = () => (rs = parseFloat(getComputedStyle(tilt).getPropertyValue("--rs")) || 1)
+        size()
+        window.addEventListener("resize", size)
         const tick = (t: number) => {
             const dt = Math.min(64, t - (t0 || t))
             t0 = t
             const y = window.scrollY
-            push.current += (y - y0) * 0.01
+            vel += (y - y0) * 0.000625
             y0 = y
             const b = el.getBoundingClientRect()
             const p = Math.min(1, Math.max(0, -b.top / Math.max(1, b.height - window.innerHeight)))
-            const m = sstep(0.1, 0.5, p)
+            const m = sstep(0.08, 0.46, p)
             morph.current = m
-            angle += (still ? 0 : dt * 0.004 * (1 - m * 0.6)) + push.current
-            push.current *= Math.pow(0.92, dt / 16)
-            const s = el.style
-            s.setProperty("--spin", angle.toFixed(2) + "deg")
-            s.setProperty("--m", m.toFixed(4))
-            s.setProperty("--txt", (1 - sstep(0.06, 0.2, p)).toFixed(3))
-            // the edges of the wall go soft first, then the whole of it
-            const bl = sstep(0.4, 0.8, p), out = sstep(0.72, 1, p)
-            s.setProperty("--out", out.toFixed(3))
-            // each card blurs by how far round the wall it is from the middle of the view
-            if (bl !== lastBl || bl > 0) {
-                lastBl = bl
-                const n = cardEls.length
-                for (let i = 0; i < n; i++) {
-                    let d = Math.abs((((i * 360) / n + angle - 90) % 360 + 540) % 360 - 180)
-                    d = Math.max(0, d - 16 * (1 - out))
-                    const px = d > 75 ? 0 : Math.min(16, Math.round(bl * d * 0.5) / 2)
-                    if (blurs[i] !== px) {
-                        blurs[i] = px
-                        cardEls[i]!.style.setProperty("--b", px + "px")
-                    }
-                }
+            // the view eases after the pointer
+            const k = Math.min(1, dt * 0.005)
+            lx += (look.current.x - lx) * k
+            ly += (look.current.y - ly) * k
+            const held = !!drag.current
+            if (held) {
+                // held, the ring goes exactly as far as the pointer went, however many times the mouse
+                // reported in this frame, and remembers its speed for when it is let go
+                const d = pull.current
+                pull.current = 0
+                angle += d
+                if (dt > 0) vel += (d / dt - vel) * Math.min(1, dt / 50)
+            } else {
+                angle += vel * dt
+                vel *= Math.pow(0.92, dt / 16)
             }
-            // Moving inside the ring would fly the view straight through the cards on the near side.
-            // Fade each one out before it gets close, so the way in is always clear. Depth is worked
-            // out the way the CSS places the card: 1000 is where the viewer stands.
-            {
-                const n = cardEls.length
-                const rs = parseFloat(getComputedStyle(tilt).getPropertyValue("--rs")) || 1
-                const radius = 430 + m * 113, lean = Math.cos(((1 - m) * 50 * Math.PI) / 180)
-                for (let i = 0; i < n; i++) {
-                    const th = (((i * 360) / n + angle) * Math.PI) / 180
-                    const z = rs * (m * 680 - radius * Math.sin(th) * lean)
-                    const o = m < 0.02 ? 1 : Math.round((1 - sstep(380, 640, z)) * 20) / 20
-                    if (fades[i] !== o) {
-                        fades[i] = o
-                        const st = cardEls[i]!.style
-                        st.setProperty("--o", String(o))
-                        st.visibility = o === 0 ? "hidden" : "visible"
-                    }
+            idle += ((held ? 0 : 1) - idle) * Math.min(1, dt * 0.004)
+            if (!still) angle += dt * 0.004 * (1 - m * 0.6) * idle
+            turned.current = angle
+            ring.style.transform = `rotateY(${angle.toFixed(2)}deg)`
+            tilt.style.transform = `scale(var(--rs,1)) rotateY(${(lx * (2 + m * 4)).toFixed(3)}deg) rotateX(${(ly * (-1.5 - m * 2.5)).toFixed(3)}deg) translateZ(${(m * 680).toFixed(1)}px) rotateX(${((1 - m) * -50).toFixed(2)}deg)`
+            put(mid, "--txt", (1 - sstep(0.05, 0.18, p)).toFixed(3))
+            // the edges of the wall go soft first, then the whole of it
+            const bl = sstep(0.56, 0.84, p), out = sstep(0.76, 1, p)
+            put(pin, "--out", out.toFixed(3))
+            put(hint, "--hint", (sstep(0.44, 0.5, p) * (1 - sstep(0.62, 0.7, p))).toFixed(3))
+            // each card blurs by how far round the wall it is from the middle of the view. Once you are
+            // inside the ring the sides are always a little out of focus, like a lens, and more so
+            // while the ring is moving fast
+            const lens = m * (0.26 + 0.5 * Math.min(1, Math.abs(vel) * 4)) + bl
+            const lean = Math.cos(((1 - m) * 50 * Math.PI) / 180)
+            for (let i = 0; i < n; i++) {
+                const card = cardEls[i]!, faces = faceEls[i]!
+                // each card turns to face you at its own moment, and is thrown a little off its
+                // place while it turns, so the ring breaks up on the way in instead of folding as one
+                const late = rnd(i, 1) * 0.16
+                const mi = Math.round(sstep(0.08 + late, 0.3 + late, p) * 1000) / 1000
+                if (turns[i] !== mi) {
+                    turns[i] = mi
+                    card.style.transform = place(i, mi)
+                }
+                let d = Math.abs((((i * 360) / n + angle - 90) % 360 + 540) % 360 - 180)
+                d = Math.max(0, d - 16 * (1 - out))
+                const px = lens <= 0 || d > 75 ? 0 : Math.min(16, Math.round(lens * d * 0.5) / 2)
+                // Moving inside the ring would fly the view straight through the cards on the near side.
+                // Fade each one out before it gets close, so the way in is always clear. Depth is worked
+                // out the way the card is placed: 1000 is where the viewer stands.
+                const th = (((i * 360) / n + angle) * Math.PI) / 180
+                const z = m * 680 - (430 + mi * 113) * Math.sin(th) * lean
+                const o = m < 0.02 ? 1 : Math.round((1 - sstep(380, 640, rs * z)) * 50) / 50
+                if (fades[i] !== o) {
+                    fades[i] = o
+                    for (const f of faces) f.style.opacity = String(o)
+                    card.style.visibility = o === 0 ? "hidden" : "visible"
+                }
+                // cards further from you are darker, so the ring has a near side and a far side
+                const l = Math.round((0.58 + 0.42 * sstep(-330, 110, z)) * 50) / 50
+                const lookNow = px ? `blur(${px}px) brightness(${l})` : `brightness(${l})`
+                if (looks[i] !== lookNow) {
+                    looks[i] = lookNow
+                    for (const f of faces) f.style.filter = lookNow
                 }
             }
             if (on) raf = requestAnimationFrame(tick)
@@ -769,11 +1104,23 @@ function Finale({ start }: { start: Start }) {
             on = false
             cancelAnimationFrame(raf)
             io.disconnect()
+            window.removeEventListener("resize", size)
         }
     }, [])
     const down = (e: ReactPointerEvent) => {
         if (e.pointerType !== "mouse") return
-        drag.current = { last: e.clientX }
+        pull.current = 0
+        // The card you grab goes with the pointer: one on the near side of the ring turns it one way,
+        // one on the far side (all you see once inside the wall) turns it the other. The side is
+        // fixed for the whole drag, so there is no point in the scroll where dragging does nothing.
+        const spoke = (e.target as HTMLElement).closest<HTMLElement>(".r-spoke")
+        let dir = morph.current < 0.5 ? 1 : -1
+        if (spoke?.parentElement) {
+            const all = spoke.parentElement.children
+            const th = ((Array.prototype.indexOf.call(all, spoke) * 360) / all.length + turned.current) * (Math.PI / 180)
+            dir = Math.sin(th) < 0 ? 1 : -1
+        }
+        drag.current = { last: e.clientX, dir }
         e.currentTarget.setPointerCapture(e.pointerId)
     }
     // a click that wasn't a drag starts the card under it (the drag holds the pointer, so look it up by position)
@@ -784,26 +1131,31 @@ function Finale({ start }: { start: Start }) {
         if (id) start.start(id)
     }
     const move = (e: ReactPointerEvent) => {
+        if (e.pointerType === "mouse" && !reduced()) {
+            const b = e.currentTarget.getBoundingClientRect()
+            look.current = { x: ((e.clientX - b.left) / b.width) * 2 - 1, y: ((e.clientY - b.top) / b.height) * 2 - 1 }
+        }
         const d = drag.current
         if (!d) return
-        // seen from above, the near side of the ring follows the pointer; inside the wall, the far side does
-        push.current = (e.clientX - d.last) * 0.1 * (1 - 2 * morph.current)
+        pull.current += (e.clientX - d.last) * 0.1 * d.dir
         d.last = e.clientX
     }
     const up = () => (drag.current = null)
-    // 32 cards: every problem once, and nine again to fill the ring and both rows of the wall
-    const cards = [...PROBLEMS, ...PROBLEMS.slice(0, 9)]
+    const leave = () => (look.current = { x: 0, y: 0 })
+    // 48 cards: every problem twice and two a third time, to pack the ring and fill three rows of the wall
+    const cards = [...PROBLEMS, ...PROBLEMS, ...PROBLEMS.slice(0, 2)]
     const N = cards.length
     const face = (c: (typeof PROBLEMS)[number], i: number, back = false) => (
-        <div className={"r-face" + (back ? " back" : "")} data-pid={c[3]} title={"Start " + c[0]}>
+        <div className={"r-face" + (back ? " back" : "") + (ART[c[0]] ? " art" : "")} data-pid={c[3]} title={"Start " + c[0]}>
             <span className="r-head">
                 <span className="r-asked">{ASKED[((i % PROBLEMS.length) * 5 + 2) % ASKED.length]}</span>
                 <span className="r-level">{c[1]}</span>
             </span>
+            {ART[c[0]] && <span className="r-art">{ART[c[0]]}</span>}
             <span className="r-title">{c[0]}</span>
             {(LC[c[0]] || c[1] === "Follow-up") && <span className="r-lc">{LC[c[0]] ? "LeetCode " + LC[c[0]] : "After " + PARENT.get(c[3])}</span>}
-            <span className="r-say">{c[4]}</span>
-            <span className="r-ex">
+            {!ART[c[0]] && <span className="r-say">{c[4]}</span>}
+            <span className="r-ex" hidden={!!ART[c[0]]}>
                 <span>
                     <i>&gt;&gt;&gt;</i> {c[2]}({c[5]})
                 </span>
@@ -813,13 +1165,13 @@ function Finale({ start }: { start: Start }) {
     )
     return (
         <section className="s-finale" id="problems" ref={wrap}>
-            <div className="r-pin" onPointerDownCapture={(e) => (from.current = { x: e.clientX, y: e.clientY })} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={pick}>
+            <div className="r-pin" onPointerDownCapture={(e) => (from.current = { x: e.clientX, y: e.clientY })} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={leave} onClick={pick}>
                 <div className="r-stage">
                     <div className="r-tilt">
                         <div className="r-ring">
                             {cards.map((c, i) => (
                                 <div className="r-spoke" key={i} style={{ transform: `rotateY(${(i * 360) / N}deg)` }}>
-                                    <div className="r-card" style={{ "--row": i % 2 ? 1 : -1 } as CSSProperties} aria-hidden={i >= PROBLEMS.length}>
+                                    <div className="r-card" style={{ transform: place(i, 0) }} aria-hidden={i >= PROBLEMS.length}>
                                         {face(c, i)}
                                         {face(c, i, true)}
                                     </div>
@@ -828,6 +1180,9 @@ function Finale({ start }: { start: Start }) {
                         </div>
                     </div>
                 </div>
+                <span className="r-hint">
+                    <i>Drag to look around · </i>click a problem to start
+                </span>
                 <div className="r-mid">
                     <span className="r-count">{start.starting ? "Starting…" : "Thousands of problems · click one to start"}</span>
                     {/* "Thousands of problems" above is a plan, not a count: the app has 11 problems and 12 follow-ups. */}
@@ -853,13 +1208,17 @@ function Scrub({ text }: { text: string }) {
         if (reduced()) return
         const el = ref.current!
         const words = Array.from(el.children) as HTMLElement[]
+        const shown: string[] = []
         const on = () => {
             const b = el.getBoundingClientRect()
             const vh = window.innerHeight
             const p = (vh * 0.95 - b.top) / (vh * 0.3 + b.height)
             words.forEach((w, i) => {
                 const x = Math.min(1, Math.max(0, p * (words.length + 1) - i))
-                w.style.opacity = String(0.16 + 0.84 * x)
+                const o = (0.16 + 0.84 * x).toFixed(3)
+                if (shown[i] === o) return
+                shown[i] = o
+                w.style.opacity = o
             })
         }
         window.addEventListener("scroll", on, { passive: true })
@@ -1054,60 +1413,103 @@ function Feedback() {
 
 // Lime try-out: the mountains again, pinned while you scroll. The interview room does three things
 // in turn, then becomes the launch video. Two layouts to compare, picked with the "Scene" switch.
-const LaunchVideo = lazy(() => import("./AnimaticThree").then((m) => ({ default: m.LaunchVideo })))
 const RoomView = lazy(() => import("./AnimaticThree").then((m) => ({ default: m.RoomView })))
 const TELL = ["It reads your code.", "It asks, out loud.", "It writes on the board."]
 const ease = (t: number) => t * t * (3 - 2 * t)
 const span = (p: number, a: number, b: number) => Math.min(1, Math.max(0, (p - a) / (b - a)))
+// the screen grows with the scroll until it fills the window, then it is the video
+// then it settles back into a card, so the next section slides in over the mountains
+const tellScreen = (p: number, narrow: boolean) => {
+    const full = ease(span(p, 0, 0.72)) - ease(span(p, 0.86, 1)) * 0.45
+    // with reduced motion the screen keeps one size; only the captions and what is lit change
+    const grow = reduced() ? (narrow ? 0.94 : 0.82) : narrow ? 0.88 + 0.12 * full : 0.58 + 0.42 * full
+    return {
+        transform: `translate(-50%,-50%) translateY(${((1 - ease(span(p, 0, 0.72))) * 3 - ease(span(p, 0.86, 1)) * 5 - (narrow ? 5 : 0)).toFixed(2)}vh) scale(${grow.toFixed(4)})`,
+        borderRadius: `${((narrow ? 18 : 20 * (1 - span(full, 0.8, 1))) / grow).toFixed(1)}px`,
+    }
+}
 function Tell({ playButton }: { playButton: MutableRefObject<HTMLButtonElement | null> }) {
     const wrap = useRef<HTMLElement | null>(null)
+    const screen = useRef<HTMLDivElement | null>(null)
     const prog = useRef(0)
-    const [p, setP] = useState(0)
+    // Only what changes in steps is kept in React. The scroll position itself moves the screen
+    // directly, so the room is not drawn again on every frame of scrolling.
+    const [at, setAt] = useState({ step: 0, read: false, ask: false, board: 0 })
+    const video = useRef<HTMLVideoElement | null>(null)
+    // a phone is too narrow for the whole screen to be readable, so it gets a taller frame that shows one part of the room per step
+    const [narrow, setNarrow] = useState(() => window.matchMedia("(max-width:700px)").matches)
     useEffect(() => {
+        let open = ""
         const on = () => {
             const el = wrap.current
             if (!el) return
             const b = el.getBoundingClientRect()
             const x = Math.min(1, Math.max(0, -b.top / (b.height - window.innerHeight)))
-            el.style.setProperty("--e", Math.min(1, Math.max(0, 1 - b.top / window.innerHeight)).toFixed(3))
-            prog.current = x
-            setP(x)
+            const e = Math.min(1, Math.max(0, 1 - b.top / window.innerHeight)).toFixed(3)
+            if (e !== open) {
+                open = e
+                el.querySelector<HTMLElement>(".s-dusk")!.style.setProperty("--e", e)
+            }
+            if (x !== prog.current || !screen.current?.style.transform) {
+                prog.current = x
+                if (screen.current) Object.assign(screen.current.style, tellScreen(x, narrow))
+                const step = x < 0.28 ? 0 : x < 0.5 ? 1 : x < 0.72 ? 2 : 3
+                const read = x > 0.08, ask = x > 0.3 && x < 0.5, board = Math.round(span(x, 0.53, 0.63) * 200) / 200
+                setAt((o) => (o.step === step && o.read === read && o.ask === ask && o.board === board ? o : { step, read, ask, board }))
+            }
+            // stop the sound once the scene is mostly off the screen
+            if (b.bottom < window.innerHeight * 0.5) video.current?.pause()
         }
+        if (screen.current) screen.current.style.transform = ""
         on()
         window.addEventListener("scroll", on, { passive: true })
         window.addEventListener("resize", on)
         return () => (window.removeEventListener("scroll", on), window.removeEventListener("resize", on))
-    }, [])
+    }, [narrow])
     // the video only takes the screen over once it has been started; until then the room stays as it is
+    // It is the exported file (public/video/launch-video.mp4, a smaller copy of exports/launch-video.mp4), so it is the same picture everywhere
     const [started, setStarted] = useState(false)
-    const onPlaying = useCallback((on: boolean) => {
-        if (on) setStarted(true)
+    useEffect(() => {
+        const m = window.matchMedia("(max-width:700px)")
+        const on = () => setNarrow(m.matches)
+        m.addEventListener("change", on)
+        return () => m.removeEventListener("change", on)
     }, [])
-    const step = p < 0.28 ? 0 : p < 0.5 ? 1 : p < 0.72 ? 2 : 3
-    // the screen grows with the scroll until it fills the window, then it is the video
-    // then it settles back into a card, so the next section slides in over the mountains
-    const full = ease(span(p, 0, 0.72)) - ease(span(p, 0.86, 1)) * 0.45
-    const grow = 0.58 + 0.42 * full
+    const play = () => {
+        setStarted(true)
+        void video.current?.play()
+    }
+    const { step } = at
+    const view = !narrow ? undefined : step === 0 ? { x: 690, y: 170, w: 460 } : step === 1 ? { x: 835, y: 330, w: 640 } : { x: 235, y: 500, w: 450 }
     const watch = () => {
         const el = wrap.current
         if (!el) return
         jumpTo(el.getBoundingClientRect().top + window.scrollY + (el.offsetHeight - window.innerHeight) * 0.79)
-        if (!playButton.current?.getAttribute("aria-label")?.startsWith("Stop")) playButton.current?.click()
+        if (video.current?.paused) play()
     }
+    const away = step !== 3
+    useEffect(() => {
+        if (away) video.current?.pause()
+    }, [away])
+    // the nav bar would sit over the top of the full-size video, so it steps aside while the video has the screen
+    useEffect(() => {
+        document.documentElement.classList.toggle("s-watching", started && !away)
+        return () => document.documentElement.classList.remove("s-watching")
+    }, [started, away])
     return (
         <section className="s-tell" id="how" ref={wrap}>
             <div className="s-pin">
                 <div className="s-dusk">
                     <Shader mode={1} scroll={prog} />
-                    <div className="s-tellscreen" style={{ transform: `translate(-50%,-50%) translateY(${((1 - ease(span(p, 0, 0.72))) * 3 - ease(span(p, 0.86, 1)) * 5).toFixed(2)}vh) scale(${grow.toFixed(4)})`, borderRadius: `${(20 * (1 - span(full, 0.8, 1)) / grow).toFixed(1)}px` }}>
+                    <div className="s-tellscreen" ref={screen}>
                         <Suspense fallback={<div className="s-videobox" />}>
-                            <RoomView read={p > 0.08} ask={p > 0.3 && p < 0.5} board={span(p, 0.53, 0.63)} />
+                            <RoomView read={at.read} ask={at.ask} board={at.board} view={view} ratio="4 / 5" />
                             <div className={"s-tellvideo" + (started && step === 3 ? " on" : "")}>
-                                <LaunchVideo playButton={playButton} onPlaying={onPlaying} />
+                                <video ref={video} src="/video/launch-video.mp4" preload="none" playsInline controls={started} tabIndex={started ? 0 : -1} onEnded={() => setStarted(false)} />
                             </div>
-                            <button type="button" className={"s-tellplay" + (step === 3 && !started ? " on" : "")} tabIndex={step === 3 && !started ? 0 : -1} onClick={() => playButton.current?.click()}>
+                            <button ref={playButton} type="button" className={"s-tellplay" + (step === 3 && !started ? " on" : "")} tabIndex={step === 3 && !started ? 0 : -1} onClick={play}>
                                 <i aria-hidden="true" />
-                                Watch it happen · 21 seconds · sound on
+                                Watch it happen · 23 seconds<span> · sound on</span>
                             </button>
                         </Suspense>
                     </div>
@@ -1120,7 +1522,7 @@ function Tell({ playButton }: { playButton: MutableRefObject<HTMLButtonElement |
                                 ))}
                             </span>
                             <button type="button" onClick={watch}>
-                                Skip to the 21-second video
+                                Skip to the 23-second video
                             </button>
                         </div>
                     </div>
@@ -1163,17 +1565,27 @@ function Hero({ start, hear, video }: { start: Start; hear: () => void; video: b
         observer.observe(card)
         window.addEventListener("resize", measure)
         measure()
+        const pin = ref.current!.querySelector<HTMLElement>(".s-heropin")!
+        const fog = ref.current!.querySelector<HTMLElement>(".s-herofog")!
+        const phone = window.matchMedia("(max-width: 860px)")
+        let sent = ""
         const on = () => {
             const el = ref.current!
             const b = el.getBoundingClientRect()
             const p = Math.min(1, Math.max(0, -b.top / Math.max(1, b.height - window.innerHeight)))
             // The mobile card grows as text appears. Use its top, not its changing height.
-            const mobile = window.matchMedia("(max-width: 860px)").matches
-            const travel = mobile ? -b.top / Math.max(1, card.getBoundingClientRect().top - b.top) : p
+            const travel = phone.matches ? -b.top / Math.max(1, card.getBoundingClientRect().top - b.top) : p
             setProgress(reduced() ? 100 : Math.round(Math.min(1, Math.max(0, travel)) * 100))
-            el.style.setProperty("--p", p.toFixed(3))
+            const ps = p.toFixed(3)
+            if (ps === sent) return
+            sent = ps
+            // --p and --pe do not inherit (see @property in the CSS), so each goes on the elements that use it
+            fog.style.setProperty("--p", ps)
+            copy.style.setProperty("--p", ps)
             // the card settles three quarters of the way through and holds
-            el.style.setProperty("--pe", Math.min(1, p * 1.35).toFixed(3))
+            const pe = Math.min(1, p * 1.35).toFixed(3)
+            pin.style.setProperty("--pe", pe)
+            card.style.setProperty("--pe", pe)
         }
         window.addEventListener("scroll", on, { passive: true })
         window.addEventListener("resize", on)
@@ -1206,7 +1618,7 @@ function Hero({ start, hear, video }: { start: Start; hear: () => void; video: b
                             <span className="s-bars" aria-hidden>
                                 <i /><i /><i /><i /><i />
                             </span>
-                            {video ? "Watch the 21-second video" : `Hear a ${Math.floor(TOTAL)}-second example`}
+                            {video ? "Watch the 23-second video" : `Hear a ${Math.floor(TOTAL)}-second example`}
                         </button>
                         <span className="s-free">Free. No sign-in.</span>
                         {/* Saaz's wording. It says Bridge was used to get these offers, so it has to stay true of the founders. */}
@@ -1233,7 +1645,7 @@ function Hero({ start, hear, video }: { start: Start; hear: () => void; video: b
 }
 
 export function LandingPage() {
-    const [lime, flipAccent] = useAccent()
+    const [lime] = useAccent()
     const [scrolled, setScrolled] = useState(false)
     useSmoothScroll()
     const start = useStart()
@@ -1280,7 +1692,6 @@ export function LandingPage() {
         <div className="lp">
             <style>{BW_CSS}</style>
             <style>{CSS}</style>
-            <button type="button" className="s-accent" title="Try-out: switch between the lime and the indigo accent" onClick={flipAccent}>Accent: {lime ? "lime" : "indigo"}</button>
             {start.error && (
                 <div className="s-error" role="alert">
                     {start.error}
@@ -1354,12 +1765,17 @@ const CSS = `
 
 .w{display:inline-block;opacity:0;transform:translateY(14px);animation:s-up .8s cubic-bezier(.2,.7,.2,1) forwards}
 .lp p.w,.lp div.w{display:block}
+/* Scroll-driven numbers. They do not inherit, so changing one restyles only the element it is set on, not everything inside it. */
+@property --p{syntax:"<number>";inherits:false;initial-value:0}
+@property --pe{syntax:"<number>";inherits:false;initial-value:0}
+@property --e{syntax:"<number>";inherits:false;initial-value:1}
 @keyframes s-up{to{opacity:1;transform:none}}
 .rv{opacity:0;transform:translateY(18px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
 
 /* nav: a plain row at the top that gathers into a floating pill once you scroll */
-.s-nav{position:fixed;inset:0 0 auto;z-index:20;pointer-events:none}
+.s-nav{position:fixed;inset:0 0 auto;z-index:20;pointer-events:none;transition:opacity .3s,transform .3s,visibility .3s}
+.s-watching .s-nav{opacity:0;transform:translateY(-12px);visibility:hidden}
 .s-navin{pointer-events:auto;display:flex;align-items:center;height:68px;gap:36px;border:1px solid transparent;border-radius:999px;transition:max-width .6s cubic-bezier(.2,.7,.2,1),height .6s cubic-bezier(.2,.7,.2,1),margin .6s cubic-bezier(.2,.7,.2,1),padding .6s cubic-bezier(.2,.7,.2,1),background .4s,box-shadow .4s,border-color .4s}
 .s-nav.scrolled .s-navin{max-width:680px;height:54px;margin-top:12px;padding:0 10px 0 16px;gap:22px;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border-color:rgba(0,0,0,.06);box-shadow:0 10px 40px rgba(0,0,0,.14)}
 .s-logo{display:flex;align-items:center;gap:8px;font-size:18px;margin-right:auto}
@@ -1386,7 +1802,7 @@ const CSS = `
 .s-herofog{position:absolute;inset:0;isolation:isolate;
   -webkit-mask-image:linear-gradient(to bottom,transparent calc(40% - var(--p,0)*75%),#000 calc(92% - var(--p,0)*75%));
   mask-image:linear-gradient(to bottom,transparent calc(40% - var(--p,0)*75%),#000 calc(92% - var(--p,0)*75%))}
-.s-heropin::after{content:"";position:absolute;inset:auto 0 0;height:16vh;z-index:3;pointer-events:none;background:linear-gradient(to bottom,rgba(252,252,250,0),#fcfcfa);opacity:var(--pe,0)}
+.s-heropin::after{--pe:inherit;content:"";position:absolute;inset:auto 0 0;height:16vh;z-index:3;pointer-events:none;background:linear-gradient(to bottom,rgba(252,252,250,0),#fcfcfa);opacity:var(--pe,0)}
 .s-herotext{position:relative;z-index:1;padding-top:max(94px,12vh);opacity:calc(1 - var(--p,0)*2.8);transform:translateY(calc(var(--p,0)*-110px))}
 .s-cta{display:flex!important;align-items:center;gap:16px;margin-top:30px}
 .s-herotext h1{font-size:clamp(38px,5.9vw,84px);line-height:1.02;letter-spacing:-.022em;max-width:none}
@@ -1420,11 +1836,12 @@ const CSS = `
 .h-right{display:flex;flex-direction:column;min-width:0}
 .h-voice{display:flex;flex-direction:column;gap:10px;padding:16px;border-bottom:1px solid rgba(0,0,0,.07)}
 .h-bars{display:flex;align-items:center;gap:3px;height:34px}
-.h-bars i{flex:1;max-width:5px;height:3px;border-radius:2px;background:#c3c6cf;transition:background .3s;animation:h-idle 1.5s ease-in-out infinite}
+.h-bars i{flex:1;max-width:5px;height:30px;transform:scaleY(.1);border-radius:2px;background:#c3c6cf;transition:background .3s;animation:h-idle 1.5s ease-in-out infinite}
 .h-bars.on i{background:#4f46e5;animation:h-bar .9s ease-in-out infinite}
 .h-bars.on.you i{background:#21201c}
-@keyframes h-bar{0%,100%{height:4px}50%{height:30px}}
-@keyframes h-idle{0%,100%{height:3px}50%{height:9px}}
+/* the bars are scaled, not resized: changing a height lays the page out again on every frame */
+@keyframes h-bar{0%,100%{transform:scaleY(.13)}50%{transform:scaleY(1)}}
+@keyframes h-idle{0%,100%{transform:scaleY(.1)}50%{transform:scaleY(.3)}}
 .h-lines{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px;overflow:hidden}
 .h-lines .bw-line{grid-template-columns:84px 1fr}
 .h-lines .bw-said{font-size:14.5px}
@@ -1460,9 +1877,9 @@ const CSS = `
 .x-who{display:flex;align-items:center;gap:10px;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:#cfc4ff}
 .x-who.you{color:#fff}
 .x-bars{display:flex;align-items:center;gap:2px;width:22px;height:16px}
-.x-bars i{flex:1;height:3px;border-radius:2px;background:currentColor;opacity:.5}
+.x-bars i{flex:1;height:16px;transform:scaleY(.19);border-radius:2px;background:currentColor;opacity:.5}
 .x-bars.on i{opacity:1;animation:x-bar .7s ease-in-out infinite}
-@keyframes x-bar{0%,100%{height:3px}50%{height:16px}}
+@keyframes x-bar{0%,100%{transform:scaleY(.19)}50%{transform:scaleY(1)}}
 .x-say{margin:14px 0 0;min-height:4.4em;font-family:"Inter Display",Inter,sans-serif;font-weight:500;font-size:clamp(28px,3.5vw,50px);line-height:1.1;letter-spacing:-.02em}
 .x-say span{opacity:.2;transition:opacity .25s}
 .x-say span.on{opacity:1}
@@ -1579,15 +1996,24 @@ const CSS = `
 .r-pin{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - var(--out,0)*70%),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - var(--out,0)*70%),transparent)}
 .r-stage{position:absolute;inset:0;perspective:1000px;opacity:calc(1 - var(--out,0)*.7);filter:blur(calc(var(--out,0)*14px));transform:scale(calc(1 + var(--out,0)*.3))}
 .r-tilt{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;
-  transform:scale(var(--rs,1)) translateZ(calc(var(--m,0)*680px)) rotateX(calc((1 - var(--m,0))*-50deg))}
+  transform:scale(var(--rs,1)) rotateX(-50deg)}
 .r-ring,.r-spoke,.r-card{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
-.r-ring{transform:rotateY(var(--spin,0deg))}
-.r-card{transform:translateX(calc(430px + var(--m,0)*113px)) translateY(calc(var(--row)*var(--m,0)*146px)) rotateY(calc(var(--m,0)*-90deg))}
+/* the script in Finale turns the ring, leans the view and places, fades, blurs and shades each card */
+.r-hint i{font-style:normal}
+@media(hover:none){.r-hint i{display:none}}
+.r-hint{max-width:calc(100% - 32px);box-sizing:border-box;position:absolute;left:50%;bottom:26px;transform:translateX(-50%) translateY(calc((1 - var(--hint,0))*10px));opacity:var(--hint,0);pointer-events:none;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:rgba(255,255,255,.86);font-family:"Geist Mono","JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
 /* a problem card: a flat white sheet in the hero card's ink and type, no glow or glass, with the company first */
 .s-finale{--cb:#f7f7f4;--ci:#21201c;--cd:rgba(33,32,28,.5);--cs:rgba(33,32,28,.72);--cl:rgba(33,32,28,.1);--ca:#4f46e5}
-.r-face{opacity:var(--o,1);cursor:pointer;position:absolute;left:-95px;top:-135px;width:190px;height:270px;box-sizing:border-box;padding:13px 14px;border-radius:10px;display:flex;flex-direction:column;overflow:hidden;
-  -webkit-backface-visibility:hidden;backface-visibility:hidden;filter:blur(var(--b,0px));background:var(--cb);color:var(--ci)}
+.r-face{cursor:pointer;position:absolute;left:-95px;top:-135px;width:190px;height:270px;box-sizing:border-box;padding:13px 14px;border-radius:10px;display:flex;flex-direction:column;overflow:hidden;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;background:var(--cb);color:var(--ci)}
 .r-face.back{transform:rotateY(180deg)}
+.s-finale{--ah:#4f46e5;--at:#fff}
+.lime .s-finale{--ah:#dff23c;--at:#21201c}
+.r-art{display:block;margin-top:6px}
+.r-face.art .r-title{margin-top:10px;font-size:19px}
+.r-art svg{display:block;width:100%;height:auto;overflow:visible;font-family:"JetBrains Mono",monospace}
+.r-ex[hidden]{display:none}
+.lime .r-face.art .r-asked{margin-top:auto}
 .r-head{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:22px}
 .r-asked{font-family:"DM Sans",sans-serif;font-size:14.5px;font-weight:600;line-height:1;letter-spacing:-.2px;white-space:nowrap}
 .r-level,.r-lc{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:9px;letter-spacing:.7px;text-transform:uppercase;white-space:nowrap;color:var(--cd)}
@@ -1677,8 +2103,10 @@ const CSS = `
 @media(prefers-reduced-motion:reduce){.w,.rv{opacity:1;transform:none;animation:none;transition:none}.h-bars i{animation:none}html{scroll-behavior:auto}}
 /* Acid lime try-out: see accent.ts. Lime is only ever a fill with ink text on it. */
 .s-lime{background:none;color:inherit;padding:0 .1em;margin:0 -.1em;border-radius:.12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.s-accent{position:fixed;left:14px;bottom:14px;z-index:60;height:30px;padding:0 12px;border:1px solid rgba(33,32,28,.3);border-radius:999px;background:#fff;color:#21201c;font:11px "Geist Mono","JetBrains Mono",monospace;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;box-shadow:0 6px 18px rgba(33,32,28,.14)}
 :where(.lime) .s-lime{background:#dff23c}
+/* selected text is lime; on a lime element it flips to ink, so a selection always shows */
+.lime .lp ::selection{background:#dff23c;color:#21201c}
+.lime .lp :is(.s-lime,.s-hear,.s-tellplay,.s-tellsay h2,.x-bout,.f-no,.f-mark,.f-rows>div.in,.f-next span,.r-asked,.bw-ln.hot,.bw-ln.ok,.bw-cite span,.h-voice .bw-label,.a3-liveask)::selection,.lime .lp :is(.s-lime,.s-hear,.s-tellplay,.s-tellsay h2,.x-bout,.f-no,.f-mark,.f-rows>div.in,.f-next span,.r-asked,.bw-ln.hot,.bw-ln.ok,.bw-cite span,.h-voice .bw-label,.a3-liveask) ::selection{background:#21201c;color:#dff23c}
 :where(.lime) .s-cta .s-hear{border-color:#21201c;background:#dff23c}
 :where(.lime) .s-hear:hover{border-color:#21201c;background:#e9f76a}
 .s-tell{height:290vh}
@@ -1690,7 +2118,7 @@ const CSS = `
 .s-tellplay{position:absolute;left:50%;top:50%;z-index:2;display:flex;align-items:center;gap:14px;padding:18px 28px 18px 24px;border:1px solid #21201c;border-radius:999px;background:#dff23c;color:#21201c;font:15px "Geist Mono","JetBrains Mono",monospace;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;cursor:pointer;box-shadow:0 20px 60px rgba(33,32,28,.3);opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.92);transition:opacity .3s,transform .35s cubic-bezier(.2,.9,.25,1.2)}
 .s-tellplay.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
 .s-tellplay i{width:0;height:0;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #21201c}
-.s-tellvideo .a3.a3-embed{border:0;box-shadow:none;border-radius:0}
+.s-tellvideo video{display:block;width:100%;height:100%;object-fit:contain;background:#f7f7f4}
 .s-tellsay{position:absolute;left:max(32px,5vw);bottom:calc(44px + 7vh);z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:16px;transition:opacity .3s,transform .3s}
 .s-tellsay.off{opacity:0;transform:translateY(16px);pointer-events:none}
 .lp .s-tellsay h2{max-width:none;padding:.14em .32em .2em;border-radius:.2em;background:#dff23c;color:#21201c;font-size:clamp(34px,5.6vw,92px);line-height:1;letter-spacing:-.03em;box-shadow:0 24px 70px rgba(8,10,40,.4);animation:s-tellin .45s cubic-bezier(.2,.9,.25,1.15) both}
@@ -1701,6 +2129,13 @@ const CSS = `
 .s-tellticks i.on{width:44px;background:#dff23c}
 .s-tellfoot button{padding:0;border:0;background:none;color:#fff;font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:860px){.s-tellsay{left:16px;bottom:calc(44px + 5vh)}}
+@media(max-width:700px){
+.s-tellscreen{width:92vw}
+.s-tellplay{gap:10px;padding:14px 18px 14px 16px;font-size:12px}
+.s-tellplay span{display:none}
+.s-tellvideo video{background:#1b1b19}
+.s-tellfoot{gap:12px}
+}
 .s-videobox{aspect-ratio:16/9;border-radius:20px;background:rgba(255,255,255,.08)}
 :where(.lime) .s-bars i{background:#21201c}
 :where(.lime) .h-bars.on i{background:#21201c}
@@ -1715,6 +2150,8 @@ const CSS = `
 :where(.lime) .f-excerpt .f-you span{color:#595661}
 :where(.lime) .f-pick:hover,:where(.lime) .f-pick.on::after{color:#21201c}
 :where(.lime) .f-pick:focus-visible{outline-color:#21201c}
+/* the ridge drawing is ink lines, not indigo */
+.lime .f-ridge path{stroke:#21201c}
 :where(.lime) .f-pick.on .f-no{color:#21201c;background:#dff23c;padding:2px 6px;border-radius:4px}
 :where(.lime) .f-mark{color:#21201c;background:#dff23c;align-self:flex-start;padding:2px 6px;border-radius:4px}
 :where(.lime) .f-strip i.in{background:#21201c}
@@ -1724,7 +2161,7 @@ const CSS = `
 :where(.lime) .f-rows>div.in b{color:#21201c}
 :where(.lime) .f-next span{display:table;padding:2px 6px;border-radius:4px;background:#dff23c;color:#21201c}
 /* try-out: the problem cards dark again, as they were before 2026-12-24, without the glow or the glass */
-:where(.lime) .s-finale{--cb:#1b1b19;--ci:#fff;--cd:rgba(255,255,255,.5);--cs:rgba(255,255,255,.74);--cl:rgba(255,255,255,.14);--ca:#21201c}
+:where(.lime) .s-finale{--cb:#1f1f1c;--ci:#fff;--cd:rgba(255,255,255,.5);--cs:rgba(255,255,255,.74);--cl:rgba(255,255,255,.14);--ca:#21201c}
 :where(.lime) .r-face{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 :where(.lime) .r-out{color:#fff}
 :where(.lime) .r-head{display:contents}
