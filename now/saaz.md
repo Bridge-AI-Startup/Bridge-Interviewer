@@ -9,7 +9,7 @@ Updated: 2026-12-27
 ## Launch video
 **Working on:** `/animatic-3` (development only): 11 bars, about 21 seconds, picture finished. History: `docs/launch-video-research.md`.
 **Next:** Saaz watches the two exports, both also in his Downloads folder: `exports/launch-video.mp4` (23 s) and `exports/launch-video-15s.mp4` (14.5 s, `/animatic-3?short`), and says whether the short one's cuts are right. Then: remove the try-out switches. Re-record landing clip `exchange-9.mp3` ("slot" should be "booking").
-**Open questions:** lime or indigo: Saaz leans lime and wants to see both once more; the switch (uncommitted on `main`, video and landing page) comes out once chosen. In lime mode the landing page is the original layout (haze, mountains, smoke) with a lime accent, and the mountains hold a scroll scene (the interview room reads, asks, writes, then becomes the launch video) growing to full screen as you scroll, waiting on Saaz's verdict; dark sections, cards, a tilted screen and the video alone were rejected there. Saaz's "too many colours" is still open. Settled: offers line (Stripe is Saaz's, Amazon and Microsoft are Aditya's), sound stays as generated, Saaz repoints bridge-jobs.com. `apps/web/public/animatic/` still must not deploy as it is. Boards: `docs/brand-mood-board.html`, `docs/brand-mood-board-indigo.html`.
+**Open questions:** lime or indigo: Saaz leans lime and wants to see both once more; the switch (pushed on `main`, video and landing page) comes out once chosen. In lime mode the landing page is the original layout (haze, mountains, smoke) with a lime accent, and the mountains hold a scroll scene (the interview room reads, asks, writes, then becomes the launch video) growing to full screen as you scroll, waiting on Saaz's verdict; dark sections, cards, a tilted screen and the video alone were rejected there. Saaz's "too many colours" is still open. Settled: offers line (Stripe is Saaz's, Amazon and Microsoft are Aditya's), sound stays as generated, Saaz repoints bridge-jobs.com. `apps/web/public/animatic/` still must not deploy as it is. Boards: `docs/brand-mood-board.html`, `docs/brand-mood-board-indigo.html`.
 
 ## Shared notes
 **Working on:** the now page is one section per chat, checked by `ctx.sh` for length and date; any chat deletes an ask once it is answered. Committed on local `main` (d7cf35f), not pushed. Explained in `docs/shared-notes-owners.html`.
@@ -25,4 +25,4 @@ Updated: 2026-12-27
 ## Asks
 - Aditya: confirm Amazon and Microsoft are your offers, for the video and landing page.
 - Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
-**Where the code is:** `main` at d7cf35f, one commit ahead of GitHub (the `ctx.sh` checks). `voice-designs` at 67afec2 and `app-landing` are older, pushed.
+**Where the code is:** `main` at 72cb911, pushed. `voice-designs` at 67afec2 and `app-landing` are older, pushed.
