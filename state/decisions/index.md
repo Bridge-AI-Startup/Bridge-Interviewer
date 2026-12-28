@@ -12,6 +12,7 @@ Reasons and rejected options are not here. When a line affects your work, look u
 
 - Goal: help someone get better at technical interviews by doing a realistic one on demand, then showing what to work on. Anything that doesn't serve that can go. (saaz 2026-12-18)
 - It is for candidates. The hiring product and its pitch are dropped. (saaz 2026-12-20)
+- The accent is acid lime `#dff23c`, used only as a fill with ink `#21201c` text on it. Indigo is dropped. (saaz 2026-12-28)
 - Practice, not proctoring: never accuse, and help when someone is stuck. (state/product.md)
 - Coding interviews ship first. Behavioral and system design stay "planned": the app doesn't show them and the server refuses to start them. `packages/shared/src/modes` (2026-12-16-coding-first.md)
 - No sign-in screen: each browser is an anonymous Firebase guest. The server still checks tokens and ownership. `apps/web/src/lib/auth.tsx`, `apps/server/src/auth` (saaz 2026-12-17)
