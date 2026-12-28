@@ -18,10 +18,10 @@ Updated: 2026-12-28
 **Working on:** collecting facts about NeetCode's 1,670 problems with `scripts/neetcode-index.mjs` (uncommitted; full run started 2026-12-28).
 **Next:** check coverage, then add topic tags to our 11 problems.
 **Open questions:**
-- Is NeetCode's permission in writing, and does it cover showing its company tags in our app?
+- Get the question text as an export from NeetCode and LeetCode? Needs the written permission and what it covers (text, tests, company tags, commercial use).
 
 ## Asks
-- Saaz: what exactly did LeetCode agree to, is it in writing, and does it cover company tags?
+- Saaz: where is LeetCode's permission written down, what does it cover, and do you agree to drop the original-statements rule for licensed content?
 - Saaz: rerun `setup:voice` after pulling. It fixes the opening line and stops double answers.
 - Saaz: can Agent-led be deleted, and do you object to the interviewer ending spoken interviews itself?
 **Where the code is:** `main` at 04db2a1, pushed. His server uses OpenAI because his Anthropic key is rejected.

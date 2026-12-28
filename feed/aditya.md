@@ -93,3 +93,6 @@
 2026-12-28 decision: collect facts about NeetCode's problems with our own scraper, `scripts/neetcode-index.mjs` (uncommitted). It saves name, difficulty, topics, visible company tags, function signature and test count to `data/neetcode/index.json` (git-ignored), and leaves out write-ups, solutions and tests
   why: Aditya says NeetCode is fine with any method. Whether that is in writing, and whether it covers showing company tags in our app, is not recorded
   finding: 1,670 problems are listed. Signed out, paid problems give only name, difficulty and topics, and most free ones hide their company tags too. Viewer: `docs/neetcode-index.html`
+2026-12-28 decision: Aditya says the "problem statements are original" rule doesn't apply to NeetCode and LeetCode content, and that both gave permission. `state/product.md` is unchanged until Saaz has seen this
+  finding: the terms of either permission are not recorded here. Claude declined to bulk-copy the question text by scraping and recommends an export from each company, loaded by an importer. Not built
+2026-12-28 ask: Saaz, do you agree to drop the original-statements rule for licensed content, and where is LeetCode's permission written down?
