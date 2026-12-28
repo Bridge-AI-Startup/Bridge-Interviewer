@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Bridge: typeface options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500&family=Geist+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=DM+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Libre+Franklin:wght@400;500;600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" />
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f0ec;color:#21201c;font:16px/1.5 Inter,system-ui,sans-serif}
+.top{max-width:1240px;margin:0 auto;padding:48px 32px 8px}
+.top h1{margin:0 0 10px;font:500 30px/1.15 Inter,sans-serif;letter-spacing:-.6px}
+.top p{margin:0;max-width:760px;color:#5e5d57}
+.opt{max-width:1240px;margin:28px auto;padding:0 32px}
+.meta{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.meta b{font:600 15px Inter,sans-serif}
+.meta span{font:14px Inter,sans-serif;color:#5e5d57}
+.meta em{font:500 11px "Geist Mono",monospace;font-style:normal;letter-spacing:.5px;text-transform:uppercase;padding:3px 7px;border-radius:4px;background:#21201c;color:#fcfcfa}
+.board{display:grid;grid-template-columns:1.55fr 1fr;gap:14px}
+.tile{border-radius:18px;overflow:hidden}
+.hero{background:#fcfcfa;padding:44px 44px 40px;border:1px solid rgba(0,0,0,.07)}
+.hero h2{margin:0;font-family:var(--head);font-weight:var(--hw);font-size:var(--hs,68px);line-height:var(--hl,1.02);letter-spacing:var(--ht)}
+.hero h2 mark{background:#dff23c;color:inherit;border-radius:10px;padding:0 .12em}
+.hero h2 span{color:#77756d}
+.hero p{margin:20px 0 0;max-width:520px;font-family:var(--body);font-size:19px;line-height:1.45;color:#21201c}
+.row{display:flex;align-items:center;gap:12px;margin-top:26px;flex-wrap:wrap}
+.btn{font-family:var(--label);font-size:var(--ls,12px);font-weight:500;letter-spacing:var(--lt,.6px);text-transform:var(--lc,uppercase);padding:11px 16px;border-radius:999px;background:#21201c;color:#fcfcfa}
+.btn.lime{background:#dff23c;color:#21201c;border:1px solid #21201c}
+.small{font-family:var(--label);font-size:var(--ls,12px);letter-spacing:var(--lt,.6px);text-transform:var(--lc,uppercase);color:#77756d}
+.side{display:grid;grid-template-rows:auto 1fr;gap:14px}
+.say{background:#fff;border:1px solid rgba(0,0,0,.07);padding:22px 24px}
+.chip{display:inline-block;font-family:var(--label);font-size:calc(var(--ls,12px) - 1px);font-weight:600;letter-spacing:var(--lt,.6px);text-transform:var(--lc,uppercase);background:#dff23c;padding:3px 7px;border-radius:4px}
+.say q{display:block;quotes:none;margin-top:12px;font-family:var(--head);font-weight:var(--qw,500);font-size:24px;line-height:1.22;letter-spacing:var(--qt,-.3px)}
+.say code{display:block;margin-top:14px;font-family:var(--mono);font-size:13px;color:#5e5d57}
+.end{background:#23262a linear-gradient(140deg,#2b3034,#1c1e21 60%,#3a3138);color:#fff;padding:26px 24px;display:flex;flex-direction:column;justify-content:flex-end}
+.end h3{margin:0;font-family:var(--head);font-weight:var(--hw);font-size:34px;line-height:1.05;letter-spacing:var(--ht)}
+.end div{margin-top:14px;font-family:var(--body);font-size:14px;color:rgba(255,255,255,.6)}
+.note{max-width:1240px;margin:36px auto 60px;padding:0 32px;color:#5e5d57;font-size:15px}
+.note b{color:#21201c}
+@media(max-width:900px){.board{grid-template-columns:1fr}.hero{padding:28px 22px}.hero h2{font-size:44px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Typeface options for Bridge</h1>
+  <p>The same three pieces of the landing page (hero, the interviewer's card, the ending) set in the current fonts and in four alternatives. Colours, sizes and layout are the same in every row; only the type changes. Made 2026-12-28.</p>
+</div>
+
+<section class="opt" style="--head:'Inter',sans-serif;--body:'Inter',sans-serif;--label:'Geist Mono',monospace;--mono:'Geist Mono',monospace;--hw:500;--ht:-2.6px">
+  <div class="meta"><em>Now</em><b>Inter + Geist Mono</b><span>What the site uses today. Inter with tight tracking and capital mono labels is the default look of AI-built pages.</span></div>
+  <div class="board">
+    <div class="tile hero"><h2>Interviews are <mark>out loud.</mark><br><span>Your practice isn't.</span></h2><p>Solve a coding problem with an AI interviewer that follows your thinking, questions your approach, and gives you feedback when you're done.</p><div class="row"><span class="btn">Start an interview</span><span class="btn lime">Watch the 23-second video</span><span class="small">Free. No sign-in.</span></div></div>
+    <div class="side"><div class="tile say"><span class="chip">Interviewer speaking</span><q>Look at line 7. What if one booking ends at 3 and the next starts at 3?</q><code>if start &lt; last[1]:</code></div><div class="tile end"><h3>Say it out loud before it counts.</h3><div>Never shared with employers</div></div></div>
+  </div>
+</section>
+
+<section class="opt" style="--head:'Schibsted Grotesk',sans-serif;--body:'Schibsted Grotesk',sans-serif;--label:'IBM Plex Mono',monospace;--mono:'IBM Plex Mono',monospace;--hw:600;--ht:-2.2px;--qw:500">
+  <div class="meta"><em>A</em><b>Schibsted Grotesk + IBM Plex Mono</b><span>Made for Scandinavian newspapers. Sturdier and a little wider than Inter, with squarer curves. Closest to what you have, minus the default feel.</span></div>
+  <div class="board">
+    <div class="tile hero"><h2>Interviews are <mark>out loud.</mark><br><span>Your practice isn't.</span></h2><p>Solve a coding problem with an AI interviewer that follows your thinking, questions your approach, and gives you feedback when you're done.</p><div class="row"><span class="btn">Start an interview</span><span class="btn lime">Watch the 23-second video</span><span class="small">Free. No sign-in.</span></div></div>
+    <div class="side"><div class="tile say"><span class="chip">Interviewer speaking</span><q>Look at line 7. What if one booking ends at 3 and the next starts at 3?</q><code>if start &lt; last[1]:</code></div><div class="tile end"><h3>Say it out loud before it counts.</h3><div>Never shared with employers</div></div></div>
+  </div>
+</section>
+
+<section class="opt" style="--head:'Libre Franklin',sans-serif;--body:'Libre Franklin',sans-serif;--label:'Libre Franklin',sans-serif;--mono:'IBM Plex Mono',monospace;--hw:800;--ht:-2.4px;--hs:66px;--qw:600;--ls:13px;--lt:.2px;--lc:none">
+  <div class="meta"><em>B</em><b>Libre Franklin, heavy</b><span>Franklin Gothic is the American newspaper and campus-poster face. Bold headlines, and plain lowercase labels in place of the capital mono ones. The most "collegiate".</span></div>
+  <div class="board">
+    <div class="tile hero"><h2>Interviews are <mark>out loud.</mark><br><span>Your practice isn't.</span></h2><p>Solve a coding problem with an AI interviewer that follows your thinking, questions your approach, and gives you feedback when you're done.</p><div class="row"><span class="btn">Start an interview</span><span class="btn lime">Watch the 23-second video</span><span class="small">Free. No sign-in.</span></div></div>
+    <div class="side"><div class="tile say"><span class="chip">Interviewer speaking</span><q>Look at line 7. What if one booking ends at 3 and the next starts at 3?</q><code>if start &lt; last[1]:</code></div><div class="tile end"><h3>Say it out loud before it counts.</h3><div>Never shared with employers</div></div></div>
+  </div>
+</section>
+
+<section class="opt" style="--head:'Newsreader',serif;--body:'Hanken Grotesk',sans-serif;--label:'DM Mono',monospace;--mono:'DM Mono',monospace;--hw:500;--ht:-1.8px;--hs:74px;--hl:1;--qw:500;--qt:-.2px">
+  <div class="meta"><em>C</em><b>Newsreader headlines + Hanken Grotesk text + DM Mono</b><span>A reading serif for the big lines, a plain sans for everything else. Reads like a textbook or an exam booklet. The biggest change in feel.</span></div>
+  <div class="board">
+    <div class="tile hero"><h2>Interviews are <mark>out loud.</mark><br><span>Your practice isn't.</span></h2><p>Solve a coding problem with an AI interviewer that follows your thinking, questions your approach, and gives you feedback when you're done.</p><div class="row"><span class="btn">Start an interview</span><span class="btn lime">Watch the 23-second video</span><span class="small">Free. No sign-in.</span></div></div>
+    <div class="side"><div class="tile say"><span class="chip">Interviewer speaking</span><q>Look at line 7. What if one booking ends at 3 and the next starts at 3?</q><code>if start &lt; last[1]:</code></div><div class="tile end"><h3>Say it out loud before it counts.</h3><div>Never shared with employers</div></div></div>
+  </div>
+</section>
+
+<section class="opt" style="--head:'Bricolage Grotesque',sans-serif;--body:'Hanken Grotesk',sans-serif;--label:'DM Mono',monospace;--mono:'DM Mono',monospace;--hw:600;--ht:-2.4px;--hs:70px;--qw:500">
+  <div class="meta"><em>D</em><b>Bricolage Grotesque headlines + Hanken Grotesk text + DM Mono</b><span>A grotesque with odd, hand-cut details that show at large sizes. The most personality; it has become popular, so it is less rare than A or B.</span></div>
+  <div class="board">
+    <div class="tile hero"><h2>Interviews are <mark>out loud.</mark><br><span>Your practice isn't.</span></h2><p>Solve a coding problem with an AI interviewer that follows your thinking, questions your approach, and gives you feedback when you're done.</p><div class="row"><span class="btn">Start an interview</span><span class="btn lime">Watch the 23-second video</span><span class="small">Free. No sign-in.</span></div></div>
+    <div class="side"><div class="tile say"><span class="chip">Interviewer speaking</span><q>Look at line 7. What if one booking ends at 3 and the next starts at 3?</q><code>if start &lt; last[1]:</code></div><div class="tile end"><h3>Say it out loud before it counts.</h3><div>Never shared with employers</div></div></div>
+  </div>
+</section>
+
+<p class="note"><b>All five are free</b> (Google Fonts, open licence). Paid faces that well-known product sites use, and that cannot be shown here: Söhne, GT America, ABC Diatype. The headline's grey second line and the capital mono labels are part of the "AI-built" look too; row B shows the page without the mono labels.</p>
+</body>
+</html>
