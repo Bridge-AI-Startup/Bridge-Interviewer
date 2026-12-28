@@ -114,5 +114,5 @@
 2026-12-28 decision: the collected problems, with solutions and hidden tests, are committed to this public repo in `data/problems/` so Saaz can use them. This replaces "never in the repo". Notes still don't quote problem text
   why: Aditya chose it after Claude warned that the repo is public, that it can't be undone and that the letters' coverage is unknown
   rejected: a private repo shared only with Saaz (Claude's suggestion)
-2026-12-28 finding: all 1,033 collected problems passed the sandbox checks. About $55 of OpenAI use in total
+2026-12-28 finding: all 1,033 collected problems passed the sandbox checks. About $57 of OpenAI use in total
 2026-12-28 ask: Saaz, to get the problems: pull, run `npm run load:problems -w @interviewer/server`, restart the server. It is free and needs no OpenAI key. To run SQL and machine learning ones, also run `npm run build:sandbox -w @interviewer/server` once with your E2B key

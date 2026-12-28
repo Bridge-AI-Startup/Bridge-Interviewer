@@ -292,6 +292,7 @@ The two spoken designs have no hint button, no `request_hint` tool and no hint c
 ## Imported problems (added 2026-12-28)
 
 - `Problem` and `ProblemTests` (`models/problem.ts`) hold them. `loadProblems` (`problems/stored.ts`) adds them to `PROBLEMS` once, at server start, so restart after an import. Hidden tests are read only when code runs.
-- `scripts/import-problems.ts` fills gaps with OpenAI and checks everything in E2B. Results are kept in `data/problems/generated` and reused; failures are in `data/problems/failed.json`.
+- `scripts/import-problems.ts` fills gaps with OpenAI and checks everything in E2B. Results are committed in `data/problems/generated` and reused; failures go to the git-ignored `failed-<kind>.json`. `load:problems` copies them into a database for free.
+- Kinds: algorithm, ml, sql, lesson. A part's `driver` says how to call the code (trees, lists, classes); helpers are in `runner/prelude.ts`. ml and sql run in the E2B image `interviewer-heavy` (`build:sandbox`). ml and lessons are Python only. SQL and lessons have no follow-up, and they and ml have no custom tests.
 - A custom test on an imported problem runs the input rules and our solution in a separate sandbox, `<session>-answer`, released straight after.
 - `compare` also has `approx` (decimals) and `checker` (several right answers; our own JavaScript, run in `node:vm`).
