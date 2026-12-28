@@ -916,3 +916,5 @@
   rejected: every replacement for the scroll demo tried on 2026-12-27 (Claude's builds, at Saaz's asks): the video as a section, a dark video stage, three numbered cards, one tilted working screen with three lines; also an early dark section, and dropping the mountains
   replaces: 2026-12-27 decision: the lime landing page's "How it works" is one working interview screen
   also: how to explain the product to someone who will not scroll or watch is still unanswered; so is Saaz's "too many colours", which the mountains bring back
+2026-12-27 decision: in lime mode the landing page keeps the mountains, but the step-by-step scroll demo on them is replaced by the launch video, one screen tall, under the line "An interview talks back." (Saaz: "something like this except we dont go through a demo example, and i still want to keep the demo video on our site"). The hero button plays it. Indigo mode still has the full scroll demo. Uncommitted on `main`
+  replaces: 2026-12-27 decision: the lime landing page goes back to the original layout (only the scroll demo and the video; the haze, lilac feedback section and smoke stand)
