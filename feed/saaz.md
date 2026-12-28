@@ -898,3 +898,6 @@
 2026-12-27 rejected: Saaz's own voice in the launch video's no-clip version (raised by the AI)
   why: Saaz: his recorded voice is what makes the cut look unprofessional. The generated voice stays in the no-clip version
 2026-12-27 leaning: Saaz likes take 3 best of his four filmed takes "right now". It is the default in `/animatic-3` (the T1 to T4 switch stays until he says it is final), warmed to match the others, and moved 0.15 seconds later so "Oh. It crashes." starts just after the line turns red, not just before. Uncommitted
+2026-12-27 decision: the three cards in the lime landing page's "How it works" section are what the interviewer does in the video: it reads your code as you write it, it talks to you, it writes on the board. Improvement over time is left to the feedback section below (Saaz). Uncommitted on `main`
+  rejected: "Pick a problem" as a step (Saaz: a waste of space); "See what to fix" as a step (the next section covers it)
+  replaces: 2026-12-27 decision: in lime mode the landing page explains the product with a three-step (only the three steps; the section and the video button stand)
