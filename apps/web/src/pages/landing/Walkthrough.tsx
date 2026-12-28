@@ -506,8 +506,8 @@ export const BW_CSS = `
 .bw-step.on{opacity:1}
 .bw-steptag{display:flex;align-items:center;gap:7px;font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:#7a7a82}
 .bw-steptag i{width:6px;height:6px;border-radius:50%;border:1px solid #a5a5ad}
-.bw-step.on .bw-steptag{color:#4f46e5}
-.bw-step.on .bw-steptag i{background:#4f46e5;border-color:#4f46e5}
+.bw-step.on .bw-steptag{color:#21201c}
+.bw-step.on .bw-steptag i{background:#dff23c;border-color:#21201c}
 .bw-step.done .bw-steptag i{background:#a5a5ad}
 .bw-steptitle{font-size:16px;font-weight:600;letter-spacing:-.2px;line-height:1.25}
 .bw-steptext{font-size:12.5px;line-height:1.45;color:#4a4a52;overflow:hidden;max-height:0;transition:max-height .3s}
@@ -519,7 +519,7 @@ export const BW_CSS = `
 /* room */
 .bw-room{background:rgba(255,255,255,.94);border:1px solid rgba(0,0,0,.06);border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.04);display:flex;flex-direction:column;min-width:0;overflow:hidden}
 .bw-bar{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px;border-bottom:1px solid rgba(0,0,0,.07)}
-.bw-dot{width:7px;height:7px;border-radius:50%;background:#4f46e5}
+.bw-dot{width:7px;height:7px;border-radius:50%;background:#dff23c;box-shadow:0 0 0 1.5px #21201c}
 .bw-name{font-size:14px;font-weight:600;white-space:nowrap}
 .bw-clock{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:11px;color:#9ca3af}
 .bw-body{height:438px;display:flex;flex-direction:column;animation:bw-in .35s ease both}
@@ -534,9 +534,8 @@ export const BW_CSS = `
 .bw-btn.ghost:hover{border-color:#21201c!important}
 .bw-btn:disabled{opacity:.4;cursor:default}
 
-.bw-turn{display:inline-flex;align-items:center;gap:6px;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:#4f46e5;white-space:nowrap}
-.bw-turn i{width:6px;height:6px;border-radius:50%;background:#4f46e5;animation:bw-pulse 1.4s ease-out infinite}
-@keyframes bw-pulse{0%{box-shadow:0 0 0 0 rgba(79,70,229,.45)}100%{box-shadow:0 0 0 8px rgba(79,70,229,0)}}
+.bw-turn{display:inline-flex;align-items:center;gap:6px;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:#21201c;white-space:nowrap}
+.bw-turn i{width:6px;height:6px;border-radius:50%;background:#21201c;animation:bw-pulse-ink 1.4s ease-out infinite}
 
 /* spoken lines */
 .bw-line{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:baseline;animation:bw-in .3s ease both}
@@ -547,7 +546,7 @@ export const BW_CSS = `
 .bw-you .bw-said{color:#4a4a52}
 .bw-wave{display:inline-flex;align-items:center;gap:2px;height:12px;margin-right:8px;vertical-align:-1px}
 .bw-wave i{width:2px;height:4px;border-radius:1px;background:#a5b4fc}
-.bw-wave.on i{background:#4f46e5;animation:bw-wave .7s ease-in-out infinite}
+.bw-wave.on i{background:#21201c;animation:bw-wave .7s ease-in-out infinite}
 .bw-wave.on i:nth-child(2){animation-delay:.12s}.bw-wave.on i:nth-child(3){animation-delay:.24s}.bw-wave.on i:nth-child(4){animation-delay:.36s}
 @keyframes bw-wave{0%,100%{height:3px}50%{height:12px}}
 
@@ -560,20 +559,20 @@ export const BW_CSS = `
 .bw-pick{margin-left:104px;display:flex;flex-direction:column;gap:8px;animation:bw-in .3s ease both}
 .bw-pickhead{display:flex;align-items:center;justify-content:space-between}
 .bw-opt{padding:11px 14px!important;border:1px solid rgba(0,0,0,.12)!important;border-radius:10px;font-size:14.5px!important;line-height:1.35;color:#1e293b!important;transition:border-color .15s,background .15s,transform .15s}
-.bw-opt:hover{border-color:#4f46e5!important;background:rgba(79,70,229,.04)!important;transform:translateX(2px)}
+.bw-opt:hover{border-color:#21201c!important;background:rgba(223,242,60,.35)!important;transform:translateX(2px)}
 
 /* code */
 .bw-editor{font-variant-ligatures:none;padding:12px 0;font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:23px;color:#334155;flex:none}
 .bw-ln{display:flex;padding:0 16px 0 0;opacity:0;white-space:pre}
 .bw-ln.in{opacity:1;transition:opacity .2s}
-.bw-ln.hot{background:rgba(79,70,229,.07);box-shadow:inset 2px 0 0 #4f46e5}
+.bw-ln.hot{background:#dff23c;box-shadow:inset 2px 0 0 #21201c}
 .bw-ln.ok{background:rgba(21,128,61,.07);box-shadow:inset 2px 0 0 #15803d}
 .bw-no{width:40px;flex:none;text-align:right;padding-right:14px;color:#c4c7cf;user-select:none}
 .bw-src{display:inline;white-space:pre}
 .bw-src .bw-turn{margin-left:18px}
 .bw-k{color:#8b5cf6}.bw-n{color:#3b82f6}.bw-f{color:#0f766e}.bw-c{color:#a3a8b3}
-.bw-op{font-family:inherit!important;font-weight:700;line-height:19px;padding:0 6px!important;margin:0 -1px;border:1px solid #4f46e5!important;border-radius:5px;color:#4f46e5!important;background:#fff!important;animation:bw-pulse 1.4s ease-out infinite}
-.bw-op:hover{background:#4f46e5!important;color:#fff!important}
+.bw-op{font-family:inherit!important;font-weight:700;line-height:19px;padding:0 6px!important;margin:0 -1px;border:1px solid #21201c!important;border-radius:5px;color:#21201c!important;background:#dff23c!important;animation:bw-pulse-ink 1.4s ease-out infinite}
+.bw-op:hover{background:#21201c!important;color:#fff!important}
 .bw-fixed{color:#15803d;font-weight:700}
 .bw-caption{flex:1;display:flex;align-items:center;padding:0 16px;border-top:1px solid rgba(0,0,0,.07);min-height:72px}
 .bw-caption .bw-line{width:100%}
@@ -602,7 +601,7 @@ export const BW_CSS = `
 .bw-score.good{color:#15803d}.bw-score.mid{color:#b45309}
 .bw-row p{font-size:14px;font-weight:500;line-height:1.4;color:#111}
 .bw-cite{font-size:12.5px;color:#4b5563}
-.bw-cite span{font-family:"JetBrains Mono",monospace;font-size:11px;color:#4f46e5;margin-right:4px}
+.bw-cite span{font-family:"JetBrains Mono",monospace;font-size:11px;color:#21201c;margin-right:4px;background:#dff23c;padding:0 4px;border-radius:3px}
 
 @container (max-width:860px){
   .bw-frame{grid-template-columns:1fr;border-radius:18px;padding:10px}
@@ -621,17 +620,6 @@ export const BW_CSS = `
   .bw-foot{flex-wrap:wrap;padding:10px 16px}
 }
 @media (prefers-reduced-motion:reduce){.bw-root *{animation:none!important;transition:none!important}}
-/* Acid lime try-out: see accent.ts. */
-:where(.lime) .bw-step.on .bw-steptag{color:#21201c}
-:where(.lime) .bw-step.on .bw-steptag i{background:#dff23c;border-color:#21201c}
-:where(.lime) .bw-dot{background:#dff23c;box-shadow:0 0 0 1.5px #21201c}
-:where(.lime) .bw-turn{color:#21201c}
-:where(.lime) .bw-turn i{background:#21201c;animation-name:bw-pulse-ink}
+/* Lime accent. */
 @keyframes bw-pulse-ink{0%{box-shadow:0 0 0 0 rgba(33,32,28,.35)}100%{box-shadow:0 0 0 8px rgba(33,32,28,0)}}
-:where(.lime) .bw-wave.on i{background:#21201c}
-:where(.lime) .bw-opt:hover{border-color:#21201c!important;background:rgba(223,242,60,.35)!important}
-:where(.lime) .bw-ln.hot{background:#dff23c;box-shadow:inset 2px 0 0 #21201c}
-:where(.lime) .bw-op{border-color:#21201c!important;color:#21201c!important;background:#dff23c!important;animation-name:bw-pulse-ink}
-:where(.lime) .bw-op:hover{background:#21201c!important;color:#fff!important}
-:where(.lime) .bw-cite span{color:#21201c;background:#dff23c;padding:0 4px;border-radius:3px}
 `

@@ -25,7 +25,7 @@ export function VoiceRidge({ seed }: { seed: number }) {
     return (
         <svg className="f-ridge" viewBox="0 0 600 202" aria-hidden="true" fill="none">
             {paths.map((d, i) => (
-                <path key={i} d={d} stroke={i === 0 ? "#4036bc" : "#5552b4"}
+                <path key={i} d={d} stroke="#21201c"
                     strokeWidth={i === 0 ? 1.6 : .95} opacity={.9 - i * .021} />
             ))}
         </svg>

@@ -11,7 +11,7 @@ import { useStart, type Start } from "./useStart";
 import "./hero-visual.css";
 import { useAccent } from "./accent";
 
-// Try-out: with the lime accent the launch video stands where the scroll demo was.
+// The launch video stands where the scroll demo was.
 import { BW_CSS, Line } from "./Walkthrough";
 
 /* ------------------------------------------------------------------ */
@@ -316,311 +316,6 @@ function HeroExchange({ progress }: { progress: number }) {
                 </div>
             </div>
         </div>
-    )
-}
-
-/* ------------------------------------------------------------------ */
-/* The same 40 minutes, twice. The page scroll is the clock.           */
-/* ------------------------------------------------------------------ */
-
-// One exchange from an interview on Merge Bookings, read by scrolling. This one is written
-// by us as an example; swap in a real session's words when there is one.
-// who, which clip in /landing (exchange-N.mp3) and how long it is, words, and how much of the code exists once the turn is over.
-const TURNS: { who: "Interviewer" | "You"; clip: number; secs: number; say: string; lines: number }[] = [
-    { who: "Interviewer", clip: 9, secs: 8.12, say: "Look at line 7. I'll draw it on the whiteboard. One booking ends at 3, and the next one starts at 3. What happens?", lines: 11 },
-    { who: "You", clip: 10, secs: 4.21, say: "I guess they'd stay separate, right? They don't actually overlap.", lines: 11 },
-    { who: "Interviewer", clip: 11, secs: 3.0, say: "Right, but is there any gap between them?", lines: 11 },
-    { who: "You", clip: 6, secs: 4.99, say: "They touch, so they should merge. That needs to be less than or equal.", lines: 11 },
-]
-// The interviewer points at the bug in the first turn. The candidate gets it wrong, is asked
-// a question that doesn't give the answer away, and fixes it in the last turn.
-const CATCH = 0, FIX = 3
-const mmss = (s: number) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0")
-// The scene's timeline is the exchange as you hear it: each turn takes its clip's length
-// at the speed it is played, then a short breath. Scrolling covers the same timeline.
-const RATE = 1.25, GAP = 0.33, SAID = 0.85
-const SPANS = TURNS.map((t) => t.secs / RATE + GAP)
-const TOTAL = SPANS.reduce((a, b) => a + b, 0)
-const STARTS = SPANS.map((_, i) => SPANS.slice(0, i).reduce((a, b) => a + b, 0))
-/** How far through the scene (0 to 1) a point in a turn is: 2.5 is halfway through the third turn. */
-const fracFor = (at: number) => {
-    const i = Math.min(TURNS.length - 1, Math.max(0, Math.floor(at)))
-    return (STARTS[i]! + Math.min(1, at - i) * SPANS[i]!) / TOTAL
-}
-/** The turn at a point in the scene, and how far through it. */
-const locate = (v: number): [number, number] => {
-    const t = Math.min(0.99999, Math.max(0, v)) * TOTAL
-    let i = TURNS.length - 1
-    while (i > 0 && STARTS[i]! > t) i--
-    return [i, (t - STARTS[i]!) / SPANS[i]!]
-}
-
-function Exchange({ listenButton }: { listenButton: MutableRefObject<HTMLButtonElement | null> }) {
-    const wrap = useRef<HTMLDivElement>(null)
-    const prog = useRef(0)
-    const [v, setV] = useState(0)
-    // two layouts to compare: the turns running down the screen, or one turn at a time
-    // Listen: plays the turns one after another and moves the page in time with each voice.
-    // Scrolling doesn't stop it: the voice jumps to whatever the scroll lands on and carries on.
-    // The clips are generated voices reading the example, not a recording of a real interview.
-    const [playing, setPlaying] = useState(false)
-    const stop = useRef<() => void>(() => {})
-    // While Listen plays and the scene isn't pinned yet, the voice sets the position and scroll doesn't.
-    const live = useRef(false)
-    const show = useRef<(x: number) => void>(() => {})
-    useEffect(() => () => stop.current(), [])
-    const listen = () => {
-        if (playing) return stop.current()
-        const el = wrap.current!
-        const n = TURNS.length
-        const audio = new Audio()
-        let raf = 0, timer = 0, i = 0, over = false, restFrom = 0
-        // loaded: the turn whose clip is in the player. drove: where Listen last put the page.
-        // scrub: when the reader last moved the page themselves (0 while the voice leads).
-        let loaded = -1, drove: number | null = null, scrub = 0, seenY = 0
-        const yFor = (at: number) => el.getBoundingClientRect().top + window.scrollY + fracFor(at) * (el.offsetHeight - window.innerHeight)
-        const end = () => {
-            if (over) return
-            over = true
-            audio.pause()
-            cancelAnimationFrame(raf)
-            clearTimeout(timer)
-            window.removeEventListener("keydown", key)
-            live.current = false
-            setPlaying(false)
-        }
-        const key = (e: KeyboardEvent) => {
-            if (e.key === "Escape") end()
-        }
-        // Play turn k from a point in its clip (0 is the start, 1 the end).
-        const turn = (k: number, from = 0) => {
-            if (over) return
-            if (k >= n) return end()
-            i = k
-            restFrom = 0
-            clearTimeout(timer)
-            const go = () => {
-                if (over || i !== k) return
-                audio.currentTime = audio.duration > 0 ? from * audio.duration : 0
-                // a little quicker than the voices were generated; the pitch is kept
-                audio.playbackRate = RATE
-                // a pause while the reader scrolls cancels a play that hasn't started: not a failure
-                audio.play().catch((e: unknown) => {
-                    if ((e as { name?: string } | null)?.name !== "AbortError") end()
-                })
-            }
-            if (loaded === k && audio.readyState >= 1) return go()
-            loaded = k
-            audio.onloadedmetadata = go
-            audio.src = `/landing/exchange-${TURNS[k]!.clip}.mp3`
-        }
-        // The reader has stopped moving the page: carry on from what is on screen.
-        const resume = () => {
-            scrub = 0
-            drove = null
-            const b = el.getBoundingClientRect()
-            // scrolled well away from the scene, above it or past its end
-            if (b.top > window.innerHeight * 0.6 || b.bottom < window.innerHeight - 1 || prog.current > 0.985) return end()
-            const [k, within] = locate(prog.current)
-            if (within >= SAID) turn(k + 1)
-            else turn(k, within / SAID)
-        }
-        const follow = () => {
-            if (over) return
-            const now = performance.now()
-            const y = window.scrollY
-            // The page moved and Listen didn't move it: the reader is scrolling. Stop leading,
-            // let the scroll set what is on screen, and pick the voice up from there once it rests.
-            const handOver = () => {
-                scrub = now
-                seenY = y
-                audio.pause()
-                clearTimeout(timer)
-                restFrom = 0
-                live.current = false
-            }
-            if (!scrub && drove !== null && Math.abs(y - drove) > 2) handOver()
-            if (scrub) {
-                if (Math.abs(y - seenY) > 0.5) {
-                    seenY = y
-                    scrub = now
-                } else if (now - scrub > 220) resume()
-                raf = requestAnimationFrame(follow)
-                return
-            }
-            // through the clip, then across the breath after it, so the page never jumps
-            const d = audio.duration
-            const at = restFrom
-                ? i + SAID + (1 - SAID) * Math.min(1, (now - restFrom) / (GAP * 1000))
-                : i + (d > 0 ? SAID * Math.min(1, audio.currentTime / d) : 0)
-            // Pinned and filling the screen: move the page, which nobody sees move, so scrolling
-            // carries on from the same place afterwards. Still opening up: leave the page where
-            // it is and move only the words and the code.
-            const box = el.getBoundingClientRect()
-            const wasLive = live.current
-            live.current = box.top > 1
-            if (live.current) {
-                // scrolled back up until the scene is off the screen
-                if (box.top > window.innerHeight) return end()
-                drove = null
-                show.current(fracFor(at))
-            } else if (wasLive && -box.top / (box.height - window.innerHeight) > 0.03) {
-                // arrived in the pinned scene somewhere other than its start: the reader's scroll leads
-                handOver()
-            } else {
-                window.scrollTo(0, yFor(at))
-                drove = window.scrollY
-            }
-            raf = requestAnimationFrame(follow)
-        }
-        audio.onended = () => {
-            restFrom = performance.now()
-            timer = window.setTimeout(() => turn(i + 1), GAP * 1000)
-        }
-        audio.onerror = end
-        window.addEventListener("keydown", key)
-        stop.current = end
-        setPlaying(true)
-        // start from the turn on screen, or from the top if the exchange has finished
-        turn(prog.current > 0.97 ? 0 : locate(prog.current)[0])
-        raf = requestAnimationFrame(follow)
-    }
-    useEffect(() => {
-        let open = ""
-        const on = () => {
-            const el = wrap.current!
-            const b = el.getBoundingClientRect()
-            const total = b.height - window.innerHeight
-            const x = Math.min(1, Math.max(0, -b.top / total))
-            // 0 while the section is still below the screen, 1 once it fills it
-            const e = Math.min(1, Math.max(0, 1 - b.top / window.innerHeight)).toFixed(3)
-            if (e !== open) {
-                open = e
-                el.querySelector<HTMLElement>(".s-dusk")!.style.setProperty("--e", e)
-            }
-            if (!live.current) show.current(x)
-        }
-        show.current = (x: number) => {
-            prog.current = x
-            setV(x)
-        }
-        window.addEventListener("scroll", on, { passive: true })
-        window.addEventListener("resize", on)
-        on()
-        return () => {
-            window.removeEventListener("scroll", on)
-            window.removeEventListener("resize", on)
-        }
-    }, [])
-    const [idx, within] = locate(v)
-    const turn = TURNS[idx]!
-    const before = idx > 0 ? TURNS[idx - 1]! : null
-    const words = turn.say.split(" ")
-    // the words arrive while the clip plays, then the turn rests for a breath
-    const said = Math.min(1, within / SAID)
-    const lit = Math.ceil(said * words.length)
-    const speaking = said < 1 && v > 0
-    const from = before ? before.lines : turn.lines
-    const shown = Math.round(from + (turn.lines - from) * said)
-    // the line lights up and the board is drawn as the interviewer says so
-    const hot = idx > CATCH || said > 0.25
-    const fixed = idx > FIX || (idx === FIX && said > 0.7)
-    const jump = (i: number) => {
-        const el = wrap.current!
-        const top = el.getBoundingClientRect().top + window.scrollY
-        smoothTo(top + fracFor(i + 0.9) * (el.offsetHeight - window.innerHeight))
-    }
-    return (
-        <section className="s-twice" ref={wrap} id="how">
-            <div className="s-pin">
-                <div className="s-dusk">
-                    <Shader mode={1} scroll={prog} />
-                    <div className="x-top">
-                        <span>Merge Bookings · Medium · Python</span>
-                        <span>Example exchange</span>
-                        <button ref={listenButton} type="button" className={"x-switch x-listen" + (playing ? " on" : "")} onClick={listen}>
-                            {playing ? "Pause" : "Listen to demo"}
-                        </button>
-                        <span className="x-clock">
-                            {mmss(v * TOTAL)} / {mmss(TOTAL)}
-                        </span>
-                    </div>
-                    <div className="x-body">
-                            <div className="x-talk">
-                                <p className="x-before" key={"b" + idx}>
-                                    {before ? before.say : ""}
-                                </p>
-                                <div className={"x-who" + (turn.who === "You" ? " you" : "")}>
-                                    <span className={"x-bars" + (speaking ? " on" : "")} aria-hidden="true">
-                                        {Array.from({ length: 5 }, (_, i) => (
-                                            <i key={i} style={{ animationDelay: i * 110 + "ms" }} />
-                                        ))}
-                                    </span>
-                                    {turn.who}
-                                </div>
-                                <p className="x-say">
-                                    {words.map((w, i) => (
-                                        <span key={idx + "-" + i} className={i < lit ? "on" : ""}>
-                                            {w}{" "}
-                                        </span>
-                                    ))}
-                                </p>
-                            </div>
-                        <div className="x-right">
-                        <div className="x-code bw-root">
-                            <div className="bw-editor" aria-hidden="true">
-                                {CODE.map((l, i) => (
-                                    <div key={i} className={"bw-ln" + (i < shown ? " in" : "") + (i === 6 && hot ? (fixed ? " ok" : " hot") : "")}>
-                                        <span className="bw-no">{i + 1}</span>
-                                        <span className="bw-src">{i === 6 && fixed ? hl(l.replace("<", "<=")) : hl(l)}</span>
-                                    </div>
-                                ))}
-                            </div>
-                            {/* the one thing a chat assistant can't do: it is looking at the same editor you are */}
-                            <p className={"x-sees" + (hot ? " on" : "")}>
-                                <i aria-hidden="true" />
-                                It reads your code as you type. <span>You never paste anything.</span>
-                            </p>
-                        </div>
-                        {/* The room's board: the interviewer puts its example there as it asks about it.
-                            It is drawn when the question comes, and the two bookings join once the fix is in. */}
-                        <div className={"x-board" + (hot ? " on" : "") + (fixed ? " ok" : "")}>
-                            <div className="x-brow" aria-hidden="true">
-                                <code>[1, 3] [3, 5]</code>
-                                <div className="x-bline">
-                                    <i className="a" />
-                                    <i className="b" />
-                                    <b style={{ left: 0 }}>1</b>
-                                    <b className="mid" style={{ left: "50%" }}>3</b>
-                                    <b style={{ left: "100%" }}>5</b>
-                                </div>
-                                <code className="x-bout">{fixed ? "→ [1, 5]" : "→ ?"}</code>
-                            </div>
-                            <p className="x-sees on">
-                                <i aria-hidden="true" />
-                                It draws the example on a whiteboard as it asks.
-                            </p>
-                        </div>
-                        </div>
-                    </div>
-                    <div className="t-track">
-                        <div className="t-fill" style={{ width: v * 100 + "%" }} />
-                        {TURNS.map((t, i) => (
-                            <button
-                                key={i}
-                                type="button"
-                                className={"t-tick" + (i === idx ? " on" : "")}
-                                style={{ left: (STARTS[i]! / TOTAL) * 100 + "%" }}
-                                onClick={() => jump(i)}
-                                aria-label={t.who + ": " + t.say}
-                            >
-                                {mmss(STARTS[i]!)}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            </div>
-        </section>
     )
 }
 
@@ -1411,7 +1106,7 @@ function Feedback() {
     )
 }
 
-// Lime try-out: the mountains again, pinned while you scroll. The interview room does three things
+// The mountains again, pinned while you scroll. The interview room does three things
 // in turn, then becomes the launch video. Two layouts to compare, picked with the "Scene" switch.
 const RoomView = lazy(() => import("./AnimaticThree").then((m) => ({ default: m.RoomView })))
 const TELL = ["It reads your code.", "It asks, out loud.", "It writes on the board."]
@@ -1549,7 +1244,7 @@ function StartButton({ start, light = false }: { start: Start; light?: boolean }
     )
 }
 
-function Hero({ start, hear, video }: { start: Start; hear: () => void; video: boolean }) {
+function Hero({ start, hear }: { start: Start; hear: () => void }) {
     const ref = useRef<HTMLElement>(null)
     const [progress, setProgress] = useState(0)
     useEffect(() => {
@@ -1618,7 +1313,7 @@ function Hero({ start, hear, video }: { start: Start; hear: () => void; video: b
                             <span className="s-bars" aria-hidden>
                                 <i /><i /><i /><i /><i />
                             </span>
-                            {video ? "Watch the 23-second video" : `Hear a ${Math.floor(TOTAL)}-second example`}
+                            Watch the 23-second video
                         </button>
                         <span className="s-free">Free. No sign-in.</span>
                         {/* Saaz's wording. It says Bridge was used to get these offers, so it has to stay true of the founders. */}
@@ -1645,7 +1340,7 @@ function Hero({ start, hear, video }: { start: Start; hear: () => void; video: b
 }
 
 export function LandingPage() {
-    const [lime] = useAccent()
+    useAccent()
     const [scrolled, setScrolled] = useState(false)
     useSmoothScroll()
     const start = useStart()
@@ -1663,17 +1358,9 @@ export function LandingPage() {
     }, [])
     const listenButton = useRef<HTMLButtonElement | null>(null)
     const hear = () => {
-        if (lime) {
-            const el = document.getElementById("how")
-            if (el) jumpTo(el.getBoundingClientRect().top + window.scrollY + (el.offsetHeight - window.innerHeight) * 0.79)
-            return void window.setTimeout(() => listenButton.current?.click(), 350)
-        }
-        const button = listenButton.current
-        if (!button) return
-        const scene = button.closest("section")
-        if (scene) jumpTo(scene.getBoundingClientRect().top + window.scrollY)
-        button.focus({ preventScroll: true })
-        button.click()
+        const el = document.getElementById("how")
+        if (el) jumpTo(el.getBoundingClientRect().top + window.scrollY + (el.offsetHeight - window.innerHeight) * 0.79)
+        window.setTimeout(() => listenButton.current?.click(), 350)
     }
     useEffect(() => {
         const on = () => setScrolled(window.scrollY > 60)
@@ -1714,7 +1401,7 @@ export function LandingPage() {
             </header>
 
             <main>
-                <Hero start={start} hear={hear} video={lime} />
+                <Hero start={start} hear={hear} />
 
                 <section className="s-wrap s-say">
                     <p>
@@ -1722,7 +1409,7 @@ export function LandingPage() {
                     </p>
                 </section>
 
-                {lime ? <Tell playButton={listenButton} /> : <Exchange listenButton={listenButton} />}
+                <Tell playButton={listenButton} />
 
                 <Feedback />
 
@@ -1741,7 +1428,9 @@ export function LandingPage() {
                         </div>
                         <footer className="s-wrap">
                             <span>Bridge</span>
-                            <span>Practice, not proctoring.</span>
+                            <span>
+                                Never shared with employers · <Link to="/privacy">Privacy</Link>
+                            </span>
                         </footer>
                     </section>
                 </div>
@@ -1810,9 +1499,9 @@ const CSS = `
 .s-herotext .s-sub{font-size:clamp(18px,1.6vw,23px);margin-top:22px;max-width:820px}
 .s-herotext .s-cta{margin-top:34px;flex-wrap:wrap}
 .s-cta .s-hear{display:inline-flex;align-items:center;gap:10px;height:34px;padding:0 14px 0 12px;border:1px solid rgba(33,32,28,.28);border-radius:999px;background:rgba(255,255,255,.55);font-family:"Geist Mono","JetBrains Mono",monospace;font-size:14px;letter-spacing:.42px;text-transform:uppercase;white-space:nowrap;color:#21201c;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
-.s-hear:hover{border-color:#4f46e5;background:#fff;transform:translateY(-1px)}
+.s-hear:hover{border-color:#21201c;background:#e9f76a;transform:translateY(-1px)}
 .s-bars{display:inline-flex;align-items:center;gap:2px;height:16px}
-.s-bars i{width:2px;border-radius:2px;background:#4f46e5;animation:s-bar 1.5s ease-in-out infinite}
+.s-bars i{width:2px;border-radius:2px;background:#21201c;animation:s-bar 1.5s ease-in-out infinite}
 .s-bars i:nth-child(1){height:6px}
 .s-bars i:nth-child(2){height:14px;animation-delay:-.4s}
 .s-bars i:nth-child(3){height:9px;animation-delay:-.9s}
@@ -1837,7 +1526,7 @@ const CSS = `
 .h-voice{display:flex;flex-direction:column;gap:10px;padding:16px;border-bottom:1px solid rgba(0,0,0,.07)}
 .h-bars{display:flex;align-items:center;gap:3px;height:34px}
 .h-bars i{flex:1;max-width:5px;height:30px;transform:scaleY(.1);border-radius:2px;background:#c3c6cf;transition:background .3s;animation:h-idle 1.5s ease-in-out infinite}
-.h-bars.on i{background:#4f46e5;animation:h-bar .9s ease-in-out infinite}
+.h-bars.on i{background:#21201c;animation:h-bar .9s ease-in-out infinite}
 .h-bars.on.you i{background:#21201c}
 /* the bars are scaled, not resized: changing a height lays the page out again on every frame */
 @keyframes h-bar{0%,100%{transform:scaleY(.13)}50%{transform:scaleY(1)}}
@@ -1869,56 +1558,8 @@ const CSS = `
   padding:96px max(48px,calc((100vw - 1116px)/2)) 30px;
   clip-path:inset(calc((1 - var(--e,1))*8vh) calc((1 - var(--e,1))*48px) 0 round calc((1 - var(--e,1))*44px))}
 .s-dusk::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(30,24,70,.5),rgba(12,16,58,.62))}
-.x-top{display:flex;align-items:center;gap:28px;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:rgba(255,255,255,.62)}
-.x-clock{margin-left:auto;color:#fff;font-variant-numeric:tabular-nums}
-.x-body{flex:1;min-height:0;display:grid;grid-template-columns:1.25fr 1fr;gap:56px;align-items:center}
-.x-talk{min-width:0}
-.x-before{margin:0 0 34px;min-height:2.7em;max-width:520px;font-size:17px;line-height:1.35;color:rgba(255,255,255,.42);animation:bw-in .5s ease both}
-.x-who{display:flex;align-items:center;gap:10px;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:#cfc4ff}
-.x-who.you{color:#fff}
-.x-bars{display:flex;align-items:center;gap:2px;width:22px;height:16px}
-.x-bars i{flex:1;height:16px;transform:scaleY(.19);border-radius:2px;background:currentColor;opacity:.5}
-.x-bars.on i{opacity:1;animation:x-bar .7s ease-in-out infinite}
-@keyframes x-bar{0%,100%{transform:scaleY(.19)}50%{transform:scaleY(1)}}
-.x-say{margin:14px 0 0;min-height:4.4em;font-family:"Inter Display",Inter,sans-serif;font-weight:500;font-size:clamp(28px,3.5vw,50px);line-height:1.1;letter-spacing:-.02em}
-.x-say span{opacity:.2;transition:opacity .25s}
-.x-say span.on{opacity:1}
-.x-switch{background:none;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:3px 10px;margin:-4px 0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:#fff}
-.x-switch:hover{background:rgba(255,255,255,.14)}
-.x-listen{background:#fff;border-color:#fff;color:#21201c;padding:12px 20px 12px 36px;position:relative;min-height:44px;font-weight:600;box-shadow:0 4px 18px #21194820}
-.x-listen:hover{background:#f1f1ee}
-.x-listen::before{content:"";position:absolute;left:17px;top:50%;margin-top:-4px;border-left:7px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent}
-.x-listen.on::before{border:0;width:2px;height:8px;box-shadow:4px 0 0 currentColor;background:currentColor;left:16px}
-.x-code{container-type:normal!important;border-radius:16px;background:rgba(255,255,255,.93);box-shadow:0 30px 80px rgba(8,10,40,.45);padding:8px 0;min-width:0;overflow:hidden}
-.x-code .bw-editor{font-size:13px;line-height:25px}
-.x-right{position:relative;min-width:0}
-.x-board{position:absolute;left:0;right:0;top:100%;margin-top:14px;padding:16px 0 8px;border-radius:16px;background:rgba(255,255,255,.93);box-shadow:0 30px 80px rgba(8,10,40,.45);
   opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
-.x-board.on{opacity:1;transform:none}
-.x-brow{display:flex;align-items:center;gap:20px;padding:0 18px 4px}
-.x-brow code{flex:none;font-family:"JetBrains Mono",monospace;font-size:13px;color:#21201c}
-.x-bout{min-width:68px;color:#4f46e5!important}
-.x-bline{position:relative;flex:1;height:10px;margin:0 6px 14px}
-.x-bline i{position:absolute;top:0;height:10px;border-radius:5px;transform:scaleX(0);transform-origin:left;transition:transform .5s ease .25s,background .4s,left .4s,width .4s,border-radius .4s}
-.x-bline i.a{left:0;width:calc(50% - 2px);background:rgba(33,32,28,.75)}
-.x-bline i.b{left:calc(50% + 2px);width:calc(50% - 2px);background:#4f46e5;transition-delay:.6s,0s,0s,0s,0s}
-.x-board.on .x-bline i{transform:none}
-.x-board.ok .x-bline i{background:#4f46e5}
-.x-board.ok .x-bline i.a{width:50%;border-radius:5px 0 0 5px}
-.x-board.ok .x-bline i.b{left:50%;width:50%;border-radius:0 5px 5px 0}
-.x-bline b{position:absolute;top:15px;transform:translateX(-50%);font-family:"Geist Mono","JetBrains Mono",monospace;font-size:10px;font-weight:400;color:rgba(33,32,28,.45)}
-.x-bline b.mid{color:#4f46e5}
 /* where the board shows, lift the code so the pair sits in the middle together */
-@media(min-width:861px){.x-right{transform:translateY(-56px)}}
-/* shorter windows: tighter code, so the board still fits under it */
-@media(max-height:830px) and (min-width:861px){.x-code .bw-editor{font-size:12px;line-height:20px}.x-code .x-sees{padding-top:9px;margin-top:4px}.x-board{margin-top:10px;padding-top:12px}}
-@media(max-height:600px){.x-board{display:none}.x-right{transform:none}}
-@media(max-width:860px) and (max-height:700px){.x-board{display:none}}
-.x-sees{display:block;line-height:1.4;margin:8px 0 0;padding:12px 18px 6px;border-top:1px solid rgba(33,32,28,.1);font-family:"DM Sans",sans-serif;font-size:14px;font-weight:500;color:rgba(33,32,28,.5);transition:color .4s}
-.x-sees span{display:block;margin-left:18px;color:rgba(33,32,28,.38);transition:color .4s}
-.x-sees i{display:inline-block;margin:0 9px 1px 2px;width:7px;height:7px;border-radius:50%;background:rgba(33,32,28,.25);transition:background .4s,box-shadow .4s}
-.x-sees.on{color:#21201c}.x-sees.on span{color:rgba(33,32,28,.55)}
-.x-sees.on i{background:#4f46e5;box-shadow:0 0 0 4px rgba(79,70,229,.16)}
 .t-track{position:relative;height:40px;margin-top:24px;border-top:1px solid rgba(255,255,255,.35);
   background:repeating-linear-gradient(to right,rgba(255,255,255,.28) 0 1px,transparent 1px 2.5%) top left/100% 5px no-repeat}
 .t-fill{position:absolute;top:-1px;left:0;height:1px;background:#fff}
@@ -1945,7 +1586,7 @@ const CSS = `
 .f-intro{max-width:330px;margin:20px 0 0;font-size:19px;line-height:1.45;color:#4c4a57}
 .f-step{min-width:0}
 .f-when,.f-excerpt h3,.f-excerpt p span{font:11px "Geist Mono","JetBrains Mono",monospace;letter-spacing:.6px;text-transform:uppercase}
-.f-when{display:flex;align-items:center;gap:10px;margin-bottom:20px;color:#4f46e5}
+.f-when{display:flex;align-items:center;gap:10px;margin-bottom:20px;color:#21201c}
 .f-excerpt h3{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 22px;padding-bottom:12px;border-bottom:1px solid #21201c35;color:#282735}
 .f-excerpt h3 span{color:#5c5968}
 .f-excerpt p{display:grid;grid-template-columns:72px 1fr;align-items:baseline;margin:14px 0 0;font:500 clamp(20px,1.65vw,24px)/1.3 "Inter Display",Inter,sans-serif;letter-spacing:-.015em;text-wrap:pretty}
@@ -1957,33 +1598,33 @@ const CSS = `
   font-family:"Inter Display",Inter,sans-serif;font-weight:500;font-size:clamp(22px,2.5vw,34px);line-height:1.15;letter-spacing:-.015em;color:#575564;transition:color .25s}
 .f-pick:last-of-type{border-bottom:1px solid rgba(33,32,28,.14)}
 .f-pick::after{content:"→";margin-left:auto;font-size:.72em;opacity:.48;transition:transform .2s}
-.f-pick:hover,.f-pick.on::after{color:#4f46e5}
+.f-pick:hover,.f-pick.on::after{color:#21201c}
 .f-pick:hover::after,.f-pick.on::after{transform:translateX(3px);opacity:1}
 .f-pick.on{color:#21201c}
-.f-pick:focus-visible{outline:2px solid #4f46e5;outline-offset:4px}
+.f-pick:focus-visible{outline:2px solid #21201c;outline-offset:4px}
 .f-no{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.6px;color:rgba(33,32,28,.45);transform:translateY(-.5em)}
-.f-pick.on .f-no{color:#4f46e5}
+.f-pick.on .f-no{color:#21201c;background:#dff23c;padding:2px 6px;border-radius:4px}
 .f-sheet{position:relative;background:#fff;border:1px solid rgba(33,32,28,.07);border-radius:20px;box-shadow:0 24px 60px rgba(40,36,80,.11);padding:24px 28px 28px;min-width:0}
 .f-top{display:flex;justify-content:space-between;align-items:center}
 .f-area,.f-eg,.f-next span{font:11px "Geist Mono",monospace;letter-spacing:.6px;text-transform:uppercase;color:rgba(33,32,28,.55)}
 .f-proof{height:112px;margin:20px 0 14px;display:flex;flex-direction:column;animation:bw-in .4s ease both}
-.f-mark{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:#4f46e5;margin-bottom:12px}
+.f-mark{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:#21201c;margin-bottom:12px;background:#dff23c;align-self:flex-start;padding:2px 6px;border-radius:4px}
 .f-strip{flex:1;display:flex;align-items:center;gap:3px}
 .f-strip i{flex:1;min-height:3px;border-radius:2px;background:rgba(33,32,28,.14)}
-.f-strip i.in{background:#4f46e5}
+.f-strip i.in{background:#21201c}
 .f-rows{flex:1;display:flex;flex-direction:column;justify-content:space-between;font-family:"DM Sans",sans-serif;font-size:14.5px;color:rgba(33,32,28,.55)}
 .f-rows>div{display:flex;align-items:center;gap:10px;height:28px;padding:0 10px;border-radius:7px;white-space:pre}
-.f-rows>div.in{background:rgba(79,70,229,.09);color:#21201c}
-.f-rows i{width:7px;height:7px;border-radius:50%;border:1.5px solid #4f46e5;box-sizing:border-box}
+.f-rows>div.in{background:#dff23c;color:#21201c}
+.f-rows i{width:7px;height:7px;border-radius:50%;border:1.5px solid #21201c;box-sizing:border-box}
 .f-rows i.ok{border-color:rgba(33,32,28,.3);background:rgba(33,32,28,.3)}
 .f-rows b{margin-left:auto;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:11px;font-weight:400;letter-spacing:.3px;color:#5b5c6a}
-.f-rows>div.in b{color:#4f46e5}
+.f-rows>div.in b{color:#21201c}
 .f-code{font-family:"JetBrains Mono","Geist Mono",monospace;font-size:13px;font-variant-ligatures:none}
 .f-coach{animation:bw-in .35s ease both}
 .f-quote{margin:0;color:rgba(33,32,28,.58);font-size:14px;line-height:1.45}
 .f-explanation{margin:12px 0 0;font-size:16px;line-height:1.45}
 .f-next{margin:18px 0 0;padding-top:16px;border-top:1px solid rgba(33,32,28,.1);font:500 clamp(20px,1.7vw,23px)/1.26 "Inter Display",Inter,sans-serif;letter-spacing:-.015em;color:#21201c}
-.f-next span{display:block;margin-bottom:9px;color:#4f46e5}
+.f-next span{display:table;margin-bottom:9px;color:#21201c;padding:2px 6px;border-radius:4px;background:#dff23c}
 .bw-bare{position:relative}
 
 /* the dark end */
@@ -2003,17 +1644,15 @@ const CSS = `
 @media(hover:none){.r-hint i{display:none}}
 .r-hint{max-width:calc(100% - 32px);box-sizing:border-box;position:absolute;left:50%;bottom:26px;transform:translateX(-50%) translateY(calc((1 - var(--hint,0))*10px));opacity:var(--hint,0);pointer-events:none;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:rgba(255,255,255,.86);font-family:"Geist Mono","JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
 /* a problem card: a flat white sheet in the hero card's ink and type, no glow or glass, with the company first */
-.s-finale{--cb:#f7f7f4;--ci:#21201c;--cd:rgba(33,32,28,.5);--cs:rgba(33,32,28,.72);--cl:rgba(33,32,28,.1);--ca:#4f46e5}
+.s-finale{--cb:#1f1f1c;--ci:#fff;--cd:rgba(255,255,255,.5);--cs:rgba(255,255,255,.74);--cl:rgba(255,255,255,.14);--ca:#21201c;--ah:#dff23c;--at:#21201c}
 .r-face{cursor:pointer;position:absolute;left:-95px;top:-135px;width:190px;height:270px;box-sizing:border-box;padding:13px 14px;border-radius:10px;display:flex;flex-direction:column;overflow:hidden;
   -webkit-backface-visibility:hidden;backface-visibility:hidden;background:var(--cb);color:var(--ci)}
 .r-face.back{transform:rotateY(180deg)}
-.s-finale{--ah:#4f46e5;--at:#fff}
-.lime .s-finale{--ah:#dff23c;--at:#21201c}
 .r-art{display:block;margin-top:6px}
 .r-face.art .r-title{margin-top:10px;font-size:19px}
 .r-art svg{display:block;width:100%;height:auto;overflow:visible;font-family:"JetBrains Mono",monospace}
 .r-ex[hidden]{display:none}
-.lime .r-face.art .r-asked{margin-top:auto}
+.r-face.art .r-asked{margin-top:auto}
 .r-head{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:22px}
 .r-asked{font-family:"DM Sans",sans-serif;font-size:14.5px;font-weight:600;line-height:1;letter-spacing:-.2px;white-space:nowrap}
 .r-level,.r-lc{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:9px;letter-spacing:.7px;text-transform:uppercase;white-space:nowrap;color:var(--cd)}
@@ -2032,7 +1671,9 @@ const CSS = `
 .s-endin{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:26px;padding-top:44vh;padding-bottom:16vh}
 .s-end h2{font-size:clamp(38px,6.6vw,88px);letter-spacing:-.03em;line-height:1.02;max-width:900px}
 .s-end .s-free{color:rgba(255,255,255,.6);margin-top:-10px}
-.lp footer{width:100%;display:flex;justify-content:space-between;padding-top:28px;padding-bottom:36px;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.42px;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.lp footer a{color:rgba(255,255,255,.82);text-decoration:underline;text-underline-offset:3px}
+.lp footer a:hover{color:#fff}
+.lp footer{width:100%;display:flex;justify-content:space-between;gap:20px;padding-top:28px;padding-bottom:36px;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.42px;text-transform:uppercase;color:rgba(255,255,255,.5)}
 
 @media(max-width:1400px){.r-tilt{--rs:.82}}
 @media(max-width:860px){
@@ -2062,20 +1703,7 @@ const CSS = `
   .s-offers ul{gap:6px 18px}
   .s-offers{--k:.74}
   .s-dusk{padding:84px 16px 20px}
-  .x-top{gap:14px;font-size:10px}
-  .x-top span:first-child,.x-top span:nth-child(2){display:none}
-  .x-body{grid-template-columns:1fr;gap:100px;align-content:center}
-  .x-before{margin-bottom:18px;font-size:14px}
-  .x-say{font-size:26px;min-height:4.4em}
-  .x-switch{margin-left:0}
-  .x-code .bw-editor{font-size:10px;line-height:16.5px}
   /* no room under the code on a narrow screen: the board sits just above it instead */
-  .x-board{top:auto;bottom:100%;margin:0 0 10px;padding:12px 0 6px;transform:translateY(-10px)}
-  .x-brow{gap:12px;padding:0 12px 2px}
-  .x-brow code{font-size:11px}
-  .x-bout{min-width:54px}
-  .x-sees{margin-top:4px;padding:8px 12px 2px;font-size:12px;white-space:nowrap}
-  .x-sees span{display:none}
   .t-tick{font-size:9.5px}
   .s-try{padding:90px 0 120px;border-radius:28px 28px 0 0;margin-top:-28px}
   .f-sky{margin:-90px 0 calc(90px - 100vh)}
@@ -2101,14 +1729,13 @@ const CSS = `
   .r-mid h2{font-size:20px}
 }
 @media(prefers-reduced-motion:reduce){.w,.rv{opacity:1;transform:none;animation:none;transition:none}.h-bars i{animation:none}html{scroll-behavior:auto}}
-/* Acid lime try-out: see accent.ts. Lime is only ever a fill with ink text on it. */
+/* Lime accent. Lime is only ever a fill with ink text on it. */
 .s-lime{background:none;color:inherit;padding:0 .1em;margin:0 -.1em;border-radius:.12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-:where(.lime) .s-lime{background:#dff23c}
+.s-lime{background:#dff23c}
 /* selected text is lime; on a lime element it flips to ink, so a selection always shows */
-.lime .lp ::selection{background:#dff23c;color:#21201c}
-.lime .lp :is(.s-lime,.s-hear,.s-tellplay,.s-tellsay h2,.x-bout,.f-no,.f-mark,.f-rows>div.in,.f-next span,.r-asked,.bw-ln.hot,.bw-ln.ok,.bw-cite span,.h-voice .bw-label,.a3-liveask)::selection,.lime .lp :is(.s-lime,.s-hear,.s-tellplay,.s-tellsay h2,.x-bout,.f-no,.f-mark,.f-rows>div.in,.f-next span,.r-asked,.bw-ln.hot,.bw-ln.ok,.bw-cite span,.h-voice .bw-label,.a3-liveask) ::selection{background:#21201c;color:#dff23c}
-:where(.lime) .s-cta .s-hear{border-color:#21201c;background:#dff23c}
-:where(.lime) .s-hear:hover{border-color:#21201c;background:#e9f76a}
+.lp ::selection{background:#dff23c;color:#21201c}
+.lp :is(.s-lime,.s-hear,.s-tellplay,.s-tellsay h2,.f-no,.f-mark,.f-rows>div.in,.f-next span,.r-asked,.bw-ln.hot,.bw-ln.ok,.bw-cite span,.h-voice .bw-label,.a3-liveask)::selection,.lp :is(.s-lime,.s-hear,.s-tellplay,.s-tellsay h2,.f-no,.f-mark,.f-rows>div.in,.f-next span,.r-asked,.bw-ln.hot,.bw-ln.ok,.bw-cite span,.h-voice .bw-label,.a3-liveask) ::selection{background:#21201c;color:#dff23c}
+.s-cta .s-hear{border-color:#21201c;background:#dff23c}
 .s-tell{height:290vh}
 .s-tell .s-pin{height:calc(100vh + 44px)}
 .s-tell .s-dusk{padding:0}
@@ -2137,36 +1764,18 @@ const CSS = `
 .s-tellfoot{gap:12px}
 }
 .s-videobox{aspect-ratio:16/9;border-radius:20px;background:rgba(255,255,255,.08)}
-:where(.lime) .s-bars i{background:#21201c}
-:where(.lime) .h-bars.on i{background:#21201c}
-:where(.lime) .h-bars.on.you i{background:#7d7c76}
-:where(.lime) .x-bout{min-width:0;color:#21201c!important;background:#dff23c;border-radius:4px;padding:1px 5px}
-:where(.lime) .x-bline i.b{background:#dff23c;box-shadow:inset 0 1px 0 rgba(33,32,28,.55),inset 0 -1px 0 rgba(33,32,28,.55)}
-:where(.lime) .x-board.ok .x-bline i{background:#dff23c;box-shadow:inset 0 1px 0 rgba(33,32,28,.55),inset 0 -1px 0 rgba(33,32,28,.55)}
-:where(.lime) .x-bline b.mid{color:#21201c;font-weight:600}
-:where(.lime) .x-sees.on i{background:#dff23c;box-shadow:0 0 0 1.5px #21201c}
-:where(.lime) .f-when{color:#21201c}
-:where(.lime) .f-excerpt p span{color:#21201c}
-:where(.lime) .f-excerpt .f-you span{color:#595661}
-:where(.lime) .f-pick:hover,:where(.lime) .f-pick.on::after{color:#21201c}
-:where(.lime) .f-pick:focus-visible{outline-color:#21201c}
+.h-bars.on.you i{background:#7d7c76}
+.f-excerpt p span{color:#21201c}
+.f-excerpt .f-you span{color:#595661}
 /* the ridge drawing is ink lines, not indigo */
-.lime .f-ridge path{stroke:#21201c}
-:where(.lime) .f-pick.on .f-no{color:#21201c;background:#dff23c;padding:2px 6px;border-radius:4px}
-:where(.lime) .f-mark{color:#21201c;background:#dff23c;align-self:flex-start;padding:2px 6px;border-radius:4px}
-:where(.lime) .f-strip i.in{background:#21201c}
-:where(.lime) .f-rows>div.in{background:#dff23c}
-:where(.lime) .f-rows i{border-color:#21201c}
-:where(.lime) .f-rows i.ok{border-color:rgba(33,32,28,.3)}
-:where(.lime) .f-rows>div.in b{color:#21201c}
-:where(.lime) .f-next span{display:table;padding:2px 6px;border-radius:4px;background:#dff23c;color:#21201c}
-/* try-out: the problem cards dark again, as they were before 2026-12-24, without the glow or the glass */
-:where(.lime) .s-finale{--cb:#1f1f1c;--ci:#fff;--cd:rgba(255,255,255,.5);--cs:rgba(255,255,255,.74);--cl:rgba(255,255,255,.14);--ca:#21201c}
-:where(.lime) .r-face{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
-:where(.lime) .r-out{color:#fff}
-:where(.lime) .r-head{display:contents}
-:where(.lime) .r-level{min-height:22px;display:flex;align-items:center}
-:where(.lime) .r-asked{order:9;align-self:flex-start;margin-top:9px;padding:3px 6px;border-radius:4px;background:#dff23c;color:#21201c;font-size:11px;letter-spacing:0}
+.f-ridge path{stroke:#21201c}
+.f-rows i.ok{border-color:rgba(33,32,28,.3)}
+/* the problem cards are dark, without glow or glass */
+.r-face{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.r-out{color:#fff}
+.r-head{display:contents}
+.r-level{min-height:22px;display:flex;align-items:center}
+.r-asked{order:9;align-self:flex-start;margin-top:9px;padding:3px 6px;border-radius:4px;background:#dff23c;color:#21201c;font-size:11px;letter-spacing:0}
 /* With lime the violet backdrops go: the demo sits on ink, the feedback section on warm grey. */
 
 `
