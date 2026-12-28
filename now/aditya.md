@@ -15,8 +15,10 @@ Updated: 2026-12-28
 - Log every edit for an exact replay? Deferred; decided by whether real users find the 5-second steps frustrating, or replay becomes a main selling point.
 
 ## Problem data
+**Working on:** collecting facts about NeetCode's 1,670 problems with `scripts/neetcode-index.mjs` (uncommitted; full run started 2026-12-28).
+**Next:** check coverage, then add topic tags to our 11 problems.
 **Open questions:**
-- Build the problem index (topics from NeetCode's MIT file, company tags from the 2022 list)? The company tags wait on what LeetCode agreed to.
+- Is NeetCode's permission in writing, and does it cover showing its company tags in our app?
 
 ## Asks
 - Saaz: what exactly did LeetCode agree to, is it in writing, and does it cover company tags?

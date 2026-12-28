@@ -90,3 +90,6 @@
   why it matters: it could replace the made-up company names on the landing page and supply topic tags for the Problems page
   warning: the company lists appear to come from LeetCode's own company tags, and LeetCode's terms (read 2026-12-28) forbid scraping and competing use and claim its questions. The repo's MIT label may not cover that data. The newer lists (liquidslr, snehasishroy) have no licence. NeetCode's terms could not be read
   leaning: Claude recommends taking only facts, writing our own statements, and making tests from our own `solve` functions. Not decided
+2026-12-28 decision: collect facts about NeetCode's problems with our own scraper, `scripts/neetcode-index.mjs` (uncommitted). It saves name, difficulty, topics, visible company tags, function signature and test count to `data/neetcode/index.json` (git-ignored), and leaves out write-ups, solutions and tests
+  why: Aditya says NeetCode is fine with any method. Whether that is in writing, and whether it covers showing company tags in our app, is not recorded
+  finding: 1,670 problems are listed. Signed out, paid problems give only name, difficulty and topics, and most free ones hide their company tags too. Viewer: `docs/neetcode-index.html`
