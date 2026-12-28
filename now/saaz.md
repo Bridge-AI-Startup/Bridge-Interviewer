@@ -7,9 +7,9 @@ Updated: 2026-12-28
 **Open questions:** is the mean of the scored areas the right "overall" score?
 
 ## Launch video
-**Working on:** `/animatic-3` (development only). Exported 2026-12-27, copies in Saaz's Downloads: `exports/launch-video.mp4` (23 s), `launch-video-15s.mp4` (`?short`) and `launch-video-15s-vertical.mp4`, made by `scripts/export-video.mjs`. History: `docs/launch-video-research.md`.
-**Next:** Saaz picks from ideas for the full video's weak spots (the "It talks." shot, unlabelled feedback bars, "You" shown twice). Short vertical video needs new material, not a framed copy. Then remove the try-out switches.
-**Open questions:** lime or indigo (Saaz leans lime; the switch comes out once chosen). Settled: the opening stays, the offers line is true and stays, the candidate is Jessica's voice, no filmed clip. `apps/web/public/animatic/` still must not deploy as it is.
+**Working on:** `/animatic-3` (development only). 2026-12-28: end card back to the small sizes, interviewer pill with logo and voice bars in place of the "Bridge" pill, no waveform tile, opening starts with code and caption, no "After" label. Uncommitted. History: `docs/launch-video-research.md`.
+**Next:** Saaz looks at it and makes his own tweaks; only then re-export the three mp4s in `exports/` (`scripts/export-video.mjs`; they still show the old picture). Check the new status chip in a real spoken interview. Short vertical video needs new material, not a framed copy. Then remove the try-out switches.
+**Open questions:** lime or indigo (Saaz leans lime; the switch comes out once chosen). Settled: the opening lines stay, the offers line stays, the candidate is Jessica's voice, no filmed clip. `apps/web/public/animatic/` still must not deploy as it is.
 
 ## Landing ring
 **Working on:** the problems ring, reworked towards fastlane.ai's; every card now shows a drawing of its problem, some cards white, lime cards rejected. Uncommitted.
