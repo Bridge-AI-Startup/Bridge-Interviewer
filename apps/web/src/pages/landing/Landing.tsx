@@ -4,11 +4,14 @@ import { Roadmap } from "./Roadmap"
 // The landing page at "/". Live shader backdrops, a scroll-driven hero,
 // a section the scroll drives, the clickable walkthrough, and a shelf of real
 // problems. Every Start button opens a real coding interview.
-import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { Link } from "react-router";
 import { CODE, hl, reduced } from "./code";
 import { useStart, type Start } from "./useStart";
 import "./hero-visual.css";
+import { useAccent } from "./accent";
+
+// Try-out: with the lime accent the launch video stands where the scroll demo was.
 import { BW_CSS, Line } from "./Walkthrough";
 
 /* ------------------------------------------------------------------ */
@@ -1049,6 +1052,84 @@ function Feedback() {
     )
 }
 
+// Lime try-out: the mountains again, pinned while you scroll. The interview room does three things
+// in turn, then becomes the launch video. Two layouts to compare, picked with the "Scene" switch.
+const LaunchVideo = lazy(() => import("./AnimaticThree").then((m) => ({ default: m.LaunchVideo })))
+const RoomView = lazy(() => import("./AnimaticThree").then((m) => ({ default: m.RoomView })))
+const TELL = ["It reads your code.", "It asks, out loud.", "It writes on the board."]
+const ease = (t: number) => t * t * (3 - 2 * t)
+const span = (p: number, a: number, b: number) => Math.min(1, Math.max(0, (p - a) / (b - a)))
+function Tell({ playButton }: { playButton: MutableRefObject<HTMLButtonElement | null> }) {
+    const wrap = useRef<HTMLElement | null>(null)
+    const prog = useRef(0)
+    const [p, setP] = useState(0)
+    useEffect(() => {
+        const on = () => {
+            const el = wrap.current
+            if (!el) return
+            const b = el.getBoundingClientRect()
+            const x = Math.min(1, Math.max(0, -b.top / (b.height - window.innerHeight)))
+            el.style.setProperty("--e", Math.min(1, Math.max(0, 1 - b.top / window.innerHeight)).toFixed(3))
+            prog.current = x
+            setP(x)
+        }
+        on()
+        window.addEventListener("scroll", on, { passive: true })
+        window.addEventListener("resize", on)
+        return () => (window.removeEventListener("scroll", on), window.removeEventListener("resize", on))
+    }, [])
+    // the video only takes the screen over once it has been started; until then the room stays as it is
+    const [started, setStarted] = useState(false)
+    const onPlaying = useCallback((on: boolean) => {
+        if (on) setStarted(true)
+    }, [])
+    const step = p < 0.28 ? 0 : p < 0.5 ? 1 : p < 0.72 ? 2 : 3
+    // the screen grows with the scroll until it fills the window, then it is the video
+    // then it settles back into a card, so the next section slides in over the mountains
+    const full = ease(span(p, 0, 0.72)) - ease(span(p, 0.86, 1)) * 0.45
+    const grow = 0.58 + 0.42 * full
+    const watch = () => {
+        const el = wrap.current
+        if (!el) return
+        jumpTo(el.getBoundingClientRect().top + window.scrollY + (el.offsetHeight - window.innerHeight) * 0.79)
+        if (!playButton.current?.getAttribute("aria-label")?.startsWith("Stop")) playButton.current?.click()
+    }
+    return (
+        <section className="s-tell" id="how" ref={wrap}>
+            <div className="s-pin">
+                <div className="s-dusk">
+                    <Shader mode={1} scroll={prog} />
+                    <div className="s-tellscreen" style={{ transform: `translate(-50%,-50%) translateY(${((1 - ease(span(p, 0, 0.72))) * 3 - ease(span(p, 0.86, 1)) * 5).toFixed(2)}vh) scale(${grow.toFixed(4)})`, borderRadius: `${(20 * (1 - span(full, 0.8, 1)) / grow).toFixed(1)}px` }}>
+                        <Suspense fallback={<div className="s-videobox" />}>
+                            <RoomView read={p > 0.08} ask={p > 0.3 && p < 0.5} board={span(p, 0.53, 0.63)} />
+                            <div className={"s-tellvideo" + (started && step === 3 ? " on" : "")}>
+                                <LaunchVideo playButton={playButton} onPlaying={onPlaying} />
+                            </div>
+                            <button type="button" className={"s-tellplay" + (step === 3 && !started ? " on" : "")} tabIndex={step === 3 && !started ? 0 : -1} onClick={() => playButton.current?.click()}>
+                                <i aria-hidden="true" />
+                                Watch it happen · 21 seconds · sound on
+                            </button>
+                        </Suspense>
+                    </div>
+                    <div className={"s-tellsay" + (step === 3 ? " off" : "")}>
+                        <h2 key={step}>{TELL[Math.min(step, 2)]}</h2>
+                        <div className="s-tellfoot">
+                            <span className="s-tellticks" aria-hidden="true">
+                                {TELL.map((t, i) => (
+                                    <i key={t} className={i === step ? "on" : ""} />
+                                ))}
+                            </span>
+                            <button type="button" onClick={watch}>
+                                Skip to the 21-second video
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    )
+}
+
 const LOGO = "/logo.png"
 // name, file in /landing/logos, and the height that makes it look the same size as the others
 // (the files have different amounts of built-in space). Official files from each company's own site.
@@ -1066,7 +1147,7 @@ function StartButton({ start, light = false }: { start: Start; light?: boolean }
     )
 }
 
-function Hero({ start, hear }: { start: Start; hear: () => void }) {
+function Hero({ start, hear, video }: { start: Start; hear: () => void; video: boolean }) {
     const ref = useRef<HTMLElement>(null)
     const [progress, setProgress] = useState(0)
     useEffect(() => {
@@ -1112,7 +1193,7 @@ function Hero({ start, hear }: { start: Start; hear: () => void }) {
                 </div>
                 <div className="s-wrap s-herotext">
                     <h1>
-                        <span className="w" style={{ animationDelay: "0ms" }}>Interviews are out loud.</span>{" "}
+                        <span className="w" style={{ animationDelay: "0ms" }}>Interviews are <mark className="s-lime">out loud.</mark></span>{" "}
                         <span className="w dim" style={{ animationDelay: "140ms" }}>Your practice isn't.</span>
                     </h1>
                     <p className="s-sub w" style={{ animationDelay: "280ms" }}>
@@ -1125,7 +1206,7 @@ function Hero({ start, hear }: { start: Start; hear: () => void }) {
                             <span className="s-bars" aria-hidden>
                                 <i /><i /><i /><i /><i />
                             </span>
-                            Hear a {Math.floor(TOTAL)}-second example
+                            {video ? "Watch the 21-second video" : `Hear a ${Math.floor(TOTAL)}-second example`}
                         </button>
                         <span className="s-free">Free. No sign-in.</span>
                         {/* Saaz's wording. It says Bridge was used to get these offers, so it has to stay true of the founders. */}
@@ -1152,6 +1233,7 @@ function Hero({ start, hear }: { start: Start; hear: () => void }) {
 }
 
 export function LandingPage() {
+    const [lime, flipAccent] = useAccent()
     const [scrolled, setScrolled] = useState(false)
     useSmoothScroll()
     const start = useStart()
@@ -1169,6 +1251,11 @@ export function LandingPage() {
     }, [])
     const listenButton = useRef<HTMLButtonElement | null>(null)
     const hear = () => {
+        if (lime) {
+            const el = document.getElementById("how")
+            if (el) jumpTo(el.getBoundingClientRect().top + window.scrollY + (el.offsetHeight - window.innerHeight) * 0.79)
+            return void window.setTimeout(() => listenButton.current?.click(), 350)
+        }
         const button = listenButton.current
         if (!button) return
         const scene = button.closest("section")
@@ -1193,6 +1280,7 @@ export function LandingPage() {
         <div className="lp">
             <style>{BW_CSS}</style>
             <style>{CSS}</style>
+            <button type="button" className="s-accent" title="Try-out: switch between the lime and the indigo accent" onClick={flipAccent}>Accent: {lime ? "lime" : "indigo"}</button>
             {start.error && (
                 <div className="s-error" role="alert">
                     {start.error}
@@ -1215,7 +1303,7 @@ export function LandingPage() {
             </header>
 
             <main>
-                <Hero start={start} hear={hear} />
+                <Hero start={start} hear={hear} video={lime} />
 
                 <section className="s-wrap s-say">
                     <p>
@@ -1223,7 +1311,7 @@ export function LandingPage() {
                     </p>
                 </section>
 
-                <Exchange listenButton={listenButton} />
+                {lime ? <Tell playButton={listenButton} /> : <Exchange listenButton={listenButton} />}
 
                 <Feedback />
 
@@ -1587,4 +1675,61 @@ const CSS = `
   .r-mid h2{font-size:20px}
 }
 @media(prefers-reduced-motion:reduce){.w,.rv{opacity:1;transform:none;animation:none;transition:none}.h-bars i{animation:none}html{scroll-behavior:auto}}
+/* Acid lime try-out: see accent.ts. Lime is only ever a fill with ink text on it. */
+.s-lime{background:none;color:inherit;padding:0 .1em;margin:0 -.1em;border-radius:.12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.s-accent{position:fixed;left:14px;bottom:14px;z-index:60;height:30px;padding:0 12px;border:1px solid rgba(33,32,28,.3);border-radius:999px;background:#fff;color:#21201c;font:11px "Geist Mono","JetBrains Mono",monospace;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;box-shadow:0 6px 18px rgba(33,32,28,.14)}
+:where(.lime) .s-lime{background:#dff23c}
+:where(.lime) .s-cta .s-hear{border-color:#21201c;background:#dff23c}
+:where(.lime) .s-hear:hover{border-color:#21201c;background:#e9f76a}
+.s-tell{height:290vh}
+.s-tell .s-pin{height:calc(100vh + 44px)}
+.s-tell .s-dusk{padding:0}
+.s-tellscreen{position:absolute;left:50%;top:50vh;width:min(100vw,calc(100vh * 16 / 9));overflow:hidden;box-shadow:0 40px 120px rgba(8,10,40,.55),0 0 0 1px rgba(255,255,255,.2);will-change:transform}
+.s-tellvideo{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .35s}
+.s-tellvideo.on{opacity:1;pointer-events:auto}
+.s-tellplay{position:absolute;left:50%;top:50%;z-index:2;display:flex;align-items:center;gap:14px;padding:18px 28px 18px 24px;border:1px solid #21201c;border-radius:999px;background:#dff23c;color:#21201c;font:15px "Geist Mono","JetBrains Mono",monospace;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;cursor:pointer;box-shadow:0 20px 60px rgba(33,32,28,.3);opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.92);transition:opacity .3s,transform .35s cubic-bezier(.2,.9,.25,1.2)}
+.s-tellplay.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.s-tellplay i{width:0;height:0;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #21201c}
+.s-tellvideo .a3.a3-embed{border:0;box-shadow:none;border-radius:0}
+.s-tellsay{position:absolute;left:max(32px,5vw);bottom:calc(44px + 7vh);z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:16px;transition:opacity .3s,transform .3s}
+.s-tellsay.off{opacity:0;transform:translateY(16px);pointer-events:none}
+.lp .s-tellsay h2{max-width:none;padding:.14em .32em .2em;border-radius:.2em;background:#dff23c;color:#21201c;font-size:clamp(34px,5.6vw,92px);line-height:1;letter-spacing:-.03em;box-shadow:0 24px 70px rgba(8,10,40,.4);animation:s-tellin .45s cubic-bezier(.2,.9,.25,1.15) both}
+@keyframes s-tellin{from{opacity:0;transform:translateY(26px) scale(.94)}}
+.s-tellfoot{display:flex;align-items:center;gap:20px;padding:8px 14px;border-radius:999px;background:rgba(22,22,20,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.s-tellticks{display:flex;gap:6px}
+.s-tellticks i{width:22px;height:3px;border-radius:2px;background:rgba(255,255,255,.3);transition:background .3s,width .3s}
+.s-tellticks i.on{width:44px;background:#dff23c}
+.s-tellfoot button{padding:0;border:0;background:none;color:#fff;font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:860px){.s-tellsay{left:16px;bottom:calc(44px + 5vh)}}
+.s-videobox{aspect-ratio:16/9;border-radius:20px;background:rgba(255,255,255,.08)}
+:where(.lime) .s-bars i{background:#21201c}
+:where(.lime) .h-bars.on i{background:#21201c}
+:where(.lime) .h-bars.on.you i{background:#7d7c76}
+:where(.lime) .x-bout{min-width:0;color:#21201c!important;background:#dff23c;border-radius:4px;padding:1px 5px}
+:where(.lime) .x-bline i.b{background:#dff23c;box-shadow:inset 0 1px 0 rgba(33,32,28,.55),inset 0 -1px 0 rgba(33,32,28,.55)}
+:where(.lime) .x-board.ok .x-bline i{background:#dff23c;box-shadow:inset 0 1px 0 rgba(33,32,28,.55),inset 0 -1px 0 rgba(33,32,28,.55)}
+:where(.lime) .x-bline b.mid{color:#21201c;font-weight:600}
+:where(.lime) .x-sees.on i{background:#dff23c;box-shadow:0 0 0 1.5px #21201c}
+:where(.lime) .f-when{color:#21201c}
+:where(.lime) .f-excerpt p span{color:#21201c}
+:where(.lime) .f-excerpt .f-you span{color:#595661}
+:where(.lime) .f-pick:hover,:where(.lime) .f-pick.on::after{color:#21201c}
+:where(.lime) .f-pick:focus-visible{outline-color:#21201c}
+:where(.lime) .f-pick.on .f-no{color:#21201c;background:#dff23c;padding:2px 6px;border-radius:4px}
+:where(.lime) .f-mark{color:#21201c;background:#dff23c;align-self:flex-start;padding:2px 6px;border-radius:4px}
+:where(.lime) .f-strip i.in{background:#21201c}
+:where(.lime) .f-rows>div.in{background:#dff23c}
+:where(.lime) .f-rows i{border-color:#21201c}
+:where(.lime) .f-rows i.ok{border-color:rgba(33,32,28,.3)}
+:where(.lime) .f-rows>div.in b{color:#21201c}
+:where(.lime) .f-next span{display:table;padding:2px 6px;border-radius:4px;background:#dff23c;color:#21201c}
+/* try-out: the problem cards dark again, as they were before 2026-12-24, without the glow or the glass */
+:where(.lime) .s-finale{--cb:#1b1b19;--ci:#fff;--cd:rgba(255,255,255,.5);--cs:rgba(255,255,255,.74);--cl:rgba(255,255,255,.14);--ca:#21201c}
+:where(.lime) .r-face{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+:where(.lime) .r-out{color:#fff}
+:where(.lime) .r-head{display:contents}
+:where(.lime) .r-level{min-height:22px;display:flex;align-items:center}
+:where(.lime) .r-asked{order:9;align-self:flex-start;margin-top:9px;padding:3px 6px;border-radius:4px;background:#dff23c;color:#21201c;font-size:11px;letter-spacing:0}
+/* With lime the violet backdrops go: the demo sits on ink, the feedback section on warm grey. */
+
 `

@@ -134,3 +134,16 @@
         animation: none;
     }
 }
+
+/* Acid lime try-out: see accent.ts. */
+:where(.lime) .mp-speech span {
+    color: #21201c;
+}
+:where(.lime) .mp-note,
+:where(.lime) .mp-moving {
+    color: #21201c;
+    background: #dff23c;
+}
+:where(.lime) .mp-link {
+    color: #5e5d57;
+}

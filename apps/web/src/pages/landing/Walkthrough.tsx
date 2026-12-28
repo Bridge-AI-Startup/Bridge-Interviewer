@@ -621,4 +621,17 @@ export const BW_CSS = `
   .bw-foot{flex-wrap:wrap;padding:10px 16px}
 }
 @media (prefers-reduced-motion:reduce){.bw-root *{animation:none!important;transition:none!important}}
+/* Acid lime try-out: see accent.ts. */
+:where(.lime) .bw-step.on .bw-steptag{color:#21201c}
+:where(.lime) .bw-step.on .bw-steptag i{background:#dff23c;border-color:#21201c}
+:where(.lime) .bw-dot{background:#dff23c;box-shadow:0 0 0 1.5px #21201c}
+:where(.lime) .bw-turn{color:#21201c}
+:where(.lime) .bw-turn i{background:#21201c;animation-name:bw-pulse-ink}
+@keyframes bw-pulse-ink{0%{box-shadow:0 0 0 0 rgba(33,32,28,.35)}100%{box-shadow:0 0 0 8px rgba(33,32,28,0)}}
+:where(.lime) .bw-wave.on i{background:#21201c}
+:where(.lime) .bw-opt:hover{border-color:#21201c!important;background:rgba(223,242,60,.35)!important}
+:where(.lime) .bw-ln.hot{background:#dff23c;box-shadow:inset 2px 0 0 #21201c}
+:where(.lime) .bw-op{border-color:#21201c!important;color:#21201c!important;background:#dff23c!important;animation-name:bw-pulse-ink}
+:where(.lime) .bw-op:hover{background:#21201c!important;color:#fff!important}
+:where(.lime) .bw-cite span{color:#21201c;background:#dff23c;padding:0 4px;border-radius:3px}
 `

@@ -37,3 +37,14 @@
     .bw-ln:is(.hot,.ok)::after{content:"";width:8px;height:8px;margin:auto 12px auto auto;background:var(--ice);border-radius:50%;box-shadow:0 0 0 5px color-mix(in srgb,var(--ice) 20%,transparent)}
   }
 }
+
+/* Acid lime try-out: see accent.ts. */
+:where(.lime) .bw-root[data-hero]{--ice:#21201c;--dot:#dff23c;--ring:#21201c}
+:where(.lime) .bw-root[data-hero][data-fixed=true]{--ice:#15803d;--dot:#15803d;--ring:transparent}
+:where(.lime) .bw-root[data-hero] .bw-ln.hot{background:#dff23c;box-shadow:none}
+@media(min-width:861px){
+  :where(.lime) .bw-root[data-hero] .h-right::before{background:var(--dot);box-shadow:0 0 0 1.5px var(--ring),0 0 0 8px color-mix(in srgb,var(--dot) 45%,transparent)}
+}
+@media(max-width:860px){
+  :where(.lime) .bw-root[data-hero] .bw-ln:is(.hot,.ok)::after{background:var(--dot);box-shadow:0 0 0 1.5px var(--ring)}
+}

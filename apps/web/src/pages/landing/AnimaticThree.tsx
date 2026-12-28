@@ -5,7 +5,8 @@
 // fix it lands one line of feedback, then runs through other problems, each with a question
 // from Bridge. Those questions are written examples. 11 bars, 21 seconds.
 // Nothing here ships.
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useAccent } from "./accent"
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type ReactNode } from "react";
 import { hl } from "./code";
 import { Shader } from "./Landing";
 
@@ -13,7 +14,12 @@ const BPM = 124
 const BEAT = 60 / BPM
 // ?cold drops bars 2 and 3 (the two set-up lines) so the interruption comes straight after bar 1
 const COLD = new URLSearchParams(location.search).has("cold")
-const CUT = COLD ? 8 : 0
+// ?short is the 15-second cut for promoted posts: it also drops bar 6 (the person's second line)
+// and bar 8 (the three things it does), and holds the end card for half as long
+const SHORT = new URLSearchParams(location.search).has("short")
+/** The stretches of the full cut, in its beats, that the cut being played leaves out. */
+const DROPPED: [number, number][] = SHORT ? [[4, 12], [20, 24], [28, 32]] : COLD ? [[4, 12]] : []
+const TRIMMED = DROPPED.length > 0
 // ?music=N picks the music. 1 the original beat made in the browser, 4 (the default) that beat for
 // the opening and the generated track from the drop, 5 the generated track throughout.
 // 2 (two-step) and 3 (deep) are other browser-made beats, reachable by address only
@@ -21,16 +27,36 @@ const MUSIC = Number(new URLSearchParams(location.search).get("music")) || 4
 // ?after=2 or 3 tries another picture for the feedback bar: 1 score bars (default), 2 the room
 // rewound to the bug with a circle drawn round it, 3 a row of ticks with one flagged
 const AFTER = Number(new URLSearchParams(location.search).get("after")) || 1
+// ?you=voice is the exchange without a filmed clip, in case no take works out: the generated
+// voice speaks the person's two lines, and the camera tile becomes a small "You" tile with a level
+// meter that moves while they speak, as on a call with the camera off. ?you=none means the same
+// No clip is the default: Saaz filmed takes on 2026-12-27 and dropped them. `?you=clip` shows the old note for a clip to film
+const YOU: "clip" | "voice" = new URLSearchParams(location.search).get("you") === "clip" ? "clip" : "voice"
+const YOU_CHOICES: [typeof YOU, string][] = [["clip", "Filmed clip in a tile, with its own voice"], ["voice", "No clip: the generated voice and a level meter"]]
+// ?export is for `scripts/export-video.mjs`: the picture alone at its full 1920 by 1080 with no
+// controls, timed by the page's clock in place of the sound, which that script steps a frame at a
+// time; the sound is rendered apart, by `renderSound`
+const EXPORT = new URLSearchParams(location.search).has("export")
+/** The address of this cut with one setting changed. */
+const withParam = (key: string, value: string | number) => {
+    const q = new URLSearchParams(location.search)
+    q.delete("beat")
+    q.set(key, String(value))
+    return "?" + q.toString().replace(/=(&|$)/g, "$1")
+}
 const MUSIC_CHOICES: [number, string][] = [[1, "Original"], [4, "Track after the stop"], [5, "Track throughout"]]
 // where the generated track's first beat falls, in seconds
 const TRACK_LEAD = 0.135
 /** A beat of the full cut, as a beat of the cut being played. */
-const shift = (beat: number) => (beat >= 12 ? beat - CUT : beat)
-const BEATS = 44 - CUT
+const shift = (beat: number) => DROPPED.reduce((b, [from, to]) => b - Math.max(0, Math.min(beat, to) - from), beat)
+/** The other way: a beat of the cut being played, as a beat of the full cut. */
+const full = (played: number) => DROPPED.reduce((b, [from, to]) => (b >= from ? b + to - from : b), played)
+const dropped = (beat: number) => DROPPED.some(([from, to]) => beat >= from && beat < to)
+const BEATS = shift(44)
 // the picture holds on the end card for a bar after the music's last bar
-const TAIL = 4
+const TAIL = SHORT ? 2 : 4
 
-const BARS = ["Alone", "Alone", "Talks back", "The question", "Caught", "The answer", "The fix", "What it does", "Feedback", "The line", "End card"].filter((_, i) => !COLD || (i !== 1 && i !== 2))
+const BARS = ["Alone", "Alone", "Talks back", "The question", "Caught", "The answer", "The fix", "What it does", "Feedback", "The line", "End card"].filter((_, i) => !dropped(i * 4))
 
 const CODE = [
     "def merge_intervals(intervals):",
@@ -85,7 +111,7 @@ function scheduleMusic(ctx: AudioContext, t0: number, from: number, clips: Clips
     master.gain.value = 0.6
     master.connect(ctx.destination)
     const at = (beat: number) => t0 + (shift(beat) - from) * BEAT
-    const skip = (beat: number) => (COLD && beat >= 4 && beat < 12) || shift(beat) < from
+    const skip = (beat: number) => dropped(beat) || shift(beat) < from
     // the music dips under a voice and comes back after it
     const duck = (t: number, len: number) => {
         master.gain.setTargetAtTime(0.18, Math.max(ctx.currentTime, t - 0.06), 0.04)
@@ -324,7 +350,7 @@ function Room({ typed, hot, fixed, board, run, crash, problem = MERGE }: RoomSta
             <Bar
                 right={
                     <>
-                        <span className="chip text-accent">Interviewer on the call</span>
+                        <span className="chip text-accent a3-lime">Interviewer on the call</span>
                         <span className="font-mono text-xs text-ink/50">31:42</span>
                         <span className="rounded-full border border-black/15 px-3 py-1 text-xs">End interview</span>
                     </>
@@ -343,14 +369,14 @@ function Room({ typed, hot, fixed, board, run, crash, problem = MERGE }: RoomSta
                             <div><span className="text-ink/40">Output: </span>{problem.output}</div>
                         </div>
                     </section>
-                    <section className={"panel flex min-h-0 flex-1 flex-col transition-colors" + (board > 0 ? " border-accent" : "")}>
+                    <section className={"panel flex min-h-0 flex-1 flex-col transition-colors" + (board > 0 ? " border-accent a3-board-on" : "")}>
                         <div className="hairline flex h-11 flex-none items-center justify-between border-b px-4">
                             <h2 className="font-sans text-sm font-semibold tracking-normal">Board</h2>
-                            <span className={board > 0 ? "chip chip-pulse text-accent" : "label"}>{board > 0 ? "The interviewer wrote here" : "Not run or tested"}</span>
+                            <span className={board > 0 ? "chip chip-pulse text-accent a3-lime" : "label"}>{board > 0 ? "The interviewer wrote here" : "Not run or tested"}</span>
                         </div>
                         <div className="flex min-h-0 flex-1 flex-col gap-2 p-3">
                             {board > 0 ? (
-                                <pre className="whitespace-pre rounded-[10px] bg-accent/[.07] px-3 py-2 font-mono text-[15px] leading-relaxed text-indigo-950 shadow-[inset_2px_0_0_var(--color-accent)]">{BOARD.map((line, i) => line.slice(0, Math.round(Math.max(0, Math.min(1, board - i)) * line.length))).filter((line, i) => board > i && (line || i === 0)).join("\n")}{board % 1 > 0 && <span className="a3-caret" />}</pre>
+                                <pre className="whitespace-pre rounded-[10px] bg-accent/[.07] px-3 py-2 font-mono text-[15px] leading-relaxed text-indigo-950 shadow-[inset_2px_0_0_var(--color-accent)] a3-hl">{BOARD.map((line, i) => line.slice(0, Math.round(Math.max(0, Math.min(1, board - i)) * line.length))).filter((line, i) => board > i && (line || i === 0)).join("\n")}{board % 1 > 0 && <span className="a3-caret" />}</pre>
                             ) : (
                                 <p className="text-sm text-ink/50">The interviewer writes examples here.</p>
                             )}
@@ -364,7 +390,7 @@ function Room({ typed, hot, fixed, board, run, crash, problem = MERGE }: RoomSta
                             const shown = row.added ? row.line.length : Math.max(0, Math.min(row.line.length, typed - before[row.i]!))
                             const mark = row.i === problem.hot && hot && fixed < 1
                             return (
-                                <div key={row.added ? "fix" : row.i} className={"flex whitespace-pre" + (row.added ? " bg-pass/10 shadow-[inset_3px_0_0_var(--color-pass)]" : mark ? (crash ? " a3-crash bg-red-600/10 shadow-[inset_3px_0_0_#dc2626]" : " bg-accent/10 shadow-[inset_3px_0_0_var(--color-accent)]") : "")}>
+                                <div key={row.added ? "fix" : row.i} className={"flex whitespace-pre" + (row.added ? " bg-pass/10 shadow-[inset_3px_0_0_var(--color-pass)]" : mark ? (crash ? " a3-crash bg-red-600/10 shadow-[inset_3px_0_0_#dc2626]" : " bg-accent/10 shadow-[inset_3px_0_0_var(--color-accent)] a3-hl") : "")}>
                                     <span className="w-14 flex-none pr-5 text-right text-slate-300">{n + 1}</span>
                                     <span>{hl(row.line.slice(0, shown))}{row.added && fixed < 1 && <span className="a3-caret" />}{mark && crash && <b className="ml-6 font-normal text-red-600">IndexError</b>}</span>
                                 </div>
@@ -411,6 +437,72 @@ type Frame = {
     bubble?: ReactNode
     /** The person on the call, in a corner tile: what they are doing in this shot. */
     tile?: string
+    /** The person is speaking: the voice-only tile's meter moves. */
+    talking?: boolean
+}
+
+// The voice-only tile's meter follows the real loudness of the two generated lines: each clip is
+// measured once (loudness every hundredth of a second), and every bar stays where it is and bounces
+// up and down with how loud the voice is at that moment, tallest in the middle, each bar moving a
+// little differently. It is read from the beat, so a frame looks the same
+// every time it is drawn (an export steps through frames).
+const LINES: [number, string][] = [[17, "/animatic/person-crash.mp3"], [21, "/animatic/person-check.mp3"]]
+let loudness: Promise<(Float32Array | null)[]> | null = null
+function measure() {
+    loudness ??= Promise.all(LINES.map(async ([, url]) => {
+        try {
+            const buf = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await (await fetch(url)).arrayBuffer())
+            const data = buf.getChannelData(0), hop = Math.round(buf.sampleRate / 100)
+            const out = new Float32Array(Math.ceil(data.length / hop))
+            let peak = 0
+            for (let n = 0; n < out.length; n++) {
+                let sum = 0
+                const end = Math.min(data.length, (n + 1) * hop)
+                for (let k = n * hop; k < end; k++) sum += data[k]! * data[k]!
+                const rms = Math.sqrt(sum / hop)
+                out[n] = rms
+                peak = Math.max(peak, rms)
+            }
+            // against the clip's loudest moment, with quiet parts lifted as the ear hears them
+            for (let n = 0; n < out.length; n++) out[n] = Math.pow(out[n]! / (peak || 1), 0.6)
+            return out
+        } catch {
+            return null
+        }
+    }))
+    return loudness
+}
+
+const METER_BARS = 9
+function Meter({ at }: { at: number }) {
+    const [env, setEnv] = useState<(Float32Array | null)[]>([])
+    useEffect(() => {
+        let live = true
+        void measure().then((e) => live && setEnv(e))
+        return () => { live = false }
+    }, [])
+    // the beat of the full cut, whichever cut is playing
+    const beat = full(at)
+    const levelAt = (b: number) => {
+        for (let l = 0; l < LINES.length; l++) {
+            const e = env[l], n = Math.floor((b - LINES[l]![0]) * BEAT * 100)
+            if (e && n >= 0 && n < e.length) return e[n] ?? 0
+        }
+        return 0
+    }
+    // how loud the voice is now, over the last few hundredths so it does not flicker
+    let loud = 0
+    for (let n = 0; n < 5; n++) loud += levelAt(beat - (n * 0.012) / BEAT) / 5
+    return (
+        <div className="a3-meter">
+            {Array.from({ length: METER_BARS }, (_, k) => {
+                const mid = 1 - Math.abs(k - (METER_BARS - 1) / 2) / ((METER_BARS + 1) / 2)
+                const own = 0.5 + 0.5 * Math.abs(Math.sin(beat * (7 + (k % 3) * 2.3) + k * 1.7))
+                const level = Math.min(1, loud * 1.7 * (0.35 + 0.65 * mid) * own)
+                return <em key={k} className={loud > 0.06 ? "on" : ""} style={{ height: 10 + level * 62 }} />
+            })}
+        </div>
+    )
 }
 
 function Words({ text, upTo, dimFrom }: { text: string; upTo: number; dimFrom?: number }) {
@@ -428,12 +520,12 @@ function Words({ text, upTo, dimFrom }: { text: string; upTo: number; dimFrom?: 
 const ROOM: RoomState = { typed: CODE_CHARS, hot: false, fixed: 0, board: 0, run: "none" }
 
 function frameAt(played: number): Frame {
-    const b = COLD && played >= 4 ? played + CUT : played
+    const b = full(played)
     const B = Math.floor(b)
 
     // bars 1 to 3 are one shot: the code keeps typing itself in while the three lines land over it,
     // so that when Bridge cuts in it is cutting into something
-    const typing: RoomState = { ...ROOM, typed: Math.floor(Math.min(1, b / (COLD ? 3.8 : 11.6)) * CODE_CHARS) }
+    const typing: RoomState = { ...ROOM, typed: Math.floor(Math.min(1, b / (TRIMMED ? 3.8 : 11.6)) * CODE_CHARS) }
     const working: Cam = { x: 760, y: 300, zoom: b < 0.2 ? 1 : 1.25, ms: 1900 }
     if (B < 4) return { screen: "room", cam: working, room: typing, words: B >= 1 ? <h1 className="a3-does plain">Coding interview coming up?</h1> : undefined }
     if (B < 8) return { screen: "room", cam: working, room: typing, dim: true, big: true, words: <h1 className="a3-huge"><Words text="You can practice alone." upTo={B - 3} /></h1> }
@@ -452,9 +544,9 @@ function frameAt(played: number): Frame {
     }
     // The exchange is three things only: it asked, they answered, it worked.
     // bar 5: the drop. The line that breaks lights up, and the person sees it
-    if (B < 20) return { screen: "room", cam: THE_LINE, room: { ...ROOM, hot: true, crash: B >= 17 }, label: "You", sub: b >= 17 && b < 19.5 ? "Oh. It crashes." : undefined, tile: "Looks at the line. “Oh. It crashes.”", bubble: B < 17 ? <Words text="Wait. What if the list is empty?" upTo={9} /> : undefined }
+    if (B < 20) return { screen: "room", cam: THE_LINE, room: { ...ROOM, hot: true, crash: B >= 17 }, label: "You", sub: b >= 17 && b < 19.5 ? "Oh. It crashes." : undefined, tile: "Looks at the line. “Oh. It crashes.”", talking: b >= 17 && b < 19.4, bubble: B < 17 ? <Words text="Wait. What if the list is empty?" upTo={9} /> : undefined }
     // bar 6: they say what they will do about it
-    if (B < 24) return { screen: "room", cam: THE_LINE, room: { ...ROOM, hot: true, crash: true }, label: "You", sub: b >= 21 ? "I need to check for that first." : undefined, tile: "Says the answer out loud" }
+    if (B < 24) return { screen: "room", cam: THE_LINE, room: { ...ROOM, hot: true, crash: true }, label: "You", sub: b >= 21 ? "I need to check for that first." : undefined, tile: "Says the answer out loud", talking: b >= 21 && b < 23.5 }
     // bar 7: the fix, a whole new line typed in, then green
     if (B < 26) return { screen: "room", cam: THE_FIX, room: { ...ROOM, hot: true, crash: true, fixed: Math.min(0.999, Math.max(0.03, (b - 24) / 1.7)) }, tile: "Typing. Starts to smile" }
     if (B < 28) return { screen: "room", cam: THE_FIX, room: { ...ROOM, hot: true, fixed: 1, run: "passed" }, tile: "Half a smile" }
@@ -566,20 +658,102 @@ function camera(cam: Cam): CSSProperties {
 
 /* ------------------------------------------------------------------ */
 
+// The interview room by itself, for the landing page's scroll scene. The page drives all of it
+// from the scroll: where the camera is, whether the interviewer is asking, how much is on the board.
+export function RoomView({ read, ask, board }: { read: boolean; ask: boolean; board: number }) {
+    const box = useRef<HTMLDivElement | null>(null)
+    const [scale, setScale] = useState(0.5)
+    useEffect(() => {
+        const el = box.current
+        if (!el) return
+        const fit = () => setScale(el.clientWidth / W)
+        fit()
+        const ro = new ResizeObserver(fit)
+        ro.observe(el)
+        return () => ro.disconnect()
+    }, [])
+    return (
+        <div className="a3-live" ref={box} aria-hidden="true">
+            <style>{CSS}</style>
+            <div className="a3-livefit" style={{ transform: `scale(${scale})` }}>
+                <div className="a3-livecam">
+                    <Room typed={CODE_CHARS} hot={read} fixed={0} board={board <= 0 ? 0 : board >= 1 ? 1 : Math.max(0.08, board * 0.999)} run="none" />
+                </div>
+                <div className={"a3-liveask" + (ask ? " on" : "")}>
+                    <b>Bridge</b>
+                    Wait. What if the list is empty?
+                    <span>{Array.from({ length: 16 }, (_, k) => <i key={k} style={{ animationDelay: `${-((k * 137) % 900)}ms` }} />)}</span>
+                </div>
+            </div>
+        </div>
+    )
+}
+
 export function AnimaticThreePage() {
+    const [lime, flipAccent] = useAccent()
+    return <Player lime={lime} flipAccent={flipAccent} />
+}
+
+/** The whole cut's sound, rendered faster than real time, as a 16-bit stereo WAV in base64. */
+async function renderSound() {
+    const rate = 48000, lead = 0.0
+    const ctx = new OfflineAudioContext(2, Math.ceil((BEATS + TAIL) * BEAT * rate), rate)
+    const live = ctx as unknown as AudioContext
+    const [interviewer, oh, you, track] = await Promise.all([
+        loadClip(live, "/animatic/bridge-empty.mp3"),
+        loadClip(live, "/animatic/person-crash.mp3"),
+        loadClip(live, "/animatic/person-check.mp3"),
+        MUSIC >= 4 ? loadClip(live, "/animatic/track.mp3") : null,
+    ])
+    scheduleMusic(live, lead, 0, { interviewer, oh, you, track })
+    const out = await ctx.startRendering()
+    const n = out.length, l = out.getChannelData(0), r = out.getChannelData(1)
+    const bytes = new Uint8Array(44 + n * 4), v = new DataView(bytes.buffer)
+    const tag = (at: number, t: string) => [...t].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)))
+    tag(0, "RIFF"); v.setUint32(4, 36 + n * 4, true); tag(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true)
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); tag(36, "data"); v.setUint32(40, n * 4, true)
+    for (let i = 0; i < n; i++) {
+        v.setInt16(44 + i * 4, Math.max(-1, Math.min(1, l[i] ?? 0)) * 32767, true)
+        v.setInt16(46 + i * 4, Math.max(-1, Math.min(1, r[i] ?? 0)) * 32767, true)
+    }
+    let text = ""
+    for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768))
+    return btoa(text)
+}
+
+// The same cut placed inside a page (the landing page, as a try-out): it fills its box's width,
+// rests on a still, and has one play button in place of the editing controls. The "clip to film"
+// notes are left out. `playButton` lets the page press play from elsewhere.
+const POSTER = 16
+export function LaunchVideo({ playButton, onPlaying }: { playButton?: MutableRefObject<HTMLButtonElement | null>; onPlaying?: (playing: boolean) => void }) {
+    return <Player embed playButton={playButton} onPlaying={onPlaying} />
+}
+
+function Player({ embed = false, lime = true, flipAccent, playButton, onPlaying }: { embed?: boolean; lime?: boolean; flipAccent?: () => void; playButton?: MutableRefObject<HTMLButtonElement | null>; onPlaying?: (playing: boolean) => void }) {
+    const box = useRef<HTMLDivElement | null>(null)
     // "/animatic-3?beat=22" opens on a still of that beat, to look at one shot without playing
     const [beat, setBeat] = useState<number | null>(() => {
         const at = new URLSearchParams(location.search).get("beat")
         return at === null || Number.isNaN(Number(at)) ? null : Number(at)
     })
     const [playing, setPlaying] = useState(false)
+    useEffect(() => {
+        onPlaying?.(playing)
+    }, [playing, onPlaying])
     const [scale, setScale] = useState(0.5)
     const audio = useRef<AudioContext | null>(null)
     const raf = useRef(0)
 
     useEffect(() => {
+        if (embed) {
+            const el = box.current
+            if (!el) return
+            const ro = new ResizeObserver(() => setScale(el.clientWidth / 1920))
+            ro.observe(el)
+            return () => ro.disconnect()
+        }
         // in full screen the transport bar is hidden, so the picture gets the whole height
-        const fit = () => setScale(Math.min(window.innerWidth / 1920, (window.innerHeight - (document.fullscreenElement ? 0 : 76)) / 1080))
+        const fit = () => setScale(EXPORT ? 1 : Math.min(window.innerWidth / 1920, (window.innerHeight - (document.fullscreenElement ? 0 : 76)) / 1080))
         fit()
         window.addEventListener("resize", fit)
         document.addEventListener("fullscreenchange", fit)
@@ -587,7 +761,7 @@ export function AnimaticThreePage() {
             window.removeEventListener("resize", fit)
             document.removeEventListener("fullscreenchange", fit)
         }
-    }, [])
+    }, [embed])
 
     const stop = useCallback(() => {
         cancelAnimationFrame(raf.current)
@@ -598,6 +772,18 @@ export function AnimaticThreePage() {
 
     const play = useCallback(async (from = 0) => {
         stop()
+        if (EXPORT) {
+            // no sound: the export script moves the page's clock on by one frame at a time
+            const start = performance.now()
+            setPlaying(true)
+            const tick = () => {
+                const b = from + (performance.now() - start) / 1000 / BEAT
+                setBeat(Math.min(BEATS + TAIL - 0.01, Math.max(from, b)))
+                raf.current = requestAnimationFrame(tick)
+            }
+            tick()
+            return
+        }
         const ctx = new AudioContext()
         audio.current = ctx
         const [interviewer, oh, you, track] = await Promise.all([
@@ -624,6 +810,14 @@ export function AnimaticThreePage() {
     }, [stop])
 
     useEffect(() => {
+        if (!EXPORT) return
+        const w = window as unknown as { a3?: { play: () => void; renderSound: () => Promise<string>; seconds: number } }
+        w.a3 = { play: () => void play(0), renderSound, seconds: (BEATS + TAIL) * BEAT }
+    }, [play])
+
+    useEffect(() => {
+        // inside a page the space bar scrolls, so it is left alone
+        if (embed) return stop
         const key = (e: KeyboardEvent) => {
             if (e.key !== " ") return
             e.preventDefault()
@@ -635,15 +829,16 @@ export function AnimaticThreePage() {
             window.removeEventListener("keydown", key)
             stop()
         }
-    }, [play, stop])
+    }, [play, stop, embed])
 
-    const f = beat === null ? null : frameAt(Math.min(beat, BEATS + TAIL - 0.01))
+    const at = beat ?? (embed ? POSTER : null)
+    const f = at === null ? null : frameAt(Math.min(at, BEATS + TAIL - 0.01))
     const secs = (beat ?? 0) * BEAT
     // a screen that is off waits where it will next be seen, so it is in place when cut to
     const on = (screen: Frame["screen"], waiting: Cam) => (f?.screen === screen && f.cam ? f.cam : waiting)
     const roomCam = on("room", f ? THE_LINE : WIDE)
     return (
-        <div className="a3">
+        <div className={"a3" + (embed ? " a3-embed" : "")} ref={box}>
             <style>{CSS}</style>
             <div className="a3-fit" style={{ width: 1920 * scale, height: 1080 * scale }}>
                 <div className={"a3-stage" + (f?.dark ? " dark" : "")} style={{ transform: `scale(${scale})` }}>
@@ -652,10 +847,11 @@ export function AnimaticThreePage() {
                     </div>
                     {/* mounted only for the end card: the shader stays black if it was mounted while hidden */}
                     {f?.screen === "end" && <div className={"a3-smoke" + (f.smoke ? " on" : "")}><Shader mode={2} /></div>}
-                    {f?.screen === "room" && beat !== null && beat >= 12 - CUT && <div className="a3-mark"><img src="/logo.png" alt="" width="34" height="34" />Bridge</div>}
+                    {f?.screen === "room" && at !== null && at >= shift(12) && <div className="a3-mark"><img src="/logo.png" alt="" width="34" height="34" />Bridge</div>}
                     {f?.words && <div className={"a3-words" + (f.screen === "type" || f.big ? " full" : "")}>{f.words}</div>}
                     {f?.bubble && <div className="a3-bubble"><b>Bridge</b><p>{f.bubble}</p></div>}
-                    {f?.tile && <div className="a3-tile"><b>You, on camera</b><span>{f.tile}</span><i>Clip to film</i></div>}
+                    {f?.tile && YOU === "voice" && <div className="a3-tile voice"><b>You</b><Meter at={at ?? 0} /></div>}
+                    {f?.tile && !embed && YOU === "clip" && <div className="a3-tile"><b>You, on camera</b><span>{f.tile}</span><i>Clip to film</i></div>}
                     {f?.label && f.screen === "type" && <span className={"a3-label" + (f.dark ? "" : " ink")} key={f.label}>{f.label}</span>}
                     {f?.label && f.screen === "room" && f.sub ? <p className={"a3-sub" + (f.label === "Bridge" ? " bridge" : "")} key={f.label + (f.sub ?? "")}><b>{f.label}</b>{f.sub}</p> : null}
                     {!f && (
@@ -665,7 +861,12 @@ export function AnimaticThreePage() {
                     )}
                 </div>
             </div>
-            <div className="a3-transport">
+            {embed && (
+                <button type="button" ref={playButton} className="a3-go" onClick={() => (playing ? stop() : void play(0))} aria-label={playing ? "Stop the video" : "Play the 21-second video, with sound"}>
+                    {!playing && <span>{beat === null ? "Play" : "Play again"} · 21 seconds · sound on</span>}
+                </button>
+            )}
+            {!embed && !EXPORT && <div className="a3-transport">
                 <button type="button" className="a3-play" onClick={() => (playing ? stop() : void play(0))}>{playing ? "Stop" : "Play"}</button>
                 <div className="a3-bars" style={{ gridTemplateColumns: `repeat(${BARS.length},minmax(0,1fr))` }}>
                     {BARS.map((name, i) => (
@@ -676,10 +877,12 @@ export function AnimaticThreePage() {
                     ))}
                     <i style={{ left: Math.min(100, ((beat ?? 0) / BEATS) * 100) + "%" }} />
                 </div>
-                <span className="a3-music">{MUSIC_CHOICES.map(([n, name], i) => <a key={n} href={"?music=" + n + (COLD ? "&cold" : "") + (AFTER > 1 ? "&after=" + AFTER : "")} className={MUSIC === n ? "on" : ""} title={name}>{i + 1}</a>)}</span>
+                <span className="a3-music">{MUSIC_CHOICES.map(([n, name], i) => <a key={n} href={withParam("music", n)} className={MUSIC === n ? "on" : ""} title={name}>{i + 1}</a>)}</span>
+                <span className="a3-music a3-you" title="The person in the exchange">{YOU_CHOICES.map(([v, name]) => <a key={v} href={withParam("you", v)} className={YOU === v ? "on" : ""} title={name}>{v === "clip" ? "Clip" : "No clip"}</a>)}</span>
                 <button type="button" className="a3-full" title="Full screen. Space plays and stops, Esc leaves" onClick={() => void document.documentElement.requestFullscreen()}>Full</button>
+                <button type="button" className="a3-full" title="Try-out: switch between the lime and the indigo accent" onClick={flipAccent}>{lime ? "Lime" : "Indigo"}</button>
                 <span className="a3-time">{secs.toFixed(1)}s</span>
-            </div>
+            </div>}
         </div>
     )
 }
@@ -713,6 +916,17 @@ const CSS = `
 .a3-sub.bridge b{color:rgba(255,255,255,.75)}
 .a3-mark{position:absolute;right:56px;top:48px;display:flex;align-items:center;gap:12px;padding:12px 22px 12px 16px;border-radius:999px;background:#21201c;color:#fff;font-size:30px;font-weight:500;letter-spacing:-.01em}
 .a3-mark img{filter:invert(1)}
+.a3-live{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:inherit;background:#fcfcfa;font-family:"DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.a3-live.a3-live h2{font-size:26px;line-height:1.1;letter-spacing:-.015em}
+.a3-live.a3-live h2.font-sans{font-family:"DM Sans",system-ui,sans-serif;font-size:14px;font-weight:600;letter-spacing:0;line-height:1.4}
+.a3-livefit{position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0;overflow:hidden}
+.a3-livecam{width:${W}px;height:${H}px;transform-origin:0 0;will-change:transform}
+.a3-liveask{position:absolute;right:150px;top:230px;max-width:600px;padding:24px 32px 28px;border-radius:24px 24px 24px 6px;background:#dff23c;color:#21201c;font-family:"Inter Display",Inter,system-ui,sans-serif;font-weight:500;font-size:52px;line-height:1.08;letter-spacing:-.02em;box-shadow:0 30px 80px rgba(33,32,28,.28);opacity:0;transform:translateY(18px) scale(.96);transform-origin:0 100%;transition:opacity 260ms,transform 420ms cubic-bezier(.2,.9,.25,1.2)}
+.a3-liveask.on{opacity:1;transform:none}
+.a3-liveask b{display:block;margin-bottom:8px;font:500 13px "Geist Mono","JetBrains Mono",monospace;letter-spacing:.6px;text-transform:uppercase;color:rgba(33,32,28,.6)}
+.a3-liveask span{display:flex;align-items:center;gap:4px;height:26px;margin-top:16px}
+.a3-liveask i{width:4px;height:100%;border-radius:2px;background:#21201c;transform:scaleY(.25);animation:a3-liveb 900ms ease-in-out infinite}
+@keyframes a3-liveb{50%{transform:scaleY(1)}}
 .a3-caret{display:inline-block;width:.55em;height:1.05em;margin-left:1px;vertical-align:-.15em;background:#4f46e5}
 .a3-does.plain{background:#21201c;font-size:104px}
 .a3-bubble{position:absolute;right:56px;top:128px;max-width:1000px;padding:26px 40px 34px;border-radius:40px 10px 40px 40px;background:#4f46e5;color:#fff;box-shadow:0 30px 80px rgba(79,70,229,.3);animation:a3-pop .18s cubic-bezier(.2,.7,.2,1) both}
@@ -721,10 +935,16 @@ const CSS = `
 .a3-music{display:flex;gap:4px;flex:none}
 .a3-music a{width:28px;height:28px;display:grid;place-items:center;border-radius:6px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.6);font:12px "Geist Mono",monospace;text-decoration:none}
 .a3-music a.on{background:#4f46e5;color:#fff}
+.a3-you a{width:auto;padding:0 9px}
 .a3-tile{position:absolute;right:56px;bottom:56px;width:430px;height:300px;border-radius:26px;background:#21201c;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:26px 28px;box-shadow:0 30px 80px rgba(0,0,0,.28);outline:3px dashed rgba(255,255,255,.35);outline-offset:-14px}
 .a3-tile b{font-family:"Geist Mono","JetBrains Mono",monospace;font-weight:400;font-size:20px;letter-spacing:1.6px;text-transform:uppercase;color:rgba(255,255,255,.6)}
 .a3-tile span{font-size:34px;line-height:1.15}
 .a3-tile i{position:absolute;left:28px;top:26px;font-style:normal;font-family:"Geist Mono",monospace;font-size:18px;letter-spacing:1.4px;text-transform:uppercase;color:#e6b566}
+.a3-tile.voice{width:auto;height:auto;flex-direction:row;align-items:center;justify-content:flex-start;gap:30px;padding:28px 36px;outline:0}
+.a3-meter{display:flex;align-items:center;gap:9px;height:72px}
+.a3-meter em{width:10px;border-radius:5px;background:rgba(255,255,255,.3)}
+.a3-meter em.on{background:#8177ed}
+.lime .a3-meter em.on{background:#dff23c}
 .a3-sub{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);margin:0;padding:18px 34px;border-radius:18px;background:rgba(22,22,20,.92);color:#fff;font-size:44px;line-height:1.15;white-space:nowrap;display:flex;align-items:baseline;gap:22px}
 .a3-sub b{font-family:"Geist Mono","JetBrains Mono",monospace;font-weight:400;font-size:22px;letter-spacing:1.6px;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .a3-after{display:flex;flex-direction:column;gap:120px;width:100%}
@@ -765,6 +985,30 @@ const CSS = `
 .a3-transport{position:relative;flex:none;display:flex;align-items:center;gap:16px;width:100%;height:76px;padding:0 20px;color:#fff;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:11px;letter-spacing:.5px;text-transform:uppercase}
 .a3-full{flex:none;height:28px;padding:0 10px;border:0;border-radius:6px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
 :fullscreen .a3-transport{display:none}
+.a3.a3-embed{position:relative;inset:auto;display:block;width:100%;background:none;border-radius:20px;overflow:hidden;border:1px solid rgba(33,32,28,.14);box-shadow:0 30px 80px rgba(33,32,28,.16)}
+.a3-go{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:0 0 4%;border:0;background:none;cursor:pointer}
+.a3-go span{padding:12px 20px;border-radius:999px;border:1px solid #21201c;background:#dff23c;color:#21201c;font:13px "Geist Mono","JetBrains Mono",monospace;letter-spacing:.5px;text-transform:uppercase;box-shadow:0 10px 30px rgba(33,32,28,.25)}
+.a3-go:focus-visible{outline:3px solid #21201c;outline-offset:-6px}
+/* Acid lime try-out: see accent.ts. Lime is only ever a fill with ink text on it. */
+.lime .a3-does{background:#dff23c;color:#21201c}
+.lime .a3-does.plain{background:#21201c;color:#fff}
+.lime .a3-sub.bridge{background:#dff23c;color:#21201c}
+.lime .a3-sub.bridge b{color:rgba(33,32,28,.6)}
+.lime .a3-caret{background:#21201c}
+.lime .a3-bubble{background:#dff23c;color:#21201c;box-shadow:0 30px 80px rgba(33,32,28,.22)}
+.lime .a3-bubble b{color:rgba(33,32,28,.6)}
+.lime .a3-music a.on{background:#dff23c;color:#21201c}
+.lime .a3-tile i{color:#dff23c}
+.lime .a3-bars6 .bar.fix{background:#dff23c;box-shadow:inset 0 0 0 4px #21201c}
+.lime .a3-bars6 .bar span,.lime .a3-ticks .tick span{color:#21201c}
+.lime .a3-circle{stroke:#dff23c;stroke-width:20;mix-blend-mode:multiply}
+.lime .a3-ticks .tick.fix{background:#dff23c}
+.lime .a3-ticks .tick.fix svg{stroke:#21201c}
+.lime .a3-sign em.url{color:#dff23c}
+.lime .a3-lime{background:#dff23c;color:#21201c;padding:4px 10px;border-radius:999px}
+.lime .a3-board-on{border-color:#21201c;box-shadow:0 0 0 4px #dff23c}
+.lime .a3-hl{background:#dff23c;box-shadow:none}
+.lime pre.a3-hl{color:#21201c}
 .a3-play{flex:none;width:84px;height:36px;border:0;border-radius:999px;background:#fff;color:#21201c;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
 .a3-bars{position:relative;flex:1;display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:2px;min-width:0}
 .a3-bars button{display:flex;flex-direction:column;gap:3px;min-width:0;padding:7px 6px;border:0;border-top:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:rgba(255,255,255,.6);font:inherit;font-size:9px;letter-spacing:inherit;text-transform:inherit;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden}
