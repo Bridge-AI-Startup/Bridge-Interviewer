@@ -288,3 +288,10 @@ The two spoken designs have no hint button, no `request_hint` tool and no hint c
 ## Limits on use (added 2026-12-26)
 
 `services/usage.ts` holds them. Starting an interview takes one of the person's `INTERVIEWS_PER_DAY` (3; 1000 in development) from a counter per guest per UTC day (`models/usage.ts`, deleted after a week). Creating an interview only checks the counter, so the message appears before the start screen. Deleting an interview gives nothing back. Each text message, hint in text chat and Server-led reply raises `replyCount` on the session, up to `MAX_REPLIES_PER_INTERVIEW` (300). After that, text chat returns 429 and a call says one fixed line; neither calls the model. `MAX_VOICE_TOKENS` is 12.
+
+## Imported problems (added 2026-12-28)
+
+- `Problem` and `ProblemTests` (`models/problem.ts`) hold them. `loadProblems` (`problems/stored.ts`) adds them to `PROBLEMS` once, at server start, so restart after an import. Hidden tests are read only when code runs.
+- `scripts/import-problems.ts` fills gaps with OpenAI and checks everything in E2B. Results are kept in `data/problems/generated` and reused; failures are in `data/problems/failed.json`.
+- A custom test on an imported problem runs the input rules and our solution in a separate sandbox, `<session>-answer`, released straight after.
+- `compare` also has `approx` (decimals) and `checker` (several right answers; our own JavaScript, run in `node:vm`).

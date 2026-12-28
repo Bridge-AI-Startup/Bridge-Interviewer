@@ -33,6 +33,7 @@ Reasons and rejected options are not here. When a line affects your work, look u
 
 ## Problems and running code
 
+- Imported problems use the collected NeetCode and LeetCode text as it is (Aditya's choice, Saaz hasn't answered). They stay in MongoDB and git-ignored `data/`, never in the repo or these notes, which are public. Not on a public site until Saaz agrees and the letters cover it. `apps/server/src/problems/stored.ts` (aditya 2026-12-28)
 - Every problem has prepared, harder follow-up parts, the same for everyone. Follow-ups the interviewer makes up are only talked through. `apps/server/src/problems` (saaz 2026-12-20)
 - The interviewer moves to the next part itself, by voice, with no button. `apps/server/src/services/parts.ts` (saaz 2026-12-20)
 - The next part opens only when testing and complexity are both covered, or left incomplete with the candidate's spoken yes. The checklist is never shown; the interviewer says when a section is finished. No limit on questions, because a part answer can still earn more. `apps/server/src/services/parts.ts` (aditya 2026-12-26)

@@ -29,7 +29,7 @@ work, and every piece of feedback points to a specific moment.
 - Practice, not proctoring. Never accuse, and help when someone is stuck.
 - Feedback needs evidence. With none, say so instead of guessing.
 - Judge clarity, never accent or how much someone talks.
-- Problem statements are original, not copied from LeetCode or other sites.
+- Problem statements in the code are original. Imported ones use NeetCode and LeetCode text (Aditya, 2026-12-28; awaiting Saaz, and not public until then).
 
 ## Not building now
 

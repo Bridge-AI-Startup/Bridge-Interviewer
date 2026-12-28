@@ -101,3 +101,10 @@
 2026-12-28 finding: the NeetCode facts scrape finished. The data is only on Aditya's Mac (`data/neetcode/index.json`, git-ignored); `scripts/neetcode-index.mjs` is uncommitted. Too few problems have visible company tags to replace the made-up company names on the landing page
 2026-12-28 finding: `scripts/neetcode-index.mjs` is committed on local `main`, not pushed; `npm run check` passed. The collected data stays git-ignored
 2026-12-28 finding: `faed078` is pushed
+2026-12-28 decision: Aditya chose to use the collected problem text as it is, for all 1,033 entries in his local `data/problems/problems.json`, instead of rewriting it. This replaces "problem statements are original" for imported problems
+  why: Aditya says NeetCode and LeetCode both gave permission. Claude recommended rewriting; Aditya declined
+  limit: local only for now. Loading them into a public site's database waits for Saaz's yes and for letters that cover commercial display. The GitHub repo and this notes branch are public, so problem text, solutions and tests stay in MongoDB and the git-ignored `data/` folder
+2026-12-28 decision: imported problems live in MongoDB (`problems`, `problemtests`) and load when the server starts, next to our 11 in code. `apps/server/src/problems/stored.ts`
+2026-12-28 finding: `npm run import:problems -w @interviewer/server` writes the missing solutions, hidden tests, input rules, hints and one follow-up with OpenAI, and saves a problem only after sandbox checks pass. Trial: 5 of 5 passed, $0.27 of OpenAI use. 781 of the 1,033 can be imported now; trees, lists, classes, SQL, machine learning and lessons need runner work first
+  next: Aditya decides on the full run after seeing the trial
+2026-12-28 ask: Saaz, do you agree to use NeetCode and LeetCode text as it is on the public site, and what exactly do the letters cover?
