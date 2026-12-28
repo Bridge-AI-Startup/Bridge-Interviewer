@@ -894,3 +894,6 @@
 2026-12-27 finding: the four filmed takes in `/animatic-3` are regraded at Saaz's ask (brighter, the yellow cast from his wall cooled, light skin smoothing, a little sharpening); same files `you-N.mp4`. Uncommitted
 2026-12-27 finding: Saaz found the first regrade of his filmed takes too mild ("make me look a lot better"). The four takes in `/animatic-3` now have a studio-style retouch: tighter head-and-shoulders framing, brighter and more contrasty face light, stronger skin smoothing, a softly lit backdrop and a faint shadow behind him. Same files `you-N.mp4`. Uncommitted
   replaces: 2026-12-27 finding: the four filmed takes in `/animatic-3` are regraded
+
+2026-12-27 rejected: Saaz's own voice in the launch video's no-clip version (raised by the AI)
+  why: Saaz: his recorded voice is what makes the cut look unprofessional. The generated voice stays in the no-clip version
