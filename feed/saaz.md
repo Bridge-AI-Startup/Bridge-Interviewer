@@ -1068,3 +1068,4 @@
 2026-12-28 decision: in the hero card the interviewer's question fades to 38% while the label says "You are speaking", so the label reads as belonging to the answer below (`.ice-question.past` in `Landing.tsx`). Uncommitted.
 2026-12-28 working-on: the landing page review edits are committed on local `main` (not pushed). `npm run check` will still stop at lint on the unused `StoredPart` import in `apps/server/scripts/check-problems.ts` until that is removed.
 2026-12-28 decision: the hero card's question now stays faded from the moment the answer starts to the end of the scene, instead of coming back when the answer finishes (Saaz: the brief dim looked odd). replaces: the 2026-12-28 note that it fades only while the label says "You are speaking". Uncommitted.
+2026-12-28 rejected: a hidden list of problems so keyboard and screen-reader users can pick one from the landing ring. Saaz: leave it. The page's "Start an interview" buttons still work by keyboard.
