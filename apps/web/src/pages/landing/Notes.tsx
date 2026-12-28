@@ -1,6 +1,7 @@
 import { Link } from "react-router"
 
-// Bridge Notes, copied from the old bridge-jobs.com site: its words, its three posts and their pictures.
+// Bridge Notes, from the old bridge-jobs.com site: its three posts and their pictures. The intro was rewritten
+// on 2026-12-28 for candidates; the old one pitched hiring teams.
 const POSTS = [
     { title: ["The Human's Role", "in Engineering"], image: "humans-role", href: "https://saazmahadkar.substack.com/p/the-humans-role-in-engineering" },
     { title: ["We Made Applying Easier.", "Did We Make Hiring Worse?"], image: "applying", href: "https://saazmahadkar.substack.com/p/we-made-applying-easier-did-we-make" },
@@ -36,9 +37,12 @@ export function NotesPage() {
                     <p className="nt-sub">Notes from the founders of Bridge</p>
                     <p className="nt-intro">
                         We started Bridge after seeing too many talented builders get filtered out by hiring systems that reward
-                        memorization over real ability. As engineering rapidly changes with AI, most recruiting processes still look
-                        the same. This is where we’ll share our thoughts as founders building for that shift, what we’re learning
-                        about talent, hiring, engineering, and how companies can better identify people who actually know how to build.
+                        memorization over real ability. Our first product was for the companies doing the hiring: a better way
+                        to see who can actually build. We kept coming back to the person on the other side of the interview.
+                        Interviewing is a skill of its own: thinking out loud, explaining a trade-off, recovering from a mistake
+                        while someone watches. So Bridge is now for candidates, a place to practice that with an interviewer
+                        that talks back. This is where we write about that change, about how engineering is shifting with AI,
+                        and about what we learn along the way.
                     </p>
                 </section>
 
