@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readExample, readProblem, type RawProblem } from "../scripts/problem-source";
+import { inventedValues, kindOf, readExample, readProblem, type RawProblem } from "../scripts/problem-source";
 
 // Made up for this test. Imported text must never appear in the repo.
 const raw: RawProblem = {
@@ -28,6 +28,20 @@ describe("reading the collected problems", () => {
       returns: "List[int]",
       examples: [{ args: [[4, 8], "a, nums = 1"], expected: [2, 4], explanation: "Half." }],
     });
+  });
+
+  it("sorts problems into passes", () => {
+    const starting = (starter_code: string) => kindOf({ ...raw, starter_code });
+    expect(kindOf(raw)).toBe("plain");
+    expect(kindOf({ ...raw, language: "PostgreSQL", difficulty: "" })).toBe("sql");
+    expect(kindOf({ ...raw, difficulty: "" })).toBe("lesson");
+    expect(starting("import torch\nclass Net: pass")).toBe("ml");
+    expect(starting("class LRU:\n    def get(self, k: int) -> int:")).toBe("driver");
+  });
+
+  it("notices answers the text never mentions", () => {
+    expect(inventedValues([1, null, true, "Ann\n"], "ann had 1.0")).toEqual([]);
+    expect(inventedValues({ total: 7 }, "total 70")).toEqual(["7"]);
   });
 
   it("sets aside what it can't handle, with a reason", () => {

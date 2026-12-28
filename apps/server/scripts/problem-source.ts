@@ -25,6 +25,21 @@ export interface SourceProblem {
 
 const PLAIN = /^(List\[)*(int|str|float|bool)\]*$/;
 
+export const KINDS = ["plain", "driver", "ml", "sql", "lesson"] as const;
+export type Kind = (typeof KINDS)[number];
+
+/** A problem whose shape the model has to work out, with the collected text as it is. */
+export interface LooseProblem {
+  id: string;
+  title: string;
+  difficulty: Difficulty;
+  topics: string[];
+  statement: string;
+  /** Everything collected, examples included. */
+  description: string;
+  starter: string;
+}
+
 export const slug = (title: string) =>
   title
     .toLowerCase()
@@ -83,17 +98,48 @@ export function readProblem(raw: RawProblem): SourceProblem | { skip: string } {
     }
   }
   if (examples.length === 0) return { skip: "no readable examples" };
-  const text = raw.description_markdown;
-  const from = text.search(/^\**Example\b/m);
-  const rules = text.search(/^\**Constraints/m);
-  const statement = from < 0 ? text : `${text.slice(0, from)}${rules > from ? text.slice(rules) : ""}`;
   return {
     id: slug(raw.title),
     title: raw.title,
     difficulty: raw.difficulty.toLowerCase() as Difficulty,
     topics: raw.topics,
-    statement: statement.trim(),
+    statement: withoutExamples(raw.description_markdown),
     ...sig,
     examples,
   };
+}
+
+function withoutExamples(text: string): string {
+  const from = text.search(/^\**Example\b/m);
+  const rules = text.search(/^\**Constraints/m);
+  const statement = from < 0 ? text : `${text.slice(0, from)}${rules > from ? text.slice(rules) : ""}`;
+  return statement.trim();
+}
+
+/** Which pass imports a problem. */
+export function kindOf(raw: RawProblem): Kind {
+  if (raw.language !== "Python") return "sql";
+  if (!raw.difficulty) return "lesson";
+  if (!("skip" in readProblem(raw))) return "plain";
+  return !raw.starter_code || /\b(torch|numpy|np\.|NDArray|nn\.)/.test(raw.starter_code) ? "ml" : "driver";
+}
+
+export function readLoose(raw: RawProblem): LooseProblem {
+  return {
+    id: slug(raw.title),
+    title: raw.title,
+    difficulty: (raw.difficulty || "easy").toLowerCase() as Difficulty,
+    topics: raw.topics,
+    statement: withoutExamples(raw.description_markdown),
+    description: raw.description_markdown,
+    starter: raw.starter_code ?? "",
+  };
+}
+
+/** Numbers and words in an expected answer that the collected text never mentions: a sign it was made up. */
+export function inventedValues(expected: unknown, description: string): string[] {
+  const values = (text: string) => text.match(/\d+(?:\.\d+)?|[A-Za-z]+/g) ?? [];
+  const known = new Set(values(description).flatMap((v) => (/^\d/.test(v) ? [String(Number(v))] : [v.toLowerCase()])));
+  const wanted = values(JSON.stringify(expected).replace(/\\[nt]/g, " ")).map((v) => (/^\d/.test(v) ? String(Number(v)) : v.toLowerCase()));
+  return [...new Set(wanted)].filter((v) => !known.has(v) && !["null", "true", "false"].includes(v));
 }

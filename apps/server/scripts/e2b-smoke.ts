@@ -5,6 +5,7 @@
  */
 import { PROBLEMS } from "../src/problems";
 import { E2BRunner } from "../src/runner/e2b";
+import { SQL_DRIVER } from "../src/runner/prelude";
 import { runTests } from "../src/services/runs";
 
 const key = process.env.E2B_API_KEY;
@@ -42,4 +43,15 @@ for (const language of ["python", "javascript"] as const) {
   check(`${language}: no internet or Node APIs`, offline.cases[0]?.actual === '"offline"', `${offline.cases[0]?.status} ${offline.cases[0]?.actual ?? offline.cases[0]?.error ?? offline.loadError ?? ""}`);
   await runner.release(sessionId);
 }
+
+// The image for machine learning and SQL.
+const heavy = { sessionId: "smoke-heavy", functionName: "_", heavy: true };
+const setup = "CREATE TABLE t (n int, price numeric);\nINSERT INTO t VALUES (1, 2.5), (2, NULL);";
+const sql = await runner.run({ ...heavy, language: "sql", code: "SELECT n, price FROM t ORDER BY n;", driver: SQL_DRIVER, cases: [[setup], [setup]] });
+check("sql: rows come back, twice from clean tables", JSON.stringify(sql.results.map((r) => r.value)) === JSON.stringify(Array(2).fill([{ n: 1, price: 2.5 }, { n: 2, price: null }])), sql.loadError ?? JSON.stringify(sql.results));
+const bad = await runner.run({ ...heavy, language: "sql", code: "SELEC", driver: SQL_DRIVER, cases: [[setup]] });
+check("sql: a typo is explained", Boolean(bad.results[0]?.error?.includes("syntax error")), bad.results[0]?.error ?? bad.loadError ?? "");
+const torch = await runner.run({ ...heavy, language: "python", code: "import torch, numpy as np\ndef f(x):\n    return torch.tensor(x) * 2\n", driver: "import torch\ndrive = lambda solution, args: solution.f(args[0]).tolist()", cases: [[[1.5, 2]]] });
+check("torch: runs", JSON.stringify(torch.results[0]?.value) === "[3,4]", torch.loadError ?? torch.results[0]?.error ?? `${torch.durationMs} ms`);
+await runner.release("smoke-heavy");
 process.exit(failures ? 1 : 0);

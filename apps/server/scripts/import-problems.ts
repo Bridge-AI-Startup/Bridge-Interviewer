@@ -3,8 +3,10 @@
  * hints, a follow-up), checks it in E2B sandboxes and saves it to the database.
  * Costs OpenAI and E2B money: try --limit first. Restart the server afterwards.
  *   npm run import:problems -w @interviewer/server -- --limit 5
+ *   --kind plain  which problems: plain (default), driver, ml, sql or lesson. ml and sql need build:sandbox first
  *   --only <id>   just this one, again even if it was done before
  *   --budget 50   stop starting problems once this many OpenAI dollars are spent (default 50)
+ *   --sandboxes 8 E2B sandboxes to use at once (default 8)
  *   --dry-run     don't touch the database
  * Finished problems are kept in data/problems/generated and reused, so a rerun carries on.
  * The text and answers must stay in data/ and the database: the repo is public.
@@ -24,22 +26,30 @@ import { testsId, type StoredPart, type StoredProblem } from "../src/problems/st
 import { COMPARES, type TestCase } from "../src/problems/types";
 import { canonical } from "../src/runner/compare";
 import { E2BRunner } from "../src/runner/e2b";
+import { NODE_PRELUDE, PYTHON_PRELUDE, SQL_DRIVER } from "../src/runner/prelude";
+import type { Language } from "@interviewer/shared";
 import { isRight } from "../src/services/runs";
-import { readProblem, type RawProblem, type SourceProblem } from "./problem-source";
+import { inventedValues, KINDS, kindOf, readLoose, readProblem, type Kind, type LooseProblem, type RawProblem, type SourceProblem } from "./problem-source";
 
 const MODEL = "gpt-6.2-sol";
 const PRICE = { input: 2, cached: 0.1, output: 10 }; // dollars per million tokens, 2026-12-28
-/** Problems in progress at once. They mostly wait for OpenAI, so they share sandboxes: E2B's free plan allows 10. */
-const WORKERS = 24;
-const SANDBOXES = 8;
 const TRIES = 3;
 const MAX_TEST_CHARS = 200_000;
 const MAX_LARGE_MS = 1500;
+/** Problems whose trick is that the answer never changes. */
+const SAME_ANSWER = ["stoneGame"];
 const DATA = path.resolve(import.meta.dirname, "../../../data/problems");
 
-const { values: options } = parseArgs({ options: { limit: { type: "string" }, only: { type: "string" }, budget: { type: "string", default: "50" }, "dry-run": { type: "boolean" } } });
+const { values: options } = parseArgs({ options: { limit: { type: "string" }, kind: { type: "string", default: "plain" }, only: { type: "string" }, budget: { type: "string", default: "50" }, sandboxes: { type: "string", default: "8" }, "dry-run": { type: "boolean" } } });
 const limit = options.limit ? Number(options.limit) : Infinity;
 if (!(limit > 0)) throw new Error("--limit needs a number above 0");
+const kind = options.kind as Kind;
+if (!KINDS.includes(kind)) throw new Error(`--kind is one of ${KINDS.join(", ")}`);
+const heavy = kind === "ml" || kind === "sql";
+// E2B's free plan allows 10 at once. Problems mostly wait for OpenAI, so three share each sandbox.
+const SANDBOXES = Number(options.sandboxes);
+if (!(SANDBOXES > 0)) throw new Error("--sandboxes needs a number above 0");
+const WORKERS = SANDBOXES * 3;
 const budget = Number(options.budget);
 if (!(budget > 0)) throw new Error("--budget needs a number above 0");
 
@@ -74,6 +84,21 @@ const Generated = z.object({
 });
 type Generated = z.infer<typeof Generated>;
 
+/** For problems that aren't one function on plain values: the model also says how to call the code. */
+const LoosePart = z.object({
+  function_name: z.string(),
+  params: z.array(z.object({ name: z.string(), type: z.string() })),
+  examples: z.array(z.object({ args_json: z.string(), expected_json: z.string(), explanation: z.string() })),
+  starter_python: z.string(),
+  starter_javascript: z.string(),
+  driver_python: z.string(),
+  driver_javascript: z.string(),
+  material: Material,
+});
+const LooseMain = z.object({ statement: z.string(), main: LoosePart });
+const LooseGenerated = LooseMain.extend({ follow_up: LoosePart.extend({ title: z.string(), whats_new: z.string(), statement: z.string() }) });
+type LoosePart = z.infer<typeof LoosePart>;
+
 const INSTRUCTIONS = `You prepare coding problems for a practice interview app. You get one problem. Write the material its interviewer and test runner need, for the problem itself ("main") and for one harder follow-up.
 
 For each of the two:
@@ -96,17 +121,49 @@ The follow-up is what an interviewer would ask next: the same setting with one m
 - function_name: new, in the same style. params: types only from int, str, bool, float and List[...] of those.
 - examples: 2 or 3, small, with a one-sentence explanation each. args_json is a JSON array of the arguments.`;
 
+const LOOSE_INSTRUCTIONS = `${INSTRUCTIONS}
+
+THIS PROBLEM IS DIFFERENT: the candidate's code can't be called as one function on plain values. So each part also says how to call it.
+- params: the inputs of one test, as JSON values. Types: int, str, bool, float, any, List[...] and Optional[...]. "any" only where nothing else fits. Trees are level-order lists with null for a missing child, List[Optional[int]]. Linked lists are List[int]. For a class, use "operations" (List[str]) and "arguments" (List[List[any]]), one entry per call, the first being the constructor.
+- function_name: the function or class the candidate must define. If there are several, the first.
+- starter_python and starter_javascript: what the editor opens with. Top-level functions, not a Solution class, unless the problem itself asks for a class. Keep the original names and parameters, with type hints left out, stub bodies that load without errors ("pass"), and any given helper classes. Show TreeNode or ListNode only as a comment: the test runner provides them.
+- The follow-up's starter code is added below the candidate's finished part 1 in the same file. It holds only what is new, and never declares again a class, function or constant that part 1 has. Its python, javascript and brute_python must still be complete by themselves.
+- driver_python: Python defining drive(solution, args). args is the list of inputs. The candidate's names are attributes of solution, as in solution.LRUCache. It builds the real inputs, calls the candidate's code, and returns the result as JSON (lists, dicts with string keys, numbers, strings, bools, None). For in-place changes, return the changed input. To give the candidate another class, add it: PROVIDES["Node"] = Node. A read-only interface such as MountainArray is made and passed by the driver, which raises an error when its call limit is broken.
+- driver_javascript: JavaScript defining function drive(args), doing exactly the same. It uses the candidate's names directly, as in new LRUCache(2), and PROVIDES.Node = Node.
+- Both drivers start from these helpers, already defined. Use them:
+${PYTHON_PRELUDE}
+${NODE_PRELUDE}
+- examples for "main": the ones in the collected text, all of them, with the same values, only rewritten into your params and return shape. expected_json is what drive returns. Where the text shows them as code with comments, turn them into operations and arguments. explanation may be empty.
+- python, javascript and brute_python define whatever the starter code asks for, so the same drivers can run them. For a class, brute_python is the same class written the simplest slow way.
+- check_input, random_input, large_inputs and the checker all use params. For a class, check_input also rejects unknown operations and wrong argument counts, and random_input gives 5 to 12 valid calls.
+- When an answer may be random, the checker replays the operations and accepts any allowed value.
+- statement: return an empty string, unless told otherwise.`;
+
+const ML = `
+MACHINE LEARNING: Python only, with numpy and torch installed (not torchtyping). Leave every javascript field an empty string, and checker_javascript null unless it's needed. Convert between lists and arrays or tensors in the driver, and round nothing the problem doesn't round: use "approx". Set torch.manual_seed where the problem does, and nowhere else. In starter code keep imports, shapes and given helper code. brute_python is an independent second implementation. large_inputs may be modest: the code has to finish within a second.
+statement: the collected text without its examples, with the layout repaired. Add nothing, not even limits it leaves out. Keep the wording. Write each formula once, in plain text inside backticks (the page can't show LaTeX). Drop leftover video and figure captions, "Prerequisite" lines and diagram arrows. Tables as Markdown tables.`;
+
+const SQL = `
+SQL: the candidate writes PostgreSQL. params is exactly [{"name":"setup","type":"str"}]: the statements that make and fill the tables, one per line. The runner runs setup, then the candidate's text, and compares the rows of its last result as a list of objects by column name. function_name is "_". python holds the solution as SQL text and brute_python a second one written differently. starter_python holds the SQL the editor opens with: the original. Leave driver and javascript fields empty strings. compare is "unordered" unless the statement fixes the order. random_input builds a setup string with varied small tables, including the edge cases (nulls, ties, no match). input_rules_python: check_input(setup) returning None. large_inputs returns one setup of about 200 rows. expected_json: a list of row objects. Numbers from numeric columns are plain numbers.
+If the text is a lesson that gives the whole script to complete, setup is "" and there is one example. The solution is the whole script.
+statement: the collected text without its examples, with the layout repaired. Add nothing, not even limits it leaves out. Keep the wording. Turn flattened tables into Markdown tables.`;
+
+const LESSON = `
+LESSON: a beginner's exercise in Python. Leave javascript fields empty strings. function_name is "_". params is [] and there is one example with args_json "[]". The driver judges the whole program: usually return solution.printed, the text the program printed, compared exactly. solution.source is its code. Where the lesson asks for classes or functions, call them too and return a dict. expected_json is what drive returns for a right solution. starter_python is the original starter code, line breaks repaired but its deliberate mistakes kept, and it must not already be right. edge_cases_json is []. brute_python, random_input_python and large_inputs_python are not used: return empty strings. input_rules_python: check_input() returning None. Hints still help a beginner.
+statement: the collected text with the layout repaired. Add nothing, not even limits it leaves out. Keep the wording, but drop mentions of a Submit button or of where things are on the page.`;
+
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, maxRetries: 4, timeout: 600_000 });
 if (!process.env.E2B_API_KEY) throw new Error("Set E2B_API_KEY in apps/server/.env");
 const runner = new E2BRunner(process.env.E2B_API_KEY, 55 * 60_000);
 const spent = { input: 0, cached: 0, output: 0, sandboxMs: 0 };
 const dollars = () => ((spent.input - spent.cached) * PRICE.input + spent.cached * PRICE.cached + spent.output * PRICE.output) / 1e6;
 
-async function generate(source: SourceProblem, previous: { json: string; problem: string } | null): Promise<Generated> {
-  const { id: _id, ...shown } = source;
+type Previous = { json: string; problem: string } | null;
+
+async function generate<T>(schema: z.ZodType<T>, instructions: string, shown: object, previous: Previous): Promise<T> {
   const response = await openai.responses.parse({
     model: MODEL,
-    instructions: INSTRUCTIONS,
+    instructions,
     input: [
       { role: "user", content: JSON.stringify(shown) },
       ...(previous
@@ -116,7 +173,7 @@ async function generate(source: SourceProblem, previous: { json: string; problem
           ]
         : []),
     ],
-    text: { format: zodTextFormat(Generated, "problem_material") },
+    text: { format: zodTextFormat(schema, "problem_material") },
     max_output_tokens: 40_000,
   });
   spent.input += response.usage?.input_tokens ?? 0;
@@ -133,14 +190,14 @@ function need(ok: unknown, problem: string): asserts ok {
 }
 const short = (value: unknown) => (JSON.stringify(value) ?? "undefined").slice(0, 300);
 
-async function run(worker: string, language: "python" | "javascript", code: string, functionName: string, cases: unknown[][]) {
-  const raw = await runner.run({ sessionId: worker, language, code, functionName, cases });
+async function run(worker: string, language: Language, code: string, functionName: string, cases: unknown[][], driver?: string) {
+  const raw = await runner.run({ sessionId: worker, language, code, functionName, cases, ...(driver ? { driver } : {}), ...(heavy ? { heavy } : {}) });
   spent.sandboxMs += raw.durationMs;
   return raw;
 }
 
-async function answers(worker: string, label: string, language: "python" | "javascript", code: string, functionName: string, cases: unknown[][], maxMs?: number) {
-  const raw = await run(worker, language, code, functionName, cases);
+async function answers(worker: string, label: string, language: Language, code: string, functionName: string, cases: unknown[][], driver?: string, maxMs?: number) {
+  const raw = await run(worker, language, code, functionName, cases, driver);
   need(!raw.loadError, `${label} did not load: ${raw.loadError}`);
   if (maxMs) need(raw.durationMs / cases.length < maxMs, `${label} takes ${Math.round(raw.durationMs / cases.length)} ms each, too close to the 2 second limit`);
   return cases.map((args, i) => {
@@ -152,6 +209,14 @@ async function answers(worker: string, label: string, language: "python" | "java
 
 type PartInput = Pick<StoredPart, "title" | "whatsNew" | "statement" | "params" | "functionName"> & {
   examples: { args: unknown[]; expected?: unknown; explanation?: string }[];
+  starter?: StoredPart["starter"];
+  driver?: StoredPart["driver"];
+  /** What it can be solved in. */
+  languages: Language[];
+  /** For a follow-up: the finished part 1 its starter code is added to. */
+  before?: StoredPart["reference"];
+  /** One fixed program to write: nothing to vary, so the example is the only test. */
+  fixed?: boolean;
 };
 
 /** Turns one part's material into a saved part and its hidden tests, or throws CheckFailed. */
@@ -168,6 +233,49 @@ async function checkPart(worker: string, part: PartInput, m: Material): Promise<
   } catch {
     throw new CheckFailed(`${label}: an entry of edge_cases_json isn't JSON`);
   }
+  const [mainLanguage] = part.languages as [Language];
+  const hasJavascript = part.languages.includes("javascript");
+  const solve = (what: string, language: Language, code: string, cases: unknown[][], maxMs?: number) => answers(worker, `${label}: ${what}`, language, code, fn, cases, part.driver?.[language], maxMs);
+  const right = (args: unknown[], expected: unknown, actual: unknown) => isRight({ compare: m.compare, ...(m.checker_javascript ? { checker: m.checker_javascript } : {}) }, args, expected, actual);
+  const failsStarter = async (cases: unknown[][], expected: unknown[]) => {
+    for (const language of part.languages) {
+      const starter = part.starter?.[language];
+      if (starter === undefined) continue;
+      const before = part.before?.[language === "javascript" ? "javascript" : "python"];
+      const raw = await run(worker, language, before ? `${before}\n\n\n${starter}` : starter, fn, cases, part.driver?.[language]);
+      need(part.fixed || !raw.loadError, `${label}: the ${language} starter code does not load${before ? " below the part 1 solution" : ""}: ${raw.loadError}`);
+      need(cases.some((args, i) => raw.loadError || raw.results[i]?.status !== "ok" || !right(args, expected[i], raw.results[i].value)), `${label}: the ${language} starter code already passes every test`);
+    }
+  };
+  const saved = (examples: StoredPart["examples"]): StoredPart => ({
+    title: part.title,
+    ...(part.whatsNew ? { whatsNew: part.whatsNew } : {}),
+    statement: part.statement,
+    params: part.params,
+    functionName: fn,
+    examples,
+    compare: m.compare,
+    ...(m.checker_javascript ? { checker: m.checker_javascript } : {}),
+    // SQL, machine learning and lessons take no custom tests.
+    ...(kind === "plain" || kind === "driver" ? { inputRules: m.input_rules_python } : {}),
+    ...(part.starter ? { starter: part.starter } : {}),
+    ...(part.driver ? { driver: part.driver } : {}),
+    expectedApproach: m.expected_approach,
+    commonMistakes: m.common_mistakes,
+    hints: m.hints as [string, string, string],
+    complexity: { time: m.time_complexity, space: m.space_complexity },
+    reference: { python: m.python, javascript: m.javascript },
+  });
+
+  if (part.fixed) {
+    const cases = part.examples.map((e) => e.args);
+    const found = await solve("the solution", mainLanguage, m.python, cases);
+    part.examples.forEach((e, i) => need(isRight({ compare: m.compare }, e.args, e.expected, found[i]), `${label}: the solution gives ${short(found[i])} but expected_json is ${short(e.expected)}`));
+    await failsStarter(cases, found);
+    const examples = part.examples.map((e, i) => ({ args: e.args, expected: found[i], ...(e.explanation ? { explanation: e.explanation } : {}) }));
+    return { part: saved(examples), tests: examples.map(({ args, expected }) => ({ args, expected })) };
+  }
+
   const inputCode = `import random\n${m.random_input_python}\n\n${m.large_inputs_python}\n\ndef make(kind):\n    if kind == "large":\n        return large_inputs()\n    return [random_input(random.Random(i)) for i in range(60)]\n`;
   const [random, large] = (await answers(worker, `${label}: input generators`, "python", inputCode, "make", [["random"], ["large"]])) as unknown[][][];
   need(Array.isArray(large) && large.length > 0 && large.length <= 3, `${label}: large_inputs must return 1 or 2 inputs`);
@@ -187,10 +295,10 @@ async function checkPart(worker: string, part: PartInput, m: Material): Promise<
   const rules = await answers(worker, `${label}: check_input`, "python", m.input_rules_python, "check_input", all);
   rules.forEach((wrong, i) => need(wrong === null, `${label}: check_input(${names}) refuses ${short(all[i])}: ${short(wrong)}`));
 
-  const right = (args: unknown[], expected: unknown, actual: unknown) => isRight({ compare: m.compare, ...(m.checker_javascript ? { checker: m.checker_javascript } : {}) }, args, expected, actual);
-  const python = await answers(worker, `${label}: python`, "python", m.python, fn, small);
-  const javascript = await answers(worker, `${label}: javascript`, "javascript", m.javascript, fn, small);
-  const brute = await run(worker, "python", m.brute_python, fn, small);
+  const python = await solve("python", mainLanguage, m.python, small);
+  const javascript = hasJavascript ? await solve("javascript", "javascript", m.javascript, small) : python;
+  const brute = await run(worker, mainLanguage, m.brute_python, fn, small, part.driver?.[mainLanguage]);
+  await failsStarter(small, python);
   need(!brute.loadError, `${label}: brute_python did not load: ${brute.loadError}`);
   let compared = 0;
   small.forEach((args, i) => {
@@ -202,21 +310,21 @@ async function checkPart(worker: string, part: PartInput, m: Material): Promise<
       compared++;
       need(right(args, slow.value, python[i]), `${label}: for ${short(args)} python returns ${short(python[i])} but brute_python returns ${short(slow.value)}`);
     }
-    need(!right(args, python[i], null), `${label}: null is accepted as right for ${short(args)}`);
+    need(python[i] === null || !right(args, python[i], null), `${label}: null is accepted as right for ${short(args)}`);
   });
   need(compared >= small.length * 0.8, `${label}: brute_python only finished ${compared} of ${small.length} small inputs`);
   const distinct = new Set(python.map(canonical));
-  need(distinct.size > 1, `${label}: every test has the same answer, ${short(python[0])}`);
+  need(distinct.size > 1 || (!part.whatsNew && SAME_ANSWER.includes(part.functionName)), `${label}: every test has the same answer, ${short(python[0])}`);
   if (m.compare === "checker") {
     const refusals = small.filter((args, i) => python.some((other) => !right(args, python[i], other))).length;
     need(refusals > 0, `${label}: the checker accepts every answer`);
   }
 
   const slowAnswers: unknown[][] = [];
-  for (const language of ["python", "javascript"] as const) {
-    slowAnswers.push(await answers(worker, `${label}: ${language} on a large input`, language, m[language], fn, large, MAX_LARGE_MS));
+  for (const language of part.languages) {
+    slowAnswers.push(await solve(`${language} on a large input`, language, language === "javascript" ? m.javascript : m.python, large, MAX_LARGE_MS));
   }
-  large.forEach((args, i) => need(right(args, slowAnswers[0]![i], slowAnswers[1]![i]), `${label}: python and javascript disagree on large input ${i + 1}`));
+  large.forEach((args, i) => need(right(args, slowAnswers[0]![i], slowAnswers.at(-1)![i]), `${label}: python and javascript disagree on large input ${i + 1}`));
 
   const seen = new Set(examples.map(canonical));
   const tests: TestCase[] = [];
@@ -233,22 +341,7 @@ async function checkPart(worker: string, part: PartInput, m: Material): Promise<
   large.forEach((args, i) => add(args, slowAnswers[0]![i]));
 
   return {
-    part: {
-      title: part.title,
-      ...(part.whatsNew ? { whatsNew: part.whatsNew } : {}),
-      statement: part.statement,
-      params: part.params,
-      functionName: fn,
-      examples: part.examples.map((e, i) => ({ args: e.args, expected: e.expected === undefined ? python[i] : e.expected, ...(e.explanation ? { explanation: e.explanation } : {}) })),
-      compare: m.compare,
-      ...(m.checker_javascript ? { checker: m.checker_javascript } : {}),
-      inputRules: m.input_rules_python,
-      expectedApproach: m.expected_approach,
-      commonMistakes: m.common_mistakes,
-      hints: m.hints as [string, string, string],
-      complexity: { time: m.time_complexity, space: m.space_complexity },
-      reference: { python: m.python, javascript: m.javascript },
-    },
+    part: saved(part.examples.map((e, i) => ({ args: e.args, expected: e.expected === undefined ? python[i] : e.expected, ...(e.explanation ? { explanation: e.explanation } : {}) }))),
     tests,
   };
 }
@@ -258,33 +351,102 @@ interface Finished {
   tests: TestCase[][];
 }
 
-async function fill(worker: string, source: SourceProblem): Promise<Finished> {
-  let previous: { json: string; problem: string } | null = null;
+/** Asks for the material and checks it, giving the model the reason and another go when a check fails. */
+async function withRetries<T>(id: string, ask: (previous: Previous) => Promise<T>, check: (made: T) => Promise<Finished>): Promise<Finished> {
+  let previous: Previous = null;
   for (let attempt = 1; ; attempt++) {
-    const made = await generate(source, previous);
+    const made = await ask(previous);
     try {
+      return await check(made);
+    } catch (error) {
+      if (!(error instanceof CheckFailed) || attempt === TRIES) throw error;
+      console.log(`  ${id}: try ${attempt} failed: ${error.message.slice(0, 200)}`);
+      previous = { json: JSON.stringify(made), problem: error.message };
+    }
+  }
+}
+
+function parse(json: string, what: string): unknown {
+  try {
+    return JSON.parse(json);
+  } catch {
+    throw new CheckFailed(`${what} isn't JSON`);
+  }
+}
+
+const BOTH: Language[] = ["python", "javascript"];
+
+function fill(worker: string, source: SourceProblem): Promise<Finished> {
+  const { id, ...shown } = source;
+  return withRetries(
+    id,
+    (previous) => generate(Generated, INSTRUCTIONS, shown, previous),
+    async (made) => {
       const f = made.follow_up;
       need(/^[A-Za-z_]\w*$/.test(f.function_name) && f.function_name !== source.functionName, "follow_up: function_name must be a new, plain name");
       need(f.params.length > 0 && f.params.every((p) => /^[A-Za-z_]\w*$/.test(p.name) && /^(List\[)*(int|str|float|bool)\]*$/.test(p.type)), "follow_up: params use a type that isn't allowed");
       need(f.examples.length >= 2, "follow_up: needs at least 2 examples");
-      let examples;
-      try {
-        examples = f.examples.map((e) => ({ args: JSON.parse(e.args_json) as unknown[], explanation: e.explanation }));
-      } catch {
-        throw new CheckFailed("follow_up: an example's args_json isn't JSON");
-      }
-      const first = await checkPart(worker, source, made.main);
-      const second = await checkPart(worker, { title: f.title, whatsNew: f.whats_new, statement: f.statement, params: f.params, functionName: f.function_name, examples }, f.material);
+      const examples = f.examples.map((e) => ({ args: parse(e.args_json, "follow_up: an example's args_json") as unknown[], explanation: e.explanation }));
+      const first = await checkPart(worker, { ...source, languages: BOTH }, made.main);
+      const second = await checkPart(worker, { title: f.title, whatsNew: f.whats_new, statement: f.statement, params: f.params, functionName: f.function_name, examples, languages: BOTH }, f.material);
       return {
-        problem: { _id: source.id, title: source.title, difficulty: source.difficulty, topics: source.topics, hidden: false, parts: [first.part, second.part] },
+        problem: { _id: id, title: source.title, difficulty: source.difficulty, topics: source.topics, hidden: false, parts: [first.part, second.part] },
         tests: [first.tests, second.tests],
       };
-    } catch (error) {
-      if (!(error instanceof CheckFailed) || attempt === TRIES) throw error;
-      console.log(`  ${source.id}: try ${attempt} failed: ${error.message.slice(0, 200)}`);
-      previous = { json: JSON.stringify(made), problem: error.message };
-    }
-  }
+    },
+  );
+}
+
+const LOOSE_TYPE = /^((List|Optional)\[)*(int|str|float|bool|any)\]*$/;
+
+function loosePart(label: string, p: LoosePart, about: Pick<PartInput, "title" | "whatsNew" | "statement" | "before">, fixed: boolean): PartInput {
+  need(/^[A-Za-z_]\w*$/.test(p.function_name), `${label}: function_name must be a plain name`);
+  need(p.params.every((q) => /^[A-Za-z_]\w*$/.test(q.name) && LOOSE_TYPE.test(q.type)), `${label}: params use a type that isn't allowed`);
+  need(p.examples.length > 0, `${label}: needs examples`);
+  const languages: Language[] = kind === "sql" ? ["sql"] : kind === "driver" ? BOTH : ["python"];
+  return {
+    ...about,
+    params: p.params,
+    functionName: p.function_name,
+    examples: p.examples.map((e) => ({ args: parse(e.args_json, `${label}: an example's args_json`) as unknown[], expected: parse(e.expected_json, `${label}: an example's expected_json`), explanation: e.explanation })),
+    languages,
+    starter: kind === "sql" ? { sql: p.starter_python } : { python: p.starter_python, ...(kind === "driver" ? { javascript: p.starter_javascript } : {}) },
+    driver: kind === "sql" ? { sql: SQL_DRIVER } : { python: p.driver_python, ...(kind === "driver" ? { javascript: p.driver_javascript } : {}) },
+    fixed,
+  };
+}
+
+function fillLoose(worker: string, source: LooseProblem, wholeProgram: boolean): Promise<Finished> {
+  const { id, title, difficulty, topics } = source;
+  // A second part is added under the first in the same editor, which only works for functions and classes.
+  const single = kind === "sql" || kind === "lesson";
+  const instructions = LOOSE_INSTRUCTIONS + (kind === "ml" ? ML : kind === "sql" ? SQL : kind === "lesson" ? LESSON : "") + (single ? "\nThere is no follow-up for this problem." : "");
+  const shown = { title, description: source.description, starter_code: source.starter };
+  return withRetries(
+    id,
+    (previous) => generate<z.infer<typeof LooseMain> & { follow_up?: z.infer<typeof LooseGenerated>["follow_up"] }>(single ? LooseMain : LooseGenerated, instructions, shown, previous),
+    async (made) => {
+      const statement = kind === "driver" ? source.statement : made.statement.trim();
+      need(statement.length > source.statement.length * 0.25, "statement: most of the collected text is missing");
+      const main = loosePart("main", made.main, { title, statement }, wholeProgram);
+      if (!wholeProgram) {
+        for (const e of main.examples) {
+          const invented = inventedValues(e.expected, source.description);
+          need(invented.length === 0, `main: the example answer ${short(e.expected)} has values the collected text doesn't mention: ${invented.join(", ")}`);
+        }
+      }
+      const parts = [await checkPart(worker, main, made.main.material)];
+      const f = made.follow_up;
+      if (f) {
+        need(f.function_name !== made.main.function_name, "follow_up: function_name must be new");
+        parts.push(await checkPart(worker, loosePart("follow_up", f, { title: f.title, whatsNew: f.whats_new, statement: f.statement, before: parts[0]!.part.reference }, false), f.material));
+      }
+      return {
+        problem: { _id: id, title, difficulty, topics, hidden: false, kind: kind === "driver" ? "algorithm" : (kind as "ml" | "sql" | "lesson"), languages: main.languages, parts: parts.map((p) => p.part) },
+        tests: parts.map((p) => p.tests),
+      };
+    },
+  );
 }
 
 async function save({ problem, tests }: Finished): Promise<void> {
@@ -300,20 +462,25 @@ const dryRun = options["dry-run"] ?? false;
 if (!dryRun) await mongoose.connect(loadConfig().MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
 mkdirSync(path.join(DATA, "generated"), { recursive: true });
 const fileFor = (id: string) => path.join(DATA, "generated", `${id}.json`);
-const failedFile = path.join(DATA, "failed.json");
+const failedFile = path.join(DATA, `failed-${kind}.json`);
 const failed: Record<string, string> = existsSync(failedFile) ? (JSON.parse(readFileSync(failedFile, "utf8")) as Record<string, string>) : {};
 const writeFailed = () => writeFileSync(failedFile, JSON.stringify(failed, null, 2));
 
 const ours = new Set(PROBLEMS.map((p) => p.id));
-const skipped: Record<string, number> = {};
-const ready: SourceProblem[] = [];
+type Job = { id: string; fill: (worker: string) => Promise<Finished> };
+const ready: Job[] = [];
 for (const raw of JSON.parse(readFileSync(path.join(DATA, "problems.json"), "utf8")) as RawProblem[]) {
-  const source = readProblem(raw);
-  if ("skip" in source) {
-    const why = source.skip.split(":")[0]!;
-    skipped[why] = (skipped[why] ?? 0) + 1;
-  } else ready.push(ours.has(source.id) ? { ...source, id: `${source.id}-2` } : source);
+  if (kindOf(raw) !== kind) continue;
+  if (kind === "plain") {
+    const source = readProblem(raw);
+    if (!("skip" in source)) ready.push({ id: source.id, fill: (worker) => fill(worker, source) });
+  } else {
+    const source = readLoose(raw);
+    ready.push({ id: source.id, fill: (worker) => fillLoose(worker, source, !raw.difficulty) });
+  }
 }
+// Some titles match one of ours but are a different problem.
+for (const job of ready) if (ours.has(job.id)) job.id += "-2";
 if (new Set(ready.map((p) => p.id)).size < ready.length) throw new Error("Two problems have the same id");
 if (options.only && !ready.some((p) => p.id === options.only)) throw new Error(`No importable problem called ${options.only}`);
 
@@ -322,7 +489,7 @@ const step = 379;
 const order = ready.map((_, i) => ready[(i * step) % ready.length]!);
 const old = options.only ? [] : order.filter((p) => existsSync(fileFor(p.id)));
 const todo = (options.only ? ready.filter((p) => p.id === options.only) : order.filter((p) => !existsSync(fileFor(p.id)) && !failed[p.id])).slice(0, limit);
-console.log(`${ready.length} importable, ${old.length} already made, ${todo.length} to do. Not yet supported:`, skipped);
+console.log(`${kind}: ${ready.length} importable, ${old.length} already made, ${todo.length} to do`);
 if (!dryRun) for (const p of old) await save(JSON.parse(readFileSync(fileFor(p.id), "utf8")) as Finished);
 
 const started = Date.now();
@@ -334,7 +501,8 @@ await Promise.all(
     for (let source = queue.shift(); source && dollars() < budget; source = queue.shift()) {
       const at = Date.now();
       try {
-        const finished = await fill(worker, source);
+        const finished = await source.fill(worker);
+        finished.problem._id = source.id;
         writeFileSync(fileFor(source.id), JSON.stringify(finished));
         if (!dryRun) await save(finished);
         delete failed[source.id];
