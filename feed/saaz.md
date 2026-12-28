@@ -886,3 +886,4 @@
 2026-12-27 decision: the launch video's no-clip fallback is one mode: the generated voice speaks the person's two lines and a small "You" tile with a level meter stands for the candidate (`/animatic-3?you=voice`; `?you=none` means the same; "No clip" in the control bar). It ignores the filmed takes' sound. Uncommitted on `main`
   why: Saaz: with no clip, use the generated voice and keep the visual that shows there is a person
   replaces: 2026-12-27 finding: `/animatic-3` has two fallbacks for bars 5 to 7
+2026-12-27 finding: Saaz found his recorded voice in the launch video's takes unclear. At his ask the two lines of each take were run through ElevenLabs Voice Isolator (about 6 seconds a take, through the API with the key in `apps/server/.env`), then levelled with headroom so the video's voice boost cannot clip them. Same file names (`you-N-a.mp3`, `you-N-b.mp3`). Whether it now sounds good is his to judge; Claude cannot hear it
