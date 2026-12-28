@@ -1072,3 +1072,6 @@
 2026-12-28 decision: the app's board label is "Bridge agent wrote here" (`components/room/Board.tsx`), matching the landing page (Saaz).
 2026-12-28 finding: the launch video was exported again (`exports/launch-video.mp4`, 23.2 s) and the landing page's copy `apps/web/public/video/launch-video.mp4` re-encoded from it (2.4 MB); its board reads "Bridge agent wrote here". Not redone: the two 15-second exports and the three copies in Saaz's Downloads, which still show "The interviewer wrote here" on the board.
 2026-12-28 working-on: the landing page review is finished and pushed; `main` is at 24c67d4 on GitHub. `npm run check` passed before the push. Not deployed.
+2026-12-28 leaning: Saaz thinks the landing page's type looks AI-generated and stopped the deploy to look at options. Four free alternatives to Inter + Geist Mono are drawn in `docs/font-options.html` (A Schibsted Grotesk, B Libre Franklin heavy with no capital mono labels, C Newsreader serif headlines, D Bricolage Grotesque). The AI leans to A for the smallest risk or B for the most change; Saaz has not chosen. Nothing in the site is changed.
+  why: Inter with tight tracking plus capital mono labels is the default stack of AI-built pages
+2026-12-28 working-on: deploy of the site is on hold until the typeface is settled (Saaz asked for the deploy, then interrupted it).
