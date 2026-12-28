@@ -35,4 +35,4 @@ Updated: 2026-12-28
 ## Asks
 - Aditya: confirm Amazon and Microsoft are your offers, for the video and landing page.
 - Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
-**Where the code is:** `main` at 2795a3a, pushed 2026-12-28. `voice-designs` at 67afec2 and `app-landing` are older, pushed.
+**Where the code is:** `main` at 2795a3a, pushed 2026-12-28; landing page review edits uncommitted.
