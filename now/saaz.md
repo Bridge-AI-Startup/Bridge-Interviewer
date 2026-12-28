@@ -7,9 +7,9 @@ Updated: 2026-12-28
 **Open questions:** is the mean of the scored areas the right "overall" score?
 
 ## Launch video
-**Working on:** `/animatic-3` (development only): 11 bars, about 21 seconds. End card back to the small sizes (Saaz found the larger one tacky, 2026-12-28). History: `docs/launch-video-research.md`.
-**Next:** Saaz picks from Claude's 2026-12-28 review (feed) and makes tweaks; only then re-export the three mp4s in `exports/` (they still show the large end card). Then remove the try-out switches and re-record landing clip `exchange-9.mp3` ("slot" should be "booking").
-**Open questions:** lime or indigo (Saaz leans lime; the landing page's switch is gone, the video's is not). The landing page's scroll scene that becomes the video waits on Saaz's verdict. "Too many colours" is still open. `apps/web/public/animatic/` must not deploy as it is. Boards: `docs/brand-mood-board.html`, `docs/brand-mood-board-indigo.html`.
+**Working on:** `/animatic-3` (development only). Exported 2026-12-27, copies in Saaz's Downloads: `exports/launch-video.mp4` (23 s), `launch-video-15s.mp4` (`?short`) and `launch-video-15s-vertical.mp4`, made by `scripts/export-video.mjs`. History: `docs/launch-video-research.md`.
+**Next:** Saaz picks from ideas for the full video's weak spots (the "It talks." shot, unlabelled feedback bars, "You" shown twice). Short vertical video needs new material, not a framed copy. Then remove the try-out switches.
+**Open questions:** lime or indigo (Saaz leans lime; the switch comes out once chosen). Settled: the opening stays, the offers line is true and stays, the candidate is Jessica's voice, no filmed clip. `apps/web/public/animatic/` still must not deploy as it is.
 
 ## Landing ring
 **Working on:** the problems ring, reworked towards fastlane.ai's; every card now shows a drawing of its problem, some cards white, lime cards rejected. Uncommitted.
