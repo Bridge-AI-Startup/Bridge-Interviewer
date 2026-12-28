@@ -21,7 +21,9 @@ const url = `${flag("--base", "http://localhost:5173")}/animatic-3?export${query
 // the installed Chrome, so nothing has to be downloaded; "--browser chromium" uses Playwright's own
 const channel = flag("--browser", "chrome")
 const browser = await chromium.launch(channel === "chromium" ? {} : { channel })
-const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 })
+// "--size 1080x1920" with "--query tall" makes the upright version
+const [width, height] = flag("--size", "1920x1080").split("x").map(Number)
+const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })
 await page.addInitScript(() => {
     let now = 0, id = 0
     let queue = new Map()
@@ -79,7 +81,8 @@ const ffmpeg = spawn("ffmpeg", ["-v", "error", "-y", "-f", "image2pipe", "-frame
     // players guess, and the lime comes out yellower and duller than it is on the page
     "-vf", "scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
     "-c:v", "libx264", "-preset", "slow", "-crf", "14", "-pix_fmt", "yuv420p", // the sound fades over its last moments, so a held note is never cut off
-    "-af", `afade=t=out:st=${(seconds - 0.35).toFixed(3)}:d=0.35`, "-bsf:v", "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1",
+    // a limiter holds the loudest moments 1 dB under the maximum, so nothing distorts when a site re-encodes it
+    "-af", `alimiter=limit=0.84:level=false:attack=2:release=60,afade=t=out:st=${(seconds - 0.35).toFixed(3)}:d=0.35`, "-bsf:v", "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1",
     "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest", out], { stdio: ["pipe", "inherit", "inherit"] })
 const done = new Promise((ok, fail) => ffmpeg.on("exit", (code) => (code === 0 ? ok() : fail(new Error("ffmpeg exited with " + code)))))
 
