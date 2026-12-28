@@ -950,3 +950,5 @@
   checked: ring, fly-in and wall at 1211 wide in the running app; types and lint
 2026-12-27 rejected: lime cards in the landing page's problems ring (Saaz: "the lime cards are kinda throwing me off"). Removed; 10 of the 48 cards are still white among the dark ones, not decided. Uncommitted
   open: Saaz thinks fastlane.ai's ring looks better because its cards are images. Claude agrees and proposes a small drawing of each problem on its card (columns holding water, bookings as bars, a window sliding over a row) in ink, white and lime only. Not decided, not built
+2026-12-27 leaning: four of the landing ring's problem cards now carry a small drawing of the problem in place of the sentence and example (Rainwater Wall, Merge Bookings, Window Peaks, Balanced Brackets), as a try-out for Saaz to judge before the rest are drawn (Saaz: "Draw a few"). Each drawing shows the card's own example, in the card's ink plus the accent. `ART` in `Landing.tsx`. Not decided. Uncommitted
+  checked: three of the four seen in the wall at 1211 wide in lime mode (Window Peaks was out of view); types and lint. Not checked: indigo mode, phone width
