@@ -7,9 +7,9 @@ Updated: 2026-12-27
 **Open questions:** is the mean of the scored areas the right "overall" score?
 
 ## Launch video
-**Working on:** `/animatic-3` (development only): 11 bars, about 21 seconds, close to finished. Research and history: `docs/launch-video-research.md`.
-**Next:** film Saaz for bars 5 to 7. Re-record landing clip `exchange-9.mp3`, which still says "slot" (the page now says "booking").
-**Open questions:** before it is public, Amazon and Microsoft in the offers line must be confirmed (Stripe is true), the track licensed, the address pointing at the app. `apps/web/public/animatic/` must be removed before any deploy. Brand try-out, uncommitted on `main`: an accent switch on the video and landing page. Lime mode has acid lime (`#dff23c`), no mountains, and the launch video on a plain dark stage in place of the scroll demo (lime smoke was tried and rejected; the ending keeps its pink smoke); indigo mode is the old page. App screens are still indigo. Saaz strongly prefers lime but finds the page has too many colours; which extras go is open, and so is whether a "how it works" section should carry the explanation with the video as an extra. The switch must come out once chosen. Boards: `docs/brand-mood-board.html`, `docs/brand-mood-board-indigo.html`.
+**Working on:** `/animatic-3` (development only): 11 bars, about 21 seconds, picture finished. History: `docs/launch-video-research.md`.
+**Next:** Saaz films himself for bars 5 to 7 and drops the clip in `apps/web/public/animatic/`; then the clip goes in the tile and an mp4 export gets built (none exists). Re-record landing clip `exchange-9.mp3` ("slot" should be "booking").
+**Open questions:** lime or indigo: Saaz leans lime and wants to see both once more; the switch (uncommitted on `main`, video and landing page) comes out once chosen. In lime mode the page has no mountains and the video on a plain dark stage replaces the scroll demo; which extra colours go, and whether a "how it works" section should carry the explanation, are open. Settled: offers line (Stripe is Saaz's, Amazon and Microsoft are Aditya's), sound stays as generated, Saaz repoints bridge-jobs.com. `apps/web/public/animatic/` still must not deploy as it is. Boards: `docs/brand-mood-board.html`, `docs/brand-mood-board-indigo.html`.
 
 ## Shared notes
 **Working on:** the now page is one section per chat, checked by `ctx.sh` for length and date; any chat deletes an ask once it is answered. Committed on local `main` (d7cf35f), not pushed. Explained in `docs/shared-notes-owners.html`.
@@ -23,5 +23,6 @@ Updated: 2026-12-27
 - Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
 
 ## Asks
+- Aditya: confirm Amazon and Microsoft are your offers, for the video and landing page.
 - Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
 **Where the code is:** `main` at d7cf35f, one commit ahead of GitHub (the `ctx.sh` checks). `voice-designs` at 67afec2 and `app-landing` are older, pushed.
