@@ -34,4 +34,4 @@ Updated: 2026-12-28
 
 ## Asks
 - Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
-**Where the code is:** `main` at 2795a3a, pushed 2026-12-28; landing page review edits uncommitted.
+**Where the code is:** `main` at 2795a3a, pushed 2026-12-28; landing page review edits committed locally, not pushed.
