@@ -86,3 +86,7 @@
 2026-12-27 finding: the sections, part feedback and custom test work is pushed to `main` (11937c9, c004eea, 67a0dcc, 04db2a1). 04db2a1's message has the overview: current state, decisions and why, testing, and what isn't tested. It replaces d018b39, same code
   replaces: 2026-12-26 finding: all of the above is committed on local `main`
   not checked: a live voice call. A Server-led call also needs the app and a new tunnel running, then `setup:voice` rerun with the new address
+2026-12-28 finding: Aditya asked how to get NeetCode's questions, company tags and tests. No NeetCode scraping is needed for the facts: `.problemSiteData.json` in the neetcode-gh/leetcode repo (MIT) lists 450 problems with topic, difficulty and NeetCode 150 / Blind 75 flags. hxu296/leetcode-company-wise-problems-2022 (MIT, May 2022) has 187 company lists; joined by slug, 320 of the 450 and 135 of the NeetCode 150 get company tags. Nothing is built
+  why it matters: it could replace the made-up company names on the landing page and supply topic tags for the Problems page
+  warning: the company lists appear to come from LeetCode's own company tags, and LeetCode's terms (read 2026-12-28) forbid scraping and competing use and claim its questions. The repo's MIT label may not cover that data. The newer lists (liquidslr, snehasishroy) have no licence. NeetCode's terms could not be read
+  leaning: Claude recommends taking only facts, writing our own statements, and making tests from our own `solve` functions. Not decided
