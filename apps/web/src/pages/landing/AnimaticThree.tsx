@@ -810,7 +810,7 @@ function Player({ embed = false, playButton, onPlaying }: { embed?: boolean; pla
                     {f?.tile && !embed && YOU === "clip" && <div className="a3-tile"><b>You, on camera</b><span>{f.tile}</span><i>Clip to film</i></div>}
                     {f?.label && f.screen === "type" && <span className={"a3-label" + (f.dark ? "" : " ink")} key={f.label}>{f.label}</span>}
                     {/* the person answers in a bubble as large as Bridge's, from the opposite corner, so that with the sound off it still reads as two people talking */}
-                    {f?.label === "You" && f.screen === "room" && f.sub ? <div className="a3-bubble you" key={f.sub}><b>You</b><p>{f.sub}</p></div> : null}
+                    {f?.label === "You" && f.screen === "room" && f.sub ? <div className={"a3-bubble you" + (f.talking ? " on" : "")} key={f.sub}><b>You<span><i /><i /><i /><i /></span></b><p>{f.sub}</p></div> : null}
                     {f?.label && f.label !== "You" && f.screen === "room" && f.sub ? <p className={"a3-sub" + (f.label === "Bridge" ? " bridge" : "")} key={f.label + (f.sub ?? "")}><b>{f.label}</b>{f.sub}</p> : null}
                     {!f && (
                         <div className="a3-words full">
@@ -903,6 +903,14 @@ const CSS = `
 .a3-you a{width:auto;padding:0 9px}
 .a3-bubble.you{right:auto;top:auto;left:56px;bottom:56px;border-radius:40px 40px 40px 10px;background:#21201c;color:#fff;box-shadow:0 30px 80px rgba(33,32,28,.3)}
 .a3-bubble.you b{color:rgba(255,255,255,.6)}
+/* the same voice bars as the interviewer's pill, beside her label and moving while she speaks: her answer is said aloud, not typed */
+.a3-bubble.you b{display:flex;align-items:center;gap:12px}
+.a3-bubble.you b span{display:flex;align-items:center;gap:3px;height:20px}
+.a3-bubble.you b i{width:3px;height:100%;border-radius:2px;background:#fff;transform:scaleY(.2);opacity:.45}
+.a3-bubble.you.on b i{opacity:1;animation:a3-liveb 700ms ease-in-out infinite}
+.a3-bubble.you.on b i:nth-child(2){animation-delay:-420ms}
+.a3-bubble.you.on b i:nth-child(3){animation-delay:-180ms}
+.a3-bubble.you.on b i:nth-child(4){animation-delay:-560ms}
 .a3-tall{position:absolute;left:70px;right:70px;color:#fff;font-family:"DM Sans",system-ui,sans-serif}
 .a3-tall.top{top:290px}
 .a3-tall.foot{top:1320px}
