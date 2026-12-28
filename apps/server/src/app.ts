@@ -13,7 +13,7 @@ import { addChunk, deleteInterview, finishByRequest, MAX_CHUNK_BYTES, recordingL
 import { retryReport } from "./services/report";
 import { endByRequest, runCode, saveCode, startInterview } from "./services/interview";
 import { createSession, getSession, listSessions, loadOwned } from "./services/sessions";
-import { PROBLEMS } from "./problems";
+import { listedProblems } from "./problems";
 
 export interface AppDependencies {
   verifyToken: TokenVerifier;
@@ -65,10 +65,11 @@ export function createApp({ verifyToken, isDatabaseReady, webOrigin, ctx }: AppD
   // The problem list: titles only. Statements, tests and hints stay on the server.
   app.get("/api/problems", signedIn, (_req, res) => {
     res.json({
-      problems: PROBLEMS.map((p) => ({
+      problems: listedProblems().map((p) => ({
         id: p.id,
         title: p.title,
         difficulty: p.difficulty,
+        topics: p.topics ?? [],
         followUps: (p.followUps ?? []).map((f) => f.title),
       })),
     });

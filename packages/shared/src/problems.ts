@@ -33,6 +33,7 @@ export interface ProblemSummary {
   id: string;
   title: string;
   difficulty: Difficulty;
+  topics: string[];
   /** Titles of its prepared follow-up parts, in order. */
   followUps: string[];
 }

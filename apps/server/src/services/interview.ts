@@ -3,11 +3,11 @@ import { z } from "zod";
 import type { ServerContext } from "../context";
 import { HttpError } from "../errors";
 import { InterviewSession, type InterviewSessionDoc } from "../models/interviewSession";
-import { chooseProblem, getProblem, readCustomInput } from "../problems";
+import { chooseProblem, getProblem, readCustomInput, type TestCase } from "../problems";
 import { appendEvent } from "./events";
 import { greetInText } from "./conversation";
 import { currentPart, notePartRun } from "./parts";
-import { describeRun, runTests } from "./runs";
+import { answerCustom, describeRun, runTests } from "./runs";
 import { loadOwned, toDto } from "./sessions";
 import { releaseInterview, reserveInterview } from "./usage";
 
@@ -203,6 +203,12 @@ async function runWithFallback(
   customArgs?: unknown[],
 ): Promise<TestRunResult> {
   try {
+    let custom: TestCase | undefined;
+    if (customArgs) {
+      const answer = await answerCustom(ctx.runner, session._id.toString(), currentPart(session).def, customArgs);
+      if ("wrong" in answer) throw new HttpError(400, "invalid_input", answer.wrong);
+      custom = { args: customArgs, expected: answer.expected };
+    }
     return await runTests(ctx.runner, {
       sessionId: session._id.toString(),
       problemId: session.problemId!,
@@ -210,9 +216,10 @@ async function runWithFallback(
       language: session.language!,
       code,
       kind,
-      customArgs,
+      custom,
     });
   } catch (error) {
+    if (error instanceof HttpError) throw error;
     console.error("[runs] runner failed:", error);
     throw new HttpError(503, "runner_unavailable", "The code runner is unavailable right now. Try again in a moment.");
   }

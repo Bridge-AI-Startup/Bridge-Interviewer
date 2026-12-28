@@ -1,7 +1,14 @@
 import type { Difficulty, Language } from "@interviewer/shared";
 import type { Accepts } from "./accepts";
 
-export type Compare = "exact" | "unordered" | "unordered-groups";
+/** "approx" allows 1e-5 on decimals. "checker" asks the part's own `checker`, for problems with several right answers. */
+export const COMPARES = ["exact", "unordered", "unordered-groups", "approx", "checker"] as const;
+export type Compare = (typeof COMPARES)[number];
+
+export interface TestCase {
+  args: unknown[];
+  expected: unknown;
+}
 
 /**
  * One coded step of a problem: its own statement, function and tests. Part 1
@@ -11,7 +18,7 @@ export interface PartDef {
   title: string;
   /** For a follow-up: one line saying what changed from the part before. */
   whatsNew?: string;
-  /** Markdown. Original wording: never copied from other sites. */
+  /** Markdown. In code, original wording only. Imported text stays in the database. */
   statement: string;
   /** Parameter names, the same in every language. */
   params: string[];
@@ -22,7 +29,13 @@ export interface PartDef {
   examples: { args: unknown[]; explanation?: string }[];
   /** Hidden test inputs. Expected outputs come from `solve`. */
   tests: unknown[][];
+  /** Stored problems only: reads the hidden tests, with their answers, when code runs. */
+  loadTests?: () => Promise<TestCase[]>;
   compare: Compare;
+  /** With compare "checker": JavaScript defining check(args, expected, actual), true when `actual` is right. */
+  checker?: string;
+  /** Stored problems only: Python defining check_input(...), which returns what's wrong with a custom test, or None. */
+  inputRules?: string;
   /** Trusted reference solution used to compute expected outputs. */
   solve: (...args: never[]) => unknown;
   expectedApproach: string;
@@ -38,6 +51,9 @@ export type FollowUpDef = PartDef & { whatsNew: string };
 export interface ProblemDef extends PartDef {
   id: string;
   difficulty: Difficulty;
+  topics?: string[];
+  /** Off the list and never picked, but old interviews on it still open. */
+  hidden?: boolean;
   /**
    * Prepared, harder follow-ups, in order. The same for every candidate: the
    * interviewer moves to the next one once the current part's hidden tests pass.

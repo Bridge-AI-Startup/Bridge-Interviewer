@@ -1,3 +1,4 @@
+import vm from "node:vm";
 import type { Compare } from "../problems";
 
 /** Stable JSON: object keys sorted, -0 written as 0. */
@@ -22,10 +23,38 @@ function sortedByCanonical(items: unknown[]): unknown[] {
   return [...items].map((v) => [canonical(v), v] as const).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([, v]) => v);
 }
 
+const TOLERANCE = 1e-5;
+function close(expected: unknown, actual: unknown): boolean {
+  if (typeof expected === "number" && typeof actual === "number") {
+    return Math.abs(expected - actual) <= TOLERANCE * Math.max(1, Math.abs(expected));
+  }
+  if (Array.isArray(expected) && Array.isArray(actual)) return expected.length === actual.length && expected.every((e, i) => close(e, actual[i]));
+  return canonical(expected) === canonical(actual);
+}
+
+/**
+ * Runs a part's own checker: code we wrote and saved, never the candidate's. Values go in as
+ * JSON text, and a checker that throws or takes too long on a strange answer means "wrong".
+ */
+export function checkAnswer(checker: string, args: unknown[], expected: unknown, actual: unknown): boolean {
+  const context = vm.createContext(Object.assign(Object.create(null), { json: JSON.stringify([args, expected, actual ?? null]) }), {
+    codeGeneration: { strings: false, wasm: false },
+  });
+  try {
+    return vm.runInContext(`${checker}\n;check(...JSON.parse(json)) === true`, context, { timeout: 1000 }) === true;
+  } catch {
+    return false;
+  }
+}
+
 export function matches(compare: Compare, expected: unknown, actual: unknown): boolean {
   switch (compare) {
     case "exact":
       return canonical(expected) === canonical(actual);
+    case "approx":
+      return close(expected, actual);
+    case "checker":
+      throw new Error("Use checkAnswer for a part with its own checker");
     case "unordered":
       return Array.isArray(actual) && Array.isArray(expected) && canonical(sortedByCanonical(expected)) === canonical(sortedByCanonical(actual));
     case "unordered-groups": {

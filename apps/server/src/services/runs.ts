@@ -1,12 +1,39 @@
 import type { CaseResult, Language, RunKind, TestRunResult } from "@interviewer/shared";
-import { expectedOutput, formatInput, formatOutput, getPart, getProblem } from "../problems";
-import { matches } from "../runner/compare";
+import { expectedOutput, formatInput, formatOutput, getPart, getProblem, type PartDef, type TestCase } from "../problems";
+import { checkAnswer, matches } from "../runner/compare";
 import type { CodeRunner } from "../runner/types";
 
 const MAX_SHOWN = 300;
 const MAX_OUTPUT = 1000;
 
 const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0, max)}…` : text);
+
+export const isRight = (part: Pick<PartDef, "compare" | "checker">, args: unknown[], expected: unknown, actual: unknown) =>
+  part.checker ? checkAnswer(part.checker, args, expected, actual) : matches(part.compare, expected, actual);
+
+/**
+ * The right answer for a custom test, or what's wrong with its input. A stored problem's
+ * solution runs in a sandbox of its own, which candidate code never touches.
+ */
+export async function answerCustom(runner: CodeRunner, sessionId: string, part: PartDef, args: unknown[]): Promise<{ expected: unknown } | { wrong: string }> {
+  if (!part.inputRules) return { expected: expectedOutput(part, args) };
+  const id = `${sessionId}-answer`;
+  try {
+    const raw = await runner.run({
+      sessionId: id,
+      language: "python",
+      code: `${part.inputRules}\n\n${part.reference.python}\n\ndef answer_custom(*args):\n    import copy\n    wrong = check_input(*copy.deepcopy(args))\n    return {"wrong": wrong} if wrong else {"expected": ${part.functionName.python}(*args)}\n`,
+      functionName: "answer_custom",
+      cases: [args],
+    });
+    const result = raw.results[0];
+    if (result?.status === "ok") return result.value as { expected: unknown } | { wrong: string };
+    if (result?.status === "timeout" || raw.timedOut) return { wrong: "That input takes too long to check. Try a smaller one." };
+    throw new Error(raw.loadError ?? result?.error ?? "no result");
+  } finally {
+    await runner.release(id).catch(() => undefined);
+  }
+}
 
 /**
  * Runs code against the tests of one part of a problem and compares the results. Example and
@@ -15,13 +42,15 @@ const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0
  */
 export async function runTests(
   runner: CodeRunner,
-  input: { sessionId: string; problemId: string; partIndex?: number; language: Language; code: string; kind: RunKind; customArgs?: unknown[] },
+  input: { sessionId: string; problemId: string; partIndex?: number; language: Language; code: string; kind: RunKind; custom?: TestCase },
 ): Promise<TestRunResult> {
   const partIndex = input.partIndex ?? 0;
   const problem = getPart(getProblem(input.problemId), partIndex);
-  const examples = problem.examples.map((e) => e.args);
-  const visible = input.kind === "examples" ? examples : input.kind === "final" ? examples : input.customArgs ? [input.customArgs] : [];
-  const hidden = input.kind === "hidden" || input.kind === "final" ? problem.tests : [];
+  const withAnswer = (args: unknown[]): TestCase => ({ args, expected: expectedOutput(problem, args) });
+  const examples = input.kind === "examples" || input.kind === "final" ? problem.examples.map((e) => withAnswer(e.args)) : [];
+  const visible = input.custom ? [input.custom] : examples;
+  const wantsHidden = input.kind === "hidden" || input.kind === "final";
+  const hidden = !wantsHidden ? [] : problem.loadTests ? await problem.loadTests() : problem.tests.map(withAnswer);
   const cases = [...visible, ...hidden];
 
   const raw = await runner.run({
@@ -29,18 +58,17 @@ export async function runTests(
     language: input.language,
     code: input.code,
     functionName: problem.functionName[input.language],
-    cases,
+    cases: cases.map((c) => c.args),
   });
 
-  const results: CaseResult[] = cases.map((args, index) => {
+  const results: CaseResult[] = cases.map(({ args, expected }, index) => {
     const isVisible = index < visible.length;
     const r = raw.results[index];
-    const expected = expectedOutput(problem, args);
     let result: CaseResult;
     if (!r) {
       result = { index, status: raw.timedOut ? "timeout" : "error" };
     } else if (r.status === "ok") {
-      result = { index, status: matches(problem.compare, expected, r.value) ? "passed" : "failed" };
+      result = { index, status: isRight(problem, args, expected, r.value) ? "passed" : "failed" };
     } else {
       result = { index, status: r.status, ...(r.error ? { error: clip(r.error, 500) } : {}) };
     }

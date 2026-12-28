@@ -55,6 +55,24 @@ export const bookings = list(
   "[start, end] pairs",
 );
 
+/** The check for a stored problem's Python type, such as List[List[int]]. Its other rules run in the sandbox. */
+export function ofType(type: string): Accepts {
+  const inner = /^List\[(.+)\]$/.exec(type)?.[1];
+  if (inner) return list(ofType(inner), 0, 100_000, "values");
+  switch (type) {
+    case "int":
+      return integer(Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER);
+    case "float":
+      return (value) => (Number.isFinite(value) ? null : "must be a number");
+    case "bool":
+      return (value) => (typeof value === "boolean" ? null : "must be true or false");
+    case "str":
+      return (value) => (typeof value === "string" ? null : "must be text in quotes");
+    default:
+      throw new Error(`No input check for type ${type}`);
+  }
+}
+
 export const windowFits = (nums: number[], k: number) => (k > nums.length ? "k can't be larger than the length of nums." : null);
 export const productsFit = (products: number[]) => (products.every((n) => n >= -INT32 && n < INT32) ? null : "Every product must fit in a 32-bit signed integer. Use fewer or smaller numbers.");
 export function onePair(nums: number[], target: number): string | null {

@@ -4,6 +4,7 @@ import { createFirebaseVerifier } from "./auth/firebase";
 import { codeRunnerKind, loadConfig } from "./config";
 import type { ServerContext } from "./context";
 import { createLlm } from "./llm";
+import { loadProblems } from "./problems/stored";
 import { E2BRunner } from "./runner/e2b";
 import { LocalRunner } from "./runner/local";
 import { sweepExpired } from "./services/live";
@@ -18,6 +19,7 @@ import { ElevenLabsVoice } from "./voice/elevenlabs";
 const config = loadConfig();
 
 await mongoose.connect(config.MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
+const storedProblems = await loadProblems();
 
 const runnerKind = codeRunnerKind(config);
 if (runnerKind === "local") {
@@ -63,7 +65,7 @@ const app = createApp({
 
 const server = app.listen(config.PORT, () => {
   const signIn = config.FIREBASE_AUTH_EMULATOR_HOST ? "sign-in emulator" : "Firebase";
-  console.log(`[server] listening on :${config.PORT} (${config.NODE_ENV}, ${signIn}, runner ${runnerKind}, llm ${ctx.llm?.provider ?? "none"}, voice ${ctx.voice ? "on" : "off"})`);
+  console.log(`[server] listening on :${config.PORT} (${config.NODE_ENV}, ${signIn}, runner ${runnerKind}, llm ${ctx.llm?.provider ?? "none"}, voice ${ctx.voice ? "on" : "off"}, ${storedProblems} problems from the database)`);
 });
 
 // ElevenLabs calls this for each reply in the "server" voice design. It has its

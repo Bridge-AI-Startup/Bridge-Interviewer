@@ -3,8 +3,10 @@ import { useMemo, useState } from "react";
 import { DIFFICULTY_LABELS, DIFFICULTY_TONE, overallScore, scoreTone } from "@/lib/sessions";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
+import { Input, Select } from "./ui/field";
 
 const FILTERS = ["all", "easy", "medium", "hard"] as const;
+const PAGE = 50;
 const dateFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
 
 interface Row {
@@ -32,6 +34,10 @@ export function ProblemTable({
   onStart: (problem: ProblemSummary) => void;
 }) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
+  const [search, setSearch] = useState("");
+  const [topic, setTopic] = useState("");
+  const [limit, setLimit] = useState(PAGE);
+  const topics = useMemo(() => [...new Set(problems.flatMap((p) => p.topics))].sort(), [problems]);
 
   const rows = useMemo<Row[]>(
     () =>
@@ -49,7 +55,12 @@ export function ProblemTable({
       }),
     [problems, sessions],
   );
-  const shown = rows.filter((r) => filter === "all" || r.problem.difficulty === filter);
+  const wanted = search.trim().toLowerCase();
+  const found = rows.filter(
+    ({ problem }) =>
+      (filter === "all" || problem.difficulty === filter) && (!topic || problem.topics.includes(topic)) && problem.title.toLowerCase().includes(wanted),
+  );
+  const shown = found.slice(0, limit);
   const solved = rows.filter((r) => r.solved).length;
 
   return (
@@ -59,13 +70,41 @@ export function ProblemTable({
         <span className="text-sm text-ink/50">
           {solved} of {rows.length} solved
         </span>
-        <div role="group" aria-label="Difficulty" className="ml-auto flex rounded-lg bg-black/[.05] p-0.5">
+        <Input
+          type="search"
+          aria-label="Search problems"
+          placeholder="Search by title"
+          className="ml-auto w-48"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setLimit(PAGE);
+          }}
+        />
+        <Select
+          aria-label="Topic"
+          className="w-44"
+          value={topic}
+          onChange={(e) => {
+            setTopic(e.target.value);
+            setLimit(PAGE);
+          }}
+        >
+          <option value="">All topics</option>
+          {topics.map((t) => (
+            <option key={t}>{t}</option>
+          ))}
+        </Select>
+        <div role="group" aria-label="Difficulty" className="flex rounded-lg bg-black/[.05] p-0.5">
           {FILTERS.map((f) => (
             <button
               key={f}
               type="button"
               aria-pressed={filter === f}
-              onClick={() => setFilter(f)}
+              onClick={() => {
+                setFilter(f);
+                setLimit(PAGE);
+              }}
               className={cn(
                 "cursor-pointer rounded-md px-3 py-1 text-[13px] transition-colors",
                 filter === f ? "bg-white font-medium shadow-sm" : "text-ink/60 hover:text-ink",
@@ -133,7 +172,16 @@ export function ProblemTable({
             })}
           </tbody>
         </table>
+        {found.length === 0 && <p className="px-4 py-6 text-center text-sm text-ink/50">No problems match.</p>}
       </div>
+      {found.length > shown.length && (
+        <div className="mt-3 flex items-center justify-center gap-3 text-sm text-ink/50">
+          Showing {shown.length} of {found.length}
+          <Button size="sm" variant="outline" onClick={() => setLimit(limit + PAGE)}>
+            Show more
+          </Button>
+        </div>
+      )}
     </section>
   );
 }

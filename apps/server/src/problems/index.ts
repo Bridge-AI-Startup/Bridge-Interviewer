@@ -10,7 +10,7 @@ import {
 import { FOLLOW_UPS } from "./followups";
 import type { PartDef, ProblemDef } from "./types";
 
-export type { Compare, FollowUpDef, PartDef, ProblemDef } from "./types";
+export type { Compare, FollowUpDef, PartDef, ProblemDef, TestCase } from "./types";
 
 const BASE_PROBLEMS: readonly ProblemDef[] = [
   pairSumProblem,
@@ -26,7 +26,33 @@ const BASE_PROBLEMS: readonly ProblemDef[] = [
   largestNumberProblem,
 ];
 
-export const PROBLEMS: readonly ProblemDef[] = BASE_PROBLEMS.map((p) => ({ ...p, followUps: FOLLOW_UPS[p.id] ?? [] }));
+const TOPICS: Record<string, string[]> = {
+  [pairSumProblem.id]: ["Array", "Hash Table"],
+  [balancedBracketsProblem.id]: ["String", "Stack"],
+  [longestRunProblem.id]: ["Array"],
+  [groupAnagramsProblem.id]: ["Array", "Hash Table", "String", "Sorting"],
+  [mergeIntervalsProblem.id]: ["Array", "Sorting"],
+  [longestUniqueProblem.id]: ["Hash Table", "String", "Sliding Window"],
+  [productsExceptSelfProblem.id]: ["Array", "Prefix Sum"],
+  [windowMaximumsProblem.id]: ["Array", "Queue", "Sliding Window", "Monotonic Queue"],
+  [trappedWaterProblem.id]: ["Array", "Two Pointers"],
+  [shortestWindowProblem.id]: ["Hash Table", "String", "Sliding Window"],
+  [largestNumberProblem.id]: ["Array"],
+};
+
+const problems: ProblemDef[] = BASE_PROBLEMS.map((p) => ({ ...p, topics: TOPICS[p.id] ?? [], followUps: FOLLOW_UPS[p.id] ?? [] }));
+/** The problems in code, plus the database's once `loadProblems` has run. */
+export const PROBLEMS: readonly ProblemDef[] = problems;
+
+export function addProblems(added: ProblemDef[]): void {
+  for (const problem of added) {
+    if (problems.some((p) => p.id === problem.id)) throw new Error(`Two problems have the id ${problem.id}`);
+    problems.push(problem);
+  }
+}
+
+/** What people can see and start. */
+export const listedProblems = () => PROBLEMS.filter((p) => !p.hidden);
 
 export function getProblem(id: string): ProblemDef {
   const problem = PROBLEMS.find((p) => p.id === id);
@@ -50,7 +76,7 @@ export const STARTER_PROBLEM_ID = largestNumberProblem.id;
 
 /** Picks a problem of the chosen difficulty, preferring ones the person hasn't seen. */
 export function chooseProblem(difficulty: Difficulty, seenIds: string[], random = Math.random): ProblemDef {
-  const pool = PROBLEMS.filter((p) => p.difficulty === difficulty);
+  const pool = listedProblems().filter((p) => p.difficulty === difficulty);
   const fresh = pool.filter((p) => !seenIds.includes(p.id));
   const options = fresh.length > 0 ? fresh : pool;
   return options[Math.floor(random() * options.length)]!;

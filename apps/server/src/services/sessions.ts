@@ -10,7 +10,7 @@ import {
 import type { ServerContext } from "../context";
 import { HttpError, notFound } from "../errors";
 import { InterviewSession, type InterviewSessionDoc } from "../models/interviewSession";
-import { getProblem, PROBLEMS, toPublicProblem } from "../problems";
+import { getProblem, listedProblems, toPublicProblem } from "../problems";
 import { requireInterviewLeft } from "./usage";
 
 const LIST_LIMIT = 50;
@@ -62,7 +62,7 @@ export async function createSession(ctx: ServerContext, userId: string, body: un
   const problem = checkSessionOptions(mode, request);
   if (problem) throw new HttpError(400, "invalid_request", problem);
 
-  const wanted = request.problemId ? PROBLEMS.find((p) => p.id === request.problemId) : null;
+  const wanted = request.problemId ? listedProblems().find((p) => p.id === request.problemId) : null;
   if (request.problemId && (!wanted || request.mode !== "coding")) {
     throw new HttpError(400, "invalid_request", "That problem doesn't exist.");
   }
