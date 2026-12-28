@@ -9,7 +9,7 @@
  *   --sandboxes 8 E2B sandboxes to use at once (default 8)
  *   --dry-run     don't touch the database
  * Finished problems are kept in data/problems/generated and reused, so a rerun carries on.
- * The text and answers must stay in data/ and the database: the repo is public.
+ * To load the finished ones into another database, use load-problems.ts.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -19,10 +19,9 @@ import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
 import { loadConfig } from "../src/config";
-import { Problem, ProblemTests } from "../src/models/problem";
 import { ofType } from "../src/problems/accepts";
 import { PROBLEMS } from "../src/problems";
-import { testsId, type StoredPart, type StoredProblem } from "../src/problems/stored";
+import { saveProblem, type StoredPart, type StoredProblem } from "../src/problems/stored";
 import { COMPARES, type TestCase } from "../src/problems/types";
 import { canonical } from "../src/runner/compare";
 import { E2BRunner } from "../src/runner/e2b";
@@ -451,15 +450,6 @@ function fillLoose(worker: string, source: LooseProblem, wholeProgram: boolean):
   );
 }
 
-async function save({ problem, tests }: Finished): Promise<void> {
-  // Tests first: a problem is never listed without them.
-  for (const [i, part] of tests.entries()) {
-    await ProblemTests.updateOne({ _id: testsId(problem._id, i) }, { $set: { tests: JSON.stringify(part) } }, { upsert: true });
-  }
-  const { hidden, ...rest } = problem;
-  await Problem.updateOne({ _id: problem._id }, { $set: rest, $setOnInsert: { hidden } }, { upsert: true });
-}
-
 const dryRun = options["dry-run"] ?? false;
 if (!dryRun) await mongoose.connect(loadConfig().MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
 mkdirSync(path.join(DATA, "generated"), { recursive: true });
@@ -497,7 +487,7 @@ if (!dryRun) {
     const finished = JSON.parse(readFileSync(fileFor(p.id), "utf8")) as Finished;
     // Pick up any later improvement in how the collected text is cleaned.
     if (p.statement) finished.problem.parts[0]!.statement = p.statement;
-    await save(finished);
+    await saveProblem(finished);
   }
 }
 
@@ -513,7 +503,7 @@ await Promise.all(
         const finished = await source.fill(worker);
         finished.problem._id = source.id;
         writeFileSync(fileFor(source.id), JSON.stringify(finished));
-        if (!dryRun) await save(finished);
+        if (!dryRun) await saveProblem(finished);
         delete failed[source.id];
         made++;
         console.log(`ok   ${source.id} (${Math.round((Date.now() - at) / 1000)} s, ${finished.tests.map((t) => t.length).join("+")} hidden tests), $${dollars().toFixed(2)} so far`);

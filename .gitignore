@@ -32,5 +32,7 @@ test-results/
 # rendered videos (scripts/export-video.mjs)
 exports/
 
-# Collected problem facts (scripts/neetcode-index.mjs)
-/data/
+# Collected problem facts (scripts/neetcode-index.mjs), except the problems themselves
+/data/*
+!/data/problems/
+/data/problems/failed-*.json

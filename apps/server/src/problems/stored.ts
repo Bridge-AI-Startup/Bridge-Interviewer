@@ -98,3 +98,13 @@ export async function loadProblems(): Promise<number> {
   addProblems(docs.map(toProblem));
   return docs.length;
 }
+
+/** Adds or updates a problem and its hidden tests, one list per part. */
+export async function saveProblem({ problem, tests }: { problem: StoredProblem; tests: TestCase[][] }): Promise<void> {
+  // Tests first: a problem is never listed without them.
+  for (const [i, part] of tests.entries()) {
+    await ProblemTests.updateOne({ _id: testsId(problem._id, i) }, { $set: { tests: JSON.stringify(part) } }, { upsert: true });
+  }
+  const { hidden, ...rest } = problem;
+  await Problem.updateOne({ _id: problem._id }, { $set: rest, $setOnInsert: { hidden } }, { upsert: true });
+}
