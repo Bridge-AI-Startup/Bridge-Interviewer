@@ -874,3 +874,7 @@
   why: most visitors will not press play on a video with sound, and three steps still hold when other interview types arrive
   rejected: the video as its own section on a dark stage (Saaz found the page flat, and a video alone does not explain the steps)
   replaces: 2026-12-27 decision: as a try-out, the launch video replaces the landing page's scroll demo
+
+2026-12-27 finding: `/animatic-3` has two fallbacks for bars 5 to 7 in case Saaz's filmed clip does not work out, picked in the transport bar or by address: `?you=voice` (a small "You" tile with a level meter that moves while the person speaks, as on a call with the camera off) and `?you=none` (no tile, spoken lines only, which is what the landing page's embedded cut already shows). Default is still the filmed-clip tile. Uncommitted on `main`
+  why: Saaz asked for alternatives before filming. Options not built because they need his material: a still frame from a take with his real voice over it, hands-on-keyboard footage with no face, or his voice recorded alone for the voice tile
+  rejected: a generated video of a person (the AI's own call: it would look AI-generated, which Saaz has ruled out for designs)
