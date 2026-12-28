@@ -96,3 +96,4 @@
 2026-12-28 decision: Aditya says the "problem statements are original" rule doesn't apply to NeetCode and LeetCode content, and that both gave permission. `state/product.md` is unchanged until Saaz has seen this
   finding: the terms of either permission are not recorded here. Claude declined to bulk-copy the question text by scraping and recommends an export from each company, loaded by an importer. Not built
 2026-12-28 ask: Saaz, do you agree to drop the original-statements rule for licensed content, and where is LeetCode's permission written down?
+2026-12-28 finding: Aditya says LeetCode's permission is in writing. The document itself is not in these notes, so what it covers (question text, tests, company tags, commercial use) is still unrecorded
