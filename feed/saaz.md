@@ -983,3 +983,10 @@
 2026-12-28 finding: two points in today's landing review were overstated, corrected after reading the code. The four backdrops are already one palette (`FRAG` in `pages/landing/Landing.tsx`: violet ridges with the smoke's pink), so they are left alone. Reduced motion was already honoured by the backdrops (also paused off screen), the ring, the word scrub and the hero; only the scroll scene `Tell` was missing, and it now keeps its screen one size.
   - built, lime only, uncommitted: hero tests and score in ink with lime dots (`hero-visual.css`), the ridge drawing in the feedback section in ink lines (`.lime .f-ridge path`). No green, orange or indigo is left in the hero card or that drawing
   - not seen: the reduced-motion scroll scene (the browser pane cannot switch that setting on)
+2026-12-28 finding: efficiency pass over the landing page's motion (`pages/landing/Landing.tsx`), after the ring. `npm run check` passes; frame rate still not measured (the browser pane runs in the background). Uncommitted.
+  - the scroll scene `Tell` no longer re-renders the room on every scroll frame: the scroll handler moves the screen itself (`tellScreen()`), and React state (`at`) changes only when a step, the highlight, the question or the board drawing changes
+  - `--p`, `--pe` and `--e` are registered with `@property` as not inherited and set on the elements that use them, so a scroll frame restyles those elements only. Anything new that reads them must have them set on itself
+  - scroll handlers write a style only when its value changed, so sections off screen cost nothing
+  - the sound bars (`.h-bars`, `.x-bars`) animate `transform: scaleY`, not `height`, which had the browser lay the hero out on every frame for as long as the page was open
+  - rule for new motion here: write to the element that moves, only when the value changes, and animate transform or opacity
+  - left alone: the indigo scene `Exchange` still re-renders per scroll frame (small tree, and lime is the leaning); the mountains backdrop draws at up to 2x pixel density, the most likely remaining cost on a weak GPU
