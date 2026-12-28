@@ -129,6 +129,8 @@ export function kindOf(raw: RawProblem): Kind {
   if (!raw.difficulty) return "lesson";
   // Machine learning problems come from a course: broken formulas, video captions, earlier lessons to do first.
   if (!raw.starter_code || /\b(torch|numpy|np\.|NDArray|nn\.)/.test(raw.starter_code) || /\*Prerequisite:|\*\*Video|\\text\{/.test(raw.description_markdown)) return "ml";
+  // Judged on the changed input as well as the returned value.
+  if (raw.description_markdown.includes("**in-place**")) return "driver";
   return "skip" in readProblem(raw) ? "driver" : "plain";
 }
 

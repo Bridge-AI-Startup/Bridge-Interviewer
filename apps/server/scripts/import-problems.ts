@@ -170,7 +170,7 @@ async function generate<T>(schema: z.ZodType<T>, instructions: string, shown: ob
       ...(previous
         ? [
             { role: "assistant" as const, content: previous.json },
-            { role: "user" as const, content: `An automatic check failed: ${previous.problem}\nFind the cause, fix it, and return everything again.` },
+            { role: "user" as const, content: `An automatic check failed: ${previous.problem}\nFind the cause, fix it, and return everything again. Write every field for someone who never saw the earlier version: don't mention it, this check, or what you changed.` },
           ]
         : []),
     ],
