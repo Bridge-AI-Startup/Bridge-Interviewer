@@ -15,11 +15,10 @@ Updated: 2026-12-28
 - Log every edit for an exact replay? Deferred; decided by whether real users find the 5-second steps frustrating, or replay becomes a main selling point.
 
 ## Problem data
-**Working on:** collecting facts about NeetCode's 1,670 problems with `scripts/neetcode-index.mjs` (pushed as faed078; full run finished 2026-12-28). He also has the text of the 1,033 free problems in `data/problems/problems.json` (git-ignored), not imported.
+**Working on:** collecting facts about NeetCode's 1,670 problems with `scripts/neetcode-index.mjs` (pushed as faed078; full run finished 2026-12-28).
 **Next:** check coverage, then add topic tags to our 11 problems.
 **Open questions:**
 - Do the letters cover showing NeetCode's text in a commercial app?
-- `problems.json` lives in `data/problems/`, which git ignores. The repo is public, so keep it out of git.
 
 ## Asks
 - Saaz: where is LeetCode's permission written down, what does it cover, and do you agree to drop the original-statements rule for licensed content?
