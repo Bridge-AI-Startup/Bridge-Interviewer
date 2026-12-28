@@ -1043,3 +1043,9 @@
   - "time slots" in one lime note; every other line says "bookings"
   - leftover labels: "This interview" above a card that says "Example report"; "01 02 03"; an empty strip at the foot of the card once the note leaves
 2026-12-28 decision: fixed everything from the feedback section's content review (Saaz: "fix all of them"). The edge-case example is now the empty list (hidden test fails because line 3 reads the first booking), so it no longer disagrees with the hero's touching-bookings story. The time-complexity notes are about not knowing why the runtime is right. Example 1's explanation is one sentence. Removed "This interview" and the "01 02 03" numbers (a small dot marks the picked line, lime when on). The lime note now hangs on the card's bottom edge, so the card has no empty strip. Uncommitted; seen at 1440 for all three examples and at 375 for one.
+2026-12-28 finding: review of the landing page's problems ring (Saaz asked; nothing fixed, and the ring is another chat's uncommitted work).
+  - company tags are made up: `ASKED[((i % PROBLEMS.length) * 5 + 2) % ASKED.length]` deals eight company names round the cards, and the tag is the only lime thing on each card
+  - "Thousands of problems": the ring is 22 cards' worth (11 problems and 11 follow-ups) repeated to 96
+  - follow-up cards say "Follow-up" where others say the difficulty, and clicking one starts the parent problem, not the follow-up
+  - on a phone the same card shows twice in one view (Pair Sum, Count the Pairs); hint says "click" on a phone
+  - two hints say the same thing; one subtitle is cut off; two drawings use white where the rest use grey and lime
