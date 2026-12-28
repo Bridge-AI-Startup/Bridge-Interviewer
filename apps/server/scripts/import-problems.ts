@@ -4,6 +4,7 @@
  * Costs OpenAI and E2B money: try --limit first. Restart the server afterwards.
  *   npm run import:problems -w @interviewer/server -- --limit 5
  *   --only <id>   just this one, again even if it was done before
+ *   --budget 50   stop starting problems once this many OpenAI dollars are spent (default 50)
  *   --dry-run     don't touch the database
  * Finished problems are kept in data/problems/generated and reused, so a rerun carries on.
  * The text and answers must stay in data/ and the database: the repo is public.
@@ -28,15 +29,19 @@ import { readProblem, type RawProblem, type SourceProblem } from "./problem-sour
 
 const MODEL = "gpt-6.2-sol";
 const PRICE = { input: 2, cached: 0.1, output: 10 }; // dollars per million tokens, 2026-12-28
-const WORKERS = 8;
+/** Problems in progress at once. They mostly wait for OpenAI, so they share sandboxes: E2B's free plan allows 10. */
+const WORKERS = 24;
+const SANDBOXES = 8;
 const TRIES = 3;
 const MAX_TEST_CHARS = 200_000;
 const MAX_LARGE_MS = 1500;
 const DATA = path.resolve(import.meta.dirname, "../../../data/problems");
 
-const { values: options } = parseArgs({ options: { limit: { type: "string" }, only: { type: "string" }, "dry-run": { type: "boolean" } } });
+const { values: options } = parseArgs({ options: { limit: { type: "string" }, only: { type: "string" }, budget: { type: "string", default: "50" }, "dry-run": { type: "boolean" } } });
 const limit = options.limit ? Number(options.limit) : Infinity;
 if (!(limit > 0)) throw new Error("--limit needs a number above 0");
+const budget = Number(options.budget);
+if (!(budget > 0)) throw new Error("--budget needs a number above 0");
 
 const Material = z.object({
   python: z.string(),
@@ -95,6 +100,7 @@ const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, maxRetries: 4, t
 if (!process.env.E2B_API_KEY) throw new Error("Set E2B_API_KEY in apps/server/.env");
 const runner = new E2BRunner(process.env.E2B_API_KEY, 55 * 60_000);
 const spent = { input: 0, cached: 0, output: 0, sandboxMs: 0 };
+const dollars = () => ((spent.input - spent.cached) * PRICE.input + spent.cached * PRICE.cached + spent.output * PRICE.output) / 1e6;
 
 async function generate(source: SourceProblem, previous: { json: string; problem: string } | null): Promise<Generated> {
   const { id: _id, ...shown } = source;
@@ -128,15 +134,15 @@ function need(ok: unknown, problem: string): asserts ok {
 const short = (value: unknown) => (JSON.stringify(value) ?? "undefined").slice(0, 300);
 
 async function run(worker: string, language: "python" | "javascript", code: string, functionName: string, cases: unknown[][]) {
-  const started = Date.now();
   const raw = await runner.run({ sessionId: worker, language, code, functionName, cases });
-  spent.sandboxMs += Date.now() - started;
+  spent.sandboxMs += raw.durationMs;
   return raw;
 }
 
-async function answers(worker: string, label: string, language: "python" | "javascript", code: string, functionName: string, cases: unknown[][]) {
+async function answers(worker: string, label: string, language: "python" | "javascript", code: string, functionName: string, cases: unknown[][], maxMs?: number) {
   const raw = await run(worker, language, code, functionName, cases);
   need(!raw.loadError, `${label} did not load: ${raw.loadError}`);
+  if (maxMs) need(raw.durationMs / cases.length < maxMs, `${label} takes ${Math.round(raw.durationMs / cases.length)} ms each, too close to the 2 second limit`);
   return cases.map((args, i) => {
     const r = raw.results[i];
     need(r?.status === "ok", `${label} ${r?.status === "error" ? `failed (${r.error})` : "was too slow"} on ${short(args)}`);
@@ -208,10 +214,7 @@ async function checkPart(worker: string, part: PartInput, m: Material): Promise<
 
   const slowAnswers: unknown[][] = [];
   for (const language of ["python", "javascript"] as const) {
-    const started = Date.now();
-    slowAnswers.push(await answers(worker, `${label}: ${language} on a large input`, language, m[language], fn, large));
-    const each = (Date.now() - started) / large.length;
-    need(each < MAX_LARGE_MS, `${label}: ${language} takes ${Math.round(each)} ms on a large input, too close to the 2 second limit`);
+    slowAnswers.push(await answers(worker, `${label}: ${language} on a large input`, language, m[language], fn, large, MAX_LARGE_MS));
   }
   large.forEach((args, i) => need(right(args, slowAnswers[0]![i], slowAnswers[1]![i]), `${label}: python and javascript disagree on large input ${i + 1}`));
 
@@ -327,8 +330,8 @@ let made = 0;
 const queue = [...todo];
 await Promise.all(
   Array.from({ length: Math.min(WORKERS, queue.length) }, async (_, n) => {
-    const worker = `import-${n}`;
-    for (let source = queue.shift(); source; source = queue.shift()) {
+    const worker = `import-${n % SANDBOXES}`;
+    for (let source = queue.shift(); source && dollars() < budget; source = queue.shift()) {
       const at = Date.now();
       try {
         const finished = await fill(worker, source);
@@ -336,7 +339,7 @@ await Promise.all(
         if (!dryRun) await save(finished);
         delete failed[source.id];
         made++;
-        console.log(`ok   ${source.id} (${Math.round((Date.now() - at) / 1000)} s, ${finished.tests.map((t) => t.length).join("+")} hidden tests)`);
+        console.log(`ok   ${source.id} (${Math.round((Date.now() - at) / 1000)} s, ${finished.tests.map((t) => t.length).join("+")} hidden tests), $${dollars().toFixed(2)} so far`);
       } catch (error) {
         // Only a failed check is the problem's own fault. Anything else is tried again next time.
         if (error instanceof CheckFailed) {
@@ -346,12 +349,11 @@ await Promise.all(
         console.log(`FAIL ${source.id}: ${(error as Error).message.slice(0, 300)}`);
       }
     }
-    await runner.release(worker);
   }),
 );
+for (let n = 0; n < SANDBOXES; n++) await runner.release(`import-${n}`);
 writeFailed();
-const dollars = ((spent.input - spent.cached) * PRICE.input + spent.cached * PRICE.cached + spent.output * PRICE.output) / 1e6;
-console.log(`\n${made} made, ${todo.length - made} failed in ${Math.round((Date.now() - started) / 1000)} s. OpenAI $${dollars.toFixed(2)} (${spent.input} in, ${spent.output} out). Code ran in sandboxes for ${Math.round(spent.sandboxMs / 1000)} s.`);
+console.log(`\n${made} made, ${todo.length - made} failed or not reached in ${Math.round((Date.now() - started) / 1000)} s. OpenAI $${dollars().toFixed(2)} (${spent.input} in, ${spent.output} out). Code ran in sandboxes for ${Math.round(spent.sandboxMs / 1000)} s.`);
 if (!dryRun) {
   console.log("Restart the server to show new problems.");
   await mongoose.disconnect();

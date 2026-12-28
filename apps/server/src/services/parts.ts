@@ -1,7 +1,7 @@
 import { type Language, type TestRunResult } from "@interviewer/shared";
 import type { ServerContext } from "../context";
 import { InterviewSession, type InterviewSessionDoc } from "../models/interviewSession";
-import { expectedOutput, formatInput, formatOutput, getPart, getProblem, partCount, type PartDef } from "../problems";
+import { describeTask, expectedOutput, formatInput, formatOutput, getPart, getProblem, partCount, type PartDef } from "../problems";
 import { appendEvent } from "./events";
 
 /**
@@ -128,7 +128,7 @@ export function partBrief(part: PartDef, index: number, language: Language, hasN
     `Part ${index + 1}: ${part.title}`,
     ...(part.whatsNew ? [`What's new: ${part.whatsNew}`] : []),
     part.statement,
-    `They write a function named ${part.functionName[language]}(${part.params.join(", ")}).`,
+    describeTask(part, language),
     `Examples:\n${examples}`,
     "Private notes for this part (never read these out):",
     `Expected approach: ${part.expectedApproach}`,

@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { command, FILES, newMarker, parseOutput, RESULT_MARKER_ENV, RUN_TIMEOUT_MS } from "./protocol";
+import { command, runFiles, newMarker, parseOutput, RESULT_MARKER_ENV, RUN_TIMEOUT_MS } from "./protocol";
 import type { CodeRunner, RawRunOutput, RunRequest } from "./types";
 
 /**
@@ -16,13 +16,10 @@ export class LocalRunner implements CodeRunner {
 
   async run(request: RunRequest): Promise<RawRunOutput> {
     const dir = await mkdtemp(path.join(tmpdir(), "interviewer-run-"));
-    const files = FILES[request.language];
     const marker = newMarker();
     try {
-      await writeFile(path.join(dir, files.solution), request.code);
-      await writeFile(path.join(dir, files.harness), files.source);
-      await writeFile(path.join(dir, "cases.json"), JSON.stringify(request.cases));
-      const [bin, ...args] = command(request.language, request.functionName);
+      for (const file of runFiles(request)) await writeFile(path.join(dir, file.name), file.data);
+      const [bin, ...args] = command(request);
       const started = Date.now();
       const { stdout, timedOut } = await new Promise<{ stdout: string; timedOut: boolean }>((resolve) => {
         execFile(

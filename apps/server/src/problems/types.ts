@@ -25,7 +25,15 @@ export interface PartDef {
   /** What the statement promises about each parameter, and about them together. Custom tests must keep to it. */
   accepts: Accepts[];
   acceptsTogether?: (...args: never[]) => string | null;
-  functionName: Record<Language, string>;
+  functionName: Partial<Record<Language, string>>;
+  /** What the editor starts with, when it isn't one function on plain values. */
+  starter?: Partial<Record<Language, string>>;
+  /** How to call the candidate's code then. See runner/prelude.ts. */
+  driver?: Partial<Record<Language, string>>;
+  /** Runs in the image with numpy, torch and Postgres. */
+  heavy?: boolean;
+  /** False when the candidate can't write a test of their own. */
+  customTests?: boolean;
   examples: { args: unknown[]; explanation?: string }[];
   /** Hidden test inputs. Expected outputs come from `solve`. */
   tests: unknown[][];
@@ -43,15 +51,22 @@ export interface PartDef {
   hints: [string, string, string];
   complexity: { time: string; space: string };
   /** Reference solutions, used only by tests to check the harness. */
-  reference: Record<Language, string>;
+  reference: { python: string; javascript: string };
 }
 
 export type FollowUpDef = PartDef & { whatsNew: string };
+
+export const PROBLEM_KINDS = ["algorithm", "ml", "sql", "lesson"] as const;
+export type ProblemKind = (typeof PROBLEM_KINDS)[number];
 
 export interface ProblemDef extends PartDef {
   id: string;
   difficulty: Difficulty;
   topics?: string[];
+  /** Anything but "algorithm" is only started by choosing it. */
+  kind?: ProblemKind;
+  /** Left out: Python and JavaScript. */
+  languages?: Language[];
   /** Off the list and never picked, but old interviews on it still open. */
   hidden?: boolean;
   /**

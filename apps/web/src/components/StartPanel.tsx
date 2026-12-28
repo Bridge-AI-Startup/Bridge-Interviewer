@@ -1,5 +1,6 @@
 import {
   checkSessionOptions,
+  GENERAL_LANGUAGES,
   LANGUAGE_LABELS,
   totalMinutes,
   type Difficulty,
@@ -61,7 +62,7 @@ export function StartPanel({
           <div>
             <Label htmlFor={`${mode.id}-language`}>Language</Label>
             <Select id={`${mode.id}-language`} value={language} onChange={(e) => onLanguage(e.target.value as Language)}>
-              {mode.options.languages.map((l) => (
+              {mode.options.languages.filter((l) => GENERAL_LANGUAGES.includes(l)).map((l) => (
                 <option key={l} value={l}>
                   {LANGUAGE_LABELS[l]}
                 </option>

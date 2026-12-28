@@ -10,12 +10,16 @@ export type ModeId = (typeof MODE_IDS)[number];
 export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
-export const LANGUAGES = ["python", "javascript"] as const;
+export const LANGUAGES = ["python", "javascript", "sql"] as const;
 export type Language = (typeof LANGUAGES)[number];
+
+/** What an interview on a random problem can be in. SQL is only for problems picked from the list. */
+export const GENERAL_LANGUAGES: readonly Language[] = ["python", "javascript"];
 
 export const LANGUAGE_LABELS: Record<Language, string> = {
   python: "Python",
   javascript: "JavaScript",
+  sql: "SQL",
 };
 
 /** `planned` modes are not shown in the app and cannot be started. */

@@ -59,7 +59,15 @@ export const bookings = list(
 export function ofType(type: string): Accepts {
   const inner = /^List\[(.+)\]$/.exec(type)?.[1];
   if (inner) return list(ofType(inner), 0, 100_000, "values");
+  const optional = /^Optional\[(.+)\]$/.exec(type)?.[1];
+  if (optional) {
+    const check = ofType(optional);
+    return (value) => (value === null ? null : check(value));
+  }
   switch (type) {
+    // Its shape is left to the problem's own rules.
+    case "any":
+      return () => null;
     case "int":
       return integer(Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER);
     case "float":

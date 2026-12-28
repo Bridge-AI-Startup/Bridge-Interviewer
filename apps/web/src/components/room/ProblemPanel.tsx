@@ -57,7 +57,7 @@ export function ProblemPanel({ problem, passed = [] }: { problem: PublicProblem;
       <Markdown source={part.statement} />
       {part.index > 0 && (
         <p className="text-sm text-ink/60">
-          Write it as a new function, <code className="rounded-[5px] bg-black/5 px-1 py-0.5 font-mono text-xs text-slate-600">{part.functionName}</code>, below your earlier code.
+          Write <code className="rounded-[5px] bg-black/5 px-1 py-0.5 font-mono text-xs text-slate-600">{part.functionName}</code> below your earlier code.
         </p>
       )}
       <div className="space-y-3">
@@ -65,7 +65,7 @@ export function ProblemPanel({ problem, passed = [] }: { problem: PublicProblem;
           <div key={i} className="rounded-[10px] border border-black/[.07] bg-black/[.02] p-3 font-mono text-xs leading-5 text-slate-700">
             <div>
               <span className="text-ink/40">Input: </span>
-              {example.input}
+              <span className="whitespace-pre-wrap">{example.input}</span>
             </div>
             <div>
               <span className="text-ink/40">Output: </span>

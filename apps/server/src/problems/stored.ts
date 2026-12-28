@@ -3,7 +3,7 @@ import { Problem, ProblemTests } from "../models/problem";
 import { canonical } from "../runner/compare";
 import { ofType } from "./accepts";
 import { addProblems } from "./index";
-import type { Compare, FollowUpDef, PartDef, ProblemDef, TestCase } from "./types";
+import type { Compare, FollowUpDef, PartDef, ProblemDef, ProblemKind, TestCase } from "./types";
 
 /** A part as saved in the database: plain data, with code as text. */
 export interface StoredPart {
@@ -15,12 +15,16 @@ export interface StoredPart {
   examples: (TestCase & { explanation?: string })[];
   compare: Compare;
   checker?: string;
-  inputRules: string;
+  /** Left out: no custom tests. */
+  inputRules?: string;
+  starter?: Partial<Record<Language, string>>;
+  driver?: Partial<Record<Language, string>>;
   expectedApproach: string;
   commonMistakes: string[];
   hints: [string, string, string];
   complexity: { time: string; space: string };
-  reference: Record<Language, string>;
+  /** For SQL, `python` holds the query. */
+  reference: { python: string; javascript: string };
 }
 
 export interface StoredProblem {
@@ -29,12 +33,14 @@ export interface StoredProblem {
   difficulty: Difficulty;
   topics: string[];
   hidden: boolean;
+  kind?: ProblemKind;
+  languages?: Language[];
   parts: StoredPart[];
 }
 
 export const testsId = (problemId: string, part: number) => `${problemId}:${part}`;
 
-function toPart(problemId: string, part: StoredPart, index: number): PartDef {
+function toPart({ _id: problemId, kind }: StoredProblem, part: StoredPart, index: number): PartDef {
   const answers = new Map(part.examples.map((e) => [canonical(e.args), e.expected]));
   return {
     title: part.title,
@@ -42,7 +48,11 @@ function toPart(problemId: string, part: StoredPart, index: number): PartDef {
     statement: part.statement,
     params: part.params.map((p) => p.name),
     accepts: part.params.map((p) => ofType(p.type)),
-    functionName: { python: part.functionName, javascript: part.functionName },
+    functionName: { python: part.functionName, javascript: part.functionName, sql: part.functionName },
+    ...(part.starter ? { starter: part.starter } : {}),
+    ...(part.driver ? { driver: part.driver } : {}),
+    heavy: kind === "ml" || kind === "sql",
+    customTests: Boolean(part.inputRules),
     examples: part.examples.map(({ args, explanation }) => ({ args, ...(explanation ? { explanation } : {}) })),
     tests: [],
     loadTests: async () => {
@@ -52,7 +62,7 @@ function toPart(problemId: string, part: StoredPart, index: number): PartDef {
     },
     compare: part.compare,
     ...(part.checker ? { checker: part.checker } : {}),
-    inputRules: part.inputRules,
+    ...(part.inputRules ? { inputRules: part.inputRules } : {}),
     // Only the examples' answers are known here. Hidden tests carry theirs, and custom tests are worked out in a sandbox.
     solve: ((...args: unknown[]) => {
       const key = canonical(args);
@@ -68,13 +78,15 @@ function toPart(problemId: string, part: StoredPart, index: number): PartDef {
 }
 
 export function toProblem(doc: StoredProblem): ProblemDef {
-  const [first, ...rest] = doc.parts.map((part, i) => toPart(doc._id, part, i));
+  const [first, ...rest] = doc.parts.map((part, i) => toPart(doc, part, i));
   return {
     ...first!,
     id: doc._id,
     title: doc.title,
     difficulty: doc.difficulty,
     topics: doc.topics,
+    kind: doc.kind ?? "algorithm",
+    ...(doc.languages ? { languages: doc.languages } : {}),
     hidden: doc.hidden,
     followUps: rest as FollowUpDef[],
   };

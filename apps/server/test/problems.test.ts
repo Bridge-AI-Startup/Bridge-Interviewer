@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { LANGUAGES } from "@interviewer/shared";
 import { chooseProblem, expectedOutput, getPart, partCount, getProblem, PROBLEMS, readCustomInput, STARTER_PROBLEM_ID, toPublicProblem } from "../src/problems";
 import { matches } from "../src/runner/compare";
 import { LocalRunner } from "../src/runner/local";
@@ -55,14 +54,14 @@ describe("problem bank", () => {
   for (const problem of PROBLEMS) {
     for (let index = 0; index < partCount(problem); index++) {
       const part = getPart(problem, index);
-      for (const language of LANGUAGES) {
+      for (const language of ["python", "javascript"] as const) {
         it(`${problem.id} part ${index + 1}: the ${language} reference passes every test`, async () => {
           const cases = [...part.examples.map((e) => e.args), ...part.tests];
           const out = await runner.run({
             sessionId: "t",
             language,
             code: part.reference[language],
-            functionName: part.functionName[language],
+            functionName: part.functionName[language]!,
             cases,
           });
           expect(out.loadError).toBeNull();

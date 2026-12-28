@@ -1,5 +1,6 @@
-import { DIFFICULTIES } from "@interviewer/shared";
+import { DIFFICULTIES, LANGUAGES } from "@interviewer/shared";
 import { model, Schema } from "mongoose";
+import { PROBLEM_KINDS } from "../problems/types";
 
 /**
  * Problems loaded by scripts/import-problems.ts. Their text must never be committed:
@@ -10,6 +11,9 @@ const problemSchema = new Schema({
   title: { type: String, required: true },
   difficulty: { type: String, enum: DIFFICULTIES, required: true },
   topics: { type: [String], default: [] },
+  kind: { type: String, enum: PROBLEM_KINDS, default: "algorithm" },
+  /** Left out: Python and JavaScript. */
+  languages: { type: [{ type: String, enum: LANGUAGES }], default: undefined },
   /** Off the list and never picked, but old interviews on it still open. */
   hidden: { type: Boolean, default: false },
   parts: { type: Schema.Types.Mixed, required: true },

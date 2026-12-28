@@ -1,4 +1,4 @@
-import type { Difficulty, Language, PublicPart, PublicProblem } from "@interviewer/shared";
+import { GENERAL_LANGUAGES, type Difficulty, type Language, type PublicPart, type PublicProblem } from "@interviewer/shared";
 import { balancedBracketsProblem, largestNumberProblem, longestRunProblem, pairSumProblem } from "./easy";
 import { shortestWindowProblem, trappedWaterProblem, windowMaximumsProblem } from "./hard";
 import {
@@ -51,6 +51,8 @@ export function addProblems(added: ProblemDef[]): void {
   }
 }
 
+export const languagesOf = (problem: ProblemDef): readonly Language[] => problem.languages ?? GENERAL_LANGUAGES;
+
 /** What people can see and start. */
 export const listedProblems = () => PROBLEMS.filter((p) => !p.hidden);
 
@@ -76,7 +78,7 @@ export const STARTER_PROBLEM_ID = largestNumberProblem.id;
 
 /** Picks a problem of the chosen difficulty, preferring ones the person hasn't seen. */
 export function chooseProblem(difficulty: Difficulty, seenIds: string[], random = Math.random): ProblemDef {
-  const pool = listedProblems().filter((p) => p.difficulty === difficulty);
+  const pool = listedProblems().filter((p) => p.difficulty === difficulty && (p.kind ?? "algorithm") === "algorithm");
   const fresh = pool.filter((p) => !seenIds.includes(p.id));
   const options = fresh.length > 0 ? fresh : pool;
   return options[Math.floor(random() * options.length)]!;
@@ -96,6 +98,8 @@ function formatValue(value: unknown, language: Language): string {
 }
 
 export function formatInput(problem: Pick<PartDef, "params">, args: unknown[], language: Language = "javascript"): string {
+  // The statements that make the tables, as they are.
+  if (language === "sql") return String(args[0]);
   return problem.params.map((name, i) => `${name} = ${formatValue(args[i], language)}`).join(", ");
 }
 
@@ -116,6 +120,7 @@ function parseValue(source: string): unknown {
 
 /** A custom test's arguments from what the person typed, one entry per parameter, or what's wrong with it. */
 export function readCustomInput(part: PartDef, typed: string[]): { args: unknown[] } | { wrong: string } {
+  if (part.customTests === false) return { wrong: "This problem doesn't take custom tests." };
   if (typed.length !== part.params.length) return { wrong: `This part takes ${part.params.length} ${part.params.length === 1 ? "input" : "inputs"}.` };
   const args = typed.map(parseValue);
   for (const [i, name] of part.params.entries()) {
@@ -131,7 +136,14 @@ export function formatOutput(value: unknown, language: Language = "javascript"):
   return formatValue(value, language);
 }
 
-export function starterCode(part: Pick<PartDef, "functionName" | "params">, language: Language, partIndex = 0): string {
+/** One line for the interviewer: what the candidate has to write. */
+export function describeTask(part: PartDef, language: Language): string {
+  if (part.starter) return `They start from this code:\n${starterCode(part, language)}`;
+  return `They write a function named ${part.functionName[language]}(${part.params.join(", ")}).`;
+}
+
+export function starterCode(part: Pick<PartDef, "functionName" | "params" | "starter">, language: Language, partIndex = 0): string {
+  if (part.starter) return part.starter[language] ?? "";
   const name = part.functionName[language];
   const params = part.params.join(", ");
   const note = partIndex > 0 ? `Part ${partIndex + 1}: write your solution here` : "Write your solution here";
@@ -154,9 +166,9 @@ function toPublicPart(part: PartDef, index: number, language: Language): PublicP
     whatsNew: part.whatsNew ?? null,
     statement: part.statement,
     examples: formatExamples(part, language),
-    functionName: part.functionName[language],
-    inputs: part.params.map((name, i) => ({ name, example: formatValue(part.examples[0]!.args[i], language) })),
-    starterCode: { python: starterCode(part, "python", index), javascript: starterCode(part, "javascript", index) },
+    functionName: part.functionName[language] ?? "",
+    inputs: part.customTests === false ? [] : part.params.map((name, i) => ({ name, example: formatValue(part.examples[0]!.args[i], language) })),
+    starterCode: { [language]: starterCode(part, language, index) },
   };
 }
 
@@ -169,7 +181,7 @@ export function toPublicProblem(problem: ProblemDef, language: Language, reached
     difficulty: problem.difficulty,
     statement: problem.statement,
     examples: formatExamples(problem, language),
-    starterCode: { python: starterCode(problem, "python"), javascript: starterCode(problem, "javascript") },
+    starterCode: { [language]: starterCode(problem, language) },
     parts: Array.from({ length: last + 1 }, (_, i) => toPublicPart(getPart(problem, i), i, language)),
   };
 }

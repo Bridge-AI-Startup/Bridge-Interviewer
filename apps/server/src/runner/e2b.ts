@@ -1,8 +1,10 @@
 import { CommandExitError, Sandbox, TimeoutError } from "e2b";
-import { command, FILES, newMarker, parseOutput, RESULT_MARKER_ENV, RUN_TIMEOUT_MS } from "./protocol";
+import { command, runFiles, newMarker, parseOutput, RESULT_MARKER_ENV, RUN_TIMEOUT_MS } from "./protocol";
 import type { CodeRunner, RawRunOutput, RunRequest } from "./types";
 
 const WORK_DIR = "/home/user/work";
+/** numpy, torch and Postgres. Made by scripts/build-sandbox.ts. */
+export const HEAVY_TEMPLATE = "interviewer-heavy";
 
 /**
  * One E2B sandbox per interview, created on the first run, reused after that
@@ -19,15 +21,16 @@ export class E2BRunner implements CodeRunner {
     private readonly sandboxLifetimeMs: number,
   ) {}
 
-  private sandboxFor(sessionId: string): Promise<Sandbox> {
+  private sandboxFor({ sessionId, heavy }: RunRequest): Promise<Sandbox> {
     let sandbox = this.sandboxes.get(sessionId);
     if (!sandbox) {
-      sandbox = Sandbox.create({
+      const options = {
         apiKey: this.apiKey,
         timeoutMs: this.sandboxLifetimeMs,
         allowInternetAccess: false,
         metadata: { purpose: "practice-interview" },
-      });
+      };
+      sandbox = heavy ? Sandbox.create(HEAVY_TEMPLATE, options) : Sandbox.create(options);
       sandbox.catch(() => this.sandboxes.delete(sessionId));
       this.sandboxes.set(sessionId, sandbox);
     }
@@ -43,17 +46,12 @@ export class E2BRunner implements CodeRunner {
   }
 
   private async runNow(request: RunRequest, retried = false): Promise<RawRunOutput> {
-    const sandbox = await this.sandboxFor(request.sessionId);
-    const files = FILES[request.language];
+    const sandbox = await this.sandboxFor(request);
     const marker = newMarker();
     const started = Date.now();
     try {
-      await sandbox.files.write([
-        { path: `${WORK_DIR}/${files.solution}`, data: request.code },
-        { path: `${WORK_DIR}/${files.harness}`, data: files.source },
-        { path: `${WORK_DIR}/cases.json`, data: JSON.stringify(request.cases) },
-      ]);
-      const result = await sandbox.commands.run(command(request.language, request.functionName).join(" "), {
+      await sandbox.files.write(runFiles(request).map((file) => ({ path: `${WORK_DIR}/${file.name}`, data: file.data })));
+      const result = await sandbox.commands.run(command(request).join(" "), {
         cwd: WORK_DIR,
         timeoutMs: RUN_TIMEOUT_MS,
         envs: { [RESULT_MARKER_ENV]: marker },

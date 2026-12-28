@@ -1,7 +1,7 @@
-import { describeRun, getMode, type TestRunResult, type TranscriptLine } from "@interviewer/shared";
+import { describeRun, getMode, LANGUAGE_LABELS, type TestRunResult, type TranscriptLine } from "@interviewer/shared";
 import { SYSTEM_NOTE_PREFIX } from "@interviewer/shared";
 import type { InterviewSessionDoc } from "../models/interviewSession";
-import { formatInput, formatOutput, expectedOutput, getProblem } from "../problems";
+import { describeTask, formatInput, formatOutput, expectedOutput, getProblem } from "../problems";
 import { canStartNext, currentPart, sectionsLine } from "../services/parts";
 import { END_MARKER, NEXT_PART_MARKER, SECTION_RULES } from "./record";
 
@@ -79,10 +79,10 @@ ${mode.prompt.avoid.map((a) => `- ${a}`).join("\n")}
 ${phases}
 Current phase: ${currentPhase}. About ${minutesLeft(session, now)} minutes left.
 
-# The problem (the candidate can see this on screen, in ${language === "python" ? "Python" : "JavaScript"})
+# The problem (the candidate can see this on screen, in ${LANGUAGE_LABELS[language]})
 Title: ${getProblem(session.problemId!).title}${currentPart(session).index > 0 ? `\nCurrent part: ${problem.title}` : ""}
 ${problem.statement}
-They write a function named ${problem.functionName[language]}(${problem.params.join(", ")}).
+${describeTask(problem, language)}
 
 Examples:
 ${examples}

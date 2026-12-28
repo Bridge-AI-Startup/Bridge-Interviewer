@@ -16,10 +16,14 @@ MARKER = os.environ.pop("${RESULT_MARKER_ENV}", "__RESULT__")
 FN = sys.argv[1]
 LIMIT = ${PER_CASE_TIMEOUT_SECONDS}
 CAP = ${MAX_CAPTURED_OUTPUT}
+SOURCE = sys.argv[2]
+HEAVY = len(sys.argv) > 3
+LOAD_LIMIT = 10 if HEAVY else LIMIT
 
 try:
     import resource
-    resource.setrlimit(resource.RLIMIT_AS, (384 * 1024 * 1024, 384 * 1024 * 1024))
+    if not HEAVY:
+        resource.setrlimit(resource.RLIMIT_AS, (384 * 1024 * 1024, 384 * 1024 * 1024))
 except Exception:
     pass
 sys.setrecursionlimit(20000)
@@ -65,14 +69,24 @@ def emit(payload):
 with open("cases.json") as f:
     cases = json.load(f)
 
+# The driver is ours. It loads first: torch and the database connection take longer than a test may.
+drive = None
 namespace = {"__name__": "solution"}
+if os.path.getsize("driver.py"):
+    driver = {"__name__": "driver"}
+    with open("driver.py") as f:
+        exec(compile(f.read(), "driver.py", "exec"), driver)
+    drive = driver["drive"]
+    namespace.update(driver.get("PROVIDES", {}))
+
 load_out = CappedWriter()
 try:
-    with open("solution.py") as f:
+    with open(SOURCE) as f:
         source = f.read()
-    signal.setitimer(signal.ITIMER_REAL, LIMIT)
-    with contextlib.redirect_stdout(load_out):
-        exec(compile(source, "solution.py", "exec"), namespace)
+    signal.setitimer(signal.ITIMER_REAL, LOAD_LIMIT)
+    if SOURCE == "solution.py":
+        with contextlib.redirect_stdout(load_out):
+            exec(compile(source, "solution.py", "exec"), namespace)
     signal.setitimer(signal.ITIMER_REAL, 0)
 except CaseTimeout:
     emit({"loadError": "Your code took too long to load. Is there a loop outside the function?"})
@@ -83,9 +97,15 @@ except BaseException as exc:
     sys.exit(0)
 
 fn = namespace.get(FN)
-if not callable(fn):
+# A driver named "_" judges the whole program, so there is no one name to look for.
+if not callable(fn) and not (drive and FN == "_"):
     emit({"loadError": f"Define a function named {FN}."})
     sys.exit(0)
+
+if drive:
+    import types
+    solution = types.SimpleNamespace(**{**namespace, "source": source, "printed": load_out.value()})
+    fn = lambda *args: drive(solution, list(args))
 
 results = []
 for args in cases:
@@ -155,6 +175,13 @@ function shortError(err) {
 }
 
 const cases = JSON.parse(fs.readFileSync("cases.json", "utf8"));
+const driverSource = fs.readFileSync("driver.js", "utf8");
+let drive = null;
+if (driverSource) {
+  const driver = vm.runInContext("(() => {" + driverSource + "\nreturn { drive, PROVIDES }; })()", context, { filename: "driver.js", timeout: LIMIT_MS });
+  drive = driver.drive;
+  Object.assign(context, driver.PROVIDES);
+}
 try {
   vm.runInContext(fs.readFileSync("solution.js", "utf8"), context, { filename: "solution.js", timeout: LIMIT_MS });
 } catch (err) {
@@ -172,7 +199,7 @@ if (typeof found !== "function") {
   emit({ loadError: "Define a function named " + FN + "." });
   process.exit(0);
 }
-context.__solution = found;
+context.__solution = drive ? (...args) => drive(args) : found;
 
 const results = [];
 for (const args of cases) {

@@ -1,4 +1,4 @@
-import { LANGUAGE_LABELS, MODES, type CreateSessionRequest, type Language, type ProblemSummary, type SessionDto } from "@interviewer/shared";
+import { MODES, type CreateSessionRequest, type Language, type ProblemSummary, type SessionDto } from "@interviewer/shared";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { AppShell, PageHeader } from "@/components/AppShell";
@@ -8,7 +8,7 @@ import { SessionList } from "@/components/SessionList";
 import { StartPanel } from "@/components/StartPanel";
 import { ErrorText } from "@/components/ui/field";
 import { api, errorMessage } from "@/lib/api";
-import { describeSession, overallScore, progressByArea } from "@/lib/sessions";
+import { describeSession, languageFor, overallScore, progressByArea } from "@/lib/sessions";
 
 const RECENT = 5;
 // Only what can be started today. Modes still being built are not advertised.
@@ -85,10 +85,10 @@ export function HomePage() {
           <ProblemTable
             problems={problems}
             sessions={all}
-            languageName={language ? LANGUAGE_LABELS[language] : ""}
+            language={language}
             starting={starting}
             onStart={(problem) =>
-              void start({ mode: mode.id, difficulty: problem.difficulty, problemId: problem.id, ...(language ? { language } : {}) })
+              void start({ mode: mode.id, difficulty: problem.difficulty, problemId: problem.id, language: languageFor(problem, language) })
             }
           />
         </div>

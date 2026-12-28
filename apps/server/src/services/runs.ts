@@ -18,12 +18,15 @@ export const isRight = (part: Pick<PartDef, "compare" | "checker">, args: unknow
 export async function answerCustom(runner: CodeRunner, sessionId: string, part: PartDef, args: unknown[]): Promise<{ expected: unknown } | { wrong: string }> {
   if (!part.inputRules) return { expected: expectedOutput(part, args) };
   const id = `${sessionId}-answer`;
+  const call = part.driver ? "call(solution, args)" : `solution.${part.functionName.python}(*args)`;
   try {
     const raw = await runner.run({
       sessionId: id,
       language: "python",
-      code: `${part.inputRules}\n\n${part.reference.python}\n\ndef answer_custom(*args):\n    import copy\n    wrong = check_input(*copy.deepcopy(args))\n    return {"wrong": wrong} if wrong else {"expected": ${part.functionName.python}(*args)}\n`,
-      functionName: "answer_custom",
+      code: `${part.inputRules}\n\n${part.reference.python}\n`,
+      driver: `${part.driver?.python ?? "drive = None"}\ncall = drive\ndef drive(solution, args):\n    import copy\n    wrong = solution.check_input(*copy.deepcopy(args))\n    return {"wrong": wrong} if wrong else {"expected": ${call}}\n`,
+      functionName: "check_input",
+      ...(part.heavy ? { heavy: true } : {}),
       cases: [args],
     });
     const result = raw.results[0];
@@ -57,7 +60,9 @@ export async function runTests(
     sessionId: input.sessionId,
     language: input.language,
     code: input.code,
-    functionName: problem.functionName[input.language],
+    functionName: problem.functionName[input.language] ?? "_",
+    ...(problem.driver ? { driver: problem.driver[input.language] } : {}),
+    ...(problem.heavy ? { heavy: true } : {}),
     cases: cases.map((c) => c.args),
   });
 

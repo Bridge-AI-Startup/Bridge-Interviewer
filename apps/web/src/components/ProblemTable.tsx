@@ -1,6 +1,6 @@
-import type { Difficulty, ProblemSummary, SessionDto } from "@interviewer/shared";
+import { LANGUAGE_LABELS, type Difficulty, type Language, type ProblemSummary, type SessionDto } from "@interviewer/shared";
 import { useMemo, useState } from "react";
-import { DIFFICULTY_LABELS, DIFFICULTY_TONE, overallScore, scoreTone } from "@/lib/sessions";
+import { DIFFICULTY_LABELS, DIFFICULTY_TONE, languageFor, overallScore, scoreTone } from "@/lib/sessions";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { Input, Select } from "./ui/field";
@@ -23,13 +23,13 @@ interface Row {
 export function ProblemTable({
   problems,
   sessions,
-  languageName,
+  language,
   starting,
   onStart,
 }: {
   problems: ProblemSummary[];
   sessions: SessionDto[];
-  languageName: string;
+  language: Language | undefined;
   starting: boolean;
   onStart: (problem: ProblemSummary) => void;
 }) {
@@ -125,7 +125,7 @@ export function ProblemTable({
               <th>Parts</th>
               <th>Best</th>
               <th>Last tried</th>
-              <th className="text-right">In {languageName}</th>
+              <th className="text-right">{language && `In ${LANGUAGE_LABELS[language]}`}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-black/[.06]">
@@ -157,6 +157,9 @@ export function ProblemTable({
                   </td>
                   <td className="text-[13px] text-ink/55">{last ? dateFormat.format(new Date(last)) : <span className="text-ink/30">—</span>}</td>
                   <td className="text-right">
+                    {languageFor(problem, language) !== language && (
+                      <span className="mr-2 whitespace-nowrap text-xs text-ink/50">{LANGUAGE_LABELS[languageFor(problem, language)]} only</span>
+                    )}
                     <Button
                       size="sm"
                       variant="outline"

@@ -7,6 +7,10 @@ export interface RunRequest {
   functionName: string;
   /** One argument list per test case. */
   cases: unknown[][];
+  /** How to call the code when it isn't one function on plain values. See prelude.ts. */
+  driver?: string;
+  /** Needs the image with numpy, torch and Postgres. */
+  heavy?: boolean;
 }
 
 export interface RawCaseResult {

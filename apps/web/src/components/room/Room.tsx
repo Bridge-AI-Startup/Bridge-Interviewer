@@ -40,7 +40,7 @@ export interface RoomTools {
 export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onRun, headerExtras, beforeEnd, board, interviewerInHeader }: RoomProps) {
   const problem = session.problem!;
   const language = session.language!;
-  const { code, setCode, flush, clearBackup } = useCodeSync(session.id, session.latestCode, problem.starterCode[language]);
+  const { code, setCode, flush, clearBackup } = useCodeSync(session.id, session.latestCode, problem.starterCode[language] ?? "");
   const [run, setRun] = useState<TestRunResult | null>(session.latestRun);
   const [running, setRunning] = useState<"examples" | "hidden" | "custom" | null>(null);
   const [customOpen, setCustomOpen] = useState(false);
@@ -69,7 +69,7 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
     seenPart.current = part.index;
     // Also on load: a reload right after the switch must not lose the new function.
     const now = latestCode.current;
-    if (part.index > 0 && !now.includes(part.functionName)) setCode(`${now.trimEnd()}\n\n\n${part.starterCode[language]}`);
+    if (part.index > 0 && !now.includes(part.functionName)) setCode(`${now.trimEnd()}\n\n\n${part.starterCode[language] ?? ""}`);
     if (!isNew) return;
     setRun(null);
     setAnnounce(part.index);
@@ -161,9 +161,11 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
               <Button size="sm" className="shrink-0 whitespace-nowrap" disabled={!!running || ending} onClick={() => void runTests("hidden")}>
                 {running === "hidden" ? "Running…" : `Run ${partLabel}hidden tests`}
               </Button>
-              <Button size="sm" variant="ghost" className="shrink-0 whitespace-nowrap" aria-expanded={customOpen} disabled={ending} onClick={() => setCustomOpen(!customOpen)}>
-                Custom test
-              </Button>
+              {part.inputs.length > 0 && (
+                <Button size="sm" variant="ghost" className="shrink-0 whitespace-nowrap" aria-expanded={customOpen} disabled={ending} onClick={() => setCustomOpen(!customOpen)}>
+                  Custom test
+                </Button>
+              )}
               {spoken ? (
                 <>
                   <span data-testid="run-summary" role="status" className={cn("ml-auto font-mono text-[11px]", !run ? "text-ink/45" : run.loadError || run.passed < run.total ? "font-bold text-amber-700" : "font-bold text-pass")}>

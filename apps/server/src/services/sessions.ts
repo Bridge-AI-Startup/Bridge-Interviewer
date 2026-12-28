@@ -10,7 +10,7 @@ import {
 import type { ServerContext } from "../context";
 import { HttpError, notFound } from "../errors";
 import { InterviewSession, type InterviewSessionDoc } from "../models/interviewSession";
-import { getProblem, listedProblems, toPublicProblem } from "../problems";
+import { getProblem, languagesOf, listedProblems, toPublicProblem } from "../problems";
 import { requireInterviewLeft } from "./usage";
 
 const LIST_LIMIT = 50;
@@ -65,6 +65,10 @@ export async function createSession(ctx: ServerContext, userId: string, body: un
   const wanted = request.problemId ? listedProblems().find((p) => p.id === request.problemId) : null;
   if (request.problemId && (!wanted || request.mode !== "coding")) {
     throw new HttpError(400, "invalid_request", "That problem doesn't exist.");
+  }
+
+  if (wanted ? !languagesOf(wanted).includes(request.language!) : request.language === "sql") {
+    throw new HttpError(400, "invalid_request", wanted ? `${wanted.title} can't be solved in that language.` : "Choose a SQL problem from the list.");
   }
 
   // Starting is what uses an interview; this only saves someone from setting one up for nothing.

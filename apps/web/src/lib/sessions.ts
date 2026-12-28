@@ -1,4 +1,4 @@
-import { getMode, LANGUAGE_LABELS, type Difficulty, type SessionDto } from "@interviewer/shared";
+import { getMode, LANGUAGE_LABELS, type Difficulty, type Language, type ProblemSummary, type SessionDto } from "@interviewer/shared";
 
 export const DIFFICULTY_LABELS: Record<Difficulty, string> = { easy: "Easy", medium: "Medium", hard: "Hard" };
 export const DIFFICULTY_TONE: Record<Difficulty, string> = { easy: "text-pass", medium: "text-amber-700", hard: "text-red-600" };
@@ -69,3 +69,7 @@ export function progressByArea(sessions: SessionDto[], modeId: SessionDto["mode"
     };
   });
 }
+
+/** The chosen language, or the first one the problem can be solved in. */
+export const languageFor = (problem: ProblemSummary, chosen: Language | undefined): Language =>
+  chosen && problem.languages.includes(chosen) ? chosen : problem.languages[0]!;

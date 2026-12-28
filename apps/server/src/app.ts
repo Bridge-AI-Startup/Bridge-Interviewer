@@ -13,7 +13,7 @@ import { addChunk, deleteInterview, finishByRequest, MAX_CHUNK_BYTES, recordingL
 import { retryReport } from "./services/report";
 import { endByRequest, runCode, saveCode, startInterview } from "./services/interview";
 import { createSession, getSession, listSessions, loadOwned } from "./services/sessions";
-import { listedProblems } from "./problems";
+import { languagesOf, listedProblems } from "./problems";
 
 export interface AppDependencies {
   verifyToken: TokenVerifier;
@@ -70,6 +70,7 @@ export function createApp({ verifyToken, isDatabaseReady, webOrigin, ctx }: AppD
         title: p.title,
         difficulty: p.difficulty,
         topics: p.topics ?? [],
+        languages: languagesOf(p),
         followUps: (p.followUps ?? []).map((f) => f.title),
       })),
     });

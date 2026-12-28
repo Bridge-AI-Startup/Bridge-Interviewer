@@ -11,9 +11,9 @@ export interface PublicPart {
   examples: { input: string; output: string; explanation?: string }[];
   /** The function this part asks for, in the interview's language. */
   functionName: string;
-  /** What the function takes, each with the first example's value: where a custom test starts. */
+  /** What the function takes, each with the first example's value: where a custom test starts. Empty when it takes none. */
   inputs: { name: string; example: string }[];
-  starterCode: Record<Language, string>;
+  starterCode: Partial<Record<Language, string>>;
 }
 
 /** What the browser may see about a problem: only the parts reached so far. */
@@ -23,7 +23,7 @@ export interface PublicProblem {
   difficulty: Difficulty;
   statement: string;
   examples: { input: string; output: string; explanation?: string }[];
-  starterCode: Record<Language, string>;
+  starterCode: Partial<Record<Language, string>>;
   /** Parts reached so far, in order. The last one is the current part. */
   parts: PublicPart[];
 }
@@ -34,6 +34,8 @@ export interface ProblemSummary {
   title: string;
   difficulty: Difficulty;
   topics: string[];
+  /** What it can be solved in. */
+  languages: Language[];
   /** Titles of its prepared follow-up parts, in order. */
   followUps: string[];
 }

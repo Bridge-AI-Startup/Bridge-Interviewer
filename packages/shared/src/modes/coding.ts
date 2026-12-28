@@ -1,4 +1,4 @@
-import type { ModeDefinition } from "./types";
+import { LANGUAGES, type ModeDefinition } from "./types";
 
 export const codingMode: ModeDefinition = {
   id: "coding",
@@ -26,7 +26,7 @@ export const codingMode: ModeDefinition = {
   ],
   options: {
     difficulties: ["easy", "medium", "hard"],
-    languages: ["python", "javascript"],
+    languages: LANGUAGES,
   },
   prompt: {
     role: "You are a friendly senior engineer running a practice coding interview.",

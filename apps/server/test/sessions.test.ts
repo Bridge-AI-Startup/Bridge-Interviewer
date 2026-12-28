@@ -31,7 +31,7 @@ describe("the problem list", () => {
     expect(res.status).toBe(200);
     expect(res.body.problems.length).toBeGreaterThan(5);
     for (const problem of res.body.problems) {
-      expect(Object.keys(problem).sort()).toEqual(["difficulty", "followUps", "id", "title", "topics"]);
+      expect(Object.keys(problem).sort()).toEqual(["difficulty", "followUps", "id", "languages", "title", "topics"]);
     }
     expect((await request(app).get("/api/problems")).status).toBe(401);
   });
