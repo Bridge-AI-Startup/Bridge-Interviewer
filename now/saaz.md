@@ -16,6 +16,11 @@ Updated: 2026-12-28
 2026-12-28: drag and spin made smoother, drag works at every scroll point, and the rest of the page's motion got an efficiency pass (see feed). Uncommitted. Not yet seen at full frame rate.
 **Next:** Saaz judges it at full speed; then check indigo mode and phone width, and remove the unused card text.
 
+## Collected problems check
+**Working on:** all 1,033 checked again on Saaz's Mac with `npm run check:problems -w @interviewer/server`: no errors. 21 statements repaired. All uncommitted.
+**Next:** Saaz decides whether to have every follow-up read against its solution (about 1,000 parts, a large run). Then commit.
+**Open questions:** machine learning answers are compared too strictly (asked Aditya).
+
 ## Shared notes
 **Working on:** the now page is one section per chat, checked by `ctx.sh` for length and date; any chat deletes an ask once it is answered. Committed on local `main` (d7cf35f), not pushed. Explained in `docs/shared-notes-owners.html`.
 **Next:** push it, so Aditya's chats get the checks too.
