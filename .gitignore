@@ -28,3 +28,6 @@ test-results/
 *.log
 .ctx/
 .gstack/
+
+# rendered videos (scripts/export-video.mjs)
+exports/
