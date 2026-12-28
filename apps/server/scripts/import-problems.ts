@@ -467,16 +467,16 @@ const failed: Record<string, string> = existsSync(failedFile) ? (JSON.parse(read
 const writeFailed = () => writeFileSync(failedFile, JSON.stringify(failed, null, 2));
 
 const ours = new Set(PROBLEMS.map((p) => p.id));
-type Job = { id: string; fill: (worker: string) => Promise<Finished> };
+type Job = { id: string; statement?: string; fill: (worker: string) => Promise<Finished> };
 const ready: Job[] = [];
 for (const raw of JSON.parse(readFileSync(path.join(DATA, "problems.json"), "utf8")) as RawProblem[]) {
   if (kindOf(raw) !== kind) continue;
   if (kind === "plain") {
     const source = readProblem(raw);
-    if (!("skip" in source)) ready.push({ id: source.id, fill: (worker) => fill(worker, source) });
+    if (!("skip" in source)) ready.push({ id: source.id, statement: source.statement, fill: (worker) => fill(worker, source) });
   } else {
     const source = readLoose(raw);
-    ready.push({ id: source.id, fill: (worker) => fillLoose(worker, source, !raw.difficulty) });
+    ready.push({ id: source.id, ...(kind === "driver" ? { statement: source.statement } : {}), fill: (worker) => fillLoose(worker, source, !raw.difficulty) });
   }
 }
 // Some titles match one of ours but are a different problem.
@@ -490,7 +490,14 @@ const order = ready.map((_, i) => ready[(i * step) % ready.length]!);
 const old = options.only ? [] : order.filter((p) => existsSync(fileFor(p.id)));
 const todo = (options.only ? ready.filter((p) => p.id === options.only) : order.filter((p) => !existsSync(fileFor(p.id)) && !failed[p.id])).slice(0, limit);
 console.log(`${kind}: ${ready.length} importable, ${old.length} already made, ${todo.length} to do`);
-if (!dryRun) for (const p of old) await save(JSON.parse(readFileSync(fileFor(p.id), "utf8")) as Finished);
+if (!dryRun) {
+  for (const p of old) {
+    const finished = JSON.parse(readFileSync(fileFor(p.id), "utf8")) as Finished;
+    // Pick up any later improvement in how the collected text is cleaned.
+    if (p.statement) finished.problem.parts[0]!.statement = p.statement;
+    await save(finished);
+  }
+}
 
 const started = Date.now();
 let made = 0;

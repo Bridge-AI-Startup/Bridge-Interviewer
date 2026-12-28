@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 
 /** Renders the Markdown subset used in problem statements: paragraphs, lists, bold, italics, code, headings and tables. */
 function inline(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|(?<![\w*])\*[^\s*](?:[^*]*[^\s*])?\*(?![\w*]))/g).map((part, i) => {
+  return text.split(/(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|`[^`]+`|(?<![\w*])\*[^\s*](?:[^*]*[^\s*])?\*(?![\w*]))/g).map((part, i) => {
+    if (part.startsWith("***") && part.endsWith("***") && part.length > 6) return <strong key={i}><em>{part.slice(3, -3)}</em></strong>;
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
     if (part.startsWith("`") && part.endsWith("`"))
       return (
@@ -58,17 +59,26 @@ export function Markdown({ source }: { source: string }) {
             </div>
           );
         }
-        const items = lines.filter((l) => l.startsWith("- "));
-        const intro = lines.filter((l) => !l.startsWith("- "));
+        const numbered = lines.some((l) => /^\d+\. /.test(l));
+        const marker = numbered ? /^\d+\. / : /^- /;
+        const first = lines.findIndex((l) => marker.test(l));
+        const intro = first < 0 ? lines : lines.slice(0, first);
+        // A line that isn't a new item carries on the one above it.
+        const items: string[] = [];
+        for (const line of first < 0 ? [] : lines.slice(first)) {
+          if (marker.test(line)) items.push(line.replace(marker, ""));
+          else items[items.length - 1] += ` ${line.trim().replace(/^- /, "")}`;
+        }
+        const List = numbered ? "ol" : "ul";
         return (
           <div key={i}>
             {intro.length > 0 && <p>{inline(intro.join(" "))}</p>}
             {items.length > 0 && (
-              <ul className="mt-1 list-disc space-y-1 pl-5">
+              <List start={numbered ? Number.parseInt(lines[first]!, 10) : undefined} className={numbered ? "mt-1 list-decimal space-y-1 pl-5" : "mt-1 list-disc space-y-1 pl-5"}>
                 {items.map((item, j) => (
-                  <li key={j}>{inline(item.slice(2))}</li>
+                  <li key={j}>{inline(item)}</li>
                 ))}
-              </ul>
+              </List>
             )}
           </div>
         );

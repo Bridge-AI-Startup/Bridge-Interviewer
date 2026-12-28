@@ -113,15 +113,23 @@ function withoutExamples(text: string): string {
   const from = text.search(/^\**Example\b/m);
   const rules = text.search(/^\**Constraints/m);
   const statement = from < 0 ? text : `${text.slice(0, from)}${rules > from ? text.slice(rules) : ""}`;
-  return statement.trim();
+  // Captions for pictures that weren't collected.
+  return statement
+    .split("\n")
+    .filter((line) => !/\bdiagrams?\b/i.test(line))
+    .join("\n")
+    // The keypad was a picture too, and the problem can't be solved without it.
+    .replace("mapped to a set of characters as shown below:", "mapped to a set of characters as shown below:\n\n- 2: abc\n- 3: def\n- 4: ghi\n- 5: jkl\n- 6: mno\n- 7: pqrs\n- 8: tuv\n- 9: wxyz")
+    .trim();
 }
 
 /** Which pass imports a problem. */
 export function kindOf(raw: RawProblem): Kind {
   if (raw.language !== "Python") return "sql";
   if (!raw.difficulty) return "lesson";
-  if (!("skip" in readProblem(raw))) return "plain";
-  return !raw.starter_code || /\b(torch|numpy|np\.|NDArray|nn\.)/.test(raw.starter_code) ? "ml" : "driver";
+  // Machine learning problems come from a course: broken formulas, video captions, earlier lessons to do first.
+  if (!raw.starter_code || /\b(torch|numpy|np\.|NDArray|nn\.)/.test(raw.starter_code) || /\*Prerequisite:|\*\*Video|\\text\{/.test(raw.description_markdown)) return "ml";
+  return "skip" in readProblem(raw) ? "driver" : "plain";
 }
 
 export function readLoose(raw: RawProblem): LooseProblem {
