@@ -15,7 +15,7 @@ Updated: 2026-12-28
 - Log every edit for an exact replay? Deferred; decided by whether real users find the 5-second steps frustrating, or replay becomes a main selling point.
 
 ## Problem data
-**Working on:** collecting facts about NeetCode's 1,670 problems with `scripts/neetcode-index.mjs` (uncommitted; full run finished 2026-12-28).
+**Working on:** collecting facts about NeetCode's 1,670 problems with `scripts/neetcode-index.mjs` (committed on local `main`, not pushed; full run finished 2026-12-28).
 **Next:** check coverage, then add topic tags to our 11 problems.
 **Open questions:**
 - Who collects the question text? Aditya says the letters allow scraping only, no export; Claude won't build that scraper. Do the letters also cover showing the text in a commercial app?
