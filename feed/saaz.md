@@ -990,3 +990,4 @@
   - the sound bars (`.h-bars`, `.x-bars`) animate `transform: scaleY`, not `height`, which had the browser lay the hero out on every frame for as long as the page was open
   - rule for new motion here: write to the element that moves, only when the value changes, and animate transform or opacity
   - left alone: the indigo scene `Exchange` still re-renders per scroll frame (small tree, and lime is the leaning); the mountains backdrop draws at up to 2x pixel density, the most likely remaining cost on a weak GPU
+2026-12-28 finding: pushed `main` at ae004ea at Saaz's ask ("push everything"): the launch video rework (baae118), the lime landing page with the scroll scene, video file, dark ring and share preview (a377611), and the status chip (ae004ea). This included the other chats' uncommitted work in those files. `npm run check` passed before the commits
