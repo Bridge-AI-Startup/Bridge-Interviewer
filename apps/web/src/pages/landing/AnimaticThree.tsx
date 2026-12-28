@@ -362,7 +362,7 @@ function Room({ typed, hot, fixed, board, run, crash, noChip, problem = MERGE }:
             <Bar
                 right={
                     <>
-                        <span className="chip chip-mark text-accent a3-lime" style={noChip ? { visibility: "hidden" } : undefined}><img src="/logo.png" alt="" width="13" height="13" />Interviewer on the call</span>
+                        <span className="chip chip-mark text-accent a3-lime" style={noChip ? { visibility: "hidden" } : undefined}><img src="/logo.png" alt="" width="13" height="13" />Bridge agent</span>
                         <span className="font-mono text-xs text-ink/50">31:42</span>
                         <span className="rounded-full border border-black/15 px-3 py-1 text-xs">End interview</span>
                     </>
@@ -643,8 +643,8 @@ export function RoomView({ read, ask, board, view, ratio }: { read: boolean; ask
 }
 
 export function AnimaticThreePage() {
-    const [lime, flipAccent] = useAccent()
-    return <Player lime={lime} flipAccent={flipAccent} />
+    useAccent()
+    return <Player />
 }
 
 /** The whole cut's sound, rendered faster than real time, as a 16-bit stereo WAV in base64. */
@@ -682,7 +682,7 @@ export function LaunchVideo({ playButton, onPlaying }: { playButton?: MutableRef
     return <Player embed playButton={playButton} onPlaying={onPlaying} />
 }
 
-function Player({ embed = false, lime = true, flipAccent, playButton, onPlaying }: { embed?: boolean; lime?: boolean; flipAccent?: () => void; playButton?: MutableRefObject<HTMLButtonElement | null>; onPlaying?: (playing: boolean) => void }) {
+function Player({ embed = false, playButton, onPlaying }: { embed?: boolean; playButton?: MutableRefObject<HTMLButtonElement | null>; onPlaying?: (playing: boolean) => void }) {
     const box = useRef<HTMLDivElement | null>(null)
     // "/animatic-3?beat=22" opens on a still of that beat, to look at one shot without playing
     const [beat, setBeat] = useState<number | null>(() => {
@@ -805,9 +805,10 @@ function Player({ embed = false, lime = true, flipAccent, playButton, onPlaying 
                     {/* mounted only for the end card: the shader stays black if it was mounted while hidden */}
                     {f?.screen === "end" && <div className={"a3-smoke" + (f.smoke ? " on" : "")}><Shader mode={2} /></div>}
                     {/* the room's own call chip, large, in every close shot: its bars move while the interviewer speaks, and its bubble hangs from it, so nothing else has to say who is talking */}
-                    {pill && <div className={"a3-mark" + (f?.bubble ? " on" : "")}><img src="/logo.png" alt="" width="36" height="36" />Interviewer on the call<span><i /><i /><i /><i /></span></div>}
+                    {pill && <div className={"a3-mark" + (f?.bubble ? " on" : "")}><img src="/logo.png" alt="" width="36" height="36" />Bridge agent<span><i /><i /><i /><i /></span></div>}
                     {f?.words && <div className={"a3-words" + (f.screen === "type" || f.big ? " full" : "")}>{f.words}</div>}
-                    {f?.bubble && <div className="a3-bubble"><p>{f.bubble}</p></div>}
+                    {/* the label says what is speaking: nothing else in the cut states that the interviewer is an AI. The pill beside it carries the name */}
+                    {f?.bubble && <div className="a3-bubble"><b>AI interviewer</b><p>{f.bubble}</p></div>}
                     {f?.tile && !embed && YOU === "clip" && <div className="a3-tile"><b>You, on camera</b><span>{f.tile}</span><i>Clip to film</i></div>}
                     {f?.label && f.screen === "type" && <span className={"a3-label" + (f.dark ? "" : " ink")} key={f.label}>{f.label}</span>}
                     {/* the person answers in a bubble as large as Bridge's, from the opposite corner, so that with the sound off it still reads as two people talking */}
@@ -840,7 +841,6 @@ function Player({ embed = false, lime = true, flipAccent, playButton, onPlaying 
                 <span className="a3-music" title="The person's voice">{VOICES.map((name, n) => <a key={name} href={withParam("voice", n)} className={VOICE === n ? "on" : ""} title={n ? "A woman's voice: " + name : "The first voice, a man"}>{name}</a>)}</span>
                 <span className="a3-music a3-you" title="The person in the exchange">{YOU_CHOICES.map(([v, name]) => <a key={v} href={withParam("you", v)} className={YOU === v ? "on" : ""} title={name}>{v === "clip" ? "Clip" : "No clip"}</a>)}</span>
                 <button type="button" className="a3-full" title="Full screen. Space plays and stops, Esc leaves" onClick={() => void document.documentElement.requestFullscreen()}>Full</button>
-                <button type="button" className="a3-full" title="Try-out: switch between the lime and the indigo accent" onClick={flipAccent}>{lime ? "Lime" : "Indigo"}</button>
                 <span className="a3-time">{secs.toFixed(1)}s</span>
             </div>}
         </div>
