@@ -870,3 +870,7 @@
   replaces: 2026-12-26 finding: Saaz is interning at Stripe as a software engineer (the part saying Amazon and Microsoft are still to be confirmed)
 2026-12-27 ask (Aditya): the launch video and landing page will say "Used to get offers from" Stripe, Amazon, Microsoft, with Amazon and Microsoft being yours per Saaz. Say so if either is wrong before it goes public
 2026-12-27 next: Saaz films himself for bars 5 to 7 of `/animatic-3` (iPhone as the Mac's camera, AirPods to hear the cut, one take of about 8 seconds) and drops the file in `apps/web/public/animatic/`; Claude then puts it in the tile and builds the export
+2026-12-27 decision: in lime mode the landing page explains the product with a three-step "How it works" section (pick a problem, talk it through, see what to fix), each step with a small still; the launch video is no longer a section and opens over the page from a "Watch it in 21 seconds" button there and from the hero (Saaz: "Build how it works"). Uncommitted on `main`
+  why: most visitors will not press play on a video with sound, and three steps still hold when other interview types arrive
+  rejected: the video as its own section on a dark stage (Saaz found the page flat, and a video alone does not explain the steps)
+  replaces: 2026-12-27 decision: as a try-out, the launch video replaces the landing page's scroll demo
