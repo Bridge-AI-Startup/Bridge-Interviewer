@@ -33,6 +33,5 @@ Updated: 2026-12-28
 - Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
 
 ## Asks
-- Aditya: confirm Amazon and Microsoft are your offers, for the video and landing page.
 - Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
 **Where the code is:** `main` at 2795a3a, pushed 2026-12-28; landing page review edits uncommitted.
