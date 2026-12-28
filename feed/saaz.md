@@ -1016,3 +1016,4 @@
   - feedback: "01 02 03" numbering; three small labels on one card ("This interview", "Example report", the area); blank space at the foot of the card; the ridge drawing and its curve are decoration
   - problems ring: two hint lines that say the same thing; a subtitle cut off ("After Everyone Else's Pro..."); two drawings use white fills where the rest use grey and lime; 48 cards are 23 problems shown twice
   - untrue claims unchanged: "Thousands of problems", "Straight from past interviews at companies", company tags, "An interviewer that remembers you", the offers line
+2026-12-28 decision: the candidate's bubble in the launch video has the interviewer pill's four voice bars beside its "You" label, white, moving only while she speaks (Saaz agreed). Why: with the meter tile gone nothing showed her answer is spoken, not typed, and matching bars on both sides read as two voices. Uncommitted; not in the exported mp4s.
