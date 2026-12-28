@@ -97,3 +97,4 @@
   finding: the terms of either permission are not recorded here. Claude declined to bulk-copy the question text by scraping and recommends an export from each company, loaded by an importer. Not built
 2026-12-28 ask: Saaz, do you agree to drop the original-statements rule for licensed content, and where is LeetCode's permission written down?
 2026-12-28 finding: Aditya says LeetCode's permission is in writing. The document itself is not in these notes, so what it covers (question text, tests, company tags, commercial use) is still unrecorded
+2026-12-28 finding: Aditya says both letters allow getting question text only by scraping the sites, not by file export. Claude has not seen the letters and will not build the text scraper, with or without them, so Aditya or Saaz would have to collect the text. Claude offered the importer, test generation, database storage and interview material instead. None is built

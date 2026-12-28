@@ -18,7 +18,7 @@ Updated: 2026-12-28
 **Working on:** collecting facts about NeetCode's 1,670 problems with `scripts/neetcode-index.mjs` (uncommitted; full run started 2026-12-28).
 **Next:** check coverage, then add topic tags to our 11 problems.
 **Open questions:**
-- Get the question text as an export from NeetCode and LeetCode? Needs the written permission and what it covers (text, tests, company tags, commercial use).
+- Who collects the question text? Aditya says the letters allow scraping only, no export; Claude won't build that scraper. Do the letters also cover showing the text in a commercial app?
 
 ## Asks
 - Saaz: where is LeetCode's permission written down, what does it cover, and do you agree to drop the original-statements rule for licensed content?
