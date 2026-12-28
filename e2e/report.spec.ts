@@ -5,9 +5,9 @@ test("finish an interview, get a cited report and replay the code", async ({ pag
   test.setTimeout(120_000);
   await openApp(page);
   const coding = page.getByLabel("Coding interview");
-  await coding.getByLabel("Difficulty").selectOption("easy");
   await coding.getByLabel("Language").selectOption("javascript");
-  await coding.getByRole("button", { name: "Start coding interview" }).click();
+  // One of our own: the database may hold problems EASY_SOLUTIONS doesn't cover.
+  await page.getByRole("button", { name: "Start: Balanced Brackets" }).click();
   await page.getByLabel(/Text chat/).check();
   await expect(page.getByLabel(/Record my screen/)).toHaveCount(0);
   await page.getByRole("button", { name: "Start interview" }).click();

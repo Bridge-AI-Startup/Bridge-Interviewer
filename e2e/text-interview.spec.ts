@@ -4,9 +4,9 @@ import { EASY_SOLUTIONS, openApp, replaceCode } from "./helpers";
 async function startTextInterview(page: Page) {
   await openApp(page);
   const coding = page.getByLabel("Coding interview");
-  await coding.getByLabel("Difficulty").selectOption("easy");
   await coding.getByLabel("Language").selectOption("javascript");
-  await coding.getByRole("button", { name: "Start coding interview" }).click();
+  // One of our own: the database may hold problems EASY_SOLUTIONS doesn't cover.
+  await page.getByRole("button", { name: "Start: Balanced Brackets" }).click();
   await page.getByLabel(/Text chat/).check();
   await page.getByRole("button", { name: "Start interview" }).click();
   await expect(page.getByTestId("transcript")).toContainText("tell me how you understand it");

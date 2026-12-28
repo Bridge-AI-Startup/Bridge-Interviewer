@@ -10,6 +10,7 @@
     "test": "vitest run",
     "smoke:e2b": "tsx --env-file=.env scripts/e2b-smoke.ts",
     "setup:voice": "tsx --env-file=.env scripts/setup-voice.ts",
+    "import:problems": "tsx --env-file=.env scripts/import-problems.ts",
     "simulate": "tsx --env-file=.env scripts/simulate.ts"
   },
   "dependencies": {

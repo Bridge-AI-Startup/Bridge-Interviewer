@@ -1,0 +1,99 @@
+import type { Difficulty } from "@interviewer/shared";
+
+/** One entry of data/problems/problems.json. */
+export interface RawProblem {
+  title: string;
+  difficulty: string;
+  description_markdown: string;
+  examples: { input_output: string; explanation?: string | null }[];
+  topics: string[];
+  language: string;
+  starter_code: string | null;
+}
+
+export interface SourceProblem {
+  id: string;
+  title: string;
+  difficulty: Difficulty;
+  topics: string[];
+  statement: string;
+  functionName: string;
+  params: { name: string; type: string }[];
+  returns: string;
+  examples: { args: unknown[]; expected: unknown; explanation?: string }[];
+}
+
+const PLAIN = /^(List\[)*(int|str|float|bool)\]*$/;
+
+export const slug = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/** The starter code's lines were broken at a fixed width, so it is read with all spacing removed. */
+function signature(code: string) {
+  const bare = code
+    .replace(/"""[\s\S]*?"""/g, "")
+    .split("\n")
+    .filter((line) => !line.trimStart().startsWith("#"))
+    .join("\n");
+  if (!/class\s+Solution/.test(bare)) return null;
+  const defs = [...bare.matchAll(/def\s+(\w+)\s*\(([\s\S]*?)\)\s*-\s*>\s*([\s\S]*?):/g)];
+  if (defs.length !== 1 || (bare.match(/\bdef\s/g) ?? []).length !== 1) return null;
+  const params = defs[0]![2]!
+    .replace(/\s+/g, "")
+    .split(/,(?=\w+:)/)
+    .filter((p) => p !== "self")
+    .map((p) => ({ name: p.slice(0, p.indexOf(":")), type: p.slice(p.indexOf(":") + 1) }));
+  return { functionName: defs[0]![1]!, params, returns: defs[0]![3]!.replace(/\s+/g, "") };
+}
+
+/** Undefined when it isn't an example at all, such as a drawing. Throws when it can't be read. */
+export function readExample(text: string, names: string[]): { args: unknown[]; expected: unknown } | undefined {
+  const parts = /(?:^|\n)\s*Input:?([\s\S]*?)\n\s*Output:?\s*([\s\S]*?)(?=\n\s*\n|\s*$)/.exec(text);
+  if (!parts) return undefined;
+  const input = parts[1]!;
+  const found = names.map((name) => {
+    const at = new RegExp(`(?:^|[\\s,])${name}\\s*=`).exec(input);
+    if (!at) throw new Error(`no value for ${name}`);
+    return { start: at.index, end: at.index + at[0].length };
+  });
+  const args = found.map(({ end }) => {
+    const stop = Math.min(input.length, ...found.map((f) => f.start).filter((s) => s >= end));
+    return JSON.parse(input.slice(end, stop).trim().replace(/,$/, "")) as unknown;
+  });
+  return { args, expected: JSON.parse(parts[2]!) as unknown };
+}
+
+/** A plain-value problem ready to be filled in, or why it can't be one yet. */
+export function readProblem(raw: RawProblem): SourceProblem | { skip: string } {
+  if (raw.language !== "Python") return { skip: "sql" };
+  if (!raw.difficulty) return { skip: "lesson" };
+  const sig = signature(raw.starter_code ?? "");
+  if (!sig) return { skip: "not one function" };
+  if (![...sig.params.map((p) => p.type), sig.returns].every((t) => PLAIN.test(t))) return { skip: "needs a driver" };
+  const examples: SourceProblem["examples"] = [];
+  for (const e of raw.examples) {
+    try {
+      const read = readExample(e.input_output, sig.params.map((p) => p.name));
+      if (read) examples.push({ ...read, ...(e.explanation ? { explanation: e.explanation } : {}) });
+    } catch (error) {
+      return { skip: `unreadable example: ${(error as Error).message}` };
+    }
+  }
+  if (examples.length === 0) return { skip: "no readable examples" };
+  const text = raw.description_markdown;
+  const from = text.search(/^\**Example\b/m);
+  const rules = text.search(/^\**Constraints/m);
+  const statement = from < 0 ? text : `${text.slice(0, from)}${rules > from ? text.slice(rules) : ""}`;
+  return {
+    id: slug(raw.title),
+    title: raw.title,
+    difficulty: raw.difficulty.toLowerCase() as Difficulty,
+    topics: raw.topics,
+    statement: statement.trim(),
+    ...sig,
+    examples,
+  };
+}
