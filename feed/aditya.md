@@ -102,3 +102,4 @@
 2026-12-28 finding: `scripts/neetcode-index.mjs` is committed on local `main`, not pushed; `npm run check` passed. The collected data stays git-ignored
 2026-12-28 finding: `faed078` is pushed. Aditya has a local `problems.json` with the text of all 1,033 free NeetCode problems. 789 fit our input format and have examples that parse; none has hidden tests, solutions, hints or follow-ups, and only 19 have real company tags
   warning: the GitHub repo is public and the file is not yet ignored, so don't run `git add .` on Aditya's Mac. Nothing is imported. Using the text still waits on what the letters cover
+2026-12-28 finding: `problems.json` moved to `data/problems/` on Aditya's Mac, which git ignores, so the `git add .` warning no longer applies
