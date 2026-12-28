@@ -882,3 +882,7 @@
   not checked: the sound (Claude cannot hear it; the lines were cut by loudness, so a word could be clipped), and which take is best
   note: the clips show Saaz's face; committing `apps/web/public/animatic/` puts them in the repo
 2026-12-27 next: Saaz watches the four takes in `/animatic-3` and picks one (or reshoots); then the take switch and the generated person voices come out, and the mp4 export gets built
+
+2026-12-27 decision: the launch video's no-clip fallback is one mode: the generated voice speaks the person's two lines and a small "You" tile with a level meter stands for the candidate (`/animatic-3?you=voice`; `?you=none` means the same; "No clip" in the control bar). It ignores the filmed takes' sound. Uncommitted on `main`
+  why: Saaz: with no clip, use the generated voice and keep the visual that shows there is a person
+  replaces: 2026-12-27 finding: `/animatic-3` has two fallbacks for bars 5 to 7
