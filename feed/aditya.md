@@ -111,3 +111,8 @@
 2026-12-28 finding: `b43492e` is pushed: problems from the database, search and topics, the importer, and running trees, lists, classes, SQL, machine learning and lessons. `npm run check` passed; the browser tests were not rerun after the last changes. The problem data is not in it, so Saaz's copy still shows only our 11 problems
 2026-12-28 finding: the full import is running on Aditya's Mac. 774 of 776 plain problems, 16 of 16 SQL and 18 of 18 lessons passed the checks. Running SQL and machine learning needs the sandbox image: `npm run build:sandbox -w @interviewer/server` once per E2B account
 2026-12-28 leaning: Aditya wants the problem files in GitHub so Saaz can use them. Not done yet: this repo is public, which would publish the collected text, solutions and hidden tests. Waiting on his choice of where
+2026-12-28 decision: the collected problems, with solutions and hidden tests, are committed to this public repo in `data/problems/` so Saaz can use them. This replaces "never in the repo". Notes still don't quote problem text
+  why: Aditya chose it after Claude warned that the repo is public, that it can't be undone and that the letters' coverage is unknown
+  rejected: a private repo shared only with Saaz (Claude's suggestion)
+2026-12-28 finding: all 1,033 collected problems passed the sandbox checks. About $55 of OpenAI use in total
+2026-12-28 ask: Saaz, to get the problems: pull, run `npm run load:problems -w @interviewer/server`, restart the server. It is free and needs no OpenAI key. To run SQL and machine learning ones, also run `npm run build:sandbox -w @interviewer/server` once with your E2B key
