@@ -911,3 +911,4 @@
   why: Saaz did not like how he looked or how the edits turned out
   replaces: 2026-12-27 leaning: Saaz likes take 3 best of his four filmed takes
 2026-12-27 next: Saaz picks lime or indigo; then the try-out switches come out of `/animatic-3` and the mp4 export gets built
+2026-12-27 finding: at Saaz's ask the seven filmed takes and their audio are deleted from `apps/web/public/animatic/` (they were never committed), and the take switch, the filmed tile and their timing are out of `AnimaticThree.tsx`. `/animatic-3` plays the no-clip version; "Clip" in the control bar only shows the old "clip to film" note. His original recordings are still in his Downloads folder. Uncommitted

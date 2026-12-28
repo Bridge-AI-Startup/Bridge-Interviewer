@@ -8,7 +8,7 @@ Updated: 2026-12-27
 
 ## Launch video
 **Working on:** `/animatic-3` (development only): 11 bars, about 21 seconds, picture finished. History: `docs/launch-video-research.md`.
-**Next:** build the mp4 export (none exists) once lime or indigo is picked. No filmed clip: Saaz dropped his seven takes on 2026-12-27; bars 5 to 7 use the generated voice and a "You" tile with a level meter. The takes are still on disk (`you-*` in `apps/web/public/animatic/`, `?you=clip` shows them) until he says to delete them. Re-record landing clip `exchange-9.mp3` ("slot" should be "booking").
+**Next:** build the mp4 export (none exists) once lime or indigo is picked. No filmed clip: Saaz dropped his seven takes on 2026-12-27; bars 5 to 7 use the generated voice and a "You" tile with a level meter. The takes and their code are deleted. Re-record landing clip `exchange-9.mp3` ("slot" should be "booking").
 **Open questions:** lime or indigo: Saaz leans lime and wants to see both once more; the switch (uncommitted on `main`, video and landing page) comes out once chosen. In lime mode the page has no mountains, and one working interview screen with three lines beside it (it reads, it talks, it writes) replaces the scroll demo, with the video opening over the page from a button; which extra colours go is open. Settled: offers line (Stripe is Saaz's, Amazon and Microsoft are Aditya's), sound stays as generated, Saaz repoints bridge-jobs.com. `apps/web/public/animatic/` still must not deploy as it is. Boards: `docs/brand-mood-board.html`, `docs/brand-mood-board-indigo.html`.
 
 ## Shared notes
