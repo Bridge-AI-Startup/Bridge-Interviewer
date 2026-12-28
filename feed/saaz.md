@@ -887,3 +887,4 @@
   why: Saaz: with no clip, use the generated voice and keep the visual that shows there is a person
   replaces: 2026-12-27 finding: `/animatic-3` has two fallbacks for bars 5 to 7
 2026-12-27 finding: Saaz found his recorded voice in the launch video's takes unclear. At his ask the two lines of each take were run through ElevenLabs Voice Isolator (about 6 seconds a take, through the API with the key in `apps/server/.env`), then levelled with headroom so the video's voice boost cannot clip them. Same file names (`you-N-a.mp3`, `you-N-b.mp3`). Whether it now sounds good is his to judge; Claude cannot hear it
+2026-12-27 finding: in `/animatic-3` the filmed tile now fades out as the fix goes green (gone by beat 26.2, about a second before bar 7 ends), at Saaz's ask: he looked awkward left smiling there. Saaz says the takes look better after the voice clean-up. Uncommitted
