@@ -991,3 +991,7 @@
   - rule for new motion here: write to the element that moves, only when the value changes, and animate transform or opacity
   - left alone: the indigo scene `Exchange` still re-renders per scroll frame (small tree, and lime is the leaning); the mountains backdrop draws at up to 2x pixel density, the most likely remaining cost on a weak GPU
 2026-12-28 finding: pushed `main` at ae004ea at Saaz's ask ("push everything"): the launch video rework (baae118), the lime landing page with the scroll scene, video file, dark ring and share preview (a377611), and the status chip (ae004ea). This included the other chats' uncommitted work in those files. `npm run check` passed before the commits
+2026-12-28 decision: lime is the accent, final (Saaz: "we are calling lime"). Indigo is dropped. Still to do, not started: remove the indigo styles and the old `Exchange` scene from the landing page, remove the switch on `/animatic-3`, change the app-wide accent to lime with ink text.
+  replaces: 2026-12-27 lime as a try-out beside indigo
+2026-12-28 decision: the landing footer says "Never shared with employers · Privacy" (link to `/privacy`) in place of "Practice, not proctoring." (Saaz asked why that line was there). The claim is the privacy page's own. Uncommitted
+2026-12-28 finding: `/notes` intro rewritten for candidates (interviews that reward memorization; interviewing as a skill), no longer about how companies identify people. The heading "Some of my favorite posts" and the three posts are unchanged. Uncommitted
