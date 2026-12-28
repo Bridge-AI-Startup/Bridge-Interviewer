@@ -83,11 +83,43 @@
   .chip-pulse::before {
     animation: chip-pulse 1.4s ease-out infinite;
   }
+  /* The interviewer's chip: the Bridge logo stands in for the dot, and bars move while it speaks. */
+  .chip-mark::before {
+    content: none;
+  }
+  .chip-bars {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 10px;
+  }
+  .chip-bars i {
+    width: 2px;
+    height: 100%;
+    border-radius: 1px;
+    background: currentColor;
+    animation: chip-bars 700ms ease-in-out infinite;
+  }
+  .chip-bars i:nth-child(2) {
+    animation-delay: -420ms;
+  }
+  .chip-bars i:nth-child(3) {
+    animation-delay: -180ms;
+  }
   .hairline {
     border-color: rgb(0 0 0 / 0.07);
   }
 }
 
+@keyframes chip-bars {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
 @keyframes chip-pulse {
   0% {
     box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent);
@@ -98,6 +130,9 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .chip-pulse::before {
+    animation: none;
+  }
+  .chip-bars i {
     animation: none;
   }
 }

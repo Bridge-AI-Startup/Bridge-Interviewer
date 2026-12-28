@@ -324,10 +324,20 @@ function VoicePanel({
         data-testid="voice-status"
         className={cn(
           "chip",
+          status === "live" && "chip-mark",
           status === "live" ? (voice.isMuted ? "chip-hollow text-ink/50" : voice.isSpeaking ? "chip-pulse text-accent" : "text-pass") : status === "failed" ? "text-red-600" : "chip-pulse text-ink/50",
         )}
       >
+        {/* once the call is live the logo stands in for the dot, so the chip reads as the interviewer */}
+        {status === "live" && <img src="/logo.png" alt="" width="13" height="13" />}
         {status === "live" ? (voice.isMuted ? "You're muted" : voice.isSpeaking ? "Interviewer speaking" : "Listening") : STATUS_TEXT[status]}
+        {status === "live" && !voice.isMuted && voice.isSpeaking && (
+          <span className="chip-bars" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+        )}
       </span>
       {status === "live" && (
         <Button size="sm" variant="outline" onClick={() => voice.setMuted(!voice.isMuted)}>
