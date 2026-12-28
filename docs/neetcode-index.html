@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Problem index</title>
+<!-- Reads index.json beside it. Run: see .ctx/docs/index.md. Holds no problem data itself. -->
+<style>
+body{font:14px/1.5 system-ui,sans-serif;margin:0;background:#f7f5f0;color:#1d1b19}
+main{max-width:1200px;margin:auto;padding:28px 20px}
+h1{font-size:20px;margin:0}
+#when{color:#6b655e;margin:2px 0 14px}
+progress{width:100%;height:10px;accent-color:#4a46c8}
+#stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:16px 0 20px}
+#stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+#stats span{color:#6b655e}
+form{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+input,select{font:inherit;padding:6px 9px;border:1px solid #cfc9bf;border-radius:6px;background:#fff}
+input{flex:1;min-width:200px}
+.wrap{overflow-x:auto;background:#fff;border:1px solid #e2ddd4;border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:900px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid #eeeae3;vertical-align:top}
+th{color:#6b655e;font-weight:500}
+code{font-size:12px}.none{color:#8a837a}
+</style></head><body><main>
+<h1>Problem index</h1><p id="when" role="status">Loading…</p>
+<progress id="bar" max="1670" value="0" aria-label="Problems collected"></progress>
+<div id="stats"></div>
+<form onsubmit="return false">
+<input id="q" type="search" placeholder="Search name or function" aria-label="Search name or function">
+<select id="difficulty" aria-label="Difficulty"><option value="">Any difficulty<option>Easy<option>Medium<option>Hard</select>
+<select id="topic" aria-label="Topic"><option value="">Any topic</select>
+<select id="company" aria-label="Company"><option value="">Any company</select>
+<select id="access" aria-label="Access"><option value="">Free and paid<option value="free">Free<option value="paid">Paid</select>
+</form>
+<p id="count"></p>
+<div class="wrap"><table><thead><tr><th>Problem<th>Difficulty<th>Topics<th>Companies (NeetCode's number)<th>Function<th>Tests<th>Access</tr></thead><tbody id="rows"></tbody></table></div>
+</main><script>
+const TOTAL = 1670 // what NeetCode listed on 2026-12-28
+const $ = (id) => document.getElementById(id)
+let all = [], last = ""
+const companies = (p) => Object.entries(p.companies ?? {}).sort((a, b) => b[1] - a[1])
+function cell(row, text, tag) {
+  const td = row.insertCell()
+  if (!text) { td.className = "none"; td.textContent = "–"; return }
+  ;(tag ? td.appendChild(document.createElement(tag)) : td).textContent = text
+}
+function options(id, names) {
+  const have = new Set([...$(id).options].map((o) => o.value))
+  for (const n of [...new Set(names)].sort()) if (!have.has(n)) $(id).add(new Option(n, n))
+}
+function draw() {
+  const q = $("q").value.toLowerCase(), d = $("difficulty").value, t = $("topic").value, c = $("company").value, a = $("access").value
+  const shown = all.filter((p) => (!q || `${p.name} ${p.signature?.name ?? ""}`.toLowerCase().includes(q)) && (!d || p.difficulty === d) &&
+    (!t || p.topics.includes(t)) && (!c || p.companies?.[c]) && (!a || (a === "free") === !!p.free))
+  $("count").textContent = `${shown.length} shown`
+  $("rows").replaceChildren(...shown.map((p) => {
+    const r = document.createElement("tr")
+    cell(r, p.name); cell(r, p.difficulty); cell(r, p.topics.join(", "))
+    cell(r, companies(p).map(([n, k]) => `${n} ${k}`).join(", "))
+    cell(r, p.signature && `${p.signature.name}(${p.signature.params})`, "code")
+    cell(r, p.testCount && String(p.testCount)); cell(r, p.free ? "Free" : "Paid")
+    return r
+  }))
+}
+async function load() {
+  try {
+    const res = await fetch("index.json", { cache: "no-store" })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const text = await res.text()
+    if (text !== last) {
+      last = text
+      all = Object.values(JSON.parse(text)).sort((a, b) => a.name.localeCompare(b.name))
+      const n = (f) => all.filter(f).length
+      $("bar").value = all.length
+      $("stats").replaceChildren(...[["Collected", `${all.length} of ${TOTAL}`], ["Free", n((p) => p.free)], ["With topics", n((p) => p.topics.length)],
+        ["With company tags", n((p) => companies(p).length)], ["With a function", n((p) => p.signature)]].map(([k, v]) => {
+        const s = document.createElement("span"), b = document.createElement("b"); b.textContent = v; s.append(b, k); return s }))
+      options("topic", all.flatMap((p) => p.topics)); options("company", all.flatMap((p) => Object.keys(p.companies ?? {})))
+      draw()
+    }
+    $("when").textContent = `${all.length >= TOTAL ? "All collected" : "Checks for new problems every 10 seconds"}. Last checked ${new Date().toLocaleTimeString()}`
+  } catch (e) { $("when").textContent = `Couldn't read index.json (${e.message}). Is the local server running?` }
+}
+for (const id of ["q", "difficulty", "topic", "company", "access"]) $(id).addEventListener("input", draw)
+load(); setInterval(load, 10000)
+</script></body></html>
