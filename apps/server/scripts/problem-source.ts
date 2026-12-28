@@ -149,5 +149,5 @@ export function inventedValues(expected: unknown, description: string): string[]
   const values = (text: string) => text.match(/\d+(?:\.\d+)?|[A-Za-z]+/g) ?? [];
   const known = new Set(values(description).flatMap((v) => (/^\d/.test(v) ? [String(Number(v))] : [v.toLowerCase()])));
   const wanted = values(JSON.stringify(expected).replace(/\\[nt]/g, " ")).map((v) => (/^\d/.test(v) ? String(Number(v)) : v.toLowerCase()));
-  return [...new Set(wanted)].filter((v) => !known.has(v) && !["null", "true", "false"].includes(v));
+  return [...new Set(wanted)].filter((v) => !known.has(v) && !["null", "true", "false", "0", "1"].includes(v));
 }

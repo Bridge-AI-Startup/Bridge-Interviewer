@@ -35,7 +35,6 @@ const MODEL = "gpt-6.2-sol";
 const PRICE = { input: 2, cached: 0.1, output: 10 }; // dollars per million tokens, 2026-12-28
 const TRIES = 3;
 const MAX_TEST_CHARS = 200_000;
-const MAX_LARGE_MS = 1500;
 /** Problems whose trick is that the answer never changes. */
 const SAME_ANSWER = ["stoneGame"];
 const DATA = path.resolve(import.meta.dirname, "../../../data/problems");
@@ -50,6 +49,8 @@ const heavy = kind === "ml" || kind === "sql";
 const SANDBOXES = Number(options.sandboxes);
 if (!(SANDBOXES > 0)) throw new Error("--sandboxes needs a number above 0");
 const WORKERS = SANDBOXES * 3;
+// Includes starting up, and loading torch takes a second or two.
+const MAX_LARGE_MS = heavy ? 4000 : 1500;
 const budget = Number(options.budget);
 if (!(budget > 0)) throw new Error("--budget needs a number above 0");
 
@@ -429,7 +430,8 @@ function fillLoose(worker: string, source: LooseProblem, wholeProgram: boolean):
       const statement = kind === "driver" ? source.statement : made.statement.trim();
       need(statement.length > source.statement.length * 0.25, "statement: most of the collected text is missing");
       const main = loosePart("main", made.main, { title, statement }, wholeProgram);
-      if (!wholeProgram) {
+      // Machine learning lessons often show no example, or only part of one.
+      if (!wholeProgram && kind !== "ml") {
         for (const e of main.examples) {
           const invented = inventedValues(e.expected, source.description);
           need(invented.length === 0, `main: the example answer ${short(e.expected)} has values the collected text doesn't mention: ${invented.join(", ")}`);
