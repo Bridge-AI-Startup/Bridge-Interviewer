@@ -907,3 +907,7 @@
 2026-12-27 decision: the lime landing page's "How it works" is one working interview screen with three big lines beside it (It reads. It talks. It writes.); each line makes the screen do that thing, and it goes through them by itself (Saaz: "Build the screen"). The screen is the video's own interview room, exported from `AnimaticThree.tsx` as `LiveRoom`. Uncommitted on `main`
   rejected: three equal cards numbered 01 to 03 (Saaz: looks AI-generated and flat)
   replaces: 2026-12-27 decision: the three cards in the lime landing page's "How it works" section
+2026-12-27 decision: the launch video has no filmed clip of Saaz. After seven takes and several rounds of editing he said "this is all going terribly, no video". `/animatic-3` now defaults to the no-clip version (the generated voice for the person's two lines and the small "You" tile with a level meter); `?you=clip` still shows the takes, which are left on disk in `apps/web/public/animatic/you-*` until he says to delete them. In no-clip mode the two lines are back on beats 17 and 21 (they had been following take 3's timing). Uncommitted
+  why: Saaz did not like how he looked or how the edits turned out
+  replaces: 2026-12-27 leaning: Saaz likes take 3 best of his four filmed takes
+2026-12-27 next: Saaz picks lime or indigo; then the try-out switches come out of `/animatic-3` and the mp4 export gets built
