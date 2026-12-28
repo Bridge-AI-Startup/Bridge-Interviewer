@@ -946,3 +946,5 @@
   rejected: one full-screen blur layer with a see-through middle (`backdrop-filter` plus a mask). In the browser it blurred the whole scene, so the blur is per card
   open: the biggest gap left is that theirs are colour pictures on white and ours are near-black text cards on black. Claude did not change card colours (Saaz chose dark on 2026-12-27 and finds the page has too many colours)
   checked: every stage at 1211 wide and the ring and wall at phone width in the running app, in lime mode; types and lint. Not checked: indigo mode, smoothness at full frame rate (48 cards with live blur), `npm run check`, e2e
+2026-12-27 leaning: in lime mode the problems ring now mixes card colours: of 48 cards, 10 are white and 6 are lime, the rest dark (Saaz: "Try mixed cards", after Claude said the gap left with fastlane.ai was colour). On a lime card the company tag is ink with lime text. Indigo mode is unchanged. Not decided. Uncommitted
+  checked: ring, fly-in and wall at 1211 wide in the running app; types and lint

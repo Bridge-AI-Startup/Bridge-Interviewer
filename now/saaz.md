@@ -12,9 +12,8 @@ Updated: 2026-12-27
 **Open questions:** lime or indigo: Saaz leans lime and wants to see both once more; the switch (pushed on `main`, video and landing page) comes out once chosen. In lime mode the landing page is the original layout (haze, mountains, smoke) with a lime accent, and the mountains hold a scroll scene (the interview room reads, asks, writes, then becomes the launch video) growing to full screen as you scroll, waiting on Saaz's verdict; dark sections, cards, a tilted screen and the video alone were rejected there. Saaz's "too many colours" is still open. Settled: offers line (Stripe is Saaz's, Amazon and Microsoft are Aditya's), sound stays as generated, Saaz repoints bridge-jobs.com. `apps/web/public/animatic/` still must not deploy as it is. Boards: `docs/brand-mood-board.html`, `docs/brand-mood-board-indigo.html`.
 
 ## Landing ring
-**Working on:** the problems ring, reworked to look more like fastlane.ai's (packed ring, scattered fly-in, three-row wall, edge blur, view follows the pointer). Uncommitted, `Landing.tsx`.
-**Next:** Saaz scrolls it at full speed and says whether it is smooth and cool enough.
-**Open questions:** leave the cards dark, or give some of them colour (a lime or white card here and there)?
+**Working on:** the problems ring, reworked towards fastlane.ai's (packed, scattered fly-in, three-row wall, edge blur) with white and lime cards mixed in. Uncommitted.
+**Next:** Saaz scrolls it at full speed: smooth enough, and keep the mix?
 
 ## Shared notes
 **Working on:** the now page is one section per chat, checked by `ctx.sh` for length and date; any chat deletes an ask once it is answered. Committed on local `main` (d7cf35f), not pushed. Explained in `docs/shared-notes-owners.html`.
