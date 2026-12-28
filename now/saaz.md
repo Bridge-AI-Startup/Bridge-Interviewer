@@ -13,6 +13,7 @@ Updated: 2026-12-28
 
 ## Landing ring
 **Working on:** the problems ring, reworked towards fastlane.ai's; every card now shows a drawing of its problem, some cards white, lime cards rejected. Uncommitted.
+2026-12-28: drag and spin made smoother (drag follows the pointer exactly; styles written per element, not as variables on the section). Uncommitted.
 **Next:** Saaz judges it at full speed; then check indigo mode and phone width, and remove the unused card text.
 
 ## Shared notes
