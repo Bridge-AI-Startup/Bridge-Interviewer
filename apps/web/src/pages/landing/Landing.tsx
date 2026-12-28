@@ -1,5 +1,4 @@
 import { MemoryPreview, ReportNote } from "./MemoryPreview"
-import { VoiceRidge } from "./VoiceRidge"
 import { Roadmap } from "./Roadmap"
 // The landing page at "/". Live shader backdrops, a scroll-driven hero,
 // a section the scroll drives, the clickable walkthrough, and a shelf of real
@@ -289,7 +288,7 @@ function HeroExchange({ progress }: { progress: number }) {
                                 </div>
                             </div>
                             <div className="h-lines">
-                                <p className="ice-question">{H_Q}</p>
+                                <p className={"ice-question" + (speaking && p !== 1 ? " past" : "")}>{H_Q}</p>
                                 {p >= 3 && (
                                     <Line
                                         who="You"
@@ -354,6 +353,9 @@ const PROBLEMS: [string, string, string, string, string, string, string][] = [
 ]
 // the problem a follow-up comes after
 const PARENT = new Map(PROBLEMS.filter((p) => p[1] !== "Follow-up").map((p) => [p[3], p[0]]))
+// A follow-up is a later part of its problem's interview, so its card says which part, and a click
+// starts the problem it follows.
+const PART = new Map(PROBLEMS.filter((p) => p[1] === "Follow-up").map((p) => [p[0], 2 + PROBLEMS.filter((q) => q[1] === "Follow-up" && q[3] === p[3]).findIndex((q) => q[0] === p[0])]))
 
 // The finale, pinned for a few screens. Cards stand in a ring around the heading. Scrolling
 // drops you into the ring: the cards turn to face you and open into a curved wall, then
@@ -495,7 +497,7 @@ const ART: Record<string, ReactNode> = {
     "Rainwater Wall": svg(
         <>
             <rect x="30" y="30" width="102" height="66" fill="var(--ah)" />
-            <g fill="currentColor">
+            <g fill="currentColor" fillOpacity=".3">
                 <rect x="4" y="30" width="26" height="66" rx="2" />
                 <rect x="68" y="52" width="26" height="44" rx="2" />
                 <rect x="132" y="8" width="26" height="88" rx="2" />
@@ -508,7 +510,7 @@ const ART: Record<string, ReactNode> = {
         <>
             <rect x="24.5" y="36" width="32" height="60" fill="currentColor" fillOpacity=".16" />
             <rect x="78.5" y="36" width="59" height="60" fill="var(--ah)" />
-            <g fill="currentColor">
+            <g fill="currentColor" fillOpacity=".3">
                 <rect x="2.5" y="36" width="22" height="60" rx="2" />
                 <rect x="56.5" y="36" width="22" height="60" rx="2" />
                 <rect x="83.5" y="76" width="22" height="20" rx="2" />
@@ -840,14 +842,14 @@ function Finale({ start }: { start: Start }) {
     const cards = [...PROBLEMS, ...PROBLEMS, ...PROBLEMS.slice(0, 2)]
     const N = cards.length
     const face = (c: (typeof PROBLEMS)[number], i: number, back = false) => (
-        <div className={"r-face" + (back ? " back" : "") + (ART[c[0]] ? " art" : "")} data-pid={c[3]} title={"Start " + c[0]}>
+        <div className={"r-face" + (back ? " back" : "") + (ART[c[0]] ? " art" : "")} data-pid={c[3]} title={PART.has(c[0]) ? "Start " + PARENT.get(c[3]) + ". " + c[0] + " is part " + PART.get(c[0]) + "." : "Start " + c[0]}>
             <span className="r-head">
                 <span className="r-asked">{ASKED[((i % PROBLEMS.length) * 5 + 2) % ASKED.length]}</span>
-                <span className="r-level">{c[1]}</span>
+                <span className="r-level">{PART.has(c[0]) ? "Part " + PART.get(c[0]) : c[1]}</span>
             </span>
             {ART[c[0]] && <span className="r-art">{ART[c[0]]}</span>}
             <span className="r-title">{c[0]}</span>
-            {(LC[c[0]] || c[1] === "Follow-up") && <span className="r-lc">{LC[c[0]] ? "LeetCode " + LC[c[0]] : "After " + PARENT.get(c[3])}</span>}
+            {(LC[c[0]] || c[1] === "Follow-up") && <span className="r-lc">{PART.has(c[0]) ? "After " + PARENT.get(c[3]) + (LC[c[0]] ? " · LeetCode " + LC[c[0]] : "") : "LeetCode " + LC[c[0]]}</span>}
             {!ART[c[0]] && <span className="r-say">{c[4]}</span>}
             <span className="r-ex" hidden={!!ART[c[0]]}>
                 <span>
@@ -875,7 +877,7 @@ function Finale({ start }: { start: Start }) {
                     </div>
                 </div>
                 <span className="r-hint">
-                    <i>Drag to look around · </i>click a problem to start
+                    <i>Drag to look around · click</i><u>Tap</u> a problem to start
                 </span>
                 <div className="r-mid">
                     <span className="r-count">{start.starting ? "Starting…" : "Thousands of problems · click one to start"}</span>
@@ -950,13 +952,8 @@ const SPOTS = [
         kind: "sound",
         mark: "14:20 · two minutes of silence",
         quote: "Oh, I'm merging into the last one I kept.",
-        explanation: "You explained the merge after you wrote it. Give the interviewer your plan before you start typing.",
+        explanation: "You explained the merge after you wrote it.",
         example: "I’ll compare each booking with the last one I kept. If they overlap, I’ll extend that booking.",
-        connection: "At first, Bridge asks you to talk through your plan. A few interviews later, you start there on your own.",
-        then: "Last time you went quiet while you coded. What’s your plan for this one?",
-        reply: "I’ll sort the bookings by start time, then work from left to right.",
-        later: "Here’s my plan. I’ll keep a map of the numbers I’ve seen and look up the number I need.",
-        followUp: "Why a map instead of a set?",
     },
     {
         pick: "I keep missing edge cases.",
@@ -964,13 +961,9 @@ const SPOTS = [
         kind: "tests",
         mark: "18:40 · called it done",
         quote: "I think that covers it.",
-        explanation: "Both tests passed, but neither checked what happens when one booking starts exactly where another ends.",
-        example: "Let me try [1, 3] and [3, 5]. They touch, so I should get one booking back, [1, 5].",
-        connection: "Bridge asks you to test the smallest input. On a different problem, you think to try it yourself.",
-        then: "Last time a boundary case slipped through. What’s the smallest input you can test?",
-        reply: "An empty list. Oh, I’m reading the first booking before I check if there is one.",
-        later: "Let me test the smallest case first. One three, target six. I can’t use that three twice.",
-        followUp: "What if I add a second three?",
+        explanation: "The given examples passed, so you stopped. Neither was an empty list.",
+        example: "Run an empty list before you call it done. Line 3 reads the first booking, so it crashes.",
+        act: true,
     },
     {
         pick: "I struggle with time complexity.",
@@ -980,11 +973,6 @@ const SPOTS = [
         quote: "It’s n log n… because of the loop?",
         explanation: "You got the runtime right. The loop is linear, though. Sorting is the expensive step.",
         example: "Sorting takes O(n log n). I scan the list once after that, so the total is still O(n log n).",
-        connection: "You missed a step in your runtime analysis. Once you account for both steps, Bridge moves on to memory.",
-        then: "Last time you counted the loop but missed a step. What runs before this loop?",
-        reply: "I sort the bookings first. That’s where the n log n comes from.",
-        later: "I’ll count both steps. Building the map takes O(n), and so does the scan on average.",
-        followUp: "How much memory does the map need?",
     },
 ] as const
 // where the quiet stretch sits on the sound strip (0 to 1)
@@ -994,30 +982,10 @@ const STRIP = 72
 const stripBar = (k: number) => 0.22 + 0.78 * Math.abs(Math.sin(k * 12.9898) * Math.cos(k * 4.1414 + 1))
 
 function Feedback() {
-    const [preview, setPreview] = useState(() => import.meta.env.DEV ? new URLSearchParams(location.search).get("memory") : null)
-    const carry = preview !== "opening" && preview !== "current"
-    const compare = preview === "carry" || preview === "opening" || preview === "current"
-    useEffect(() => {
-        if (!compare) return
-        const frame = requestAnimationFrame(() => {
-            document.getElementById(carry ? "feedback" : "journey")?.scrollIntoView({behavior:"instant"})
-        })
-        return () => cancelAnimationFrame(frame)
-    }, [compare, carry, preview])
     const [i, setI] = useState(0)
     const s = SPOTS[i]!
     return (
         <>
-        {compare && <nav className="mp-options" aria-label="Compare memory previews">
-            {["current","opening","carry"].map((key,k)=><button type="button" key={key} aria-pressed={preview===key} onClick={()=>{
-                const url=new URL(location.href)
-                url.searchParams.set("memory",key)
-                url.hash = key === "carry" ? "feedback" : "journey"
-                history.replaceState(history.state,"",url)
-                setPreview(key)
-
-            }}>{["Current","Opening line","Carry forward"][k]}</button>)}
-        </nav>}
         <section className="s-try" id="feedback">
             <div className="f-sky">
                 <Shader mode={3} />
@@ -1031,14 +999,13 @@ function Feedback() {
                         <div className="f-picks" role="group" aria-label="What goes wrong for you">
                             {SPOTS.map((x, k) => (
                                 <button key={x.pick} type="button" className={"f-pick" + (k === i ? " on" : "")} aria-pressed={k === i} onClick={() => setI(k)}>
-                                    <span className="f-no">0{k + 1}</span>
+                                    <span className="f-no" />
                                     {x.pick}
                                 </button>
                             ))}
                         </div>
                     </div>
                     <div className="f-step" aria-live="polite">
-                        <span className="f-when">This interview</span>
                         <div className="f-sheet">
                         <div className="f-top">
                             <span className="f-area">{s.area}</span>
@@ -1056,9 +1023,9 @@ function Feedback() {
                             )}
                             {s.kind === "tests" && (
                                 <div className="f-rows">
-                                    <div><i className="ok" />overlap<b>you ran it · passed</b></div>
-                                    <div><i className="ok" />sorted<b>you ran it · passed</b></div>
-                                    <div className="in"><i />touching<b>never tried · fails</b></div>
+                                    <div><i className="ok" />overlap<b>given example · passed</b></div>
+                                    <div><i className="ok" />sorted<b>given example · passed</b></div>
+                                    <div className="in"><i />empty list<b>hidden test · failed</b></div>
                                 </div>
                             )}
                             {s.kind === "cost" && (
@@ -1072,32 +1039,13 @@ function Feedback() {
                         <div className="f-coach" key={s.kind}>
                             <p className="f-quote">You said “{s.quote}”</p>
                             <p className="f-explanation">{s.explanation}</p>
-                            <p className="f-next"><span>Try saying</span>“{s.example}”</p>
-                            {carry && <ReportNote index={i}/>}
+                            <p className="f-next"><span>{"act" in s ? "Next time" : "Try saying"}</span>{"act" in s ? s.example : "“" + s.example + "”"}</p>
                         </div>
+                        <ReportNote index={i}/>
                     </div>
                     </div>
                 </div>
-                {carry || preview === "opening" ? <MemoryPreview index={i} carry={carry}/> :
-                <div className="f-grid f-more" id="journey">
-                    <div className={compare ? "f-memory" : "f-memory rv"}>
-                        <h2>An interviewer that <span className="dim">remembers you.</span></h2>
-                        <p className="f-intro">{s.connection}</p>
-                    </div>
-                    <div className="f-flow" role="group" aria-label="Example interview excerpts">
-                        <VoiceRidge seed={i * 2} />
-                        <div className="f-excerpt">
-                            <h3>Next interview <span>Merge Bookings</span></h3>
-                            <p><span>Bridge</span>{s.then}</p>
-                            <p className="f-you"><span>You</span>{s.reply}</p>
-                        </div>
-                        <div className={compare ? "f-excerpt" : "f-excerpt rv"}>
-                            <h3>A few interviews later <span>Two Sum</span></h3>
-                            <p className="f-you"><span>You</span>{s.later}</p>
-                            <p><span>Bridge</span>{s.followUp}</p>
-                        </div>
-                    </div>
-                </div>}
+                <MemoryPreview index={i}/>
             </div>
         </section>
         {import.meta.env.DEV && ["calendar", "trail", "timeline"].includes(new URLSearchParams(location.search).get("roadmap") ?? "") && <Roadmap />}
@@ -1148,7 +1096,7 @@ function Tell({ playButton }: { playButton: MutableRefObject<HTMLButtonElement |
                 prog.current = x
                 if (screen.current) Object.assign(screen.current.style, tellScreen(x, narrow))
                 const step = x < 0.28 ? 0 : x < 0.5 ? 1 : x < 0.72 ? 2 : 3
-                const read = x > 0.08, ask = x > 0.3 && x < 0.5, board = Math.round(span(x, 0.53, 0.63) * 200) / 200
+                const read = x > 0.08 && x < 0.5, ask = x > 0.3 && x < 0.5, board = Math.round(span(x, 0.53, 0.63) * 200) / 200
                 setAt((o) => (o.step === step && o.read === read && o.ask === ask && o.board === board ? o : { step, read, ask, board }))
             }
             // stop the sound once the scene is mostly off the screen
@@ -1422,13 +1370,11 @@ export function LandingPage() {
                                 <Scrub text="Say it out loud before it counts." />
                             </h2>
                             <StartButton start={start} light />
-                            <span className="s-free">Free. No sign-in. 40 minutes.</span>
+                            <span className="s-free">Free. No sign-in.</span>
                         </div>
                         <footer className="s-wrap">
-                            <span>Bridge</span>
-                            <span>
-                                Never shared with employers · <Link to="/privacy">Privacy</Link>
-                            </span>
+                            <span>Never shared with employers</span>
+                            <Link to="/privacy">Privacy</Link>
                         </footer>
                     </section>
                 </div>
@@ -1531,6 +1477,9 @@ const CSS = `
 @keyframes h-idle{0%,100%{transform:scaleY(.1)}50%{transform:scaleY(.3)}}
 .h-lines{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px;overflow:hidden}
 .h-lines .bw-line{grid-template-columns:84px 1fr}
+/* while the person answers, the question steps back so the "You are speaking" label reads as theirs */
+.h-lines .ice-question{transition:opacity .3s ease}
+.h-lines .ice-question.past{opacity:.38}
 .h-lines .bw-said{font-size:14.5px}
 .h-report{margin-top:auto;padding:12px 14px;border:1px solid rgba(0,0,0,.08);border-radius:10px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.06);display:flex;flex-direction:column;gap:5px;animation:bw-in .5s ease both}
 .h-report p{margin:0;font-family:"DM Sans",sans-serif;font-size:13.5px;font-weight:500;line-height:1.4;color:#111}
@@ -1579,17 +1528,8 @@ const CSS = `
 .f-memory{grid-column:2;grid-row:1}
 .f-flow{display:grid;grid-column:1;grid-row:1;min-width:0}
 .f-ridge{display:block;width:100%;margin-bottom:18px;mask-image:linear-gradient(90deg,transparent,#000 13% 87%,transparent)}
-.f-excerpt+.f-excerpt{margin-top:36px;transition-duration:.45s}
 .f-more .dim{display:block;color:#666475}
-.f-intro{max-width:330px;margin:20px 0 0;font-size:19px;line-height:1.45;color:#4c4a57}
 .f-step{min-width:0}
-.f-when,.f-excerpt h3,.f-excerpt p span{font:11px "Geist Mono","JetBrains Mono",monospace;letter-spacing:.6px;text-transform:uppercase}
-.f-when{display:flex;align-items:center;gap:10px;margin-bottom:20px;color:#21201c}
-.f-excerpt h3{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 22px;padding-bottom:12px;border-bottom:1px solid #21201c35;color:#282735}
-.f-excerpt h3 span{color:#5c5968}
-.f-excerpt p{display:grid;grid-template-columns:72px 1fr;align-items:baseline;margin:14px 0 0;font:500 clamp(20px,1.65vw,24px)/1.3 "Inter Display",Inter,sans-serif;letter-spacing:-.015em;text-wrap:pretty}
-.f-excerpt p span{color:#5145bd}
-.f-excerpt .f-you span{color:#595661}
 .f-sheet{max-width:520px}
 .f-picks{display:flex;flex-direction:column}
 .f-pick{display:flex;align-items:baseline;gap:22px;width:100%;padding:22px 0;border:0;border-top:1px solid rgba(33,32,28,.14);background:none;text-align:left;cursor:pointer;
@@ -1600,8 +1540,8 @@ const CSS = `
 .f-pick:hover::after,.f-pick.on::after{transform:translateX(3px);opacity:1}
 .f-pick.on{color:#21201c}
 .f-pick:focus-visible{outline:2px solid #21201c;outline-offset:4px}
-.f-no{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.6px;color:rgba(33,32,28,.45);transform:translateY(-.5em)}
-.f-pick.on .f-no{color:#21201c;background:#dff23c;padding:2px 6px;border-radius:4px}
+.f-no{flex:none;width:9px;height:9px;border-radius:50%;box-sizing:border-box;border:1.5px solid rgba(33,32,28,.3);transform:translateY(-.28em)}
+.f-pick.on .f-no{background:#dff23c;border-color:#21201c}
 .f-sheet{position:relative;background:#fff;border:1px solid rgba(33,32,28,.07);border-radius:20px;box-shadow:0 24px 60px rgba(40,36,80,.11);padding:24px 28px 28px;min-width:0}
 .f-top{display:flex;justify-content:space-between;align-items:center}
 .f-area,.f-eg,.f-next span{font:11px "Geist Mono",monospace;letter-spacing:.6px;text-transform:uppercase;color:rgba(33,32,28,.55)}
@@ -1639,7 +1579,8 @@ const CSS = `
 .r-ring,.r-spoke,.r-card{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
 /* the script in Finale turns the ring, leans the view and places, fades, blurs and shades each card */
 .r-hint i{font-style:normal}
-@media(hover:none){.r-hint i{display:none}}
+.r-hint u{display:none;text-decoration:none}
+@media(hover:none){.r-hint i{display:none}.r-hint u{display:inline}}
 .r-hint{max-width:calc(100% - 32px);box-sizing:border-box;position:absolute;left:50%;bottom:26px;transform:translateX(-50%) translateY(calc((1 - var(--hint,0))*10px));opacity:var(--hint,0);pointer-events:none;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:rgba(255,255,255,.86);font-family:"Geist Mono","JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
 /* a problem card: a flat white sheet in the hero card's ink and type, no glow or glass, with the company first */
 .s-finale{--cb:#1f1f1c;--ci:#fff;--cd:rgba(255,255,255,.5);--cs:rgba(255,255,255,.74);--cl:rgba(255,255,255,.14);--ca:#21201c;--ah:#dff23c;--at:#21201c}
@@ -1654,7 +1595,7 @@ const CSS = `
 .r-head{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:22px}
 .r-asked{font-family:"DM Sans",sans-serif;font-size:14.5px;font-weight:600;line-height:1;letter-spacing:-.2px;white-space:nowrap}
 .r-level,.r-lc{font-family:"Geist Mono","JetBrains Mono",monospace;font-size:9px;letter-spacing:.7px;text-transform:uppercase;white-space:nowrap;color:var(--cd)}
-.r-lc{margin-top:7px;overflow:hidden;text-overflow:ellipsis}
+.r-lc{margin-top:7px;white-space:normal;line-height:1.5}
 .r-title{margin-top:14px;font-family:"Inter Display",Inter,sans-serif;font-weight:500;font-size:21px;line-height:1.08;letter-spacing:-.5px}
 .r-say{margin-top:9px;font-family:"DM Sans",sans-serif;font-size:11.5px;line-height:1.36;color:var(--cs)}
 .r-ex{margin-top:auto;display:flex;flex-direction:column;gap:3px;padding-top:9px;border-top:1px solid var(--cl);font-family:"JetBrains Mono",monospace;font-size:9.5px;line-height:1.45;overflow-wrap:anywhere;color:var(--cs)}
@@ -1709,9 +1650,6 @@ const CSS = `
   .f-h1{margin-bottom:26px!important}
   .f-more{margin-top:90px;gap:20px}
   .f-memory,.f-flow{grid-column:auto;grid-row:auto}
-  .f-excerpt p{grid-template-columns:59px 1fr;font-size:19px}
-  .f-excerpt h3,.f-excerpt p span{font-size:10px}
-  .f-intro{margin-top:12px;font-size:17px}
   .f-pick{padding:16px 0;gap:14px;font-size:clamp(17px,4.9vw,22px)}
   .f-sheet{padding:22px 18px 24px}
   .f-strip{gap:2px}
@@ -1763,10 +1701,15 @@ const CSS = `
 }
 .s-videobox{aspect-ratio:16/9;border-radius:20px;background:rgba(255,255,255,.08)}
 .h-bars.on.you i{background:#7d7c76}
-.f-excerpt p span{color:#21201c}
-.f-excerpt .f-you span{color:#595661}
 /* the ridge drawing is ink lines, not indigo */
 .f-ridge path{stroke:#21201c}
+/* the stacked interviews: area names along the bottom, a lime band behind the weak one */
+.f-stack{mask-image:linear-gradient(90deg,transparent,#000 9% 91%,transparent)}
+.f-dip{fill:#dff23c}
+.f-axis{font:500 9.5px "Geist Mono","JetBrains Mono",monospace;letter-spacing:.3px;text-transform:uppercase;fill:rgba(33,32,28,.5)}
+.f-axis.on{fill:#21201c;font-weight:600}
+.f-work{font:600 9.5px "Geist Mono","JetBrains Mono",monospace;letter-spacing:.6px;text-transform:uppercase;fill:#21201c}
+@media(max-width:860px){.f-axis:not(.on){display:none}.f-axis,.f-work{font-size:15px}}
 .f-rows i.ok{border-color:rgba(33,32,28,.3)}
 /* the problem cards are dark, without glow or glass */
 .r-face{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}

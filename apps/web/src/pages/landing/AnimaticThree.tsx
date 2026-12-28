@@ -383,7 +383,7 @@ function Room({ typed, hot, fixed, board, run, crash, noChip, problem = MERGE }:
                     <section className={"panel flex min-h-0 flex-1 flex-col transition-colors" + (board > 0 ? " border-accent a3-board-on" : "")}>
                         <div className="hairline flex h-11 flex-none items-center justify-between border-b px-4">
                             <h2 className="font-sans text-sm font-semibold tracking-normal">Board</h2>
-                            <span className={board > 0 ? "chip chip-pulse text-accent a3-lime" : "label"}>{board > 0 ? "The interviewer wrote here" : "Not run or tested"}</span>
+                            <span className={board > 0 ? "chip chip-pulse text-accent a3-lime" : "label"}>{board > 0 ? "Bridge agent wrote here" : "Not run or tested"}</span>
                         </div>
                         <div className="flex min-h-0 flex-1 flex-col gap-2 p-3">
                             {board > 0 ? (
@@ -632,7 +632,7 @@ export function RoomView({ read, ask, board, view, ratio }: { read: boolean; ask
                     <Room typed={CODE_CHARS} hot={read} fixed={0} board={board <= 0 ? 0 : board >= 1 ? 1 : Math.max(0.08, board * 0.999)} run="none" />
                 </div>
                 <div className={"a3-liveask" + (ask ? " on" : "")}>
-                    <b>Bridge</b>
+                    <b>Bridge agent</b>
                     Wait. What if the list is empty?
                     <span>{Array.from({ length: 16 }, (_, k) => <i key={k} style={{ animationDelay: `${-((k * 137) % 900)}ms` }} />)}</span>
                 </div>
