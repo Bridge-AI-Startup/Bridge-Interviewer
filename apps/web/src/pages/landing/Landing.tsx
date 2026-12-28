@@ -288,7 +288,7 @@ function HeroExchange({ progress }: { progress: number }) {
                                 </div>
                             </div>
                             <div className="h-lines">
-                                <p className={"ice-question" + (speaking && p !== 1 ? " past" : "")}>{H_Q}</p>
+                                <p className={"ice-question" + (p >= 3 ? " past" : "")}>{H_Q}</p>
                                 {p >= 3 && (
                                     <Line
                                         who="You"
@@ -1477,7 +1477,7 @@ const CSS = `
 @keyframes h-idle{0%,100%{transform:scaleY(.1)}50%{transform:scaleY(.3)}}
 .h-lines{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px;overflow:hidden}
 .h-lines .bw-line{grid-template-columns:84px 1fr}
-/* while the person answers, the question steps back so the "You are speaking" label reads as theirs */
+/* once the person starts answering, the question steps back and stays back: it has been asked */
 .h-lines .ice-question{transition:opacity .3s ease}
 .h-lines .ice-question.past{opacity:.38}
 .h-lines .bw-said{font-size:14.5px}

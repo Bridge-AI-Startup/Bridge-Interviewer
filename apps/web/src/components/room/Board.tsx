@@ -72,7 +72,7 @@ export function Board({
           )}
           role="status"
         >
-          {fresh ? "The interviewer wrote here" : "Not run or tested"}
+          {fresh ? "Bridge agent wrote here" : "Not run or tested"}
         </span>
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3">
