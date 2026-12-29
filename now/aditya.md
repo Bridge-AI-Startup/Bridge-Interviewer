@@ -1,5 +1,5 @@
 # Aditya, now
-Updated: 2026-12-28
+Updated: 2026-12-29
 
 ## Interviewer: sections, part feedback, custom tests
 **Working on:** built and pushed to `main`. Part 2 waits for testing and complexity; feedback has Combined, Part 1 and Part 2; candidates can run a custom test; Agent-led is hidden.
@@ -16,7 +16,7 @@ Updated: 2026-12-28
 
 ## Problem data
 **Working on:** all 1,033 collected problems passed the checks and are in the repo (`data/problems/`), on `main`.
-**Next:** read more samples, try each kind in the browser, rerun the browser tests.
+**Next:** Aditya answers Saaz on the Supabase move (nothing of the import is unpushed). Then try each kind in the browser, rerun the browser tests, loosen the machine learning comparison.
 **Open questions:**
 - Do the letters cover showing NeetCode's and LeetCode's text in a commercial app, and publishing it in this public repo? Decides whether these can go on a public site, and whether they must come out of the repo.
 
@@ -24,5 +24,5 @@ Updated: 2026-12-28
 - Saaz: after pulling, run `npm run load:problems -w @interviewer/server` and restart the server to get the problems.
 - Saaz: where is LeetCode's permission written down, what does it cover, and do you agree to drop the original-statements rule for licensed content?
 - Saaz: rerun `setup:voice` after pulling. It fixes the opening line and stops double answers.
-- Saaz: can Agent-led be deleted, and do you object to the interviewer ending spoken interviews itself?
+- Saaz: do you object to the interviewer ending spoken interviews itself?
 **Where the code is:** `main`, pushed. His server uses OpenAI because his Anthropic key is rejected.
