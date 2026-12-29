@@ -20,7 +20,7 @@ Updated: 2026-12-28
 Done and pushed (1f53fa1): `check:problems`, 26 repairs, all 999 follow-ups read, none wrong. Next: `load:problems`. Open with Aditya: machine learning comparison too strict; 10 follow-ups add only an uncheckable rule.
 
 ## Deploy
-**Working on:** code ready, uncommitted, checks pass: voice replies on the main port (`/voice-llm`), `render.yaml`, build leaves out `public/animatic/`. Nothing deployed.
+**Working on:** code ready, uncommitted, checks pass (see feed). Nothing deployed.
 **Next:** Saaz signs in to Vercel and Render; deploy; switch DNS; then cancel Framer.
 **Open questions:** deploy `main` now (guests) or after the Supabase move?
 
