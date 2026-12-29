@@ -17,9 +17,7 @@ Updated: 2026-12-28
 **Next:** Saaz judges it at full speed; then check indigo mode and phone width, and remove the unused card text.
 
 ## Collected problems check
-**Working on:** all 1,033 checked on Saaz's Mac (`npm run check:problems -w @interviewer/server`, no errors) and all 999 follow-ups read against their solutions: none wrong. 21 statements and 5 follow-up texts repaired. All uncommitted.
-**Next:** commit when Saaz says so. Then load them (`load:problems`).
-**Open questions:** machine learning answers are compared too strictly; 10 follow-ups only add a rule the tests can't check (both asked of Aditya).
+Done and committed on local `main` (1f53fa1, not pushed): `check:problems`, 26 repairs, all 999 follow-ups read, none wrong. Next: push, then `load:problems`. Open with Aditya: machine learning comparison too strict; 10 follow-ups add only an uncheckable rule.
 
 ## Shared notes
 **Working on:** the now page is one section per chat, checked by `ctx.sh` for length and date; any chat deletes an ask once it is answered. Committed on local `main` (d7cf35f), not pushed. Explained in `docs/shared-notes-owners.html`.
@@ -37,4 +35,4 @@ On branch `supabase-move` (folder `../Bridge-Interviewer-supabase`): tables and 
 
 ## Asks
 - Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
-**Where the code is:** `main` at 24c67d4, pushed 2026-12-28 with the landing page review. Not deployed.
+**Where the code is:** `main` at ebbd7d3 locally, two commits ahead of GitHub (24c67d4). Not deployed.
