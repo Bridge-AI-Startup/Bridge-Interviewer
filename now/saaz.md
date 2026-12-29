@@ -26,7 +26,7 @@ Updated: 2026-12-28
 **Next:** push it, so Aditya's chats get the checks too.
 
 ## Supabase move and sign-up
-Moving sign-in and data to Supabase on a branch, then Google sign-up, setup and landing links. Saaz adds the Google keys.
+On branch `supabase-move` (folder `../Bridge-Interviewer-supabase`): tables and data layer written, rest not. Next: confirm the Supabase project.
 
 ## Product, decided or waiting on Saaz
 - Does Saaz object to the interviewer ending spoken interviews itself (Aditya's 2026-12-26 ask)? Not answered.
