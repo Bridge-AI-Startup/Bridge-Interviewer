@@ -28,11 +28,12 @@ On branch `supabase-move` (folder `../Bridge-Interviewer-supabase`): tables and 
 
 ## Product, decided or waiting on Saaz
 - Does Saaz object to the interviewer ending spoken interviews itself (Aditya's 2026-12-26 ask)? Not answered.
-- Remove Agent-led and the start-screen switch now? Aditya's spoken ending waits on this.
+- Decided 2026-12-28: candidates get Server-led only; Agent-led's code stays for tests behind `VOICE_TRYOUT_DESIGNS`. Built, checks pass, uncommitted on `main`. Next: commit and push.
+- Decided 2026-12-28: the landing page keeps Inter and Geist Mono.
 - Decided, not built: the app picks the next interview and says why; Home and Problems become separate pages. Drawn in `docs/product-map.html`, not reviewed by Saaz.
 - Landing page: "straight from past interviews", "Thousands of problems" and the company names are not true yet (the app has 11 problems). Reword or build.
 - Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
 
 ## Asks
 - Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
-**Where the code is:** `main` at ebbd7d3, pushed 2026-12-28. Not deployed.
+**Where the code is:** `main` at ebbd7d3, pushed 2026-12-28, plus the uncommitted Server-led-only setting. Not deployed.

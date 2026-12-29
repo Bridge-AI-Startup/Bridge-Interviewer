@@ -148,7 +148,7 @@ Shared by both:
 - The browser tells apart "started speaking" from the call's `vad_score`
   events and saves the code at that moment.
 
-`agent` ("Agent-led"; hidden since 2026-12-26, the start screen always uses Server-led): the ElevenLabs agent thinks, on a model ElevenLabs hosts
+`agent` ("Agent-led"; hidden since 2026-12-26, the start screen always uses Server-led, and since 2026-12-28 the server refuses it and the original design unless `VOICE_TRYOUT_DESIGNS=true`): the ElevenLabs agent thinks, on a model ElevenLabs hosts
 (`claude-sonnet-5-5`, set by `setup-voice.ts`). The browser sends it the
 changed lines 0.6 s after each typing pause and when the candidate starts to
 speak (`lib/codeChange.ts`), and a full copy every 12 notes. The agent's
