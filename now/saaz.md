@@ -25,6 +25,11 @@ Updated: 2026-12-28
 **Working on:** the now page is one section per chat, checked by `ctx.sh` for length and date; any chat deletes an ask once it is answered. Committed on local `main` (d7cf35f), not pushed. Explained in `docs/shared-notes-owners.html`.
 **Next:** push it, so Aditya's chats get the checks too.
 
+## Sign-up and landing links
+**Working on:** required Google sign-up, then account setup, between the landing page's Start buttons and the app (Saaz chose this 2026-12-28; it replaces "no sign-in"). Nothing built yet.
+**Next:** build it once the backend is chosen; reword "Free. No sign-in." on the landing page, video end card and Privacy page.
+**Open questions:** Firebase (Claude's recommendation: already wired, has a local emulator) or Supabase (Saaz's first ask; needs a third project, and Docker to run locally)? What account setup asks for (goal, language, level).
+
 ## Product, decided or waiting on Saaz
 - Does Saaz object to the interviewer ending spoken interviews itself (Aditya's 2026-12-26 ask)? Not answered.
 - Remove Agent-led and the start-screen switch now? Aditya's spoken ending waits on this.

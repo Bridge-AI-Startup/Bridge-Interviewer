@@ -1083,3 +1083,11 @@
   ask: Aditya, regenerate these 10 follow-ups, or accept that the interviewer has to judge the space rule by reading the code?
 2026-12-28 finding: about 25 follow-ups repeat another problem in the set instead of their own part 1 (for example a problem's follow-up is the part 1 of its "II" version, and pairs like path-sum / path-sum-ii or n-queens / n-queens-ii share one follow-up). Each is correct; someone doing them in order sees near-duplicates. Not changed.
 2026-12-28 finding: three reviewer flags were dismissed: code-gpt, prototype-pattern and transformer-block follow-ups need classes from part 1, which is by design, since `Room.tsx` adds the follow-up's starter below the candidate's part 1 code.
+
+2026-12-28 decision: sign-up becomes required before the app: the landing page's Start buttons will go to a Google sign-up, then a short account setup, then the app. Not built yet
+  why: Saaz chose "required sign-up first" when shown that it reverses the earlier rules
+  replaces: 2026-12-17 decision "no sign-in screen; each browser is an anonymous guest" and the 2026-12-24 note "sign-in is offered after the first report, optional"
+  note: "Free. No sign-in." on the landing page (twice), the launch video's end card and the Privacy page's "No account or email address" all become untrue and need rewording. A sign-in per person also closes the gap where clearing the browser gave a new guest 3 more interviews
+2026-12-28 leaning: Saaz asked for Supabase as the sign-in backend, then asked which Claude would pick. Claude recommends staying on Firebase and adding Google to it. Not decided
+  why: Firebase sign-in is already wired on both sides with tests and a local emulator; Google is one more provider, and a guest can be turned into a Google account keeping their interviews. Data lives in MongoDB, so Supabase's database would go unused. Supabase costs: Saaz's organization is at the free limit of two projects, free projects pause after a week unused, it can't run locally without Docker (neither Mac setup has it), and the server check, tests and Aditya's setup would be redone
+  note: Supabase would be the right call if interviews and problems moved from MongoDB to Postgres; nobody has asked for that

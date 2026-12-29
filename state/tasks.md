@@ -19,6 +19,7 @@ Both people's sessions load this list. When the user says "next", take their top
 
 ## Saaz
 
+- **Add required Google sign-up and account setup, and point the landing links at it.** Waits on Saaz: Firebase or Supabase. Changes: `apps/web/src/lib/auth.tsx`, `apps/web/src/App.tsx`, `apps/web/src/pages/landing/useStart.ts`, new sign-up and setup pages, `apps/server/src/auth`, the browser tests. Done when a landing Start button leads through sign-up and setup into an interview, and "Free. No sign-in." is reworded.
 - **Rerun `setup:voice` after pulling `main`.** Ready. It also turns off ElevenLabs' backup model, which can make the interviewer answer twice. Changes no code; updates Saaz's two ElevenLabs agents, with the tunnel address. Done when a spoken interview opens by introducing the problem instead of "Hi, thanks for joining."
 - **Load the collected problems.** Ready. Pull, run `npm run load:problems -w @interviewer/server`, restart the server. SQL and machine learning problems also need `npm run build:sandbox -w @interviewer/server` once. Changes no code. Done when `/practice` lists them on Saaz's computer.
 - **Check the rebuilt app screens at phone width.** Ready; the screens are on `main` (b4d6fb9) and all seven browser tests pass. Changes: `apps/web/src/pages`, only if something is broken. Also settle whether the mean of the scored areas is the right "overall" score. Done when Saaz has looked at each screen.
