@@ -1076,3 +1076,4 @@
   why: Inter with tight tracking plus capital mono labels is the default stack of AI-built pages
 2026-12-28 working-on: deploy of the site is on hold until the typeface is settled (Saaz asked for the deploy, then interrupted it).
 2026-12-28 finding: the ElevenLabs account connected to Saaz's Claude is on the Starter plan with 56,675 of 60,000 credits used (3,325 left), no overage, resetting 2026-12-30. That is far less than one spoken interview (the last used 49,085), so Saaz's agents can't run a full spoken interview before the reset either. Aditya's account could not be read from here.
+2026-12-28 decision: the "Work on" text under the mountain drawing is removed; the lime band and the bold area name mark the weak area on their own (Saaz). The band is shortened to end under the name. The profile note beside it still says "Your profile · Work on". Uncommitted.
