@@ -1095,3 +1095,6 @@
   why: about half the server's files (37 of 69) and 89 queries use MongoDB through Mongoose, plus the tests, CI and Aditya's in-progress problem import; the move changes nothing a candidate sees. In its favour: no real users yet, so there is no data to carry over, and it would be one dashboard instead of two
   finding: no note records why MongoDB was chosen; it arrived with Milestone 1 on 2026-12-16
   ask: Aditya, any reason MongoDB was picked, and would you object to Postgres on Supabase?
+2026-12-28 leaning: Saaz said to leave the time and cost of the change out of the choice. On that basis Claude now recommends moving sign-in and data to Supabase in one go, before launch. Waiting on Saaz's go-ahead; not started
+  why: with the rewrite's time set aside, what is left against it is the clash with Aditya's problem-loading files and local development needing a hosted project (no Docker); in its favour, one system and no users to carry over
+  ask: Aditya, this would rewrite `apps/server/src/models`, `problems/stored.ts` and the load script. Push or pause your work there before it starts
