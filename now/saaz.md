@@ -17,7 +17,7 @@ Updated: 2026-12-28
 **Next:** Saaz judges it at full speed; then check indigo mode and phone width, and remove the unused card text.
 
 ## Collected problems check
-Done and committed on local `main` (1f53fa1, not pushed): `check:problems`, 26 repairs, all 999 follow-ups read, none wrong. Next: push, then `load:problems`. Open with Aditya: machine learning comparison too strict; 10 follow-ups add only an uncheckable rule.
+Done and pushed (1f53fa1): `check:problems`, 26 repairs, all 999 follow-ups read, none wrong. Next: `load:problems`. Open with Aditya: machine learning comparison too strict; 10 follow-ups add only an uncheckable rule.
 
 ## Shared notes
 **Working on:** the now page is one section per chat, checked by `ctx.sh` for length and date; any chat deletes an ask once it is answered. Committed on local `main` (d7cf35f), not pushed. Explained in `docs/shared-notes-owners.html`.
@@ -35,4 +35,4 @@ On branch `supabase-move` (folder `../Bridge-Interviewer-supabase`): tables and 
 
 ## Asks
 - Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
-**Where the code is:** `main` at ebbd7d3 locally, two commits ahead of GitHub (24c67d4). Not deployed.
+**Where the code is:** `main` at ebbd7d3, pushed 2026-12-28. Not deployed.
