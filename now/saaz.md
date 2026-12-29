@@ -25,7 +25,7 @@ Done and pushed (1f53fa1): `check:problems`, 26 repairs, all 999 follow-ups read
 **Open questions:** deploy `main` now (guests) or after the Supabase move?
 
 ## Supabase move and sign-up
-On branch `supabase-move` (folder `../Bridge-Interviewer-supabase`): tables and data layer written, rest not. Next: confirm the Supabase project.
+Built on branch `supabase-move` (folder `../Bridge-Interviewer-supabase`), checks pass, uncommitted. Waits on Saaz: Google keys in Supabase, a test user. Then try it signed in, run browser tests, merge with the deploy changes.
 
 ## Product, decided or waiting on Saaz
 - Does Saaz object to the interviewer ending spoken interviews itself (Aditya's 2026-12-26 ask)? Not answered.
