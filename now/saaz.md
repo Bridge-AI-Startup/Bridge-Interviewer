@@ -26,9 +26,8 @@ Updated: 2026-12-28
 **Next:** push it, so Aditya's chats get the checks too.
 
 ## Sign-up and landing links
-**Working on:** required Google sign-up, then account setup, between the landing page's Start buttons and the app (Saaz chose this 2026-12-28; it replaces "no sign-in"). Nothing built yet.
-**Next:** build it once the backend is chosen; reword "Free. No sign-in." on the landing page, video end card and Privacy page.
-**Open questions:** Firebase (Claude's recommendation: already wired, has a local emulator) or Supabase (Saaz's first ask; needs a third project, and Docker to run locally)? What account setup asks for (goal, language, level).
+**Working on:** required Google sign-up, then account setup, before the app (chosen 2026-12-28). Not built.
+**Open questions:** Firebase (Claude's pick) or Supabase for sign-in? What setup asks for.
 
 ## Product, decided or waiting on Saaz
 - Does Saaz object to the interviewer ending spoken interviews itself (Aditya's 2026-12-26 ask)? Not answered.
