@@ -13,6 +13,7 @@
     "build:sandbox": "tsx --env-file=.env scripts/build-sandbox.ts",
     "import:problems": "tsx --env-file=.env scripts/import-problems.ts",
     "load:problems": "tsx --env-file=.env scripts/load-problems.ts",
+    "check:problems": "tsx scripts/check-problems.ts",
     "simulate": "tsx --env-file=.env scripts/simulate.ts"
   },
   "dependencies": {

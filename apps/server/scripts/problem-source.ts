@@ -120,6 +120,10 @@ function withoutExamples(text: string): string {
     .join("\n")
     // The keypad was a picture too, and the problem can't be solved without it.
     .replace("mapped to a set of characters as shown below:", "mapped to a set of characters as shown below:\n\n- 2: abc\n- 3: def\n- 4: ghi\n- 5: jkl\n- 6: mno\n- 7: pqrs\n- 8: tuv\n- 9: wxyz")
+    // Three more that pointed at a picture, and one formula that was collected three times over.
+    .replace("directly above it as shown:", "directly above it as shown:\n\n```\n    1\n   1 1\n  1 2 1\n 1 3 3 1\n1 4 6 4 1\n```")
+    .replace("into four sub-grids as shown in the photo.", "into four equal sub-grids: top left, top right, bottom left and bottom right.")
+    .replace("m×nm \\times nm×n", "`m x n`")
     .trim();
 }
 
