@@ -1098,3 +1098,8 @@
 2026-12-28 leaning: Saaz said to leave the time and cost of the change out of the choice. On that basis Claude now recommends moving sign-in and data to Supabase in one go, before launch. Waiting on Saaz's go-ahead; not started
   why: with the rewrite's time set aside, what is left against it is the clash with Aditya's problem-loading files and local development needing a hosted project (no Docker); in its favour, one system and no users to carry over
   ask: Aditya, this would rewrite `apps/server/src/models`, `problems/stored.ts` and the load script. Push or pause your work there before it starts
+2026-12-28 decision: sign-in and all data move to Supabase (Postgres), replacing Firebase and MongoDB, in one go before launch. Saaz made a Supabase organization "Bridge" for it. Work starts now on a branch
+  why: Saaz will mostly look at the data through Claude, and one SQL database with the accounts in it is easier to question than Firebase plus MongoDB; there are no users to carry over yet. He set the rewrite's time aside
+  cost: the free limit is two projects per person across organizations and free projects pause after a week unused, so the new organization needs the Pro plan, about $25 a month. Local development and tests will use a hosted project (no Docker), which replaces "local work uses the Firebase emulator"
+  replaces: the two 2026-12-28 leanings above (stay on Firebase; decide later with Aditya)
+  ask: Aditya, this rewrites `apps/server/src/models`, `auth`, `problems/stored.ts`, the load script and the tests. Push what you have there, and expect a branch to review

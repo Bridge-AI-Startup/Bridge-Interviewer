@@ -25,8 +25,8 @@ Updated: 2026-12-28
 **Working on:** the now page is one section per chat, checked by `ctx.sh` for length and date; any chat deletes an ask once it is answered. Committed on local `main` (d7cf35f), not pushed. Explained in `docs/shared-notes-owners.html`.
 **Next:** push it, so Aditya's chats get the checks too.
 
-## Sign-up and landing links
-Required Google sign-up before the app, not built. Open: Firebase or Supabase.
+## Supabase move and sign-up
+Moving sign-in and data to Supabase on a branch, then Google sign-up, setup and landing links. Saaz adds the Google keys.
 
 ## Product, decided or waiting on Saaz
 - Does Saaz object to the interviewer ending spoken interviews itself (Aditya's 2026-12-26 ask)? Not answered.
