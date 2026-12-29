@@ -254,7 +254,11 @@ MongoDB `interviewer` database. Every query filters on `userId`.
 Server on Render from `render.yaml` (ffmpeg comes from `@ffmpeg-installer`).
 Web app on Vercel from `apps/web` (`vercel.json` sends every path to the SPA);
 set `VITE_API_URL` to the Render URL and the server's `WEB_ORIGIN` to the
-Vercel URL. Production needs S3, E2B and a real Firebase project.
+Vercel URL. Production needs E2B and a real Firebase project (S3 only with
+recording on). Render opens one port, so Server-led voice replies are also
+served on the main port under `/voice-llm`: set `VOICE_LLM_PUBLIC_URL` to
+`https://<api address>/voice-llm` when running `setup:voice`. The build leaves
+out `apps/web/public/animatic/`.
 
 ## Configuration
 

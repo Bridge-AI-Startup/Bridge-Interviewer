@@ -9,7 +9,7 @@ Updated: 2026-12-28
 ## Launch video
 **Working on:** `/animatic-3` (development only). Exported 2026-12-28 with the "AI interviewer" label, "Bridge agent" pill and voice bars on the candidate's bubble; copies in Saaz's Downloads (`bridge-launch-video.mp4` 23 s, `-15s.mp4`, `-15s-vertical.mp4`), made by `scripts/export-video.mjs`. Those three changes are uncommitted. History: `docs/launch-video-research.md`.
 **Next:** Saaz listens to the export once, then posts. Short vertical video needs new material, not a framed copy. Check the new status chip in a real spoken interview.
-**Open questions:** none on the cut. Settled: opening lines, offers line, feedback bars, Jessica's voice, no filmed clip, lime. Before posting: bridge-jobs.com must point at the live site. `apps/web/public/animatic/` still must not deploy as it is.
+**Open questions:** none on the cut. Settled: opening lines, offers line, feedback bars, Jessica's voice, no filmed clip, lime. Before posting: bridge-jobs.com must point at the live site.
 
 ## Landing ring
 **Working on:** the problems ring, reworked towards fastlane.ai's; every card now shows a drawing of its problem, some cards white, lime cards rejected. Uncommitted.
@@ -19,9 +19,10 @@ Updated: 2026-12-28
 ## Collected problems check
 Done and pushed (1f53fa1): `check:problems`, 26 repairs, all 999 follow-ups read, none wrong. Next: `load:problems`. Open with Aditya: machine learning comparison too strict; 10 follow-ups add only an uncheckable rule.
 
-## Shared notes
-**Working on:** the now page is one section per chat, checked by `ctx.sh` for length and date; any chat deletes an ask once it is answered. Committed on local `main` (d7cf35f), not pushed. Explained in `docs/shared-notes-owners.html`.
-**Next:** push it, so Aditya's chats get the checks too.
+## Deploy
+**Working on:** code is ready and uncommitted: voice replies on the main port under `/voice-llm`, `render.yaml` updated, `public/animatic/` left out of the build. Checks pass. Nothing is deployed.
+**Next:** Saaz signs in to Vercel and Render; then Render service, Vercel project, DNS switch, and only then cancel Framer.
+**Open questions:** deploy `main` now (guests, Firebase, MongoDB) or after the Supabase move?
 
 ## Supabase move and sign-up
 On branch `supabase-move` (folder `../Bridge-Interviewer-supabase`): tables and data layer written, rest not. Next: confirm the Supabase project.
