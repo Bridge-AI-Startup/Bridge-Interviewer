@@ -26,7 +26,7 @@ Updated: 2026-12-28
 **Next:** push it, so Aditya's chats get the checks too.
 
 ## Sign-up and landing links
-**Working on:** required Google sign-up and account setup before the app (chosen 2026-12-28), not built. Open: Firebase or Supabase, and whether data leaves MongoDB.
+Required Google sign-up before the app, not built. Open: Firebase or Supabase.
 
 ## Product, decided or waiting on Saaz
 - Does Saaz object to the interviewer ending spoken interviews itself (Aditya's 2026-12-26 ask)? Not answered.
