@@ -1091,3 +1091,7 @@
 2026-12-28 leaning: Saaz asked for Supabase as the sign-in backend, then asked which Claude would pick. Claude recommends staying on Firebase and adding Google to it. Not decided
   why: Firebase sign-in is already wired on both sides with tests and a local emulator; Google is one more provider, and a guest can be turned into a Google account keeping their interviews. Data lives in MongoDB, so Supabase's database would go unused. Supabase costs: Saaz's organization is at the free limit of two projects, free projects pause after a week unused, it can't run locally without Docker (neither Mac setup has it), and the server check, tests and Aditya's setup would be redone
   note: Supabase would be the right call if interviews and problems moved from MongoDB to Postgres; nobody has asked for that
+2026-12-28 leaning: Saaz asked whether everything (sign-in and data) should move to Supabase so there is one system. Claude's view: not now; add Google sign-up on Firebase first and decide the move with Aditya. Not decided
+  why: about half the server's files (37 of 69) and 89 queries use MongoDB through Mongoose, plus the tests, CI and Aditya's in-progress problem import; the move changes nothing a candidate sees. In its favour: no real users yet, so there is no data to carry over, and it would be one dashboard instead of two
+  finding: no note records why MongoDB was chosen; it arrived with Milestone 1 on 2026-12-16
+  ask: Aditya, any reason MongoDB was picked, and would you object to Postgres on Supabase?
