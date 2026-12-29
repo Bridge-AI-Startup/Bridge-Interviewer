@@ -38,7 +38,7 @@ export function InterviewRidge({ weak }: { weak: number }) {
     return (
         <svg className="f-ridge f-stack" viewBox="0 0 600 250" role="img"
             aria-label={`Five example interviews stacked up. Scores rise in every area except ${AREAS[weak]}, which is marked as the one to work on.`}>
-            <rect className="f-dip" x={x - 34} y="96" width="68" height="150" rx="8" />
+            <rect className="f-dip" x={x - 34} y="96" width="68" height="136" rx="8" />
             <g fill="none">
                 {rows.map((r, i) => (
                     <path key={i} d={r.d} stroke="#21201c" strokeWidth={r.key ? 1.5 : 0.8} opacity={r.key ? 0.95 - 0.3 * r.depth : 0.5 - 0.25 * r.depth} />
@@ -47,7 +47,6 @@ export function InterviewRidge({ weak }: { weak: number }) {
             {AREAS.map((name, k) => (
                 <text key={name} className={k === weak ? "f-axis on" : "f-axis"} x={AX(k)} y="222" textAnchor="middle">{name}</text>
             ))}
-            <text className="f-work" x={x} y="238" textAnchor="middle">Work on</text>
         </svg>
     )
 }
