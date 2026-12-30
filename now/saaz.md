@@ -17,8 +17,8 @@ Music licence confirmed by Saaz.
 **Open questions:** what the permission letters cover. Company names on the cards are still placeholders. Do SQL and machine learning problems run live (needs `build:sandbox` on the live E2B account)?
 
 ## About page and founders
-**Working on:** `/about` replaces Bridge Notes (story, founders, posts); the landing page's closing screen has a small founders row linking to it. Uncommitted, checks pass.
-**Open questions:** Saaz to look it over; is "Incoming at Microsoft and Amazon" right for Aditya.
+Live (df6c6ca): `/about` replaces Bridge Notes; the landing page has a founders row and no "Free." lines.
+**Next:** before the public posts: analytics, the YouTube channel (name, description, two old hiring videos), "Free." in the share tags and video. Review in the feed, 2026-12-30.
 
 ## Deploy
 Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies streamed (a895a5a). Live and local each have their own voice agent; local voice needs `npm run dev:voice` running.
@@ -36,4 +36,4 @@ Measured 2026-12-30: Server-led bills 400 ElevenLabs credits a minute, so a 40-m
 
 ## Asks
 - Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
-**Where the code is:** `main` at e3e1522, pushed 2026-12-30; the About page and founders work is uncommitted.
+**Where the code is:** `main` at df6c6ca, pushed 2026-12-30, live.
