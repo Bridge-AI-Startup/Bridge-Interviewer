@@ -18,7 +18,7 @@ Updated: 2026-12-29
 
 ## Deploy
 Live: bridge-interviewer.vercel.app (web), `interviewer-api` on Render ($7).
-**Next:** Saaz adds that address to Supabase redirects; then test sign-in, keys for AI and voice, DNS, cancel Framer.
+**Next:** move bridge-jobs.com to it, Supabase redirects, test sign-in, AI and voice keys.
 
 ## AI provider
 **Working on:** leaning towards OpenAI for replies and reports (more credits). The switch is `LLM_PROVIDER=openai` plus `OPENAI_API_KEY`; the OpenAI provider now streams replies. Uncommitted, `npm run check` passes.
