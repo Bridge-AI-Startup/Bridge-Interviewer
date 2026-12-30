@@ -12,9 +12,9 @@ Updated: 2026-12-29
 **Open questions:** none on the cut. Settled: opening lines, offers line, feedback bars, Jessica's voice, no filmed clip, lime. bridge-jobs.com now points at the live site.
 
 ## Landing ring
-**Working on:** the problems ring. Every card is now a collected problem (Two Sum, Merge Intervals and 13 more, with 8 follow-ups) with a drawing of its own example, and a click starts it; a signed-out pick survives sign-up. Uncommitted.
-**Next:** Saaz said to load the collected problems into the live database (2026-12-29). Not done: it needs the loader run with the live `DATABASE_URL` from Render, then a restart of the Render service. Only after that push the cards. Then a signed-in click through, phone width, full-speed motion.
-**Open questions:** what the permission letters cover. Company names on the cards are still placeholders.
+**Working on:** the problems ring. Every card is now a collected problem (Two Sum, Merge Intervals and 13 more, with 8 follow-ups) with a drawing of its own example, and a click starts it; a signed-out pick survives sign-up. Uncommitted. The live database now holds all 1,033 collected problems (2026-12-29).
+**Next:** commit and push the cards, then a signed-in click through on the live site, phone width, full-speed motion.
+**Open questions:** what the permission letters cover. Company names on the cards are still placeholders. Do SQL and machine learning problems run live (needs `build:sandbox` on the live E2B account)?
 
 ## Deploy
 Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies streamed (a895a5a). Live and local each have their own voice agent; local voice needs `npm run dev:voice` running.

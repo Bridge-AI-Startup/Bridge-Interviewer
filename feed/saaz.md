@@ -1204,3 +1204,6 @@
   Aditya: after pulling, `npm run dev:voice -w @interviewer/server` beside `npm run dev` replaces the manual tunnel and `setup:voice` steps; the first run prints an agent id for your `.env`
 2026-12-29 finding: readiness check across Saaz's chats. Live (www.bridge-jobs.com, Render on a895a5a, `llm openai, voice on`) and local (`npm run dev` and `npm run dev:voice` both up, 1,033 problems locally) are both set up, but the hosted database has 0 interviews: nobody has completed one on the live site, typed or spoken. The live problem load was mid-run (984 of 1,033); Render still reads "0 problems" until it is restarted after the load.
   not checked: an interview, a report or a spoken reply on either copy
+2026-12-29 finding: the collected problems are in the live database: the hosted project "Bridge Interview" now holds 1,033 problems (none hidden) and 2,032 test sets, 131 MB in all, loaded with `load:problems` against the live address. The Render service `interviewer-api` was redeployed so it reads them.
+  replaces: 2026-12-29 "state: not loaded yet"
+  not done: the landing page's collected-problem cards are still uncommitted, so the live wall shows the old cards; SQL and machine learning problems need the sandbox image built on the live E2B account (`build:sandbox`), unchecked
