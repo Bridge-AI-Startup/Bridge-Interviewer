@@ -3,7 +3,7 @@ Updated: 2026-12-29
 
 ## App screens
 **Working on:** the rebuilt screens (`/practice` as a home with a start panel, feedback by area, a problem table, recent interviews; `GET /api/problems`) are merged with Aditya's 2026-12-26 work, committed and pushed.
-**Next:** look them over and run the browser tests. The interview room is fixed for phones (uncommitted, seen with sample data only): try a real interview on a phone. Then rerun `setup:voice` and try a spoken interview.
+**Next:** try a real interview on a phone (room fixed and live, cb82157; seen with sample data only), run the browser tests, then `setup:voice` and a spoken interview.
 **Open questions:** is the mean of the scored areas the right "overall" score?
 
 ## Launch video
@@ -27,12 +27,10 @@ Live: www.bridge-jobs.com; sign-in works.
 
 ## Product, decided or waiting on Saaz
 - Does Saaz object to the interviewer ending spoken interviews itself (Aditya's 2026-12-26 ask)? Not answered.
-- Decided 2026-12-28: candidates get Server-led only; Agent-led's code stays for tests behind `VOICE_TRYOUT_DESIGNS`. Committed (cdd4782), not pushed.
-- Decided 2026-12-28: the landing page keeps Inter and Geist Mono.
 - Decided, not built: the app picks the next interview and says why; Home and Problems become separate pages. Drawn in `docs/product-map.html`, not reviewed by Saaz.
 - Landing page: the company names and "Thousands of problems" are not true yet (1,033 collected, loaded only locally). The cards themselves are now real collected problems. Reword or build.
 - Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
 
 ## Asks
 - Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
-**Where the code is:** `main` at 288089a, pushed 2026-12-29, live.
+**Where the code is:** `main` at cb82157, pushed 2026-12-29, live.
