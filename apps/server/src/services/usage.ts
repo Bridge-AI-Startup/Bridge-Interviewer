@@ -35,7 +35,8 @@ export async function reserveInterview(limits: Limits, userId: string, now: Date
   );
   if (!taken.rowCount) throw limitReached(limits.interviewsPerDay, now);
   // Counters are only read on their own day. Clear old ones now and then.
-  if (Math.random() < 0.02) await query(`delete from usage where created_at < now() - interval '7 days'`);
+  // Measured from the same clock that dated them, not the database's.
+  if (Math.random() < 0.02) await query(`delete from usage where created_at < $1::timestamptz - interval '7 days'`, [now]);
 }
 
 /** Gives back an interview that never started. `now` is when it was reserved. */

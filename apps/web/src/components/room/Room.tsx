@@ -115,13 +115,15 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
   );
   const onExpire = useCallback(() => void end(false), [end]);
   const showDetails = customOpen || (detailsOpen && run !== null);
+  const chat = interviewerInHeader ? null : interviewer?.({ code, flushCode: flush });
 
   return (
-    <div className="flex h-[calc(100vh-5.5rem)] flex-col gap-3">
+    // A phone gets one scrolling column: problem, interviewer, code, results. From 1024px the room fills the window and each panel scrolls by itself.
+    <div className="flex flex-col gap-3 lg:h-[calc(100vh-5.5rem)]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {/* The new voice designs have no fixed phases: the interviewer follows where the candidate is. */}
         {session.engine ? <span /> : <PhaseSteps mode={getMode(session.mode)} current={phase ?? session.phase} />}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
           {interviewerInHeader && interviewer?.({ code, flushCode: flush })}
           {headerExtras}
           {session.deadlineAt && <Timer deadlineAt={session.deadlineAt} offsetMs={serverOffsetMs} onExpire={onExpire} />}
@@ -136,24 +138,25 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
           <span className="font-semibold">Part {announce + 1}.</span> The problem on the left has a new part, and a starting function for it is at the bottom of your code. Your earlier solution is unchanged.
         </div>
       )}
-      <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr]">
-        <div className="flex min-h-0 flex-col gap-3">
-          <div ref={problemBox} className={cn("panel flex min-h-0 flex-col gap-4 overflow-y-auto p-5", spoken ? "flex-[5]" : "flex-1")}>
+      <div className="grid grid-cols-1 gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(320px,2fr)_3fr]">
+        <div className="flex min-w-0 flex-col gap-3 lg:min-h-0">
+          <div ref={problemBox} className={cn("panel flex flex-col gap-4 overflow-y-auto p-5 max-lg:max-h-[55vh] lg:min-h-0", spoken ? "lg:flex-[5]" : chat ? "lg:flex-[3]" : "lg:flex-1")}>
             <ProblemPanel problem={problem} passed={session.parts.map((p) => p.passed)} />
-            {!interviewerInHeader && interviewer?.({ code, flushCode: flush })}
           </div>
+          {/* Its own panel, so the problem stays in view while the conversation scrolls. */}
+          {chat && <div className="panel flex flex-col p-4 max-lg:max-h-[70vh] lg:min-h-0 lg:flex-[2]">{chat}</div>}
           {/* The spoken designs: somewhere for examples that are hard to follow by ear, next to the problem they belong to. */}
           {spoken && (
-            <div className="flex min-h-0 flex-[4] flex-col">
+            <div className="flex flex-col max-lg:h-[40vh] lg:min-h-0 lg:flex-[4]">
               <Board sessionId={session.id} shown={board?.shown ?? session.board.shown} version={board?.version ?? session.board.version} initialNotes={session.board.notes} readOnly={ending} />
             </div>
           )}
         </div>
-        <div className="flex min-h-0 flex-col gap-3">
-          <div className="min-h-0 flex-[3]">
+        <div className="flex min-w-0 flex-col gap-3 lg:min-h-0">
+          <div className="max-lg:h-[65vh] lg:min-h-0 lg:flex-[3]">
             <CodeEditor language={language} value={code} onChange={setCode} readOnly={ending} />
           </div>
-          <div className={cn("panel flex flex-col", !spoken ? "min-h-0 flex-[2]" : showDetails ? "max-h-[45%] min-h-0 shrink-0" : "shrink-0")}>
+          <div className={cn("panel flex flex-col", !spoken ? "max-lg:max-h-[60vh] lg:min-h-0 lg:flex-[2]" : showDetails ? "min-h-0 shrink-0 max-lg:max-h-[60vh] lg:max-h-[45%]" : "shrink-0")}>
             <div className={cn("flex flex-wrap items-center gap-2 px-3 py-2.5", (!spoken || showDetails) && "hairline border-b")}>
               <Button size="sm" variant="outline" className="shrink-0 whitespace-nowrap" disabled={!!running || ending} onClick={() => void runTests("examples")}>
                 {running === "examples" ? "Running…" : `Run ${partLabel}examples`}

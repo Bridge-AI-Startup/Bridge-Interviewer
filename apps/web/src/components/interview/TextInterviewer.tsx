@@ -43,12 +43,14 @@ export function TextInterviewer({
   };
 
   return (
-    <section aria-label="Interviewer" className="hairline flex flex-col gap-3 border-t pt-4">
+    <section aria-label="Interviewer" className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex items-center justify-between">
         <h2 className="label">Interviewer</h2>
         {extras}
       </div>
-      <TranscriptView lines={lines} pending={over ? "Interview over. Opening your feedback…" : sending ? "Interviewer is typing…" : null} />
+      <div data-transcript-scroll className="min-h-0 flex-1 overflow-y-auto">
+        <TranscriptView lines={lines} pending={over ? "Interview over. Opening your feedback…" : sending ? "Interviewer is typing…" : null} />
+      </div>
       {error && !over && <ErrorText>{error}</ErrorText>}
       <form onSubmit={(e) => void send(e)} className="flex gap-2">
         <textarea

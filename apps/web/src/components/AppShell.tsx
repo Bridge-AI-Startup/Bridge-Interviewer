@@ -31,7 +31,9 @@ export function AppShell({ children, wide = false }: { children: ReactNode; wide
                 to={to}
                 className={({ isActive }) =>
                   cn(
-                    "rounded-md px-3 py-1.5 text-sm transition-colors hover:text-ink",
+                    "rounded-md px-2 py-1.5 text-sm transition-colors hover:text-ink sm:px-3",
+                    // A phone has no room for it beside Sign out; the landing page's footer links to it.
+                    to === "/privacy" && "max-sm:hidden",
                     isActive ? "bg-black/[.05] font-medium text-ink" : "text-ink/60",
                   )
                 }
@@ -44,7 +46,7 @@ export function AppShell({ children, wide = false }: { children: ReactNode; wide
                 type="button"
                 title={user.email ?? undefined}
                 onClick={() => void signOut()}
-                className="ml-2 rounded-md border border-black/12 px-3 py-1.5 text-sm text-ink/60 transition-colors hover:border-ink hover:text-ink"
+                className="ml-1 whitespace-nowrap rounded-md border border-black/12 px-2 py-1.5 text-sm sm:ml-2 sm:px-3 text-ink/60 transition-colors hover:border-ink hover:text-ink"
               >
                 Sign out
               </button>
