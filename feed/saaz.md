@@ -1233,3 +1233,4 @@
 2026-12-30 decision: the founders' lines, in Saaz's words: Saaz "UC San Diego. Incoming at Stripe, ex-JPMorgan." and Aditya "UC San Diego. Incoming at Microsoft and Amazon." Names link to LinkedIn; Saaz's is linked, Aditya's address is not known yet
   AI's caution, raised with Saaz: "Incoming at Microsoft and Amazon" says Aditya is joining both; earlier notes only say he holds offers from both. Whether "ex-JPMorgan" replaces or joins "Incoming at Stripe" was not said; the AI kept Stripe because the hero's Stripe logo is Saaz's
 2026-12-30 ask (Aditya): send your LinkedIn address for the founders note, and say if "Incoming at Microsoft and Amazon" is right for you
+2026-12-30 working-on: Saaz confirmed the launch video's music licence; next is getting ready for the public posts on LinkedIn and others. Task list updated with what is left before posting

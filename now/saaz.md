@@ -8,7 +8,8 @@ Updated: 2026-12-30
 
 ## Launch video
 Posted 2026-12-30 (Saaz listened first). Source `/animatic-3`, exports by `scripts/export-video.mjs`, history in `docs/launch-video-research.md`. Channel art in `docs/youtube/`.
-**Next:** confirm the generated track's licence. A short vertical video needs new material.
+Music licence confirmed by Saaz.
+**Next:** get ready for the public posts on LinkedIn and others (see `state/tasks.md`). A short vertical video needs new material.
 
 ## Landing ring
 **Working on:** the problems ring. Every card is now a collected problem (Two Sum, Merge Intervals and 13 more, with 8 follow-ups) with a drawing of its own example, and a click starts it; a signed-out pick survives sign-up. Pushed and live (f50b49a, 2026-12-30). The live database now holds all 1,033 collected problems (2026-12-29).
