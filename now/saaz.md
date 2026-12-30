@@ -26,8 +26,8 @@ Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies st
 **Open questions:** which OpenAI models; Saaz called these out of date. Local first words took 1.7 to 4.4 s.
 
 ## Voice cost and paid version
-A 40-minute spoken interview costs $3.20 of ElevenLabs; cutting it is not urgent. Paid version committed (e98fb5a, was c21cbef before a rebase), not pushed: $19 a month unlimited; free gets the first 3 spoken interviews, then 1 a week. A real test payment worked locally.
-**Next:** push and switch it on live (steps in `state/tasks.md`).
+A 40-minute spoken interview costs $3.20 of ElevenLabs; cutting it is not urgent. Paid version live 2026-12-30 (e98fb5a): free gets the first 3 spoken interviews, then 1 a week; the $19 a month subscription stays closed until live Stripe keys are on Render.
+**Next:** Saaz: live keys and webhook, ElevenLabs billing, a terms page (`state/tasks.md`).
 
 ## Product, decided or waiting on Saaz
 - Decided, not built: the app picks the next interview and says why; Home and Problems become separate pages. Drawn in `docs/product-map.html`, not reviewed by Saaz.
@@ -36,4 +36,4 @@ A 40-minute spoken interview costs $3.20 of ElevenLabs; cutting it is not urgent
 
 ## Asks
 - Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
-**Where the code is:** `main` at 1a86f33 pushed 2026-12-30, live; e98fb5a (paid version) is local only.
+**Where the code is:** `main` at e98fb5a, pushed 2026-12-30, live.
