@@ -25,7 +25,7 @@ Done and pushed (1f53fa1): `check:problems`, 26 repairs, all 999 follow-ups read
 **Open questions:** deploy `main` now (guests) or after the Supabase move?
 
 ## Supabase move and sign-up
-Built on branch `supabase-move`, uncommitted. Google sign-in works (2026-12-29). Next: check setup and an interview signed in, then tables in the hosted project and the merge.
+Built on branch `supabase-move`, uncommitted. Google sign-in works. Next: check an interview signed in, hosted tables, the merge.
 
 ## Product, decided or waiting on Saaz
 - Does Saaz object to the interviewer ending spoken interviews itself (Aditya's 2026-12-26 ask)? Not answered.
