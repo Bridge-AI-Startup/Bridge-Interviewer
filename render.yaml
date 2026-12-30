@@ -1,6 +1,7 @@
 # Render blueprint for the API server. Not deployed yet: create it from the
 # Render dashboard (New > Blueprint) when ready. Secrets are entered there.
-# The web app deploys separately on Vercel (apps/web, see apps/web/vercel.json).
+# The web app deploys separately on Vercel (apps/web). apps/web/vercel.json sends
+# /api there to this service, so the browser sees one address.
 services:
   - type: web
     name: interviewer-api
