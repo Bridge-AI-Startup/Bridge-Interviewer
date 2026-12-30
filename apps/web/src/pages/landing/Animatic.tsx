@@ -322,7 +322,7 @@ function shotAt(b: number): Shot {
                     <div className="an-sign">
                         <img src="/logo.png" alt="" width="54" height="54" />
                         <span>Bridge</span>
-                        <em>Free. No sign-in.</em>
+                        <em>Free.</em>
                         <em className="todo">Address to come</em>
                     </div>
                 )}
