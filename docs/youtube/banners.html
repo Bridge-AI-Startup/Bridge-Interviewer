@@ -32,22 +32,22 @@ h1 span{color:rgba(33,32,28,.5)}
 .youtube .url{font-size:22px;margin-top:30px}
 .youtube .say{font-size:44px;padding:24px 34px 28px;border-radius:28px 28px 8px 28px}
 
-/* LinkedIn company page: one line, centred */
-.company .safe{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+/* LinkedIn company page: one centred line in the top half, clear of the page logo, which covers the bottom left (more of it on a phone) */
+.company .safe{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:38px}
 .company .brand,.company .say{display:none}
-.company h1{font-size:50px}
-.company .url{font-size:13px;margin-top:16px}
+.company h1{font-size:44px}
+.company .url{font-size:13px;margin-top:18px}
 
-/* LinkedIn profile: words centred, bubble under them */
-.personal .safe{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding-bottom:56px}
-.personal .brand{font-size:26px;gap:8px;margin-left:-6px}.personal .brand img{width:44px;height:44px}
-.personal h1{font-size:74px;margin-top:14px}.personal h1 span{display:block;margin-top:.06em}
-.personal .url{display:none}
-.personal .say{position:absolute;left:calc(50% + 210px);bottom:36px;font-size:26px;padding:14px 20px 17px;border-radius:18px 18px 6px 18px}
+/* LinkedIn profile: one centred line in the top half, bubble centred under it. The profile photo covers the bottom left
+   (to about a quarter of the width on desktop, a third on a phone), so nothing sits there. */
+.personal .safe{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding-bottom:24px}
+.personal .brand,.personal .url{display:none}
+.personal h1{font-size:62px}
+.personal .say{margin-top:46px;margin-left:120px;font-size:27px;padding:15px 22px 18px;border-radius:18px 18px 18px 6px}
 </style></head>
 <body>
 <div class="safe">
-  <div>
+  <div class="words">
     <div class="brand"><img src="bridge-mark.svg" alt="">Bridge</div>
     <h1>Interviews are <mark>out loud.</mark> <span>Your practice isn’t.</span></h1>
     <div class="url">bridge-jobs.com</div>
