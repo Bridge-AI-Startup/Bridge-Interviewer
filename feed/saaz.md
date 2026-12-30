@@ -1311,3 +1311,5 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
 2026-12-30 finding: live billing is switched on. Saaz put a restricted live Stripe key, the live $19 price and the webhook secret on Render; the deploy went live at 20:49 UTC, health is up and the webhook address now refuses unsigned requests instead of answering "not found". Nothing proves yet that the key, price or secret are the right ones: no checkout has been tried on live.
   watch out: the live webhook was created disabled. Until Saaz enables it, someone who pays is charged but stays on Free. The old Bridge webhook is still enabled in live mode.
   replaces: 2026-12-30 "Nobody can subscribe there yet"
+2026-12-30 finding: the first live $19 payment worked end to end. Saaz enabled the live webhook and disabled the old Bridge one, then paid on www.bridge-jobs.com. The live `billing` table has one row for a real account: status active, Stripe customer and subscription saved, written at 20:52 UTC. Not tried on live: Manage or cancel, a refund, a failed card, and a spoken start past the free limit.
+  replaces: 2026-12-30 "the live webhook was created disabled"
