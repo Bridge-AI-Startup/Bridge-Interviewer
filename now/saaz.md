@@ -17,8 +17,8 @@ Updated: 2026-12-29
 **Next:** Saaz judges it at full speed; then check indigo mode and phone width, and remove the unused card text.
 
 ## Deploy
-Live: www.bridge-jobs.com (Vercel), server on Render ($7). Sign-in works.
-**Next:** Saaz cancels Framer and adds AI and voice keys on Render.
+Live: www.bridge-jobs.com; sign-in works.
+**Next:** Saaz cancels Framer, adds AI and voice keys on Render.
 
 ## AI provider
 **Working on:** leaning towards OpenAI for replies and reports (more credits). The switch is `LLM_PROVIDER=openai` plus `OPENAI_API_KEY`; the OpenAI provider now streams replies. Uncommitted, `npm run check` passes.
