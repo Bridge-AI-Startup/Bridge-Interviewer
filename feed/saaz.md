@@ -1242,3 +1242,5 @@
   replaces: 2026-12-23 decision: Bridge Notes is a page in the app at `/notes`, copied from the old bridge-jobs.com/notes
   kept: the three posts, their pictures and the archive link
   also: the landing page's founders row stays, with an "About us" link to the new page. Aditya's LinkedIn is in (Saaz gave it), so both names link out. Closes the ask to Aditya for his LinkedIn address
+2026-12-30 decision: Saaz's line on the founders note reads "DS @ UCSD. Incoming at Stripe, ex-JPMorgan." (his wording; the AI had advised leaving the major out). Aditya's reads "UCSD. Incoming at Microsoft and Amazon." so the school is written the same way; his major is not known
+  replaces: 2026-12-30 decision: the founders' lines, in Saaz's words (the "UC San Diego" spelling)
