@@ -1227,3 +1227,5 @@
 2026-12-30 finding: Saaz says he listened to the launch video and posted it. Not confirmed: the generated track's licence
 2026-12-30 finding: founders note: the two photos were under the wrong names and are swapped (Saaz corrected it); files are now `saaz.jpg` and `aditya.jpg`. Both sets of photos are black and white (a CSS filter, so colour is one line away), tried at Saaz's ask ("clean tech look"); not yet judged by him
   replaces: the open point that which photo is whose was assumed
+2026-12-30 finding: Saaz says both founders are at UC San Diego; Aditya's line on the founders note now reads "UC San Diego. Offers from Amazon and Microsoft."
+  replaces: the open point and the ask to Aditya about which school to name (the ask about his photo and line stands)
