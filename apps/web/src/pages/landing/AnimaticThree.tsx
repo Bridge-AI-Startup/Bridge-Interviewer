@@ -579,7 +579,7 @@ function frameAt(played: number): Frame {
                     <div className="a3-sign">
                         <img src="/logo.png" alt="" width="54" height="54" />
                         <span>Bridge</span>
-                        <em>Free. No sign-in.</em>
+                        <em>Free.</em>
                         <em className="url">bridge-jobs.com</em>
                     </div>
                     {/* the landing page's line, in Saaz's wording; it has to stay true of the founders */}
@@ -794,7 +794,7 @@ function Player({ embed = false, playButton, onPlaying }: { embed?: boolean; pla
         <div className={"a3" + (embed ? " a3-embed" : "")} ref={box}>
             <style>{CSS}</style>
             {TALL && <div className="a3-tall top"><span><img src="/logo.png" alt="" width="56" height="56" />Bridge</span><h2>Practice coding interviews <i>out loud.</i></h2></div>}
-            {TALL && <div className="a3-tall foot"><h2>Free. No sign-in.</h2><em>bridge-jobs.com</em></div>}
+            {TALL && <div className="a3-tall foot"><h2>Free.</h2><em>bridge-jobs.com</em></div>}
             <div className="a3-fit" style={{ width: 1920 * scale, height: 1080 * scale }}>
                 <div className={"a3-stage" + (f?.dark ? " dark" : "")} style={{ transform: `scale(${scale})` }}>
                     <div className={"a3-screen" + (f?.dim ? " dim" : "")} style={{ ...camera(roomCam), visibility: f?.screen === "room" ? "visible" : "hidden" }}>
