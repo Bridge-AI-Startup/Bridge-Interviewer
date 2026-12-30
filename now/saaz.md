@@ -16,13 +16,9 @@ Updated: 2026-12-29
 2026-12-28: drag and spin made smoother, drag works at every scroll point, and the rest of the page's motion got an efficiency pass (see feed). Uncommitted. Not yet seen at full frame rate.
 **Next:** Saaz judges it at full speed; then check indigo mode and phone width, and remove the unused card text.
 
-## Collected problems check
-Done and pushed (1f53fa1): `check:problems`, 26 repairs, all 999 follow-ups read, none wrong. Next: `load:problems`. Open with Aditya: machine learning comparison too strict; 10 follow-ups add only an uncheckable rule.
-
 ## Deploy
-**Working on:** Supabase move merged to `main` and pushed; hosted tables made; Render service `interviewer-api` created (free instance), not yet starting.
-**Next:** Saaz adds `DATABASE_URL`, `SIGNING_SECRET`, `E2B_API_KEY` and the AI and ElevenLabs keys on Render, and signs in to Vercel. Then the Vercel project, sign-in redirects, voice setup, DNS, cancel Framer.
-**Open questions:** none. Old Bridge's server is suspended, so Bridge Shorts is down.
+`main` (Supabase move) pushed; hosted tables made; Render `interviewer-api` created, not starting. Old Bridge's server suspended, so Bridge Shorts is down.
+**Next:** Saaz adds `DATABASE_URL`, `SIGNING_SECRET`, `E2B_API_KEY`, AI and ElevenLabs keys on Render and signs in to Vercel. Then Vercel project, sign-in redirects, voice, DNS, cancel Framer.
 
 ## AI provider
 **Working on:** leaning towards OpenAI for replies and reports (more credits). The switch is `LLM_PROVIDER=openai` plus `OPENAI_API_KEY`; the OpenAI provider now streams replies. Uncommitted, `npm run check` passes.
