@@ -236,7 +236,7 @@ function HeroExchange({ progress }: { progress: number }) {
                 <div className="bw-room">
                     <div className="bw-bar">
                         <span className="bw-dot" />
-                        <span className="bw-name">Merge Bookings</span>
+                        <span className="bw-name">Merge Intervals</span>
                         <span className="bw-label">Medium · Python</span>
                         <span className="bw-clock">{clock}</span>
                     </div>
@@ -321,35 +321,36 @@ function HeroExchange({ progress }: { progress: number }) {
 /* A shelf of real problems you can drag                               */
 /* ------------------------------------------------------------------ */
 
-// Titles, function names, wording and examples are the real ones in apps/server/src/problems:
-// the line is the problem's own sentence (a follow-up's "what's new" line), cut short, and the
-// example is one of its own, with the answer its reference solution gives.
+// Every card is one of the collected problems in data/problems/generated (the file is named by the
+// id), or the follow-up saved with it: the title, level, function name and example are that file's.
+// The line is our own short wording, not the problem's text. A click starts the problem by its id,
+// so the server must have the collected problems loaded (`npm run load:problems -w @interviewer/server`).
 // title, level, function, the id of the problem a click starts (a follow-up starts its parent),
 // the line, the example's arguments, its answer
 const PROBLEMS: [string, string, string, string, string, string, string][] = [
-    ["Pair Sum", "Easy", "pair_sum", "pair-sum", "Find the two different positions whose values add up to target.", "[3, 9, 14, 4], 13", "[1, 3]"],
-    ["Count the Pairs", "Follow-up", "count_pairs", "pair-sum", "There can now be many pairs, or none. Count them all.", "[3, 3, 3], 6", "3"],
-    ["Merge Bookings", "Medium", "merge_intervals", "merge-bookings", "Merge every set of bookings that overlap or touch, sorted by start time.", "[[8, 10], [1, 3], [2, 6]]", "[[1, 6], [8, 10]]"],
-    ["Rooms Needed", "Follow-up", "rooms_needed", "merge-bookings", "The bookings can no longer share one room. How many rooms are needed?", "[[1, 4], [2, 5], [7, 9]]", "2"],
-    ["Rainwater Wall", "Hard", "trapped_water", "rainwater-wall", "After heavy rain, water settles in the dips between columns. Return the total held.", "[3, 0, 2, 0, 4]", "7"],
-    ["Balanced Brackets", "Easy", "is_balanced", "balanced-brackets", "Is every opening bracket closed by the same kind of bracket, in the right order?", "'([]{})'", "True"],
-    ["Where It Breaks", "Follow-up", "first_unbalanced", "balanced-brackets", "Instead of true or false, return the position of the bracket that breaks the balance.", "'(]'", "1"],
-    ["Anagram Groups", "Medium", "group_anagrams", "anagram-groups", "Put words that are anagrams of each other into the same group.", "['rat', 'tar', 'art', 'star', 'tsar', 'cat']", "[['rat', 'tar', 'art'], ['star', 'tsar'], ['cat']]"],
-    ["Anagrams Inside a Text", "Follow-up", "find_anagrams", "anagram-groups", "Find every place an anagram of one word appears inside a longer text.", "'tarxrat', 'rat'", "[0, 4]"],
-    ["Longest Run", "Easy", "longest_run", "longest-run", "Return the length of the longest stretch of positions that all hold the same value.", "[4, 4, 1, 1, 1, 4]", "3"],
-    ["Every Run", "Follow-up", "run_lengths", "longest-run", "Return every run, in order, not only the length of the longest.", "[4, 4, 4, 1, 1, 4]", "[[4, 3], [1, 2], [4, 1]]"],
-    ["Shortest Covering Window", "Hard", "shortest_window", "shortest-covering-window", "Return the shortest part of s that contains every character of t, including repeats.", "'xaybzcab', 'abc'", "'cab'"],
-    ["Count the Covering Windows", "Follow-up", "count_covering_windows", "shortest-covering-window", "Count every part of s that covers t, not just the shortest.", "'abca', 'ab'", "4"],
-    ["Longest Unique Stretch", "Medium", "longest_unique", "longest-unique-stretch", "Return the length of the longest part of s in which no character appears twice.", "'abcabd'", "4"],
-    ["At Most K Different", "Follow-up", "longest_k_distinct", "longest-unique-stretch", "Repeats are now allowed, but the stretch may use at most k different characters.", "'aabcbbc', 2", "5"],
-    ["Largest Number", "Easy", "largest_number", "largest-number", "Return the largest value in the list.", "[3, 9, 14, 4]", "14"],
-    ["Second Largest", "Follow-up", "second_largest", "largest-number", "Return the second largest distinct value instead of the largest.", "[7, 7, 4]", "4"],
-    ["Top K", "Follow-up", "largest_k", "largest-number", "Return the k largest values, not just one or two.", "[3, 9, 14, 4], 2", "[14, 9]"],
-    ["Everyone Else's Product", "Medium", "products_except_self", "everyone-elses-product", "Each position gets the product of every other value. No division.", "[2, 3, 4]", "[12, 8, 6]"],
-    ["Skip the Neighbours Too", "Follow-up", "products_except_neighbours", "everyone-elses-product", "Each position now also leaves out the values next to it.", "[2, 3, 4, 5, 6]", "[120, 30, 12, 6, 24]"],
-    ["Window Peaks", "Hard", "window_maximums", "window-peaks", "Slide a window of k values along the list. Return the largest value at each step.", "[1, 4, 2, 0, 5, 3], 3", "[4, 4, 5, 5]"],
-    ["Window Spread", "Follow-up", "window_spreads", "window-peaks", "For each window, return the gap between its largest and smallest value.", "[4, 2, 12, 3, 8], 3", "[10, 10, 9]"],
-    ["Largest Pool", "Follow-up", "largest_pool", "rainwater-wall", "Return the water in the single largest pool, not the total.", "[3, 0, 3, 1, 1, 4]", "4"],
+    ["Two Sum", "Easy", "twoSum", "two-sum", "Find the two positions whose values add up to the target.", "[3, 4, 5, 6], 7", "[0, 1]"],
+    ["Count Pair Sums", "Follow-up", "countPairSums", "two-sum", "Count every pair whose sum lands inside a range, not one exact pair.", "[1, 1, 2, 3], 3, 4", "4"],
+    ["Merge Intervals", "Medium", "merge", "merge-intervals", "Merge every set of intervals that overlap.", "[[1, 3], [1, 5], [6, 7]]", "[[1, 5], [6, 7]]"],
+    ["Meeting Rooms II", "Medium", "minMeetingRooms", "meeting-rooms-ii", "How many rooms do these meetings need?", "[(0, 40), (5, 10), (15, 20)]", "2"],
+    ["Trapping Rain Water", "Hard", "trap", "trapping-rain-water", "How much water do the bars hold after rain?", "[0, 2, 0, 3, 1, 0, 1, 3, 2, 1]", "9"],
+    ["Valid Parentheses", "Easy", "isValid", "valid-parentheses", "Is every bracket closed by the same kind, in the right order?", "'([{}])'", "True"],
+    ["Longest Valid Bracket Substring", "Follow-up", "longestValidBrackets", "valid-parentheses", "Find the longest stretch of the string that is valid.", "'([{}]'", "4"],
+    ["Group Anagrams", "Medium", "groupAnagrams", "group-anagrams", "Put words that are anagrams of each other in one group.", "['act', 'pots', 'tops', 'cat', 'stop', 'hat']", "[['hat'], ['act', 'cat'], ['stop', 'pots', 'tops']]"],
+    ["Find All Anagrams in a String", "Medium", "findAnagrams", "find-all-anagrams-in-a-string", "Find every place an anagram of p starts inside s.", "'baca', 'ac'", "[1, 2]"],
+    ["Max Consecutive Ones", "Easy", "findMaxConsecutiveOnes", "max-consecutive-ones", "How long is the longest run of ones?", "[1, 1, 0, 1, 1, 1]", "3"],
+    ["Longest Run After Flips", "Follow-up", "findMaxConsecutiveOnesWithFlips", "max-consecutive-ones", "You may flip up to k zeros first.", "[1, 1, 0, 1, 0, 1, 1], 1", "4"],
+    ["Minimum Window Substring", "Hard", "minWindow", "minimum-window-substring", "Find the shortest part of s that holds every character of t.", "'OUZODYXAZV', 'XYZ'", "'YXAZ'"],
+    ["Count Anagram Covers", "Follow-up", "countAnagramCovers", "find-all-anagrams-in-a-string", "Count every stretch that covers p, extra letters allowed.", "'baca', 'ac'", "5"],
+    ["Longest Substring Without Repeating Characters", "Medium", "lengthOfLongestSubstring", "longest-substring-without-repeating-characters", "How long is the longest stretch with no character twice?", "'zxyzxyz'", "3"],
+    ["Substring With a Duplicate Budget", "Follow-up", "longestSubstringWithDuplicateBudget", "longest-substring-without-repeating-characters", "Up to k repeats are now allowed.", "'abaccc', 1", "4"],
+    ["Kth Largest Element in an Array", "Medium", "findKthLargest", "kth-largest-element-in-an-array", "Return the kth largest value.", "[2, 3, 1, 5, 4], 2", "4"],
+    ["Top K Frequent Elements", "Medium", "topKFrequent", "top-k-frequent-elements", "Return the k values that appear most often.", "[1, 2, 2, 3, 3, 3], 2", "[2, 3]"],
+    ["Container With Most Water", "Medium", "maxArea", "container-with-most-water", "Which two bars hold the most water between them?", "[1, 7, 2, 5, 4, 7, 3, 6]", "36"],
+    ["Products of Array Except Self", "Medium", "productExceptSelf", "products-of-array-except-self", "Each position gets the product of every other value.", "[1, 2, 4, 6]", "[48, 24, 12, 8]"],
+    ["Sliding Window Products", "Follow-up", "slidingWindowProducts", "products-of-array-except-self", "Return the product inside every window of k values.", "[2, -1, 3, 4, 2], 3", "[-6, -12, 24]"],
+    ["Sliding Window Maximum", "Hard", "maxSlidingWindow", "sliding-window-maximum", "Slide a window of k values along the list. Return the largest at each step.", "[1, 2, 1, 0, 4, 2, 6], 3", "[2, 2, 4, 4, 6]"],
+    ["Longest Bounded Window", "Follow-up", "longestBoundedWindow", "sliding-window-maximum", "Find the longest window whose largest and smallest values stay within a limit.", "[10, 1, 2, 4, 7, 2], 5", "4"],
+    ["Capped Water Queries", "Follow-up", "trapAtLevels", "trapping-rain-water", "The water can now rise only to a given level.", "[4, 0, 2, 0, 4], [0, 1, 3, 7]", "[0, 2, 7, 10]"],
 ]
 // the problem a follow-up comes after
 const PARENT = new Map(PROBLEMS.filter((p) => p[1] !== "Follow-up").map((p) => [p[3], p[0]]))
@@ -360,23 +361,25 @@ const PART = new Map(PROBLEMS.filter((p) => p[1] === "Follow-up").map((p) => [p[
 // The finale, pinned for a few screens. Cards stand in a ring around the heading. Scrolling
 // drops you into the ring: the cards turn to face you and open into a curved wall, then
 // the wall gives way to the closing line.
-// The LeetCode problem each of ours is closest to, by number. Matched by the AI from our function
-// names (merge_intervals is 56, trapped_water is 42, and so on), not from an agreed list: check
-// them. Ours are reworded originals, so a tag means "this is that problem", not "copied from".
-// Company tags ("asked at ...") are not here: nobody has supplied which company asked what.
+// The LeetCode number of each collected problem, written from memory by the AI, not read from the
+// data (the files carry no number). Follow-ups are ours, so they have none.
+// Company tags ("asked at ...") are not here: only 19 of the collected problems carry any.
 const LC: Record<string, number> = {
-    "Pair Sum": 1,
-    "Merge Bookings": 56,
-    "Rooms Needed": 253,
-    "Rainwater Wall": 42,
-    "Balanced Brackets": 20,
-    "Anagram Groups": 49,
-    "Anagrams Inside a Text": 438,
-    "Shortest Covering Window": 76,
-    "Longest Unique Stretch": 3,
-    "At Most K Different": 340,
-    "Everyone Else's Product": 238,
-    "Window Peaks": 239,
+    "Two Sum": 1,
+    "Merge Intervals": 56,
+    "Meeting Rooms II": 253,
+    "Trapping Rain Water": 42,
+    "Valid Parentheses": 20,
+    "Group Anagrams": 49,
+    "Find All Anagrams in a String": 438,
+    "Max Consecutive Ones": 485,
+    "Minimum Window Substring": 76,
+    "Longest Substring Without Repeating Characters": 3,
+    "Kth Largest Element in an Array": 215,
+    "Top K Frequent Elements": 347,
+    "Container With Most Water": 11,
+    "Products of Array Except Self": 238,
+    "Sliding Window Maximum": 239,
 }
 
 // PLACEHOLDER, NOT REAL: company names are dealt out to the cards in a fixed shuffle so the
@@ -452,83 +455,98 @@ const svg = (kids: ReactNode) => (
         {kids}
     </svg>
 )
-const L3 = lay(3), L4 = lay(4), L5 = lay(5)
+const L4 = lay(4), L5 = lay(5)
+const L6 = lay(6), L7 = lay(7)
+// thin bars under a row of four boxes, one for each stretch a to b
+const spans = (list: [number, number][], y: number, step: number) =>
+    list.map(([a, b], i) => <rect key={"s" + i} x={L4.x(a)} y={y + i * step} width={L4.x(b) + L4.w - L4.x(a)} height="5" rx="2.5" fill="var(--ah)" />)
 const ART: Record<string, ReactNode> = {
-    // pair_sum([3, 9, 14, 4], 13): 9 and 4
-    "Pair Sum": svg(
+    // twoSum([3, 4, 5, 6], 7): 3 and 4
+    "Two Sum": svg(
         <>
-            {cells([3, 9, 14, 4], 50, [1, 3])}
-            {arc(L4.c(1), L4.c(3), 46, 26)}
-            {note((L4.c(1) + L4.c(3)) / 2, 18, 13)}
+            {cells([3, 4, 5, 6], 50, [0, 1])}
+            {arc(L4.c(0), L4.c(1), 46, 26)}
+            {note((L4.c(0) + L4.c(1)) / 2, 18, 7)}
         </>,
     ),
-    // count_pairs([3, 3, 3], 6): three pairs
-    "Count the Pairs": svg(
+    // countPairSums([1, 1, 2, 3], 3, 4) is 4: either 1 with the 2, either 1 with the 3
+    "Count Pair Sums": svg(
         <>
-            {cells([3, 3, 3], 56)}
-            {arc(L3.c(0), L3.c(1), 52, 20)}
-            {arc(L3.c(1), L3.c(2), 52, 20)}
-            {arc(L3.c(0) - 5, L3.c(2) + 5, 52, 56)}
+            {cells([1, 1, 2, 3], 66)}
+            {arc(L4.c(0) - 4, L4.c(2) - 4, 62, 40)}
+            {arc(L4.c(1) - 4, L4.c(2) + 4, 62, 18)}
+            {arc(L4.c(0) + 4, L4.c(3) + 4, 62, 76)}
+            {arc(L4.c(1) + 4, L4.c(3) - 4, 62, 44)}
         </>,
     ),
-    // merge_intervals([[8, 10], [1, 3], [2, 6]]) is [[1, 6], [8, 10]]
-    "Merge Bookings": svg(
+    // merge([[1, 3], [1, 5], [6, 7]]) is [[1, 5], [6, 7]]
+    "Merge Intervals": svg(
         <>
             <g fill="none" stroke="currentColor" strokeOpacity=".55" strokeWidth="1.2">
-                <rect x="115" y="8" width="27" height="12" rx="4" />
-                <rect x="20" y="26" width="27" height="12" rx="4" />
-                <rect x="33" y="44" width="55" height="12" rx="4" />
+                <rect x="20" y="8" width="40" height="12" rx="4" />
+                <rect x="20" y="26" width="80" height="12" rx="4" />
+                <rect x="120" y="44" width="20" height="12" rx="4" />
             </g>
             <path d="M6 68H156" stroke="currentColor" strokeOpacity=".25" strokeDasharray="2 4" />
-            <rect x="20" y="80" width="68" height="14" rx="4" fill="var(--ah)" />
-            <rect x="115" y="80" width="27" height="14" rx="4" fill="var(--ah)" />
+            <rect x="20" y="80" width="80" height="14" rx="4" fill="var(--ah)" />
+            <rect x="120" y="80" width="20" height="14" rx="4" fill="var(--ah)" />
         </>,
     ),
-    // rooms_needed([[1, 4], [2, 5], [7, 9]]) is 2: two rows, one per room
-    "Rooms Needed": svg(
+    // minMeetingRooms([(0, 40), (5, 10), (15, 20)]) is 2: two rows, one per room
+    "Meeting Rooms II": svg(
         <>
             <path d="M6 36H156M6 74H156" stroke="currentColor" strokeOpacity=".25" strokeDasharray="2 4" />
-            <rect x="24.5" y="28" width="43.5" height="16" rx="4" fill="var(--ah)" />
-            <rect x="111.5" y="28" width="29" height="16" rx="4" fill="var(--ah)" />
-            <rect x="39" y="66" width="43.5" height="16" rx="4" fill="var(--ah)" />
+            <rect x="7" y="28" width="148" height="16" rx="4" fill="var(--ah)" />
+            <rect x="25.5" y="66" width="18.5" height="16" rx="4" fill="var(--ah)" />
+            <rect x="62.5" y="66" width="18.5" height="16" rx="4" fill="var(--ah)" />
         </>,
     ),
-    // trapped_water([3, 0, 2, 0, 4]) is 7: the water sits level with the shorter of the two tall columns
-    "Rainwater Wall": svg(
+    // trap([0, 2, 0, 3, 1, 0, 1, 3, 2, 1]) is 9: 2 in the first dip, 7 between the two tall bars
+    "Trapping Rain Water": svg(
         <>
-            <rect x="30" y="30" width="102" height="66" fill="var(--ah)" />
+            <rect x="32" y="52" width="18" height="44" fill="var(--ah)" />
+            <rect x="64" y="30" width="50" height="66" fill="var(--ah)" />
             <g fill="currentColor" fillOpacity=".3">
-                <rect x="4" y="30" width="26" height="66" rx="2" />
-                <rect x="68" y="52" width="26" height="44" rx="2" />
-                <rect x="132" y="8" width="26" height="88" rx="2" />
+                {[0, 2, 0, 3, 1, 0, 1, 3, 2, 1].map((h, i) => h > 0 && <rect key={i} x={2 + i * 16} y={96 - h * 22} width="14" height={h * 22} rx="2" />)}
             </g>
             <path d="M0 96.5H162" stroke="currentColor" strokeOpacity=".4" />
         </>,
     ),
-    // largest_pool([3, 0, 3, 1, 1, 4]) is 4: the pool on the right holds 4, the one on the left 3
-    "Largest Pool": svg(
+    // trapAtLevels([4, 0, 2, 0, 4], [0, 1, 3, 7]) is [0, 2, 7, 10]: capped at level 3 the water holds 7
+    "Capped Water Queries": svg(
         <>
-            <rect x="24.5" y="36" width="32" height="60" fill="currentColor" fillOpacity=".16" />
-            <rect x="78.5" y="36" width="59" height="60" fill="var(--ah)" />
+            <rect x="30" y="36" width="102" height="60" fill="var(--ah)" />
             <g fill="currentColor" fillOpacity=".3">
-                <rect x="2.5" y="36" width="22" height="60" rx="2" />
-                <rect x="56.5" y="36" width="22" height="60" rx="2" />
-                <rect x="83.5" y="76" width="22" height="20" rx="2" />
-                <rect x="110.5" y="76" width="22" height="20" rx="2" />
-                <rect x="137.5" y="16" width="22" height="80" rx="2" />
+                <rect x="4" y="16" width="26" height="80" rx="2" />
+                <rect x="68" y="56" width="26" height="40" rx="2" />
+                <rect x="132" y="16" width="26" height="80" rx="2" />
+            </g>
+            <path d="M0 35.5H162" stroke="currentColor" strokeOpacity=".7" strokeDasharray="3 4" />
+            <path d="M0 96.5H162" stroke="currentColor" strokeOpacity=".4" />
+        </>,
+    ),
+    // maxArea([1, 7, 2, 5, 4, 7, 3, 6]) is 36: the first 7 and the 6, six apart, filled to 6
+    "Container With Most Water": svg(
+        <>
+            <rect x="33" y="24" width="112" height="72" fill="var(--ah)" />
+            <g fill="currentColor">
+                {[1, 7, 2, 5, 4, 7, 3, 6].map((h, i) => (
+                    <rect key={i} x={5 + i * 20} y={96 - h * 12} width="8" height={h * 12} rx="2" fillOpacity={i === 1 || i === 7 ? 0.75 : 0.3} />
+                ))}
             </g>
             <path d="M0 96.5H162" stroke="currentColor" strokeOpacity=".4" />
         </>,
     ),
-    // is_balanced('([]{})') is True: every bracket is joined to the one that closes it
-    "Balanced Brackets": svg(
+    // isValid('([{}])') is True: every bracket is joined to the one that closes it
+    "Valid Parentheses": svg(
         <>
             <g fill="none">
                 <path d="M21 52V34a16 16 0 0 1 16-16h88a16 16 0 0 1 16 16v18" stroke="currentColor" strokeOpacity=".4" strokeWidth="1.6" />
-                <path d="M45 52v-6a8 8 0 0 1 8-8h8a8 8 0 0 1 8 8v6M93 52v-6a8 8 0 0 1 8-8h8a8 8 0 0 1 8 8v6" stroke="var(--ah)" strokeWidth="2" />
+                <path d="M45 52V42a12 12 0 0 1 12-12h48a12 12 0 0 1 12 12v10" stroke="currentColor" strokeOpacity=".4" strokeWidth="1.6" />
+                <path d="M69 52v-4a8 8 0 0 1 8-8h8a8 8 0 0 1 8 8v4" stroke="var(--ah)" strokeWidth="2" />
             </g>
             <g fontSize="26" textAnchor="middle" fill="currentColor">
-                {"([]{})".split("").map((ch, i) => (
+                {"([{}])".split("").map((ch, i) => (
                     <text key={i} x={21 + i * 24} y="84">
                         {ch}
                     </text>
@@ -536,116 +554,119 @@ const ART: Record<string, ReactNode> = {
             </g>
         </>,
     ),
-    // first_unbalanced('(]') is 1
-    "Where It Breaks": svg(
+    // longestValidBrackets('([{}]') is 4: [{}]
+    "Longest Valid Bracket Substring": svg(
         <>
-            {cells(["(", "]"], 32, [1], [], 36)}
-            {note(lay(2, 36).c(0), 78, 0, true)}
-            {note(lay(2, 36).c(1), 78, 1)}
+            {cells("([{}]".split(""), 30)}
+            {win(5, 1, 4, 30)}
+            {note((L5.c(1) + L5.c(4)) / 2, 84, 4)}
         </>,
     ),
-    // group_anagrams(['rat', 'tar', 'art', 'star', 'tsar', 'cat'])
-    "Anagram Groups": svg(
+    // groupAnagrams(['act', 'pots', 'tops', 'cat', 'stop', 'hat'])
+    "Group Anagrams": svg(
         <>
-            {pill(4, 6, "rat", 0)}
-            {pill(41, 6, "tar", 0)}
-            {pill(78, 6, "art", 0)}
-            {pill(4, 39, "star", 1)}
-            {pill(48, 39, "tsar", 1)}
-            {pill(4, 72, "cat", 2)}
+            {pill(4, 6, "pots", 0)}
+            {pill(48, 6, "tops", 0)}
+            {pill(92, 6, "stop", 0)}
+            {pill(4, 39, "act", 1)}
+            {pill(41, 39, "cat", 1)}
+            {pill(4, 72, "hat", 2)}
         </>,
     ),
-    // find_anagrams('tarxrat', 'rat') is [0, 4]
-    "Anagrams Inside a Text": svg(
+    // findAnagrams('baca', 'ac') is [1, 2]: "ac" starts at 1, "ca" at 2
+    "Find All Anagrams in a String": svg(
         <>
-            {cells("tarxrat".split(""), 34)}
-            {win(7, 0, 2, 34)}
-            {win(7, 4, 6, 34)}
-            {note(lay(7).c(0), 86, 0)}
-            {note(lay(7).c(4), 86, 4)}
+            {cells("baca".split(""), 12)}
+            {spans([[1, 2], [2, 3]], 58, 18)}
+            {note(L4.x(1) - 10, 64, 1)}
+            {note(L4.x(2) - 10, 82, 2)}
         </>,
     ),
-    // longest_run([4, 4, 1, 1, 1, 4]) is 3
-    "Longest Run": svg(
+    // countAnagramCovers('baca', 'ac') is 5: ac, ca, bac, aca, baca
+    "Count Anagram Covers": svg(
         <>
-            {cells([4, 4, 1, 1, 1, 4], 28, [2, 3, 4])}
-            {under(6, 2, 4, 66, 3)}
+            {cells("baca".split(""), 8)}
+            {spans([[1, 2], [2, 3], [0, 2], [1, 3], [0, 3]], 46, 11)}
         </>,
     ),
-    // run_lengths([4, 4, 4, 1, 1, 4]) is [[4, 3], [1, 2], [4, 1]]
-    "Every Run": svg(
+    // findMaxConsecutiveOnes([1, 1, 0, 1, 1, 1]) is 3
+    "Max Consecutive Ones": svg(
         <>
-            {cells([4, 4, 4, 1, 1, 4], 28)}
-            {under(6, 0, 2, 66, 3)}
-            {under(6, 3, 4, 66, 2)}
-            {under(6, 5, 5, 66, 1)}
+            {cells([1, 1, 0, 1, 1, 1], 28, [3, 4, 5])}
+            {under(6, 3, 5, 66, 3)}
         </>,
     ),
-    // shortest_window('xaybzcab', 'abc') is 'cab'
-    "Shortest Covering Window": svg(
+    // findMaxConsecutiveOnesWithFlips([1, 1, 0, 1, 0, 1, 1], 1) is 4: flip the first zero
+    "Longest Run After Flips": svg(
         <>
-            {cells("xaybzcab".split(""), 36, [5, 6, 7])}
-            {win(8, 5, 7, 36)}
+            {cells([1, 1, 0, 1, 0, 1, 1], 30, [2])}
+            {win(7, 0, 3, 30)}
+            {note((L7.c(0) + L7.c(3)) / 2, 84, 4)}
         </>,
     ),
-    // count_covering_windows('abca', 'ab') is 4: ab, abc, abca, bca
-    "Count the Covering Windows": svg(
+    // minWindow('OUZODYXAZV', 'XYZ') is 'YXAZ'
+    "Minimum Window Substring": svg(
         <>
-            {cells(["a", "b", "c", "a"], 8)}
-            {[[0, 1], [0, 2], [0, 3], [1, 3]].map(([a, b], i) => (
-                <rect key={i} x={L4.x(a!)} y={48 + i * 12} width={L4.x(b!) + L4.w - L4.x(a!)} height="5" rx="2.5" fill="var(--ah)" />
-            ))}
+            {cells("OUZODYXAZV".split(""), 36, [5, 6, 8])}
+            {win(10, 5, 8, 36)}
         </>,
     ),
-    // longest_unique('abcabd') is 4: cabd
-    "Longest Unique Stretch": svg(
+    // lengthOfLongestSubstring('zxyzxyz') is 3: zxy
+    "Longest Substring Without Repeating Characters": svg(
         <>
-            {cells("abcabd".split(""), 30)}
-            {win(6, 2, 5, 30)}
-            {note((lay(6).c(2) + lay(6).c(5)) / 2, 84, 4)}
+            {cells("zxyzxyz".split(""), 30)}
+            {win(7, 0, 2, 30)}
+            {note(L7.c(1), 84, 3)}
         </>,
     ),
-    // longest_k_distinct('aabcbbc', 2) is 5: bcbbc
-    "At Most K Different": svg(
+    // longestSubstringWithDuplicateBudget('abaccc', 1) is 4: abac repeats one character once
+    "Substring With a Duplicate Budget": svg(
         <>
-            {cells("aabcbbc".split(""), 30)}
-            {win(7, 2, 6, 30)}
-            {note(lay(7).c(4), 84, 5)}
+            {cells("abaccc".split(""), 30)}
+            {win(6, 0, 3, 30)}
+            {note((L6.c(0) + L6.c(3)) / 2, 84, 4)}
         </>,
     ),
-    "Largest Number": svg(bars([3, 9, 14, 4], [2])),
-    "Second Largest": svg(bars([7, 7, 4], [2])),
-    "Top K": svg(bars([3, 9, 14, 4], [1, 2])),
-    // products_except_self([2, 3, 4]) is [12, 8, 6]: the middle answer is 2 times 4
-    "Everyone Else's Product": svg(
+    // findKthLargest([2, 3, 1, 5, 4], 2) is 4
+    "Kth Largest Element in an Array": svg(bars([2, 3, 1, 5, 4], [4])),
+    // topKFrequent([1, 2, 2, 3, 3, 3], 2) is [2, 3]
+    "Top K Frequent Elements": svg(
         <>
-            {cells([2, 3, 4], 6, [], [1])}
-            <path d={`M${L3.c(0)} 34L${L3.c(1) - 4} 64M${L3.c(2)} 34L${L3.c(1) + 4} 64`} stroke="var(--ah)" strokeWidth="2" />
-            {cells([12, 8, 6], 66, [1])}
+            {cells([1, 2, 2, 3, 3, 3], 28, [1, 2, 3, 4, 5])}
+            {under(6, 1, 2, 66, "×2")}
+            {under(6, 3, 5, 66, "×3")}
         </>,
     ),
-    // products_except_neighbours([2, 3, 4, 5, 6]) is [120, 30, 12, 6, 24]: the middle answer is 2 times 6
-    "Skip the Neighbours Too": svg(
+    // productExceptSelf([1, 2, 4, 6]) is [48, 24, 12, 8]: the second answer is 1 times 4 times 6
+    "Products of Array Except Self": svg(
         <>
-            {cells([2, 3, 4, 5, 6], 6, [], [1, 2, 3])}
-            <path d={`M${L5.c(0)} 34L${L5.c(2) - 5} 64M${L5.c(4)} 34L${L5.c(2) + 5} 64`} stroke="var(--ah)" strokeWidth="2" />
-            {cells([120, 30, 12, 6, 24], 66, [2])}
+            {cells([1, 2, 4, 6], 6, [], [1])}
+            <path d={`M${L4.c(0)} 34L${L4.c(1) - 5} 64M${L4.c(2)} 34L${L4.c(1) + 2} 64M${L4.c(3)} 34L${L4.c(1) + 8} 64`} stroke="var(--ah)" strokeWidth="2" />
+            {cells([48, 24, 12, 8], 66, [1])}
         </>,
     ),
-    // window_maximums([1, 4, 2, 0, 5, 3], 3): the window over 4, 2, 0 gives 4
-    "Window Peaks": svg(
+    // slidingWindowProducts([2, -1, 3, 4, 2], 3) is [-6, -12, 24]: the first window gives -6
+    "Sliding Window Products": svg(
         <>
-            {cells([1, 4, 2, 0, 5, 3], 30, [1])}
-            {win(6, 1, 3, 30)}
-            {note(lay(6).c(2), 84, 4)}
-        </>,
-    ),
-    // window_spreads([4, 2, 12, 3, 8], 3): the first window gives 12 minus 2
-    "Window Spread": svg(
-        <>
-            {cells([4, 2, 12, 3, 8], 30, [2])}
+            {cells([2, -1, 3, 4, 2], 30)}
             {win(5, 0, 2, 30)}
-            {note(L5.c(1), 84, "12 − 2")}
+            {note(L5.c(1), 84, "2 × −1 × 3")}
+        </>,
+    ),
+    // maxSlidingWindow([1, 2, 1, 0, 4, 2, 6], 3): the window over 1, 0, 4 gives 4
+    "Sliding Window Maximum": svg(
+        <>
+            {cells([1, 2, 1, 0, 4, 2, 6], 30, [4])}
+            {win(7, 2, 4, 30)}
+            {note(L7.c(3), 84, 4)}
+        </>,
+    ),
+    // longestBoundedWindow([10, 1, 2, 4, 7, 2], 5) is 4: 2, 4, 7, 2 spans 7 minus 2
+    "Longest Bounded Window": svg(
+        <>
+            {cells([10, 1, 2, 4, 7, 2], 30, [4])}
+            {win(6, 2, 5, 30)}
+            {note((L6.c(2) + L6.c(5)) / 2, 84, "7 − 2")}
         </>,
     ),
 }
@@ -881,10 +902,10 @@ function Finale({ start }: { start: Start }) {
                 </span>
                 <div className="r-mid">
                     <span className="r-count">{start.starting ? "Starting…" : "Thousands of problems · click one to start"}</span>
-                    {/* "Thousands of problems" above is a plan, not a count: the app has 11 problems and 12 follow-ups. */}
-                    {/* NOT TRUE YET: the problems shown are our own originals, and neither company questions nor
-                        the LeetCode import is built. Saaz chose this wording ahead of the feature (2026-12-22).
-                        Make it true, or change it, before the page goes public. */}
+                    {/* "Thousands of problems" above is a plan, not a count: 1,033 are collected, plus our own 11. */}
+                    {/* The problems shown are collected NeetCode and LeetCode ones. NOT TRUE YET: nothing says which
+                        company asked which, and the live site's database holds none of them, so a card
+                        there answers "That problem doesn't exist." until they are loaded. */}
                     <h2>
                         Straight from past interviews <span className="dim">at companies and LeetCode.</span>
                     </h2>
@@ -1262,7 +1283,7 @@ function Hero({ start, hear }: { start: Start; hear: () => void }) {
                             </span>
                             Watch the 23-second video
                         </button>
-                        <span className="s-free">Free. Sign in with Google.</span>
+                        <span className="s-free">Free.</span>
                         {/* Saaz's wording. It says Bridge was used to get these offers, so it has to stay true of the founders. */}
                         <div className="s-offers" aria-label="Used to get offers from Stripe, Amazon and Microsoft">
                             <span className="o-label">Used to get offers from</span>
@@ -1370,7 +1391,7 @@ export function LandingPage() {
                                 <Scrub text="Say it out loud before it counts." />
                             </h2>
                             <StartButton start={start} light />
-                            <span className="s-free">Free. Sign in with Google.</span>
+                            <span className="s-free">Free.</span>
                         </div>
                         <footer className="s-wrap">
                             <span>Never shared with employers</span>
