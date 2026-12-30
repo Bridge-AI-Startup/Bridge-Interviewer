@@ -17,8 +17,8 @@ Updated: 2026-12-29
 **Next:** Saaz judges it at full speed; then check indigo mode and phone width, and remove the unused card text.
 
 ## Deploy
-Render `interviewer-api` made, not starting yet. Old Bridge's server suspended.
-**Next:** Saaz adds the secrets on Render and signs in to Vercel; details in `state/tasks.md`.
+Server live on Render (`interviewer-api`, database up). Old Bridge's server suspended.
+**Next:** Saaz signs in to Vercel; then the web project, sign-in redirects, voice, DNS, cancel Framer.
 
 ## AI provider
 **Working on:** leaning towards OpenAI for replies and reports (more credits). The switch is `LLM_PROVIDER=openai` plus `OPENAI_API_KEY`; the OpenAI provider now streams replies. Uncommitted, `npm run check` passes.
