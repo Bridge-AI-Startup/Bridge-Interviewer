@@ -12,8 +12,8 @@ Updated: 2026-12-30
 **Open questions:** none on the cut. Settled: opening lines, offers line, feedback bars, Jessica's voice, no filmed clip, lime. bridge-jobs.com now points at the live site.
 
 ## Landing ring
-**Working on:** the problems ring. Every card is now a collected problem (Two Sum, Merge Intervals and 13 more, with 8 follow-ups) with a drawing of its own example, and a click starts it; a signed-out pick survives sign-up. Committed (93580df), not pushed. The live database now holds all 1,033 collected problems (2026-12-29).
-**Next:** push the cards, then a signed-in click through on the live site, phone width, full-speed motion.
+**Working on:** the problems ring. Every card is now a collected problem (Two Sum, Merge Intervals and 13 more, with 8 follow-ups) with a drawing of its own example, and a click starts it; a signed-out pick survives sign-up. Pushed and live (f50b49a, 2026-12-30). The live database now holds all 1,033 collected problems (2026-12-29).
+**Next:** a signed-in click through on the live site, phone width, full-speed motion.
 **Open questions:** what the permission letters cover. Company names on the cards are still placeholders. Do SQL and machine learning problems run live (needs `build:sandbox` on the live E2B account)?
 
 ## Deploy
@@ -29,4 +29,4 @@ Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies st
 
 ## Asks
 - Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
-**Where the code is:** `main` at a895a5a, pushed 2026-12-29, live.
+**Where the code is:** `main` at f50b49a, pushed 2026-12-30, live.
