@@ -1207,3 +1207,4 @@
 2026-12-29 finding: the collected problems are in the live database: the hosted project "Bridge Interview" now holds 1,033 problems (none hidden) and 2,032 test sets, 131 MB in all, loaded with `load:problems` against the live address. The Render service `interviewer-api` was redeployed so it reads them.
   replaces: 2026-12-29 "state: not loaded yet"
   not done: the landing page's collected-problem cards are still uncommitted, so the live wall shows the old cards; SQL and machine learning problems need the sandbox image built on the live E2B account (`build:sandbox`), unchecked
+2026-12-29 finding: Saaz cancelled the Framer plan. bridge-jobs.com has served the Vercel app since the DNS move, so nothing depends on Framer now.
