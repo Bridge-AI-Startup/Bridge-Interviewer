@@ -17,12 +17,9 @@ Updated: 2026-12-29
 **Open questions:** what the permission letters cover. Company names on the cards are still placeholders.
 
 ## Deploy
-Live: www.bridge-jobs.com; its voice agent calls Render. Local voice has its own agent: `npm run dev:voice` (uncommitted).
-**Next:** Saaz: a spoken interview on each; an OpenAI key in the local `.env`.
-
-## AI provider
-Live runs on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`). Streaming replies for it are uncommitted, so live spoken replies wait for the whole text.
-**Open questions:** which OpenAI models; Saaz called these out of date.
+Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies streamed (a895a5a). Live and local each have their own voice agent; local voice needs `npm run dev:voice` running.
+**Next:** Saaz: a spoken interview on each.
+**Open questions:** which OpenAI models; Saaz called these out of date. Local first words took 1.7 to 4.4 s.
 
 ## Product, decided or waiting on Saaz
 - Does Saaz object to the interviewer ending spoken interviews itself (Aditya's 2026-12-26 ask)? Not answered.
@@ -32,4 +29,4 @@ Live runs on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`). Streaming replies for it a
 
 ## Asks
 - Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
-**Where the code is:** `main` at cb82157, pushed 2026-12-29, live.
+**Where the code is:** `main` at a895a5a, pushed 2026-12-29, live.
