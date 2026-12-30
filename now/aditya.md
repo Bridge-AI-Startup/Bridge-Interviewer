@@ -16,12 +16,13 @@ Updated: 2026-12-29
 
 ## Problem data
 **Working on:** all 1,033 collected problems passed the checks and are in the repo (`data/problems/`), on `main`.
-**Next:** Aditya answers Saaz on the Supabase move (nothing of the import is unpushed). Then try each kind in the browser, rerun the browser tests, loosen the machine learning comparison.
+His Mac is on the Supabase version: local Postgres 17 (Homebrew) with all 1,033 problems loaded.
+**Next:** confirm he can sign in at localhost:5173, then try each kind in the browser, rerun the browser tests, loosen the machine learning comparison.
 **Open questions:**
 - Do the letters cover showing NeetCode's and LeetCode's text in a commercial app, and publishing it in this public repo? Decides whether these can go on a public site, and whether they must come out of the repo.
 
 ## Asks
-- Saaz: after pulling, run `npm run load:problems -w @interviewer/server` and restart the server to get the problems.
+- Saaz: is `http://localhost:5173/**` in Supabase's allowed sign-in redirects? You tested on 5273.
 - Saaz: where is LeetCode's permission written down, what does it cover, and do you agree to drop the original-statements rule for licensed content?
 - Saaz: rerun `setup:voice` after pulling. It fixes the opening line and stops double answers.
 - Saaz: do you object to the interviewer ending spoken interviews itself?
