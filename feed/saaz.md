@@ -1282,3 +1282,6 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
   replaces: 2026-12-30 leaning: free accounts get 2 spoken interviews a week
   still open: the price (the AI suggested $19 a month); whether subscribers keep the 3-a-day guard
   ask: Aditya, this changes your per-day limit in `usage.ts` (2026-12-26) for free accounts once built. Objections?
+2026-12-30 working-on: "Free." is off the launch video's end card (Saaz: "remove free from video and reexport"), and off the upright cut's foot and the two older animatics. All three cuts exported again (`exports/`, copies in Saaz's Downloads as `bridge-launch-video*.mp4`) and the page's `apps/web/public/video/launch-video.mp4` re-encoded; end cards checked in stills, sound not heard. Uncommitted, so the live site still plays the "Free." cut until pushed.
+  left saying free: the video already on YouTube (YouTube cannot swap a posted video's file; it needs a new upload) and its description, "Try it free" (`docs/youtube/description.md`). Nothing in `apps/web` says free any more.
+  replaces: 2026-12-30 "Still saying free: the launch video's end card, the three animatics and the YouTube description"

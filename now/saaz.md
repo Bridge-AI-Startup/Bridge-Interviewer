@@ -9,6 +9,7 @@ Updated: 2026-12-30
 ## Launch video
 Posted 2026-12-30 (Saaz listened first). Source `/animatic-3`, exports by `scripts/export-video.mjs`, history in `docs/launch-video-research.md`. Channel art in `docs/youtube/`.
 Music licence confirmed by Saaz.
+"Free." is off the end card in all three cuts, re-exported 2026-12-30 (uncommitted; the page's copy too). The cut on YouTube and its description still say free.
 **Next:** get ready for the public posts on LinkedIn and others (see `state/tasks.md`). A short vertical video needs new material.
 
 ## Landing ring
