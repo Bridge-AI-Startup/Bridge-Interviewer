@@ -18,7 +18,7 @@ Updated: 2026-12-29
 
 ## Deploy
 Live: www.bridge-jobs.com; sign-in works.
-**Next:** Saaz: cancel Framer, add keys on Render.
+**Next:** point the voice agent at Render (`setup:voice`), after the 12-30 credit reset. Saaz cancels Framer.
 
 ## AI provider
 **Working on:** leaning towards OpenAI for replies and reports (more credits). The switch is `LLM_PROVIDER=openai` plus `OPENAI_API_KEY`; the OpenAI provider now streams replies. Uncommitted, `npm run check` passes.
