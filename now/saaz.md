@@ -17,7 +17,7 @@ Updated: 2026-12-29
 **Next:** Saaz judges it at full speed; then check indigo mode and phone width, and remove the unused card text.
 
 ## Deploy
-Server live on Render (`interviewer-api`, database up). Old Bridge's server suspended.
+Server live on Render (`interviewer-api`). Old server suspended.
 **Next:** Saaz signs in to Vercel; then the web project, sign-in redirects, voice, DNS, cancel Framer.
 
 ## AI provider
