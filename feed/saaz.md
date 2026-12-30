@@ -1244,3 +1244,6 @@
   also: the landing page's founders row stays, with an "About us" link to the new page. Aditya's LinkedIn is in (Saaz gave it), so both names link out. Closes the ask to Aditya for his LinkedIn address
 2026-12-30 decision: Saaz's line on the founders note reads "DS @ UCSD. Incoming at Stripe, ex-JPMorgan." (his wording; the AI had advised leaving the major out). Aditya's reads "UCSD. Incoming at Microsoft and Amazon." so the school is written the same way; his major is not known
   replaces: 2026-12-30 decision: the founders' lines, in Saaz's words (the "UC San Diego" spelling)
+2026-12-30 decision: the landing page keeps "Free." and "Thousands of problems" (Saaz: "it is free and we do have thousands"); only "no sign-in" is removed. Done, uncommitted: the two descriptions in `apps/web/index.html`, the share picture (`docs/share-card.html`, re-rendered to `apps/web/public/og.png`) and the two old animatics now say "Free." `npm run check` passed
+  AI's caution, raised with Saaz: 1,033 problems are collected, which is one thousand, not thousands
+  replaces: the task-list point that "Thousands of problems" needs rewording
