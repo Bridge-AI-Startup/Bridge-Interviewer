@@ -9,7 +9,7 @@ Updated: 2026-12-30
 ## Launch video
 Posted 2026-12-30 (Saaz listened first). Source `/animatic-3`, exports by `scripts/export-video.mjs`, history in `docs/launch-video-research.md`. Channel art in `docs/youtube/`.
 Music licence confirmed by Saaz.
-"Free." is off the end card in all three cuts, re-exported 2026-12-30 (uncommitted; the page's copy too). The cut on YouTube and its description still say free.
+"Free." is off the end card in all three cuts, re-exported 2026-12-30; the page's copy is live (1a86f33). The cut on YouTube and its description still say free.
 **Next:** get ready for the public posts on LinkedIn and others (see `state/tasks.md`). A short vertical video needs new material.
 
 ## Landing ring
@@ -26,7 +26,7 @@ Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies st
 **Open questions:** which OpenAI models; Saaz called these out of date. Local first words took 1.7 to 4.4 s.
 
 ## Voice cost and paid version
-A 40-minute spoken interview costs $3.20 of ElevenLabs; cutting it is not urgent. Paid version committed (c21cbef), not pushed: $19 a month unlimited; free gets the first 3 spoken interviews, then 1 a week. A real test payment worked locally.
+A 40-minute spoken interview costs $3.20 of ElevenLabs; cutting it is not urgent. Paid version committed (e98fb5a, was c21cbef before a rebase), not pushed: $19 a month unlimited; free gets the first 3 spoken interviews, then 1 a week. A real test payment worked locally.
 **Next:** push and switch it on live (steps in `state/tasks.md`).
 
 ## Product, decided or waiting on Saaz
@@ -36,4 +36,4 @@ A 40-minute spoken interview costs $3.20 of ElevenLabs; cutting it is not urgent
 
 ## Asks
 - Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
-**Where the code is:** `main` at e4bf04b, pushed 2026-12-30, live.
+**Where the code is:** `main` at 1a86f33 pushed 2026-12-30, live; e98fb5a (paid version) is local only.
