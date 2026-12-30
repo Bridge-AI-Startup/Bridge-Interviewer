@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bridge launch video thumbnail (1280 by 720)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500&family=Geist+Mono:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* The launch video's YouTube thumbnail, on the share card's layout (share-card.html) with bigger type and no footer.
+   The bottom right corner is kept free of words because YouTube puts the video length there.
+   Rendered to thumbnail.png:
+   "Google Chrome" --headless=new --window-size=1280,720 --hide-scrollbars --virtual-time-budget=5000 --screenshot=.ctx/docs/youtube/thumbnail.png .ctx/docs/youtube/thumbnail.html */
+*{box-sizing:border-box;margin:0}
+html,body{width:1280px;height:720px;overflow:hidden;background:#fcfcfa;color:#21201c;font-family:"Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.card{position:relative;width:1280px;height:720px;padding:56px 68px}
+.brand{display:flex;align-items:center;gap:14px;font-size:38px;font-weight:500;letter-spacing:-.02em}
+.brand img{width:60px;height:60px;margin-left:-8px}
+h1{margin-top:38px;font-size:118px;line-height:1;font-weight:500;letter-spacing:-.04em;white-space:nowrap}
+h1 mark{background:#dff23c;color:inherit;padding:.02em .14em .08em;margin:0 -.08em 0 -.04em;border-radius:.12em}
+h1 span{display:block;margin-top:.06em;color:rgba(33,32,28,.5)}
+.code{position:absolute;left:68px;top:566px;width:760px;padding:26px 0 40px;border:1px solid rgba(33,32,28,.14);border-radius:22px;background:#fff;box-shadow:0 30px 80px rgba(33,32,28,.14);font:400 22px/42px "JetBrains Mono",monospace;color:rgba(33,32,28,.62)}
+.ln{display:flex;white-space:pre}
+.ln b{width:64px;text-align:right;padding-right:22px;font-weight:400;color:rgba(33,32,28,.3)}
+.ln u{text-decoration:none;color:#21201c;font-weight:500}
+.ln.hot{background:#dff23c;color:#21201c;font-weight:500}
+.say{position:absolute;left:420px;top:452px;padding:22px 32px 26px;white-space:nowrap;border-radius:26px 26px 26px 8px;background:#21201c;color:#fff;font-size:46px;line-height:1.12;font-weight:500;letter-spacing:-.02em;box-shadow:0 24px 60px rgba(33,32,28,.3)}
+.say small{display:flex;align-items:center;gap:12px;margin-bottom:12px;font:500 17px "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#dff23c}
+.say small span{display:flex;align-items:center;gap:4px;height:22px}
+.say small i{width:4px;border-radius:2px;background:#dff23c}
+</style></head>
+<body><div class="card">
+<div class="brand"><img src="bridge-mark.svg" alt="">Bridge</div>
+<h1>Interviews are <mark>out loud.</mark><span>Your practice isn’t.</span></h1>
+<div class="code">
+<div class="ln"><b>1</b><u>def</u> merge_intervals(intervals):</div>
+<div class="ln"><b>2</b>    intervals.sort()</div>
+<div class="ln hot"><b>3</b>    merged = [intervals[0]]</div>
+</div>
+<div class="say"><small>AI interviewer <span><i style="height:6px"></i><i style="height:14px"></i><i style="height:20px"></i><i style="height:10px"></i><i style="height:18px"></i><i style="height:8px"></i><i style="height:16px"></i><i style="height:22px"></i><i style="height:12px"></i><i style="height:6px"></i><i style="height:15px"></i><i style="height:9px"></i></span></small>Wait. What if the list is empty?</div>
+</div></body></html>
