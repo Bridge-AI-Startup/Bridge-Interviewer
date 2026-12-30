@@ -22,7 +22,7 @@ Done and pushed (1f53fa1): `check:problems`, 26 repairs, all 999 follow-ups read
 ## Deploy
 **Working on:** Supabase move merged to `main` and pushed; hosted tables made; Render service `interviewer-api` created (free instance), not yet starting.
 **Next:** Saaz adds `DATABASE_URL`, `SIGNING_SECRET`, `E2B_API_KEY` and the AI and ElevenLabs keys on Render, and signs in to Vercel. Then the Vercel project, sign-in redirects, voice setup, DNS, cancel Framer.
-**Open questions:** none. Old Bridge's server is suspended (Bridge Shorts is down); `interviewer-api` takes its $7 instance, to confirm once a deploy succeeds.
+**Open questions:** none. Old Bridge's server is suspended, so Bridge Shorts is down.
 
 ## Product, decided or waiting on Saaz
 - Does Saaz object to the interviewer ending spoken interviews itself (Aditya's 2026-12-26 ask)? Not answered.
