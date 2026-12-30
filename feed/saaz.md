@@ -1274,3 +1274,6 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
 2026-12-30 decision: the subscription gives unlimited interviews, spoken included (Saaz: not worried about profit for now; charging is a way to see whether we are creating value).
   rejected: a monthly spoken allowance of 5 on the paid plan (the AI's suggestion, sized so voice cost stays under the price)
   open: the price, what free accounts get, and whether the 3-a-day limit stays for subscribers as a guard against abuse
+2026-12-30 leaning: free accounts get 2 spoken interviews a week (Saaz: "maybe"), in place of 3 a day. Not built.
+  rejected: 1 spoken interview a month on free (the AI's suggestion)
+  cost: up to about $28 of voice a month for a free account that uses every one, at $3.20 each
