@@ -17,8 +17,8 @@ Updated: 2026-12-29
 **Next:** Saaz judges it at full speed; then check indigo mode and phone width, and remove the unused card text.
 
 ## Deploy
-`main` (Supabase move) pushed; hosted tables made; Render `interviewer-api` created, not starting. Old Bridge's server suspended, so Bridge Shorts is down.
-**Next:** Saaz adds `DATABASE_URL`, `SIGNING_SECRET`, `E2B_API_KEY`, AI and ElevenLabs keys on Render and signs in to Vercel. Then Vercel project, sign-in redirects, voice, DNS, cancel Framer.
+Render `interviewer-api` created from `main`, not starting yet. Old Bridge's server is suspended (Bridge Shorts down).
+**Next:** Saaz adds the secrets on Render and signs in to Vercel; details in `state/tasks.md`.
 
 ## AI provider
 **Working on:** leaning towards OpenAI for replies and reports (more credits). The switch is `LLM_PROVIDER=openai` plus `OPENAI_API_KEY`; the OpenAI provider now streams replies. Uncommitted, `npm run check` passes.
@@ -35,4 +35,4 @@ Updated: 2026-12-29
 
 ## Asks
 - Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
-**Where the code is:** `main` at 288089a, pushed 2026-12-29, with the Supabase move. Server created on Render, not live.
+**Where the code is:** `main` at 288089a, pushed 2026-12-29. Not live.
