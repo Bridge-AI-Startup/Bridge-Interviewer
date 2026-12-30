@@ -16,6 +16,11 @@ Updated: 2026-12-30
 **Next:** a signed-in click through on the live site, phone width, full-speed motion.
 **Open questions:** what the permission letters cover. Company names on the cards are still placeholders. Do SQL and machine learning problems run live (needs `build:sandbox` on the live E2B account)?
 
+## Founders note
+**Working on:** built twice so Saaz can pick one: a row on the landing page's closing screen and two portraits on `/notes` (`apps/web/src/pages/landing/founders.ts`). Uncommitted, checks pass.
+**Next:** Saaz picks one; the other is removed. Then the questions list and a fuller footer (leaning, not agreed).
+**Open questions:** which photo is whose (assumed by order); the wording; Aditya's school.
+
 ## Deploy
 Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies streamed (a895a5a). Live and local each have their own voice agent; local voice needs `npm run dev:voice` running.
 **Next:** Saaz: a spoken interview on each.
