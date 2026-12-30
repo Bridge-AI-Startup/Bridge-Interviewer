@@ -24,6 +24,11 @@ Done and pushed (1f53fa1): `check:problems`, 26 repairs, all 999 follow-ups read
 **Next:** Saaz adds `DATABASE_URL`, `SIGNING_SECRET`, `E2B_API_KEY` and the AI and ElevenLabs keys on Render, and signs in to Vercel. Then the Vercel project, sign-in redirects, voice setup, DNS, cancel Framer.
 **Open questions:** none. Old Bridge's server is suspended, so Bridge Shorts is down.
 
+## AI provider
+**Working on:** leaning towards OpenAI for replies and reports (more credits). The switch is `LLM_PROVIDER=openai` plus `OPENAI_API_KEY`; the OpenAI provider now streams replies. Uncommitted, `npm run check` passes.
+**Next:** Saaz adds an OpenAI key locally and on Render, then times replies with `scripts/time-replies.ts` and tries a spoken interview.
+**Open questions:** which OpenAI models. The code uses `gpt-6.1-terra` (conversation, director) and `gpt-6.2-sol` (report); Saaz called these out of date, and OpenAI's newest flagship is `gpt-6.3-astra` at four times Sol's price.
+
 ## Product, decided or waiting on Saaz
 - Does Saaz object to the interviewer ending spoken interviews itself (Aditya's 2026-12-26 ask)? Not answered.
 - Decided 2026-12-28: candidates get Server-led only; Agent-led's code stays for tests behind `VOICE_TRYOUT_DESIGNS`. Committed (cdd4782), not pushed.
