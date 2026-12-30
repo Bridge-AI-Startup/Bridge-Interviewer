@@ -18,7 +18,7 @@ Updated: 2026-12-29
 
 ## Deploy
 Live: www.bridge-jobs.com (Vercel) and `interviewer-api` on Render ($7). Framer is off the domain.
-**Next:** Saaz tests sign-in himself and cancels Framer; AI and voice keys on Render.
+**Next:** sign-in works. Saaz cancels Framer; AI and voice keys on Render.
 
 ## AI provider
 **Working on:** leaning towards OpenAI for replies and reports (more credits). The switch is `LLM_PROVIDER=openai` plus `OPENAI_API_KEY`; the OpenAI provider now streams replies. Uncommitted, `npm run check` passes.
