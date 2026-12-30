@@ -45,6 +45,8 @@ const ConfigSchema = z
     VOICE_LLM_SECRET: optionalString,
     /** Its own port, so only this one route has to be reachable from the internet. */
     VOICE_LLM_PORT: z.preprocess(emptyToUndefined, z.coerce.number().int().positive().default(4010)),
+    /** Candidates only get Server-led. True also lets a request ask for Agent-led or the original design, for our own tests. */
+    VOICE_TRYOUT_DESIGNS: z.preprocess(emptyToUndefined, z.stringbool().default(false)),
 
     // Recordings.
     /** Archived: off unless set to true. How to bring it back is in state/architecture.md in the shared notes. */

@@ -42,6 +42,7 @@ const ctx: ServerContext = {
           config.VOICE_LLM_SECRET ? (config.ELEVENLABS_SERVER_AGENT_ID ?? null) : null,
         )
       : null,
+  tryoutVoiceDesigns: config.VOICE_TRYOUT_DESIGNS,
   recordingEnabled: config.RECORDING_ENABLED,
   storage: config.S3_BUCKET ? new S3Storage(config.S3_BUCKET, config.S3_REGION) : new LocalStorage(config.STORAGE_DIR),
   // Development falls back to a random secret: media links stop working after a restart.

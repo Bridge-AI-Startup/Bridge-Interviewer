@@ -41,6 +41,8 @@ export function makeContext(overrides: Partial<ServerContext> = {}): ServerConte
     runner: new LocalRunner(),
     llm: null,
     voice: null,
+    // Most tests cover all three voice designs. The server itself leaves this off.
+    tryoutVoiceDesigns: true,
     recordingEnabled: false,
     storage: new LocalStorage(TEST_STORAGE),
     signingSecret: "test-secret-test-secret-test-secret",
