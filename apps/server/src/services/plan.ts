@@ -1,6 +1,6 @@
 import type { PlanDto } from "@interviewer/shared";
 import type { SignedInUser } from "../auth/supabase";
-import type { BillingEvent } from "../billing/stripe";
+import type { BillingEvent, Subscription } from "../billing/stripe";
 import type { ServerContext } from "../context";
 import { HttpError } from "../errors";
 import { query } from "../db/pool";
@@ -117,11 +117,12 @@ export async function openPortal(ctx: ServerContext, userId: string): Promise<st
 const text = (value: unknown) => (typeof value === "string" && value ? value : null);
 
 /**
- * Acts on a Stripe webhook. Events can arrive late, twice or out of order, so the event only
+ * Acts on a Stripe webhook: a subscription changing, or a payment refunded. Events can arrive late, twice or out of order, so the event only
  * says which subscription changed: its state is read from Stripe again before saving.
  */
 export async function handleBillingEvent(ctx: ServerContext, event: BillingEvent): Promise<void> {
   if (!ctx.billing) return;
+  if (event.type === "charge.refunded") return endOnRefund(ctx, event);
   let subscriptionId: string | null = null;
   let userId: string | null = null;
   if (event.type === "checkout.session.completed") {
@@ -142,6 +143,28 @@ export async function handleBillingEvent(ctx: ServerContext, event: BillingEvent
     console.warn(`[billing] ${event.type} for subscription ${subscription.id} names no user of this app; ignored`);
     return;
   }
+  await saveSubscription(userId, subscription);
+}
+
+/**
+ * A payment refunded in full ends that customer's subscription at once, so nobody keeps Unlimited
+ * after getting their money back. A partial refund changes nothing.
+ */
+async function endOnRefund(ctx: ServerContext, event: BillingEvent): Promise<void> {
+  const customerId = text(event.object.customer);
+  if (!ctx.billing || event.object.refunded !== true || !customerId) return;
+  const found = await query<{ user_id: string; stripe_subscription_id: string | null }>(
+    `select user_id, stripe_subscription_id from billing where stripe_customer_id = $1 and subscription_status = any($2)`,
+    [customerId, PAID_STATUSES],
+  );
+  const row = found.rows[0];
+  if (!row?.stripe_subscription_id) return;
+  const ended = await ctx.billing.cancelSubscription(row.stripe_subscription_id);
+  console.log(`[billing] a full refund ended subscription ${ended.id}`);
+  await saveSubscription(row.user_id, ended);
+}
+
+async function saveSubscription(userId: string, subscription: Subscription): Promise<void> {
   // An ended subscription must not switch off a newer one the same person has since started.
   await query(
     `insert into billing (user_id, stripe_customer_id, stripe_subscription_id, subscription_status) values ($1, $2, $3, $4)

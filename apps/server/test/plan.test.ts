@@ -25,6 +25,13 @@ class FakeBilling implements BillingProvider {
     if (!found) throw new Error("no such subscription");
     return found;
   }
+  cancelled: string[] = [];
+  async cancelSubscription(id: string) {
+    this.cancelled.push(id);
+    const ended = { ...(await this.subscription(id)), status: "canceled" };
+    this.subscriptions.set(id, ended);
+    return ended;
+  }
   readEvent(rawBody: Buffer, signature: string | undefined): BillingEvent {
     if (signature !== "good") throw new Error("bad signature");
     const event = JSON.parse(rawBody.toString("utf8"));
@@ -126,6 +133,28 @@ describe("the subscription", () => {
     expect((await webhook(app, "customer.subscription.deleted", { id: "sub_1" })).status).toBe(200);
     expect(await plan(app)).toMatchObject({ plan: "free", canManage: true, spoken: { left: 0 } });
     expect((await start(app)).status).toBe(429);
+  });
+
+  it("ends the subscription at once when a payment is refunded in full, and not for a partial refund", async () => {
+    const { app, billing } = setup(1);
+    await subscribe(app, billing);
+    expect((await start(app)).status).toBe(200);
+
+    expect((await webhook(app, "charge.refunded", { customer: "cus_1", refunded: false, amount_refunded: 500 })).status).toBe(200);
+    expect((await webhook(app, "charge.refunded", { customer: "cus_other", refunded: true })).status).toBe(200);
+    expect(billing.cancelled).toEqual([]);
+    expect((await plan(app)).plan).toBe("paid");
+
+    expect((await webhook(app, "charge.refunded", { customer: "cus_1", refunded: true })).status).toBe(200);
+    expect(billing.cancelled).toEqual(["sub_1"]);
+    expect(await plan(app)).toMatchObject({ plan: "free", spoken: { left: 0 } });
+    expect((await start(app)).status).toBe(429);
+
+    // Stripe sending the refund again, or the subscription's own ending, changes nothing more.
+    await webhook(app, "charge.refunded", { customer: "cus_1", refunded: true });
+    await webhook(app, "customer.subscription.deleted", { id: "sub_1" });
+    expect(billing.cancelled).toEqual(["sub_1"]);
+    expect((await plan(app)).plan).toBe("free");
   });
 
   it("keeps the benefits while Stripe retries a failed card, and reads the state from Stripe, not the event", async () => {

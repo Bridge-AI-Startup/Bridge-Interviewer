@@ -24,6 +24,8 @@ export interface BillingProvider {
   portalUrl(customerId: string): Promise<string>;
   /** The subscription as Stripe has it now. */
   subscription(id: string): Promise<Subscription>;
+  /** Ends a subscription now, not at the end of the paid month. Returns it as Stripe has it afterwards. */
+  cancelSubscription(id: string): Promise<Subscription>;
   /** Checks that Stripe sent this webhook body, and reads it. Throws if it didn't. */
   readEvent(rawBody: Buffer, signatureHeader: string | undefined): BillingEvent;
 }
@@ -41,7 +43,7 @@ export class StripeBilling implements BillingProvider {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
-  private async call(method: "GET" | "POST", path: string, params?: Record<string, string>): Promise<Record<string, unknown>> {
+  private async call(method: "GET" | "POST" | "DELETE", path: string, params?: Record<string, string>): Promise<Record<string, unknown>> {
     const response = await fetch(`${API}${path}`, {
       method,
       headers: { Authorization: `Bearer ${this.secretKey}`, ...(params ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) },
@@ -76,7 +78,17 @@ export class StripeBilling implements BillingProvider {
   }
 
   async subscription(id: string): Promise<Subscription> {
-    const found = await this.call("GET", `/subscriptions/${encodeURIComponent(id)}`);
+    return this.read(await this.call("GET", `/subscriptions/${encodeURIComponent(id)}`));
+  }
+
+  async cancelSubscription(id: string): Promise<Subscription> {
+    const now = await this.subscription(id);
+    // Stripe refuses to cancel one that has already ended.
+    if (now.status === "canceled" || now.status === "incomplete_expired") return now;
+    return this.read(await this.call("DELETE", `/subscriptions/${encodeURIComponent(id)}`));
+  }
+
+  private read(found: Record<string, unknown>): Subscription {
     const customer = found.customer;
     return {
       id: String(found.id),

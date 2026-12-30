@@ -17,7 +17,7 @@ if (!key) throw new Error("Set STRIPE_SECRET_KEY in apps/server/.env first.");
 const webhookUrl = process.env.BILLING_WEBHOOK_URL;
 /** Finds the price again on later runs, whatever its id. */
 const LOOKUP_KEY = "bridge_unlimited_monthly";
-const EVENTS = ["checkout.session.completed", "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted"];
+const EVENTS = ["checkout.session.completed", "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted", "charge.refunded"];
 
 async function call(method: "GET" | "POST", path: string, params?: [string, string][]) {
   const query = method === "GET" && params ? `?${new URLSearchParams(params)}` : "";
