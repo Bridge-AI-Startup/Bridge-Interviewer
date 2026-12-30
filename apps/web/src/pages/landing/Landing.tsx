@@ -1089,7 +1089,8 @@ const tellScreen = (p: number, narrow: boolean) => {
     const grow = reduced() ? (narrow ? 0.94 : 0.82) : narrow ? 0.88 + 0.12 * full : 0.58 + 0.42 * full
     return {
         transform: `translate(-50%,-50%) translateY(${((1 - ease(span(p, 0, 0.72))) * 3 - ease(span(p, 0.86, 1)) * 5 - (narrow ? 5 : 0)).toFixed(2)}vh) scale(${grow.toFixed(4)})`,
-        borderRadius: `${((narrow ? 18 : 20 * (1 - span(full, 0.8, 1))) / grow).toFixed(1)}px`,
+        // a phone keeps one radius: changing it on every frame of scrolling makes the phone redraw the whole clipped screen
+        borderRadius: narrow ? "18px" : `${((20 * (1 - span(full, 0.8, 1))) / grow).toFixed(1)}px`,
     }
 }
 function Tell({ playButton }: { playButton: MutableRefObject<HTMLButtonElement | null> }) {
@@ -1118,7 +1119,8 @@ function Tell({ playButton }: { playButton: MutableRefObject<HTMLButtonElement |
                 prog.current = x
                 if (screen.current) Object.assign(screen.current.style, tellScreen(x, narrow))
                 const step = x < 0.28 ? 0 : x < 0.5 ? 1 : x < 0.72 ? 2 : 3
-                const read = x > 0.08 && x < 0.5, ask = x > 0.3 && x < 0.5, board = Math.round(span(x, 0.53, 0.63) * 200) / 200
+                // on a phone the camera moves between steps, so the question leaves before the camera does
+                const read = x > 0.08 && x < 0.5, ask = x > 0.3 && x < (narrow ? 0.46 : 0.5), board = Math.round(span(x, 0.53, 0.63) * 200) / 200
                 setAt((o) => (o.step === step && o.read === read && o.ask === ask && o.board === board ? o : { step, read, ask, board }))
             }
             // stop the sound once the scene is mostly off the screen
@@ -1139,10 +1141,30 @@ function Tell({ playButton }: { playButton: MutableRefObject<HTMLButtonElement |
         m.addEventListener("change", on)
         return () => m.removeEventListener("change", on)
     }, [])
+    // A phone's frame is upright and the video is wide, so on a phone the video opens full screen instead:
+    // an iPhone does that by itself when the video is not marked inline, other phones are asked to and turned sideways.
     const play = () => {
+        const v = video.current
         setStarted(true)
-        void video.current?.play()
+        if (narrow && v?.requestFullscreen) {
+            const o = window.screen.orientation as unknown as { lock?: (o: string) => Promise<void> } | undefined
+            v.requestFullscreen().then(() => o?.lock?.("landscape")).catch(() => {})
+        }
+        void v?.play()
     }
+    // leaving full screen on a phone puts the play button back, not the video squeezed into the upright frame
+    useEffect(() => {
+        const v = video.current
+        if (!narrow || !v) return
+        const left = () => {
+            if (document.fullscreenElement) return
+            v.pause()
+            setStarted(false)
+        }
+        v.addEventListener("webkitendfullscreen", left)
+        document.addEventListener("fullscreenchange", left)
+        return () => (v.removeEventListener("webkitendfullscreen", left), document.removeEventListener("fullscreenchange", left))
+    }, [narrow])
     const { step } = at
     const view = !narrow ? undefined : step === 0 ? { x: 690, y: 170, w: 460 } : step === 1 ? { x: 835, y: 330, w: 640 } : { x: 235, y: 500, w: 450 }
     const watch = () => {
@@ -1169,7 +1191,7 @@ function Tell({ playButton }: { playButton: MutableRefObject<HTMLButtonElement |
                         <Suspense fallback={<div className="s-videobox" />}>
                             <RoomView read={at.read} ask={at.ask} board={at.board} view={view} ratio="4 / 5" />
                             <div className={"s-tellvideo" + (started && step === 3 ? " on" : "")}>
-                                <video ref={video} src="/video/launch-video.mp4" preload="none" playsInline controls={started} tabIndex={started ? 0 : -1} onEnded={() => setStarted(false)} />
+                                <video ref={video} src="/video/launch-video.mp4" preload="none" playsInline={!narrow} controls={started} tabIndex={started ? 0 : -1} onEnded={() => setStarted(false)} />
                             </div>
                             <button ref={playButton} type="button" className={"s-tellplay" + (step === 3 && !started ? " on" : "")} tabIndex={step === 3 && !started ? 0 : -1} onClick={play}>
                                 <i aria-hidden="true" />
@@ -1357,10 +1379,8 @@ export function LandingPage() {
                         <img src={LOGO} alt="" width="36" height="36" />
                         Bridge
                     </a>
+                    {/* only links that leave the page; the page itself is one scroll */}
                     <nav>
-                        <a href="#how">Demo</a>
-                        <a href="#feedback">Feedback</a>
-                        <a href="#problems">Problems</a>
                         <Link to="/about">About</Link>
                     </nav>
                     <StartButton start={start} />
@@ -1678,13 +1698,15 @@ const CSS = `
 @media(max-width:1400px){.r-tilt{--rs:.82}}
 @media(max-width:860px){
   .s-wrap{padding:0 16px}
-  .s-nav nav{display:none}
-  .s-nav.scrolled .s-navin{max-width:calc(100% - 24px)}
+  .s-navin{gap:18px}
+  .s-logo{flex-shrink:0}
+  .s-navin .s-pill{height:32px;padding:0 11px;font-size:12px}
+  .s-nav.scrolled .s-navin{max-width:calc(100% - 24px);gap:14px}
   .s-sub{font-size:17px}
   .s-hero{height:auto}
   .s-heropin::after{display:none}
   .s-heropin{position:static;height:auto;overflow:visible;padding-bottom:36px}
-  .s-herofog{-webkit-mask-image:linear-gradient(to bottom,transparent 30%,#000 70%);mask-image:linear-gradient(to bottom,transparent 30%,#000 70%)}
+  .s-herofog{-webkit-mask-image:linear-gradient(to bottom,transparent 170px,#000 520px);mask-image:linear-gradient(to bottom,transparent 170px,#000 520px)}
   .s-herotext{padding-top:86px;opacity:1;transform:none}
   .s-herocard{position:relative;left:auto;top:auto;width:auto;margin:24px 12px 0;transform:none}
   .h-body{grid-template-columns:minmax(0,1fr);height:auto;align-items:start}

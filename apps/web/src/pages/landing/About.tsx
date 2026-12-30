@@ -35,9 +35,6 @@ export function AboutPage() {
                         Bridge
                     </Link>
                     <nav>
-                        <a href="/#how">Demo</a>
-                        <a href="/#feedback">Feedback</a>
-                        <a href="/#problems">Problems</a>
                         <Link to="/about" aria-current="page">
                             About
                         </Link>
@@ -197,7 +194,10 @@ const CSS = `
 @media (max-width:860px){
   .ab-wrap{padding-left:20px;padding-right:20px}
   .ab-nav.scrolled .ab-navin{max-width:calc(100% - 24px)}
-  .ab-nav nav{display:none}
+  .ab-navin{gap:18px}
+  .ab-logo{flex-shrink:0}
+  .ab-navin .ab-pill{height:32px;padding:0 11px;font-size:12px}
+  .ab-nav.scrolled .ab-navin{gap:14px}
   .ab-top{padding-top:36px}
   .ab-who{grid-template-columns:1fr;gap:44px;padding-top:48px}
   .ab-story p{font-size:18px}

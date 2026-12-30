@@ -888,6 +888,7 @@ const CSS = `
 .a3-livecam{width:${W}px;height:${H}px;transform-origin:0 0;will-change:transform}
 .a3-liveask{position:absolute;right:150px;top:230px;max-width:600px;padding:24px 32px 28px;border-radius:24px 24px 24px 6px;background:#dff23c;color:#21201c;font-family:"Inter Display",Inter,system-ui,sans-serif;font-weight:500;font-size:52px;line-height:1.08;letter-spacing:-.02em;box-shadow:0 30px 80px rgba(33,32,28,.28);opacity:0;transform:translateY(18px) scale(.96);transform-origin:0 100%;transition:opacity 260ms,transform 420ms cubic-bezier(.2,.9,.25,1.2)}
 .a3-liveask.on{opacity:1;transform:none}
+.a3-liveview .a3-liveask.on{transition-delay:.4s}
 .a3-liveask b{display:block;margin-bottom:8px;font:500 13px "Geist Mono","JetBrains Mono",monospace;letter-spacing:.6px;text-transform:uppercase;color:rgba(33,32,28,.6)}
 .a3-liveask span{display:flex;align-items:center;gap:4px;height:26px;margin-top:16px}
 .a3-liveask i{width:4px;height:100%;border-radius:2px;background:#21201c;transform:scaleY(.25);animation:a3-liveb 900ms ease-in-out infinite}
