@@ -9,7 +9,7 @@ Updated: 2026-12-29
 ## Launch video
 **Working on:** `/animatic-3` (development only). Exported 2026-12-28 with the "AI interviewer" label, "Bridge agent" pill and voice bars on the candidate's bubble; copies in Saaz's Downloads (`bridge-launch-video.mp4` 23 s, `-15s.mp4`, `-15s-vertical.mp4`), made by `scripts/export-video.mjs`. Those three changes are uncommitted. History: `docs/launch-video-research.md`.
 **Next:** Saaz listens to the export once, then posts. Short vertical video needs new material, not a framed copy. Check the new status chip in a real spoken interview.
-**Open questions:** none on the cut. Settled: opening lines, offers line, feedback bars, Jessica's voice, no filmed clip, lime. Before posting: bridge-jobs.com must point at the live site.
+**Open questions:** none on the cut. Settled: opening lines, offers line, feedback bars, Jessica's voice, no filmed clip, lime. bridge-jobs.com now points at the live site.
 
 ## Landing ring
 **Working on:** the problems ring, reworked towards fastlane.ai's; every card now shows a drawing of its problem, some cards white, lime cards rejected. Uncommitted.
@@ -17,8 +17,8 @@ Updated: 2026-12-29
 **Next:** Saaz judges it at full speed; then check indigo mode and phone width, and remove the unused card text.
 
 ## Deploy
-Live: bridge-interviewer.vercel.app (web), `interviewer-api` on Render ($7).
-**Next:** move bridge-jobs.com to it, Supabase redirects, test sign-in, AI and voice keys.
+Live: www.bridge-jobs.com (Vercel) and `interviewer-api` on Render ($7). Framer is off the domain.
+**Next:** Saaz adds the domain to Supabase redirects and cancels Framer; test sign-in; AI and voice keys.
 
 ## AI provider
 **Working on:** leaning towards OpenAI for replies and reports (more credits). The switch is `LLM_PROVIDER=openai` plus `OPENAI_API_KEY`; the OpenAI provider now streams replies. Uncommitted, `npm run check` passes.
@@ -35,4 +35,4 @@ Live: bridge-interviewer.vercel.app (web), `interviewer-api` on Render ($7).
 
 ## Asks
 - Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
-**Where the code is:** `main` at 288089a, pushed 2026-12-29. Not live.
+**Where the code is:** `main` at 288089a, pushed 2026-12-29, live.

@@ -249,13 +249,13 @@ MongoDB `interviewer` database. Every query filters on `userId`.
 - Server tests use a throwaway database on local MongoDB and a fake token
   checker, so they need no Firebase.
 
-## Deploying (in progress, 2026-12-29)
+## Deployed (2026-12-29)
 
 Server: Render service `interviewer-api` from `main`
 (https://interviewer-api-m3eh.onrender.com), settings as in `render.yaml`.
 Render opens one port, so Server-led voice replies are also served on the main
 port under `/voice-llm`: set `VOICE_LLM_PUBLIC_URL` to that address when
-running `setup:voice`. Web app: Vercel from `apps/web`; `vercel.json` sends
+running `setup:voice`. Web app: Vercel project `bridge-interviewer` from `apps/web`, at https://www.bridge-jobs.com; `vercel.json` sends
 `/api` to the Render service and every other path to the app, so the browser
 sees one address. Data and sign-in: the Supabase project "Bridge Interview";
 its tables come from `supabase/migrations`. The build leaves out
