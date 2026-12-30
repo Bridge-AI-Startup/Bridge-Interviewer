@@ -1291,3 +1291,4 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
   kept: 3 interviews a day (`INTERVIEWS_PER_DAY`) still applies to everyone, subscribers included
   setup: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID` (all or none; `apps/server/.env.example`). `npm run setup:billing -w @interviewer/server` makes the $19 price and, with `BILLING_WEBHOOK_URL`, the webhook
   watch out: once this is deployed, the free spoken limit applies on the live site even without Stripe keys, and the new migration must be applied to the live database first. Aditya: after pulling, run `npm run db:migrate -w @interviewer/server`
+2026-12-30 decision: no company for now; incorporate only once Bridge takes off (Saaz). Saaz has a free Stripe Atlas registration from a YC programme and wants to know when it runs out; the date was not found in his UCSD mail. So live payments would start on Saaz's own Stripe account.
