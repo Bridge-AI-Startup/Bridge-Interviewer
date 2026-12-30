@@ -9,6 +9,7 @@ import { greetInText } from "./conversation";
 import { currentPart, notePartRun } from "./parts";
 import { answerCustom, describeRun, runTests } from "./runs";
 import { loadOwned, toDto } from "./sessions";
+import { releaseSpoken, reserveSpoken } from "./plan";
 import { releaseInterview, reserveInterview } from "./usage";
 
 export const MAX_CODE_CHARS = 50_000;
@@ -62,6 +63,18 @@ export async function startInterview(ctx: ServerContext, userId: string, id: str
     : chooseProblem(session.difficulty, seen as string[]);
   const firstPhase = getMode(session.mode).phases[0]!.id;
   await reserveInterview(ctx.limits, userId, now);
+  const spoken = request.channel === "voice";
+  /** Gives back what this start used, when it turns out not to start anything. */
+  const release = async () => {
+    await releaseInterview(userId, now);
+    if (spoken) await releaseSpoken(userId);
+  };
+  if (spoken) {
+    await reserveSpoken(ctx, userId, now).catch(async (error: unknown) => {
+      await releaseInterview(userId, now);
+      throw error;
+    });
+  }
   const started = await InterviewSession.findOneAndUpdate(
     { _id: session._id, userId, status: "created" },
     {
@@ -82,12 +95,12 @@ export async function startInterview(ctx: ServerContext, userId: string, id: str
     },
     { returnDocument: "after", lean: true },
   ).catch(async (error: unknown) => {
-    await releaseInterview(userId, now);
+    await release();
     throw error;
   });
   if (!started) {
     // Started by another request at the same moment.
-    await releaseInterview(userId, now);
+    await release();
     return toDto(await loadOwned(userId, id));
   }
   const doc = started as unknown as InterviewSessionDoc;

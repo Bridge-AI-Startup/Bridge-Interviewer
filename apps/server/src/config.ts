@@ -4,6 +4,7 @@ import { z } from "zod";
 const DEVELOPMENT_DEFAULTS = {
   DATABASE_URL: "postgresql://127.0.0.1:5432/interviewer",
   INTERVIEWS_PER_DAY: "1000",
+  FREE_SPOKEN_INTERVIEWS: "1000",
 };
 
 const emptyToUndefined = (value: unknown) => (value === "" ? undefined : value);
@@ -25,6 +26,15 @@ const ConfigSchema = z
     INTERVIEW_MINUTES: positiveInt(40),
     /** How many interviews one person can start per UTC day. */
     INTERVIEWS_PER_DAY: positiveInt(3),
+    /** Spoken interviews a free account can start at any pace. After them it gets one a week. Subscribers have no such limit. */
+    FREE_SPOKEN_INTERVIEWS: positiveInt(3),
+
+    // The subscription (Stripe). All three, or nobody can subscribe.
+    STRIPE_SECRET_KEY: optionalString,
+    /** Signs the webhooks Stripe sends to /api/billing/webhook. */
+    STRIPE_WEBHOOK_SECRET: optionalString,
+    /** The monthly price people subscribe to. `npm run setup:billing` makes it and prints the id. */
+    STRIPE_PRICE_ID: optionalString,
 
     // Running code.
     CODE_RUNNER: z.preprocess(emptyToUndefined, z.enum(["e2b", "local"]).optional()),
@@ -62,6 +72,10 @@ const ConfigSchema = z
   .refine((c) => !(c.NODE_ENV === "production" && !c.SUPABASE_URL), {
     message: "Required in production: nobody can sign in without it.",
     path: ["SUPABASE_URL"],
+  })
+  .refine((c) => [c.STRIPE_SECRET_KEY, c.STRIPE_WEBHOOK_SECRET, c.STRIPE_PRICE_ID].filter(Boolean).length % 3 === 0, {
+    message: "Set STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and STRIPE_PRICE_ID together, or none of them.",
+    path: ["STRIPE_SECRET_KEY"],
   })
   .refine((c) => !(c.NODE_ENV === "production" && c.CODE_RUNNER === "local"), {
     message: "Must not be local in production: it runs people's code on the server.",

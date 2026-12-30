@@ -4,7 +4,7 @@ import helmet from "helmet";
 import { currentUser, requireUser } from "./auth/requireUser";
 import type { TokenVerifier } from "./auth/supabase";
 import type { ServerContext } from "./context";
-import { asyncHandler, errorHandler, notFound } from "./errors";
+import { asyncHandler, errorHandler, HttpError, notFound } from "./errors";
 import { addTranscript, getTranscript, postMessage, switchToText, voiceToken } from "./services/conversation";
 import { listEvents } from "./services/events";
 import { saveBoardNotes, showBoard } from "./services/board";
@@ -12,6 +12,7 @@ import { ackMove, getLive, getWork, nextPart, requestHint } from "./services/liv
 import { addChunk, deleteInterview, finishByRequest, MAX_CHUNK_BYTES, recordingLink, startRecording, streamMedia } from "./services/recording";
 import { retryReport } from "./services/report";
 import { endByRequest, runCode, saveCode, startInterview } from "./services/interview";
+import { getPlan, handleBillingEvent, openPortal, startCheckout } from "./services/plan";
 import { getProfile, saveProfile } from "./services/profile";
 import { createSession, getSession, listSessions, loadOwned } from "./services/sessions";
 import { languagesOf, listedProblems } from "./problems";
@@ -33,6 +34,23 @@ export function createApp({ verifyToken, isDatabaseReady, webOrigin, ctx, voiceL
   // mounted first: ElevenLabs is not a browser, and it has its own body limit.
   if (voiceLlm) app.use("/voice-llm", voiceLlm);
   app.use(helmet());
+  // Stripe's webhooks. Before the JSON parser: the signature is checked against the exact bytes sent.
+  app.post(
+    "/api/billing/webhook",
+    express.raw({ type: "*/*", limit: "1mb" }),
+    asyncHandler(async (req, res) => {
+      if (!ctx.billing) throw notFound();
+      let event;
+      try {
+        event = ctx.billing.readEvent(req.body as Buffer, req.get("stripe-signature"));
+      } catch {
+        throw new HttpError(400, "bad_signature", "That request isn't from Stripe.");
+      }
+      // A failure here answers 500, and Stripe sends the event again later.
+      await handleBillingEvent(ctx, event);
+      res.json({ received: true });
+    }),
+  );
   app.use(cors({ origin: webOrigin }));
   app.use(express.json({ limit: "200kb" }));
 
@@ -87,6 +105,29 @@ export function createApp({ verifyToken, isDatabaseReady, webOrigin, ctx, voiceL
     signedIn,
     asyncHandler(async (req, res) => {
       res.json({ profile: await saveProfile(currentUser(req), req.body, ctx.now()) });
+    }),
+  );
+
+  // What the account allows, and Stripe's pages for subscribing and for managing a subscription.
+  app.get(
+    "/api/plan",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json({ plan: await getPlan(ctx, uid(req)) });
+    }),
+  );
+  app.post(
+    "/api/billing/checkout",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json({ url: await startCheckout(ctx, currentUser(req)) });
+    }),
+  );
+  app.post(
+    "/api/billing/portal",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json({ url: await openPortal(ctx, uid(req)) });
     }),
   );
 

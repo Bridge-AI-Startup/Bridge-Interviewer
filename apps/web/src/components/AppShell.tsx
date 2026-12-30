@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 const NAV = [
   ["/practice", "Practice"],
   ["/history", "History"],
+  ["/plan", "Plan"],
   ["/privacy", "Privacy"],
 ] as const;
 

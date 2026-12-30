@@ -8,7 +8,7 @@ import { as, clock, coding, FakeLlm, FakeVoice, makeApp, makeContext, useTestDat
 useTestDatabase();
 
 type App = ReturnType<typeof makeApp>;
-const limited = () => makeApp(makeContext({ limits: { interviewMinutes: 40, interviewsPerDay: 3 } }));
+const limited = () => makeApp(makeContext({ limits: { interviewMinutes: 40, interviewsPerDay: 3, freeSpokenInterviews: 1000 } }));
 const create = (app: App, uid = "alice") => request(app).post("/api/sessions").set(as(uid)).send(coding);
 const start = (app: App, id: string, uid = "alice", body: object = { channel: "text", recording: false }) =>
   request(app).post(`/api/sessions/${id}/start`).set(as(uid)).send(body);

@@ -1,5 +1,6 @@
 import { createApp } from "./app";
 import { createSupabaseVerifier } from "./auth/supabase";
+import { StripeBilling } from "./billing/stripe";
 import { codeRunnerKind, loadConfig } from "./config";
 import type { ServerContext } from "./context";
 import { closeDatabase, connectDatabase, isDatabaseReady } from "./db/pool";
@@ -27,7 +28,7 @@ if (runnerKind === "local") {
 }
 
 const ctx: ServerContext = {
-  limits: { interviewMinutes: config.INTERVIEW_MINUTES, interviewsPerDay: config.INTERVIEWS_PER_DAY },
+  limits: { interviewMinutes: config.INTERVIEW_MINUTES, interviewsPerDay: config.INTERVIEWS_PER_DAY, freeSpokenInterviews: config.FREE_SPOKEN_INTERVIEWS },
   runner:
     runnerKind === "e2b"
       ? new E2BRunner(config.E2B_API_KEY!, (config.INTERVIEW_MINUTES + 10) * 60_000)
@@ -41,6 +42,10 @@ const ctx: ServerContext = {
           // Needs the secret too: without it the reply route stays closed.
           config.VOICE_LLM_SECRET ? (config.ELEVENLABS_SERVER_AGENT_ID ?? null) : null,
         )
+      : null,
+  billing:
+    config.STRIPE_SECRET_KEY && config.STRIPE_WEBHOOK_SECRET && config.STRIPE_PRICE_ID
+      ? new StripeBilling(config.STRIPE_SECRET_KEY, config.STRIPE_WEBHOOK_SECRET, config.STRIPE_PRICE_ID, config.WEB_ORIGIN)
       : null,
   tryoutVoiceDesigns: config.VOICE_TRYOUT_DESIGNS,
   recordingEnabled: config.RECORDING_ENABLED,
@@ -56,6 +61,7 @@ ctx.afterEnd = async (session) => {
 };
 if (!ctx.llm) console.warn("[server] No LLM key: the interviewer uses scripted replies and reports are off.");
 if (!ctx.voice) console.warn("[server] ElevenLabs not configured: interviews run in text mode.");
+if (!ctx.billing) console.warn("[server] Stripe not configured: nobody can subscribe.");
 
 // ElevenLabs calls this for each reply in the "server" voice design. It is served
 // twice: on its own port, so that in development a tunnel exposes only this one

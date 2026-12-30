@@ -50,10 +50,11 @@ export const TEST_STORAGE = `${process.env.TMPDIR ?? "/tmp"}/interviewer-test-st
 
 export function makeContext(overrides: Partial<ServerContext> = {}): ServerContext {
   const ctx: ServerContext = {
-    limits: { interviewMinutes: 40, interviewsPerDay: 1000 },
+    limits: { interviewMinutes: 40, interviewsPerDay: 1000, freeSpokenInterviews: 1000 },
     runner: new LocalRunner(),
     llm: null,
     voice: null,
+    billing: null,
     // Most tests cover all three voice designs. The server itself leaves this off.
     tryoutVoiceDesigns: true,
     recordingEnabled: false,
@@ -92,7 +93,7 @@ export function useTestDatabase() {
   });
   beforeEach(async () => {
     clock.time = new Date("2026-12-16T12:00:00Z").getTime();
-    await query("truncate interviews, interview_events, usage, profiles");
+    await query("truncate interviews, interview_events, usage, profiles, billing");
   });
   afterAll(async () => {
     await closeDatabase();

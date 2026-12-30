@@ -7,6 +7,7 @@ import type {
   HintResult,
   LiveState,
   NextPartResult,
+  PlanDto,
   ProblemSummary,
   ProfileDto,
   ProfileInput,
@@ -73,6 +74,11 @@ export const api = {
   profile: () => apiRequest<{ profile: ProfileDto | null }>("/profile").then((r) => r.profile),
   saveProfile: (body: ProfileInput) => apiRequest<{ profile: ProfileDto }>("/profile", { method: "PUT", body }).then((r) => r.profile),
   settings: () => apiRequest<{ settings: SettingsDto }>("/settings").then((r) => r.settings),
+  plan: () => apiRequest<{ plan: PlanDto }>("/plan").then((r) => r.plan),
+  /** The address of Stripe's page for subscribing. */
+  checkout: () => apiRequest<{ url: string }>("/billing/checkout", { method: "POST", body: {} }).then((r) => r.url),
+  /** The address of Stripe's page for changing a card or cancelling. */
+  billingPortal: () => apiRequest<{ url: string }>("/billing/portal", { method: "POST", body: {} }).then((r) => r.url),
   problems: () => apiRequest<{ problems: ProblemSummary[] }>("/problems").then((r) => r.problems),
   listSessions: () => apiRequest<{ sessions: SessionDto[] }>("/sessions").then((r) => r.sessions),
   getSession: (id: string) => apiRequest<{ session: SessionDto }>(session(id)).then((r) => r.session),

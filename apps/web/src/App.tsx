@@ -7,6 +7,7 @@ import { HistoryPage } from "@/pages/History";
 import { HomePage } from "@/pages/Home";
 import { LandingPage } from "@/pages/landing/Landing";
 import { AboutPage } from "@/pages/landing/About";
+import { PlanPage } from "@/pages/Plan";
 import { PrivacyPage } from "@/pages/Privacy";
 import { SetupPage } from "@/pages/Setup";
 import { AuthCallbackPage, SignUpPage } from "@/pages/SignUp";
@@ -63,6 +64,7 @@ export function App() {
             {import.meta.env.DEV && <Route path="/animatic-3" element={<AnimaticThreePage />} />}
               <Route path="/privacy" element={<PrivacyPage />} />
               <Route path="/history" element={<WhenReady><HistoryPage /></WhenReady>} />
+              <Route path="/plan" element={<WhenReady><PlanPage /></WhenReady>} />
               <Route path="/interviews/:id" element={<WhenReady><InterviewPage /></WhenReady>} />
               <Route path="*" element={<NotFound />} />
             </Routes>

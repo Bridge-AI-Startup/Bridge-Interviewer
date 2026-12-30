@@ -45,6 +45,13 @@ services:
         sync: false
       - key: ELEVENLABS_SERVER_AGENT_ID
         sync: false
+      # The subscription. All three or none: see apps/server/.env.example.
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_PRICE_ID
+        sync: false
       # The S3 and AWS values are only needed with RECORDING_ENABLED=true.
       - key: S3_BUCKET
         sync: false

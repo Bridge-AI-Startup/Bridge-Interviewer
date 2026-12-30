@@ -1,15 +1,18 @@
-import { type Channel, type SessionDto, type SettingsDto } from "@interviewer/shared";
+import { type Channel, type PlanDto, type SessionDto, type SettingsDto } from "@interviewer/shared";
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ErrorText } from "@/components/ui/field";
-import { api, errorMessage } from "@/lib/api";
+import { api, ApiError, errorMessage } from "@/lib/api";
+import { spokenLine } from "@/lib/plan";
 import { describeSession } from "@/lib/sessions";
 import { cn } from "@/lib/utils";
 import { MicCheck } from "./MicCheck";
 
 export function Preflight({ session, onStarted }: { session: SessionDto; onStarted: (s: SessionDto) => void }) {
   const [settings, setSettings] = useState<SettingsDto | null>(null);
+  const [plan, setPlan] = useState<PlanDto | null>(null);
   const [channel, setChannel] = useState<Channel>("text");
   const [micOk, setMicOk] = useState(false);
   const [record, setRecord] = useState(false);
@@ -17,10 +20,12 @@ export function Preflight({ session, onStarted }: { session: SessionDto; onStart
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    api.settings().then(
-      (s) => {
+    // Both, before choosing: voice is the default only when the server has it and the account has one left.
+    Promise.all([api.settings(), api.plan().catch(() => null)]).then(
+      ([s, p]) => {
         setSettings(s);
-        if (s.voiceAvailable && s.engines.server) setChannel("voice");
+        setPlan(p);
+        if (s.voiceAvailable && s.engines.server && p?.spoken.left !== 0) setChannel("voice");
       },
       () => setSettings(null),
     );
@@ -28,6 +33,8 @@ export function Preflight({ session, onStarted }: { session: SessionDto; onStart
 
   // Spoken interviews are always Server-led. The Agent-led code stays until its removal is agreed.
   const voiceReady = Boolean(settings?.voiceAvailable && settings.engines.server);
+  /** A free account that has used its spoken interviews for now. */
+  const spokenUsedUp = voiceReady && plan?.spoken.left === 0;
   const canStart = !starting && (channel === "text" || micOk);
 
   const start = async () => {
@@ -38,6 +45,11 @@ export function Preflight({ session, onStarted }: { session: SessionDto; onStart
     } catch (err) {
       setError(errorMessage(err, "Couldn't start the interview."));
       setStarting(false);
+      // Used up since this screen loaded, in another tab perhaps: show what the account has now.
+      if (err instanceof ApiError && err.code === "spoken_limit_reached") {
+        setChannel("text");
+        api.plan().then(setPlan, () => undefined);
+      }
     }
   };
 
@@ -57,7 +69,7 @@ export function Preflight({ session, onStarted }: { session: SessionDto; onStart
         <legend className="label mb-2.5">How do you want to talk?</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {(["voice", "text"] as const).map((option) => {
-            const disabled = option === "voice" && !voiceReady;
+            const disabled = option === "voice" && (!voiceReady || spokenUsedUp);
             return (
               <label
                 key={option}
@@ -72,9 +84,11 @@ export function Preflight({ session, onStarted }: { session: SessionDto; onStart
                   <span className="block font-medium">{option === "voice" ? "Voice" : "Text chat"}</span>
                   <span className="text-ink/55">
                     {option === "voice"
-                      ? disabled
+                      ? !voiceReady
                         ? "Voice isn't available on this server yet."
-                        : "Talk out loud, like a real interview."
+                        : spokenUsedUp
+                          ? "You've used your free spoken interviews for now."
+                          : "Talk out loud, like a real interview."
                       : "Type to the interviewer instead."}
                   </span>
                 </span>
@@ -82,6 +96,16 @@ export function Preflight({ session, onStarted }: { session: SessionDto; onStart
             );
           })}
         </div>
+        {voiceReady && plan && plan.plan === "free" && (
+          <p className="pt-1 text-sm text-ink/55">
+            {spokenLine(plan)}{" "}
+            {plan.billingAvailable && (
+              <Link to="/plan" className="text-ink underline">
+                {spokenUsedUp ? `Unlimited for $${plan.monthlyPrice} a month` : "See plans"}
+              </Link>
+            )}
+          </p>
+        )}
       </fieldset>
 
       {channel === "voice" && <MicCheck onResult={setMicOk} />}

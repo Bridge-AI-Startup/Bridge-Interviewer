@@ -49,7 +49,8 @@ await connectDatabase(process.env.SIMULATION_DATABASE_URL ?? "postgresql://127.0
 async function play(persona: Persona) {
   let time = Date.now();
   const ctx: ServerContext = {
-    limits: { interviewMinutes: 40, interviewsPerDay: 1000 },
+    limits: { interviewMinutes: 40, interviewsPerDay: 1000, freeSpokenInterviews: 1000 },
+    billing: null,
     runner: new LocalRunner(),
     llm,
     voice: null,
