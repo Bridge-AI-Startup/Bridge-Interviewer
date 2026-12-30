@@ -18,7 +18,7 @@ Updated: 2026-12-29
 
 ## Deploy
 Live: www.bridge-jobs.com; AI and voice keys set.
-**Next:** `setup:voice` against Render.
+**Next:** spoken test after 12-30 reset. Local voice is off (agent calls Render).
 
 ## AI provider
 **Working on:** leaning towards OpenAI for replies and reports (more credits). The switch is `LLM_PROVIDER=openai` plus `OPENAI_API_KEY`; the OpenAI provider now streams replies. Uncommitted, `npm run check` passes.
