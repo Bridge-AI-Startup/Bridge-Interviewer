@@ -17,13 +17,12 @@ Updated: 2026-12-29
 **Open questions:** may the collected problems go on the public site (Aditya's 2026-12-28 ask)? Company names on the cards are still placeholders.
 
 ## Deploy
-Live: www.bridge-jobs.com. Live voice agent calls Render.
-**Next:** spoken test.
+Live: www.bridge-jobs.com; its voice agent calls Render. Local voice has its own agent: `npm run dev:voice` (uncommitted).
+**Next:** Saaz: a spoken interview on each; an OpenAI key in the local `.env`.
 
 ## AI provider
-**Working on:** leaning towards OpenAI for replies and reports (more credits). The switch is `LLM_PROVIDER=openai` plus `OPENAI_API_KEY`; the OpenAI provider now streams replies. Uncommitted, `npm run check` passes.
-**Next:** Saaz adds an OpenAI key locally and on Render, then times replies with `scripts/time-replies.ts` and tries a spoken interview.
-**Open questions:** which OpenAI models. The code uses `gpt-6.1-terra` (conversation, director) and `gpt-6.2-sol` (report); Saaz called these out of date, and OpenAI's newest flagship is `gpt-6.3-astra` at four times Sol's price.
+Live runs on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`). Streaming replies for it are uncommitted, so live spoken replies wait for the whole text.
+**Open questions:** which OpenAI models; Saaz called these out of date.
 
 ## Product, decided or waiting on Saaz
 - Does Saaz object to the interviewer ending spoken interviews itself (Aditya's 2026-12-26 ask)? Not answered.
