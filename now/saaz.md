@@ -18,7 +18,7 @@ Music licence confirmed by Saaz.
 
 ## About page and founders
 Live (df6c6ca): `/about` replaces Bridge Notes; the landing page has a founders row and no "Free." lines.
-**Working on:** uncommitted, checks pass: "Free." out of the share tags and picture; top bar is only About plus the start button, on phones too; phone fixes (video opens full screen, question bubble timing, hero clouds).
+**Working on:** uncommitted, checks pass: "Free." out of the share tags and picture; top bar is only About and the start button; phone fixes (full-screen video, bubble timing, hero clouds).
 **Next:** push, then Saaz tries the phone fixes on his phone. Launch review in the feed, 2026-12-30.
 
 ## Deploy
