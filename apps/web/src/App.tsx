@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ReactNode } from "react";
-import { BrowserRouter, Route, Routes } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
 import { AppShell, PageHeader, Spinner } from "@/components/AppShell";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AuthProvider, useAuth } from "@/lib/auth";
@@ -8,6 +8,8 @@ import { HomePage } from "@/pages/Home";
 import { LandingPage } from "@/pages/landing/Landing";
 import { NotesPage } from "@/pages/landing/Notes";
 import { PrivacyPage } from "@/pages/Privacy";
+import { SetupPage } from "@/pages/Setup";
+import { AuthCallbackPage, SignUpPage } from "@/pages/SignUp";
 
 // The interview page brings the editor and the voice SDK: load it only when needed.
 // A rough cut of the launch video, shown in development only.
@@ -16,17 +18,21 @@ const AnimaticFirstPage = lazy(() => import("@/pages/landing/AnimaticFirst").the
 const AnimaticThreePage = lazy(() => import("@/pages/landing/AnimaticThree").then((m) => ({ default: m.AnimaticThreePage })));
 const InterviewPage = lazy(() => import("@/pages/Interview").then((m) => ({ default: m.InterviewPage })));
 
-/** Waits for this browser's guest identity before showing pages that call the API. */
+/** The app's pages need an account with setup finished: anyone else is sent to sign up, then to setup, then back here. */
 function WhenReady({ children }: { children: ReactNode }) {
-  const { user, failed } = useAuth();
+  const { user, profile, failed } = useAuth();
+  const here = useLocation();
+  const next = encodeURIComponent(here.pathname + here.search);
   if (failed) {
     return (
       <div role="alert" className="flex justify-center py-16 text-sm text-ink/60">
-        Couldn't start a session. Check your connection and reload the page.
+        Couldn't load your account. Check your connection and reload the page.
       </div>
     );
   }
-  if (!user) return <Spinner />;
+  if (user === null) return <Navigate to={`/signup?next=${next}`} replace />;
+  if (user === undefined || profile === undefined) return <Spinner />;
+  if (profile === null) return <Navigate to={`/setup?next=${next}`} replace />;
   return children;
 }
 
@@ -46,6 +52,9 @@ export function App() {
           <Suspense fallback={<Spinner />}>
             <Routes>
               <Route path="/" element={<LandingPage />} />
+              <Route path="/signup" element={<SignUpPage />} />
+              <Route path="/auth/callback" element={<AuthCallbackPage />} />
+              <Route path="/setup" element={<SetupPage />} />
               <Route path="/practice" element={<WhenReady><HomePage /></WhenReady>} />
               <Route path="/notes" element={<NotesPage />} />
               {import.meta.env.DEV && <Route path="/animatic" element={<AnimaticPage />} />}

@@ -14,7 +14,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import mongoose from "mongoose";
+import { closeDatabase, connectDatabase } from "../src/db/pool";
 import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
@@ -451,7 +451,7 @@ function fillLoose(worker: string, source: LooseProblem, wholeProgram: boolean):
 }
 
 const dryRun = options["dry-run"] ?? false;
-if (!dryRun) await mongoose.connect(loadConfig().MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
+if (!dryRun) await connectDatabase(loadConfig().DATABASE_URL, loadConfig().DATABASE_CA_CERT);
 mkdirSync(path.join(DATA, "generated"), { recursive: true });
 const fileFor = (id: string) => path.join(DATA, "generated", `${id}.json`);
 const failedFile = path.join(DATA, `failed-${kind}.json`);
@@ -523,5 +523,5 @@ writeFailed();
 console.log(`\n${made} made, ${todo.length - made} failed or not reached in ${Math.round((Date.now() - started) / 1000)} s. OpenAI $${dollars().toFixed(2)} (${spent.input} in, ${spent.output} out). Code ran in sandboxes for ${Math.round(spent.sandboxMs / 1000)} s.`);
 if (!dryRun) {
   console.log("Restart the server to show new problems.");
-  await mongoose.disconnect();
+  await closeDatabase();
 }

@@ -1,10 +1,8 @@
 import { z } from "zod";
 
-/** Local development runs with no .env: local MongoDB and the sign-in emulator. */
+/** Local development runs with no .env except SUPABASE_URL for sign-in: a local Postgres database named interviewer. */
 const DEVELOPMENT_DEFAULTS = {
-  MONGODB_URI: "mongodb://127.0.0.1:27017/interviewer",
-  FIREBASE_PROJECT_ID: "demo-interviewer",
-  FIREBASE_AUTH_EMULATOR_HOST: "127.0.0.1:9099",
+  DATABASE_URL: "postgresql://127.0.0.1:5432/interviewer",
   INTERVIEWS_PER_DAY: "1000",
 };
 
@@ -16,9 +14,12 @@ const ConfigSchema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
     PORT: z.coerce.number().int().positive().default(4000),
-    MONGODB_URI: z.string().min(1),
-    FIREBASE_PROJECT_ID: z.string().min(1),
-    FIREBASE_AUTH_EMULATOR_HOST: optionalString,
+    /** Postgres: the Supabase project's connection string, or a local database. */
+    DATABASE_URL: z.string().min(1),
+    /** Supabase's CA certificate (PEM). With it the database's identity is checked, not just the connection encrypted. */
+    DATABASE_CA_CERT: optionalString,
+    /** The Supabase project's address, https://<ref>.supabase.co. Sign-in tokens are checked against its public keys. */
+    SUPABASE_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
     WEB_ORIGIN: z.string().url().default("http://localhost:5173"),
 
     INTERVIEW_MINUTES: positiveInt(40),
@@ -56,9 +57,9 @@ const ConfigSchema = z
     /** Signs short-lived media links. Required in production. */
     SIGNING_SECRET: optionalString,
   })
-  .refine((c) => !(c.NODE_ENV === "production" && c.FIREBASE_AUTH_EMULATOR_HOST), {
-    message: "Must not be set in production: it would accept fake sign-ins.",
-    path: ["FIREBASE_AUTH_EMULATOR_HOST"],
+  .refine((c) => !(c.NODE_ENV === "production" && !c.SUPABASE_URL), {
+    message: "Required in production: nobody can sign in without it.",
+    path: ["SUPABASE_URL"],
   })
   .refine((c) => !(c.NODE_ENV === "production" && c.CODE_RUNNER === "local"), {
     message: "Must not be local in production: it runs people's code on the server.",

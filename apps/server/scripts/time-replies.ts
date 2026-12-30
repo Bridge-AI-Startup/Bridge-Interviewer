@@ -4,11 +4,10 @@
  * It leaves out the hop to and from ElevenLabs.
  *   npx tsx --env-file-if-exists=.env scripts/time-replies.ts
  */
-import mongoose from "mongoose";
 import { loadConfig } from "../src/config";
 import { interviewerBrief, workText } from "../src/interviewer/record";
 import { createLlm } from "../src/llm";
-import { InterviewSession, type InterviewSessionDoc } from "../src/models/interviewSession";
+import { unsavedInterview, type InterviewSessionDoc } from "../src/models/interviewSession";
 import { chooseProblem, starterCode } from "../src/problems";
 import { toReplyMessages } from "../src/services/voiceLlm";
 
@@ -19,7 +18,7 @@ if (!llm?.chatStream) throw new Error("Needs an Anthropic key: the streaming rep
 const now = new Date();
 const problem = chooseProblem("medium", []);
 const session = {
-  ...new InterviewSession({ userId: "timing", mode: "coding", difficulty: "medium", language: "python" }).toObject(),
+  ...unsavedInterview({ userId: "timing", mode: "coding", difficulty: "medium", language: "python" }),
   problemId: problem.id,
   status: "in-progress",
   engine: "server",
@@ -48,4 +47,3 @@ for (const turn of turns) {
   console.log(`first words ${first} ms, whole reply ${Date.now() - started} ms: ${reply}`);
   said.push({ role: "assistant", content: reply });
 }
-await mongoose.disconnect();

@@ -1,9 +1,27 @@
 import { expect, type Page } from "@playwright/test";
 
-/** Opens the app. There is no sign-in: each browser context is its own guest. */
+/**
+ * Opens the app as the test user: an email and password account made by hand in the
+ * Supabase dashboard (Authentication > Users > Add user) and named in E2E_EMAIL and
+ * E2E_PASSWORD. Google sign-in can't be driven by a test. Finishes account setup the first time.
+ */
 export async function openApp(page: Page) {
+  const email = process.env.E2E_EMAIL;
+  const password = process.env.E2E_PASSWORD;
+  if (!email || !password) throw new Error("Set E2E_EMAIL and E2E_PASSWORD to a test user in the Supabase project. See e2e/helpers.ts.");
   await page.goto("/practice");
-  await expect(page.getByRole("heading", { name: "Practice an interview" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign in as test user" }).click();
+  const home = page.getByRole("heading", { name: "Practice an interview" });
+  const setup = page.getByRole("button", { name: "Continue" });
+  await expect(home.or(setup)).toBeVisible();
+  if (await setup.isVisible()) {
+    await page.getByLabel("Your name").fill("Test User");
+    await setup.click();
+  }
+  await expect(home).toBeVisible();
 }
 
 /** One-line JavaScript solutions to the easy problems, so typing into the editor is simple. */

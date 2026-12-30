@@ -6,19 +6,25 @@ import { useAuth } from "@/lib/auth";
 
 const coding = getMode("coding");
 
-/** Starts a coding interview with default options and opens it: a medium one, or the problem named. */
+/**
+ * The landing page's Start buttons. Signed out, they lead to sign-up, then account setup, then the app.
+ * Signed in, they start a coding interview with default options and open it: a medium one, or the problem named.
+ */
 export function useStart() {
-  const { user, failed } = useAuth();
+  const { user, profile, failed } = useAuth();
   const navigate = useNavigate();
   const [wanted, setWanted] = useState(false);
   const [problemId, setProblemId] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
 
-  // The guest identity may still be loading when the button is pressed: start once it is ready.
+  // The saved sign-in may still be loading when the button is pressed: go on once it is known.
   useEffect(() => {
-    if (!wanted || !user) return;
+    if (!wanted || user === undefined) return;
+    if (user === null) return void navigate("/signup?next=/practice");
+    if (profile === undefined) return;
+    if (profile === null) return void navigate("/setup?next=/practice");
     let cancelled = false;
-    api.createSession({ mode: "coding", difficulty: "medium", language: coding.options.languages[0], problemId }).then(
+    api.createSession({ mode: "coding", difficulty: "medium", language: profile.language ?? coding.options.languages[0], problemId }).then(
       (session) => !cancelled && navigate(`/interviews/${session.id}`),
       (err) => {
         if (cancelled) return;
@@ -29,12 +35,12 @@ export function useStart() {
     return () => {
       cancelled = true;
     };
-  }, [wanted, user, navigate, problemId]);
+  }, [wanted, user, profile, navigate, problemId]);
 
   const noIdentity = wanted && failed;
   return {
     starting: wanted && !failed,
-    error: noIdentity ? "Couldn't start a session. Check your connection and reload the page." : error,
+    error: noIdentity ? "Couldn't load your account. Check your connection and reload the page." : error,
     start: (problem?: string) => {
       setError(null);
       setProblemId(problem);

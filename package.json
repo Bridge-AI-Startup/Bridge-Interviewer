@@ -11,8 +11,8 @@
   ],
   "scripts": {
     "prepare": "git config core.hooksPath >/dev/null || git config core.hooksPath .githooks || true",
-    "dev": "concurrently -k -n auth,server,web -c gray,blue,green \"npm:dev:auth\" \"npm:dev:server\" \"npm:dev:web\"",
-    "dev:auth": "firebase emulators:start --only auth --project demo-interviewer",
+    "dev": "concurrently -k -n server,web -c blue,green \"npm:dev:server\" \"npm:dev:web\"",
+    "db:migrate": "npm run db:migrate -w @interviewer/server",
     "dev:server": "npm run dev -w @interviewer/server",
     "dev:web": "npm run dev -w @interviewer/web",
     "lint": "eslint .",

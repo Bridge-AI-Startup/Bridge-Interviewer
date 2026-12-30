@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, NavLink } from "react-router";
+import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -14,6 +15,7 @@ const NAV = [
  * interview room: full width.
  */
 export function AppShell({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
+  const { user, signOut } = useAuth();
   return (
     <div className="min-h-screen">
       <header className="hairline sticky top-0 z-20 border-b bg-paper/90 backdrop-blur">
@@ -37,6 +39,16 @@ export function AppShell({ children, wide = false }: { children: ReactNode; wide
                 {name}
               </NavLink>
             ))}
+            {user && (
+              <button
+                type="button"
+                title={user.email ?? undefined}
+                onClick={() => void signOut()}
+                className="ml-2 rounded-md border border-black/12 px-3 py-1.5 text-sm text-ink/60 transition-colors hover:border-ink hover:text-ink"
+              >
+                Sign out
+              </button>
+            )}
           </nav>
         </div>
       </header>

@@ -1,7 +1,7 @@
 import type { Limits } from "../context";
 import { HttpError } from "../errors";
 import { InterviewSession, type InterviewSessionDoc } from "../models/interviewSession";
-import { Usage } from "../models/usage";
+import { query } from "../db/pool";
 
 /** Replies one interview may ask the model for. A full 40-minute interview uses well under half. */
 export const MAX_REPLIES_PER_INTERVIEW = 300;
@@ -20,25 +20,27 @@ function limitReached(limit: number, now: Date): HttpError {
 
 /** Refuses when the person has none left today, without using one. */
 export async function requireInterviewLeft(limits: Limits, userId: string, now: Date): Promise<void> {
-  if (await Usage.exists({ key: keyFor(userId, now), count: { $gte: limits.interviewsPerDay } })) throw limitReached(limits.interviewsPerDay, now);
+  const full = await query(`select 1 from usage where key = $1 and count >= $2`, [keyFor(userId, now), limits.interviewsPerDay]);
+  if (full.rowCount) throw limitReached(limits.interviewsPerDay, now);
 }
 
 /** Uses one of today's interviews. The conditional update can't pass the limit, however many starts arrive at once. */
 export async function reserveInterview(limits: Limits, userId: string, now: Date): Promise<void> {
-  const under = { key: keyFor(userId, now), count: { $lt: limits.interviewsPerDay } };
-  try {
-    await Usage.updateOne(under, { $inc: { count: 1 } }, { upsert: true });
-  } catch (error) {
-    if ((error as { code?: number }).code !== 11000) throw error;
-    // The counter exists: either it is full, or another request created it a moment ago.
-    const { modifiedCount } = await Usage.updateOne(under, { $inc: { count: 1 } });
-    if (modifiedCount === 0) throw limitReached(limits.interviewsPerDay, now);
-  }
+  // One statement: makes today's counter, or adds to it only while it is under the limit. No row back means it is full.
+  const taken = await query(
+    `insert into usage (key, count, created_at) values ($1, 1, $3)
+     on conflict (key) do update set count = usage.count + 1 where usage.count < $2
+     returning count`,
+    [keyFor(userId, now), limits.interviewsPerDay, now],
+  );
+  if (!taken.rowCount) throw limitReached(limits.interviewsPerDay, now);
+  // Counters are only read on their own day. Clear old ones now and then.
+  if (Math.random() < 0.02) await query(`delete from usage where created_at < now() - interval '7 days'`);
 }
 
 /** Gives back an interview that never started. `now` is when it was reserved. */
 export async function releaseInterview(userId: string, now: Date): Promise<void> {
-  await Usage.updateOne({ key: keyFor(userId, now), count: { $gt: 0 } }, { $inc: { count: -1 } });
+  await query(`update usage set count = count - 1 where key = $1 and count > 0`, [keyFor(userId, now)]);
 }
 
 /** Counts one interviewer reply. False when this interview has had all of them. */

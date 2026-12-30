@@ -8,6 +8,8 @@ import type {
   LiveState,
   NextPartResult,
   ProblemSummary,
+  ProfileDto,
+  ProfileInput,
   SessionDto,
   StartSessionRequest,
   TestRunResult,
@@ -15,7 +17,7 @@ import type {
   TranscriptLine,
   SettingsDto,
 } from "@interviewer/shared";
-import { auth } from "./firebase";
+import { supabase } from "./supabase";
 
 export const BASE_URL = import.meta.env.VITE_API_URL || "/api";
 
@@ -33,7 +35,8 @@ export const errorMessage = (err: unknown, fallback = "Something went wrong. Try
   err instanceof ApiError ? err.message : fallback;
 
 export async function authHeader(): Promise<Record<string, string>> {
-  const token = await auth.currentUser?.getIdToken();
+  // Reads the saved sign-in and refreshes it first if it is about to run out.
+  const token = (await supabase.auth.getSession()).data.session?.access_token;
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
@@ -67,6 +70,8 @@ async function apiRequest<T>(
 const session = (id: string) => `/sessions/${encodeURIComponent(id)}`;
 
 export const api = {
+  profile: () => apiRequest<{ profile: ProfileDto | null }>("/profile").then((r) => r.profile),
+  saveProfile: (body: ProfileInput) => apiRequest<{ profile: ProfileDto }>("/profile", { method: "PUT", body }).then((r) => r.profile),
   settings: () => apiRequest<{ settings: SettingsDto }>("/settings").then((r) => r.settings),
   problems: () => apiRequest<{ problems: ProblemSummary[] }>("/problems").then((r) => r.problems),
   listSessions: () => apiRequest<{ sessions: SessionDto[] }>("/sessions").then((r) => r.sessions),

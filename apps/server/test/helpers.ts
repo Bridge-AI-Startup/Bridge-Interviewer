@@ -1,11 +1,11 @@
-import mongoose from "mongoose";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import pg from "pg";
 import { afterAll, beforeAll, beforeEach } from "vitest";
 import { createApp } from "../src/app";
-import type { TokenVerifier } from "../src/auth/firebase";
+import type { TokenVerifier } from "../src/auth/supabase";
 import type { ServerContext } from "../src/context";
-import { InterviewEvent } from "../src/models/interviewEvent";
-import { InterviewSession } from "../src/models/interviewSession";
-import { Usage } from "../src/models/usage";
+import { closeDatabase, connectDatabase, isDatabaseReady, query } from "../src/db/pool";
 import type { Llm } from "../src/llm";
 import { LocalRunner } from "../src/runner/local";
 import { finishRecording } from "../src/services/recording";
@@ -13,7 +13,20 @@ import { generateReport } from "../src/services/report";
 import { LocalStorage } from "../src/storage/local";
 import type { VoiceProvider } from "../src/voice/elevenlabs";
 
-const TEST_DB = process.env.MONGODB_URI_TEST ?? `mongodb://127.0.0.1:27017/interviewer_test_${process.pid}`;
+// Each run makes its own throwaway database on the local Postgres and drops it afterwards.
+const ADMIN_DB = process.env.DATABASE_URL_TEST ?? "postgresql://127.0.0.1:5432/postgres";
+const TEST_DB_NAME = `interviewer_test_${process.pid}`;
+const MIGRATIONS = path.resolve(import.meta.dirname, "../../../supabase/migrations");
+
+async function admin(sql: string) {
+  const client = new pg.Client({ connectionString: ADMIN_DB });
+  await client.connect();
+  try {
+    await client.query(sql);
+  } finally {
+    await client.end();
+  }
+}
 
 export const fakeVerifier: TokenVerifier = async (token) => {
   const uid = /^token-(\w+)$/.exec(token)?.[1];
@@ -59,7 +72,7 @@ export function makeContext(overrides: Partial<ServerContext> = {}): ServerConte
 export function makeApp(ctx: ServerContext = makeContext()) {
   return createApp({
     verifyToken: fakeVerifier,
-    isDatabaseReady: () => mongoose.connection.readyState === 1,
+    isDatabaseReady,
     webOrigin: "http://localhost:5173",
     ctx,
   });
@@ -68,20 +81,20 @@ export function makeApp(ctx: ServerContext = makeContext()) {
 /** Connects to a throwaway database and empties it before each test. */
 export function useTestDatabase() {
   beforeAll(async () => {
-    await mongoose.connect(TEST_DB, { serverSelectionTimeoutMS: 5000 });
-    await Promise.all([InterviewSession.syncIndexes(), InterviewEvent.syncIndexes(), Usage.syncIndexes()]);
+    await admin(`drop database if exists ${TEST_DB_NAME}`);
+    await admin(`create database ${TEST_DB_NAME}`);
+    const url = new URL(ADMIN_DB);
+    url.pathname = `/${TEST_DB_NAME}`;
+    await connectDatabase(url.toString());
+    for (const file of readdirSync(MIGRATIONS).sort()) await query(readFileSync(path.join(MIGRATIONS, file), "utf8"));
   });
   beforeEach(async () => {
     clock.time = new Date("2026-12-16T12:00:00Z").getTime();
-    await Promise.all([
-      InterviewSession.deleteMany({}),
-      InterviewEvent.deleteMany({}),
-      Usage.deleteMany({}),
-    ]);
+    await query("truncate interviews, interview_events, usage, profiles");
   });
   afterAll(async () => {
-    await mongoose.connection.dropDatabase();
-    await mongoose.disconnect();
+    await closeDatabase();
+    await admin(`drop database if exists ${TEST_DB_NAME}`);
   });
 }
 

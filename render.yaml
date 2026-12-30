@@ -18,9 +18,10 @@ services:
         value: e2b
       - key: SIGNING_SECRET
         generateValue: true
-      - key: MONGODB_URI
+      # The Supabase project's Postgres connection string and its address.
+      - key: DATABASE_URL
         sync: false
-      - key: FIREBASE_PROJECT_ID
+      - key: SUPABASE_URL
         sync: false
       - key: WEB_ORIGIN
         sync: false

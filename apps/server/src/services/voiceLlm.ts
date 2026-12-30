@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import express, { type Request, type Response } from "express";
 import helmet from "helmet";
-import { isValidObjectId } from "mongoose";
+import { isValidId } from "../db/store";
 import type { ServerContext } from "../context";
 import { SYSTEM_NOTE_PREFIX } from "@interviewer/shared";
 import { BOARD_CLOSE, BOARD_OPEN, interviewerBrief, NEXT_PART_MARKER, workText } from "../interviewer/record";
@@ -54,7 +54,7 @@ export const sessionToken = (secret: string, id: string) => `${id}.${sign(secret
 
 export function readSessionToken(secret: string, token: string): string | null {
   const [id, signature] = token.split(".");
-  if (!id || !signature || !isValidObjectId(id)) return null;
+  if (!id || !signature || !isValidId(id)) return null;
   const expected = Buffer.from(sign(secret, id));
   const given = Buffer.from(signature);
   return given.length === expected.length && timingSafeEqual(given, expected) ? id : null;
@@ -78,7 +78,7 @@ function findReference(body: { messages?: IncomingMessage[]; elevenlabs_extra_bo
   if (typeof extra === "string") return extra;
   for (const message of body.messages ?? []) {
     if (message.role !== "system") continue;
-    const match = /\[session:([\w.]+)\]/.exec(textOf(message));
+    const match = /\[session:([\w.-]+)\]/.exec(textOf(message));
     if (match) return match[1]!;
   }
   return null;

@@ -12,7 +12,8 @@
     "setup:voice": "tsx --env-file=.env scripts/setup-voice.ts",
     "build:sandbox": "tsx --env-file=.env scripts/build-sandbox.ts",
     "import:problems": "tsx --env-file=.env scripts/import-problems.ts",
-    "load:problems": "tsx --env-file=.env scripts/load-problems.ts",
+    "load:problems": "tsx --env-file-if-exists=.env scripts/load-problems.ts",
+    "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "simulate": "tsx --env-file=.env scripts/simulate.ts"
   },
   "dependencies": {
@@ -24,10 +25,10 @@
     "cors": "^2.8.6",
     "e2b": "^2.68.0",
     "express": "^4.22.3",
-    "firebase-admin": "^14.7.0",
     "helmet": "^9.0.0",
-    "mongoose": "^9.13.6",
+    "jose": "6.3.1",
     "openai": "^7.76.0",
+    "pg": "8.23.1",
     "tsx": "^4.23.16",
     "zod": "^4.6.7"
   },
@@ -35,6 +36,7 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^4.17.25",
     "@types/node": "^22.20.8",
+    "@types/pg": "8.23.1",
     "@types/supertest": "^7.2.1",
     "supertest": "^7.3.2",
     "vitest": "^5.1.2"

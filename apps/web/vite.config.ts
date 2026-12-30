@@ -11,8 +11,9 @@ export default defineConfig({
   // The interview page is lazy-loaded; its chunk holds the editor and voice SDK.
   build: { chunkSizeWarningLimit: 800 },
   server: {
-    port: 5173,
+    // WEB_PORT and API_PROXY let a second copy of the app run beside the usual one.
+    port: Number(process.env.WEB_PORT ?? 5173),
     strictPort: true,
-    proxy: { "/api": "http://127.0.0.1:4000" },
+    proxy: { "/api": process.env.API_PROXY ?? "http://127.0.0.1:4000" },
   },
 });

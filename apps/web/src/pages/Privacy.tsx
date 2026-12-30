@@ -3,11 +3,11 @@ import { AppShell, PageHeader } from "@/components/AppShell";
 const SECTIONS: [string, string][] = [
   [
     "What we keep",
-    "No account or email address. For each interview: what you and the interviewer said, snapshots of your code, test results, hints and your feedback report, tied to an anonymous ID kept in this browser.",
+    "Your account: the name and email address from your Google sign-in, and your account setup answers. For each interview: what you and the interviewer said, snapshots of your code, test results, hints and your feedback report, tied to your account.",
   ],
   [
     "Who processes it",
-    "Voice runs through ElevenLabs. Your code runs in isolated E2B sandboxes with no internet access. The interviewer and the report use an AI model provider (Anthropic or OpenAI).",
+    "Sign-in is by Google, and accounts and interviews are stored with Supabase. Voice runs through ElevenLabs. Your code runs in isolated E2B sandboxes with no internet access. The interviewer and the report use an AI model provider (Anthropic or OpenAI).",
   ],
   [
     "How long",

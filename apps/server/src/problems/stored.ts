@@ -1,4 +1,5 @@
 import type { Difficulty, Language } from "@interviewer/shared";
+import { query } from "../db/pool";
 import { Problem, ProblemTests } from "../models/problem";
 import { canonical } from "../runner/compare";
 import { ofType } from "./accepts";
@@ -103,8 +104,13 @@ export async function loadProblems(): Promise<number> {
 export async function saveProblem({ problem, tests }: { problem: StoredProblem; tests: TestCase[][] }): Promise<void> {
   // Tests first: a problem is never listed without them.
   for (const [i, part] of tests.entries()) {
-    await ProblemTests.updateOne({ _id: testsId(problem._id, i) }, { $set: { tests: JSON.stringify(part) } }, { upsert: true });
+    await query(`insert into problem_tests (id, tests) values ($1, $2) on conflict (id) do update set tests = excluded.tests`, [testsId(problem._id, i), JSON.stringify(part)]);
   }
-  const { hidden, ...rest } = problem;
-  await Problem.updateOne({ _id: problem._id }, { $set: rest, $setOnInsert: { hidden } }, { upsert: true });
+  // A re-import keeps whether the problem is hidden: that is set by hand afterwards.
+  await query(
+    `insert into problems (id, title, difficulty, topics, kind, languages, hidden, parts) values ($1, $2, $3, $4, $5, $6, $7, $8::jsonb)
+     on conflict (id) do update set title = excluded.title, difficulty = excluded.difficulty, topics = excluded.topics,
+       kind = excluded.kind, languages = excluded.languages, parts = excluded.parts`,
+    [problem._id, problem.title, problem.difficulty, problem.topics, problem.kind ?? "algorithm", problem.languages ?? null, problem.hidden, JSON.stringify(problem.parts)],
+  );
 }

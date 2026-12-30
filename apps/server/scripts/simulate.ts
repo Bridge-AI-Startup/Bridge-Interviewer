@@ -7,7 +7,7 @@
  * Needs local MongoDB and an LLM key. Uses the local code runner.
  */
 import { mkdir, writeFile } from "node:fs/promises";
-import mongoose from "mongoose";
+import { closeDatabase, connectDatabase } from "../src/db/pool";
 import { z } from "zod";
 import { getMode } from "@interviewer/shared";
 import { loadConfig } from "../src/config";
@@ -43,7 +43,8 @@ const config = loadConfig({ ...process.env, NODE_ENV: "development" });
 const llm = createLlm(config);
 if (!llm) throw new Error("Set OPENAI_API_KEY or ANTHROPIC_API_KEY in apps/server/.env");
 
-await mongoose.connect("mongodb://127.0.0.1:27017/interviewer_simulations");
+// Its own local database, so made-up interviews never mix with real ones. Create it once: see scripts/migrate.ts.
+await connectDatabase(process.env.SIMULATION_DATABASE_URL ?? "postgresql://127.0.0.1:5432/interviewer_simulations");
 
 async function play(persona: Persona) {
   let time = Date.now();
@@ -120,4 +121,4 @@ async function play(persona: Persona) {
 
 const chosen = (process.argv.slice(2).filter((a) => a in PERSONAS) as Persona[]);
 await Promise.all((chosen.length ? chosen : (Object.keys(PERSONAS) as Persona[])).map(play));
-await mongoose.disconnect();
+await closeDatabase();

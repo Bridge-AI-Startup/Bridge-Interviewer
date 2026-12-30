@@ -47,8 +47,11 @@ by itself through `scripts/ctx.sh`. Do not add it to this file or to the code.
 
 ## Commands
 
-Needs Node 22.12+ and MongoDB running locally. Run `npm install` once.
+Needs Node 22.12+ and Postgres running locally. Run `npm install` once, then
+`npm run db:migrate` to make the local database. Sign-in needs the Supabase
+project's two values in `apps/web/.env.development.local` and `SUPABASE_URL` in
+`apps/server/.env` (see each folder's `.env.example`).
 
-- `npm run dev`: sign-in emulator, server and web app at http://localhost:5173
+- `npm run dev`: server and web app at http://localhost:5173
 - `npm run check`: lint, type checks, tests and build. Run before every push
 - `npm run test:e2e`: browser test of the full flow

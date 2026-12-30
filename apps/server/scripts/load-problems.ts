@@ -5,13 +5,14 @@
  */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import mongoose from "mongoose";
 import { loadConfig } from "../src/config";
+import { closeDatabase, connectDatabase } from "../src/db/pool";
 import { saveProblem } from "../src/problems/stored";
 
 const folder = path.resolve(import.meta.dirname, "../../../data/problems/generated");
-await mongoose.connect(loadConfig().MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
+const config = loadConfig();
+await connectDatabase(config.DATABASE_URL, config.DATABASE_CA_CERT);
 const files = readdirSync(folder).filter((f) => f.endsWith(".json"));
 for (const file of files) await saveProblem(JSON.parse(readFileSync(path.join(folder, file), "utf8")));
-await mongoose.disconnect();
+await closeDatabase();
 console.log(`${files.length} problems loaded. Restart the server to show them.`);

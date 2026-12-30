@@ -1,30 +1,38 @@
-import { DIFFICULTIES, LANGUAGES } from "@interviewer/shared";
-import { model, Schema } from "mongoose";
-import { PROBLEM_KINDS } from "../problems/types";
+import { defineTable } from "../db/store";
+import type { StoredProblem } from "../problems/stored";
 
 /**
- * Problems loaded by scripts/import-problems.ts. Their text must never be committed:
- * the repo is public. `parts` holds StoredPart (problems/stored.ts), written only by that script.
+ * Problems loaded by scripts/import-problems.ts. `parts` holds StoredPart
+ * (problems/stored.ts), written only by that script.
  */
-const problemSchema = new Schema({
-  _id: { type: String, required: true },
-  title: { type: String, required: true },
-  difficulty: { type: String, enum: DIFFICULTIES, required: true },
-  topics: { type: [String], default: [] },
-  kind: { type: String, enum: PROBLEM_KINDS, default: "algorithm" },
-  /** Left out: Python and JavaScript. */
-  languages: { type: [{ type: String, enum: LANGUAGES }], default: undefined },
-  /** Off the list and never picked, but old interviews on it still open. */
-  hidden: { type: Boolean, default: false },
-  parts: { type: Schema.Types.Mixed, required: true },
+export const Problem = defineTable<StoredProblem>({
+  table: "problems",
+  fields: {
+    _id: { column: "id", kind: "text" },
+    title: { column: "title", kind: "text" },
+    difficulty: { column: "difficulty", kind: "text" },
+    topics: { column: "topics", kind: "text[]" },
+    kind: { column: "kind", kind: "text" },
+    /** Left out: Python and JavaScript. */
+    languages: { column: "languages", kind: "text[]" },
+    /** Off the list and never picked, but old interviews on it still open. */
+    hidden: { column: "hidden", kind: "bool" },
+    parts: { column: "parts", kind: "json" },
+  },
+  // A problem with no language list means Python and JavaScript.
+  revive: (doc) => {
+    if (doc.languages == null) delete doc.languages;
+    return doc;
+  },
 });
-export const Problem = model("Problem", problemSchema);
 
 /** One part's hidden tests with their answers, kept apart so the server doesn't hold them all in memory. */
-const problemTestsSchema = new Schema({
-  /** "<problem id>:<part index>" */
-  _id: { type: String, required: true },
-  /** JSON text: MongoDB rejects some keys and rewrites some numbers. */
-  tests: { type: String, required: true },
+export const ProblemTests = defineTable<{ _id: string; tests: string }>({
+  table: "problem_tests",
+  fields: {
+    /** "<problem id>:<part index>" */
+    _id: { column: "id", kind: "text" },
+    /** JSON text, so large numbers come back exactly as saved. */
+    tests: { column: "tests", kind: "text" },
+  },
 });
-export const ProblemTests = model("ProblemTests", problemTestsSchema);

@@ -8,3 +8,4 @@ export * from "./board";
 export * from "./problems";
 export * from "./report";
 export * from "./runs";
+export * from "./profile";

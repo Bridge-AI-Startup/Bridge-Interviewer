@@ -2,7 +2,7 @@ import cors from "cors";
 import express, { type Request } from "express";
 import helmet from "helmet";
 import { currentUser, requireUser } from "./auth/requireUser";
-import type { TokenVerifier } from "./auth/firebase";
+import type { TokenVerifier } from "./auth/supabase";
 import type { ServerContext } from "./context";
 import { asyncHandler, errorHandler, notFound } from "./errors";
 import { addTranscript, getTranscript, postMessage, switchToText, voiceToken } from "./services/conversation";
@@ -12,12 +12,13 @@ import { ackMove, getLive, getWork, nextPart, requestHint } from "./services/liv
 import { addChunk, deleteInterview, finishByRequest, MAX_CHUNK_BYTES, recordingLink, startRecording, streamMedia } from "./services/recording";
 import { retryReport } from "./services/report";
 import { endByRequest, runCode, saveCode, startInterview } from "./services/interview";
+import { getProfile, saveProfile } from "./services/profile";
 import { createSession, getSession, listSessions, loadOwned } from "./services/sessions";
 import { languagesOf, listedProblems } from "./problems";
 
 export interface AppDependencies {
   verifyToken: TokenVerifier;
-  isDatabaseReady: () => boolean;
+  isDatabaseReady: () => Promise<boolean>;
   webOrigin: string;
   ctx: ServerContext;
 }
@@ -30,10 +31,13 @@ export function createApp({ verifyToken, isDatabaseReady, webOrigin, ctx }: AppD
   app.use(cors({ origin: webOrigin }));
   app.use(express.json({ limit: "200kb" }));
 
-  app.get("/api/health", (_req, res) => {
-    const database = isDatabaseReady();
-    res.status(database ? 200 : 503).json({ ok: database, database: database ? "up" : "down" });
-  });
+  app.get(
+    "/api/health",
+    asyncHandler(async (_req, res) => {
+      const database = await isDatabaseReady();
+      res.status(database ? 200 : 503).json({ ok: database, database: database ? "up" : "down" });
+    }),
+  );
 
   // Signed links, so a <video> element can load recordings without a sign-in header.
   app.get(
@@ -60,6 +64,22 @@ export function createApp({ verifyToken, isDatabaseReady, webOrigin, ctx }: AppD
         },
       });
     },
+  );
+
+  // Account setup: null until the person has finished it.
+  app.get(
+    "/api/profile",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json({ profile: await getProfile(currentUser(req)) });
+    }),
+  );
+  app.put(
+    "/api/profile",
+    signedIn,
+    asyncHandler(async (req, res) => {
+      res.json({ profile: await saveProfile(currentUser(req), req.body, ctx.now()) });
+    }),
   );
 
   // The problem list: titles only. Statements, tests and hints stay on the server.

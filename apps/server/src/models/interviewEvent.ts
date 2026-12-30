@@ -1,19 +1,29 @@
-import { model, Schema, type InferSchemaType } from "mongoose";
-import { EVENT_TYPES } from "@interviewer/shared";
+import type { EventType } from "@interviewer/shared";
+import { defineTable } from "../db/store";
 
-/** The ordered evidence log for one interview. The report cites these by id. */
-const interviewEventSchema = new Schema({
-  sessionId: { type: Schema.Types.ObjectId, required: true },
-  userId: { type: String, required: true },
+/** One line of the ordered evidence log for an interview. The report cites these by id. */
+export interface InterviewEventDoc {
+  /** A number as text; later events have larger ones. */
+  _id: string;
+  sessionId: string;
+  userId: string;
   /** Milliseconds from the start of the interview. */
-  t: { type: Number, required: true },
-  type: { type: String, enum: EVENT_TYPES, required: true },
-  data: { type: Schema.Types.Mixed, required: true },
-  createdAt: { type: Date, default: () => new Date() },
+  t: number;
+  type: EventType;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  data: Record<string, any>;
+  createdAt: Date;
+}
+
+export const InterviewEvent = defineTable<InterviewEventDoc>({
+  table: "interview_events",
+  fields: {
+    _id: { column: "id", kind: "serial" },
+    sessionId: { column: "session_id", kind: "uuid" },
+    userId: { column: "user_id", kind: "text" },
+    t: { column: "t", kind: "float" },
+    type: { column: "type", kind: "text" },
+    data: { column: "data", kind: "json" },
+    createdAt: { column: "created_at", kind: "date" },
+  },
 });
-
-interviewEventSchema.index({ sessionId: 1, t: 1 });
-
-export type InterviewEventDoc = InferSchemaType<typeof interviewEventSchema> & { _id: { toString(): string } };
-
-export const InterviewEvent = model("InterviewEvent", interviewEventSchema);

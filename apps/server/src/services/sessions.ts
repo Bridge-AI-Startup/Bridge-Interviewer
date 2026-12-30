@@ -1,4 +1,3 @@
-import { isValidObjectId } from "mongoose";
 import {
   checkSessionOptions,
   CreateSessionRequest,
@@ -8,6 +7,7 @@ import {
   type TestRunResult,
 } from "@interviewer/shared";
 import type { ServerContext } from "../context";
+import { isValidId } from "../db/store";
 import { HttpError, notFound } from "../errors";
 import { InterviewSession, type InterviewSessionDoc } from "../models/interviewSession";
 import { getProblem, languagesOf, listedProblems, toPublicProblem } from "../problems";
@@ -94,7 +94,7 @@ export async function listSessions(userId: string): Promise<SessionDto[]> {
 
 /** Loads a session the person owns. Someone else's gets the same 404 as a missing one. */
 export async function loadOwned(userId: string, id: string): Promise<InterviewSessionDoc> {
-  if (!isValidObjectId(id)) throw notFound("That interview");
+  if (!isValidId(id)) throw notFound("That interview");
   const doc = await InterviewSession.findOne({ _id: id, userId }).lean<InterviewSessionDoc>();
   if (!doc) throw notFound("That interview");
   return doc;

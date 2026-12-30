@@ -98,7 +98,7 @@ describe("agent-led: the agent thinks", () => {
 
 describe("server-led: the server thinks", () => {
   it("makes and checks interview references", () => {
-    const id = "64b7f0c2a1b2c3d4e5f60718";
+    const id = "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f";
     const token = sessionToken("secret-one", id);
     expect(readSessionToken("secret-one", token)).toBe(id);
     expect(readSessionToken("secret-two", token)).toBeNull();

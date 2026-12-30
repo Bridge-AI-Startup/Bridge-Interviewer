@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
 import { HttpError } from "../errors";
-import type { SignedInUser, TokenVerifier } from "./firebase";
+import type { SignedInUser, TokenVerifier } from "./supabase";
 
 declare module "express-serve-static-core" {
   interface Request {

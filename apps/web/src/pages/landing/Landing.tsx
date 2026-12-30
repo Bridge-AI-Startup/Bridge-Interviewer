@@ -1262,7 +1262,7 @@ function Hero({ start, hear }: { start: Start; hear: () => void }) {
                             </span>
                             Watch the 23-second video
                         </button>
-                        <span className="s-free">Free. No sign-in.</span>
+                        <span className="s-free">Free. Sign in with Google.</span>
                         {/* Saaz's wording. It says Bridge was used to get these offers, so it has to stay true of the founders. */}
                         <div className="s-offers" aria-label="Used to get offers from Stripe, Amazon and Microsoft">
                             <span className="o-label">Used to get offers from</span>
@@ -1370,7 +1370,7 @@ export function LandingPage() {
                                 <Scrub text="Say it out loud before it counts." />
                             </h2>
                             <StartButton start={start} light />
-                            <span className="s-free">Free. No sign-in.</span>
+                            <span className="s-free">Free. Sign in with Google.</span>
                         </div>
                         <footer className="s-wrap">
                             <span>Never shared with employers</span>
