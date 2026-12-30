@@ -36,6 +36,21 @@ export class OpenAiLlm implements Llm {
     return text;
   }
 
+  async *chatStream({ role, system, messages, maxTokens }: Parameters<Llm["chat"]>[0]): AsyncIterable<string> {
+    const stream = await this.client.responses.create({
+      model: this.model(role),
+      instructions: system,
+      input: messages.map((m) => ({ role: m.role, content: m.content })),
+      max_output_tokens: maxTokens,
+      stream: true,
+    });
+    for await (const event of stream) {
+      if (event.type === "response.output_text.delta") yield event.delta;
+      else if (event.type === "response.failed") throw new LlmError(event.response.error?.message ?? "The model's reply failed.");
+      else if (event.type === "error") throw new LlmError(event.message);
+    }
+  }
+
   async json<T>({ role, system, prompt, schema, name, maxTokens }: Parameters<Llm["json"]>[0] & { schema: z.ZodType<T> }): Promise<T> {
     const response = await this.client.responses.parse({
       model: this.model(role),

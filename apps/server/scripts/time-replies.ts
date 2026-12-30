@@ -13,7 +13,7 @@ import { toReplyMessages } from "../src/services/voiceLlm";
 
 const config = loadConfig();
 const llm = createLlm(config);
-if (!llm?.chatStream) throw new Error("Needs an Anthropic key: the streaming reply is what is being timed.");
+if (!llm?.chatStream) throw new Error("Needs an Anthropic or OpenAI key: the streaming reply is what is being timed.");
 
 const now = new Date();
 const problem = chooseProblem("medium", []);

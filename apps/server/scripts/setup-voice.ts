@@ -14,7 +14,13 @@
  *   the server must be reachable from the internet. Made only when
  *   VOICE_LLM_PUBLIC_URL and VOICE_LLM_SECRET are set. In development the
  *   address comes from a tunnel to VOICE_LLM_PORT and changes when the tunnel
- *   restarts: run this script again each time.
+ *   restarts: `npm run dev:voice` opens one and runs this script for it.
+ *
+ * The live server and each developer's machine need their own server-replies
+ * agent, because an agent holds one address. VOICE_AGENT_LABEL=local makes or
+ * updates "Practice interviewer (server replies, local)" and leaves the live
+ * one alone. The agent is found by its name, never by the id in .env, so a
+ * run for one can't repoint the other.
  *
  * The agents hold only placeholder prompts: the server writes the real prompt
  * and first message for each interview. The browser sends the prompt as an
@@ -29,6 +35,9 @@ const agentLlm = process.env.ELEVENLABS_AGENT_LLM || "claude-sonnet-5-5";
 const publicUrl = process.env.VOICE_LLM_PUBLIC_URL?.replace(/\/+$/, "");
 const llmSecret = process.env.VOICE_LLM_SECRET;
 const SECRET_NAME = "interviewer_voice_llm_secret";
+const label = process.env.VOICE_AGENT_LABEL?.trim();
+if (label && !/^[a-z0-9-]{1,20}$/.test(label)) throw new Error("VOICE_AGENT_LABEL: lower-case letters, digits and dashes only.");
+const SERVER_AGENT_NAME = `Practice interviewer (server replies${label ? `, ${label}` : ""})`;
 
 async function call(method: string, path: string, body?: unknown) {
   const response = await fetch(`${API}${path}`, {
@@ -131,7 +140,9 @@ if (publicUrl && llmSecret) {
   if (secretId) await call("PATCH", `/v1/convai/secrets/${secretId}`, { type: "update", name: SECRET_NAME, value: llmSecret });
   else secretId = (await call("POST", "/v1/convai/secrets", { type: "new", name: SECRET_NAME, value: llmSecret })).secret_id as string;
 
-  speaking = await agent("Practice interviewer (server replies)", process.env.ELEVENLABS_SERVER_AGENT_ID, "ELEVENLABS_SERVER_AGENT_ID", {
+  const named = ((await call("GET", `/v1/convai/agents?page_size=100&search=${encodeURIComponent("Practice interviewer (server replies")}`)).agents ?? []) as { agent_id: string; name: string }[];
+  const mine = named.find((a) => a.name === SERVER_AGENT_NAME)?.agent_id;
+  speaking = await agent(SERVER_AGENT_NAME, mine, "ELEVENLABS_SERVER_AGENT_ID", {
     conversation_config: {
       agent: {
         first_message: FIRST_MESSAGE,
@@ -153,6 +164,9 @@ if (publicUrl && llmSecret) {
     },
     platform_settings: { auth: { enable_auth: true }, overrides: { ...overrides, custom_llm_extra_body: true } },
   });
+  if (speaking !== process.env.ELEVENLABS_SERVER_AGENT_ID) {
+    console.log(`\nThis machine's .env has a different ELEVENLABS_SERVER_AGENT_ID. To use "${SERVER_AGENT_NAME}" here, set:\nELEVENLABS_SERVER_AGENT_ID=${speaking}\n`);
+  }
 } else {
   console.log("Skipped the server-replies agent: set VOICE_LLM_SECRET and VOICE_LLM_PUBLIC_URL to make it.");
 }
