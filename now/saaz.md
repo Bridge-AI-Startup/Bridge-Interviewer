@@ -17,8 +17,8 @@ Updated: 2026-12-29
 **Open questions:** may the collected problems go on the public site (Aditya's 2026-12-28 ask)? Company names on the cards are still placeholders.
 
 ## Deploy
-Live: www.bridge-jobs.com; sign-in works.
-**Next:** point the voice agent at Render (`setup:voice`), after the 12-30 credit reset. Saaz cancels Framer.
+Live: www.bridge-jobs.com; AI and voice keys set.
+**Next:** `setup:voice` against Render.
 
 ## AI provider
 **Working on:** leaning towards OpenAI for replies and reports (more credits). The switch is `LLM_PROVIDER=openai` plus `OPENAI_API_KEY`; the OpenAI provider now streams replies. Uncommitted, `npm run check` passes.
