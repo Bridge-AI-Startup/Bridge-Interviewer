@@ -16,7 +16,8 @@ Reasons and rejected options are not here. When a line affects your work, look u
 - The accent is acid lime `#dff23c`, used only as a fill with ink `#21201c` text on it. Indigo is dropped. (saaz 2026-12-28)
 - Practice, not proctoring: never accuse, and help when someone is stuck. (state/product.md)
 - Coding interviews ship first. Behavioral and system design stay "planned": the app doesn't show them and the server refuses to start them. `packages/shared/src/modes` (2026-12-16-coding-first.md)
-- Sign-up is required before the app: landing Start buttons go to Google sign-up, then account setup, then the app. Sign-in and all data are moving to Supabase (Postgres), replacing Firebase and MongoDB; on `main` since 2026-12-29. The server still checks tokens and ownership. (saaz 2026-12-28)
+- Sign-up is required before the app: landing Start buttons go to Google sign-up, then account setup, then the app. Sign-in and all data are on Supabase (Postgres). The server still checks tokens and ownership. (saaz 2026-12-28)
+- The site is live at www.bridge-jobs.com: the web app on Vercel, which redeploys on every push to `main` and sends `/api` to our server on Render. So there is no `VITE_API_URL` and no cross-site setup. `apps/web/vercel.json` (saaz 2026-12-29)
 - Each person can start 3 interviews per UTC day (`INTERVIEWS_PER_DAY`). There is deliberately no limit across everyone. One interview gets at most 300 interviewer replies and 12 voice connections. `apps/server/src/services/usage.ts` (aditya 2026-12-26)
 - Local development and tests use local Postgres and the team's Supabase project for sign-in, never a sign-in bypass. (2026-12-16-sign-in-emulator.md, saaz 2026-12-28)
 - Stay on React 18, React Router 7 and TypeScript 6.0. (2026-12-16-dependency-versions.md)
@@ -27,7 +28,7 @@ Reasons and rejected options are not here. When a line affects your work, look u
 ## Interviewer and voice
 
 - Server-led is the voice design: our server writes every reply and ElevenLabs only listens and speaks, with its backup model off. Candidates can only get Server-led: the server refuses the other designs unless `VOICE_TRYOUT_DESIGNS=true`. Agent-led stays in the code for our own tests and is not being deleted; don't build new things on it. `apps/server/src/services/voiceLlm.ts`, `services/interview.ts` (saaz 2026-12-24, aditya 2026-12-26, saaz 2026-12-28)
-- Voice runs on our own private ElevenLabs agents. Text chat is the fallback, and the LLM provider can be swapped. `apps/server/src/llm` (2026-12-16-voice-and-llm-providers.md)
+- Voice runs on our own private ElevenLabs agents. Live and local use separate ones; `npm run dev:voice -w @interviewer/server` makes and connects the local one (saaz 2026-12-29). Text chat is the fallback, and the LLM provider can be swapped. `apps/server/src/llm` (2026-12-16-voice-and-llm-providers.md)
 - Spoken interviews have no hint button, tool or count. The interviewer has the prepared hints and decides when to help. Text chat keeps its button. (saaz 2026-12-22)
 - The interviewer opens with the problem, not "tell me about yourself". (saaz 2026-12-20)
 - The running transcript is hidden during a spoken interview, but still saved for the report. (saaz 2026-12-19)
@@ -35,7 +36,7 @@ Reasons and rejected options are not here. When a line affects your work, look u
 
 ## Problems and running code
 
-- Imported problems use the collected NeetCode and LeetCode text as it is (Aditya's choice, Saaz hasn't answered). They live in `data/problems/` in this public repo (Aditya's choice) and in MongoDB, never in these notes. Saaz agreed on 2026-12-29 to load them into the live site; what the letters cover is still not written down. `apps/server/src/problems/stored.ts` (aditya 2026-12-28)
+- Imported problems use the collected NeetCode and LeetCode text as it is (Aditya's choice). They live in `data/problems/` in this public repo (Aditya's choice) and in the database, never in these notes. Saaz agreed to load them into the live site, and they are there; what the letters cover is still not written down. `apps/server/src/problems/stored.ts` (aditya 2026-12-28, saaz 2026-12-29)
 - Every problem has prepared, harder follow-up parts, the same for everyone. Follow-ups the interviewer makes up are only talked through. `apps/server/src/problems` (saaz 2026-12-20)
 - The interviewer moves to the next part itself, by voice, with no button. `apps/server/src/services/parts.ts` (saaz 2026-12-20)
 - The next part opens only when testing and complexity are both covered, or left incomplete with the candidate's spoken yes. The checklist is never shown; the interviewer says when a section is finished. No limit on questions, because a part answer can still earn more. `apps/server/src/services/parts.ts` (aditya 2026-12-26)
