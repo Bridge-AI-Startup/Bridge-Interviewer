@@ -4,7 +4,7 @@
  * transcript, with director notes, hints, phases and runs, to simulations/.
  *   npm run simulate -w apps/server            (all three personas)
  *   npm run simulate -w apps/server -- stuck   (one)
- * Needs local MongoDB and an LLM key. Uses the local code runner.
+ * Needs local Postgres and an LLM key. Uses the local code runner.
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { closeDatabase, connectDatabase } from "../src/db/pool";

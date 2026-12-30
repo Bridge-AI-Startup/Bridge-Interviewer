@@ -14,6 +14,7 @@
     "import:problems": "tsx --env-file=.env scripts/import-problems.ts",
     "load:problems": "tsx --env-file-if-exists=.env scripts/load-problems.ts",
     "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
+    "check:problems": "tsx scripts/check-problems.ts",
     "simulate": "tsx --env-file=.env scripts/simulate.ts"
   },
   "dependencies": {

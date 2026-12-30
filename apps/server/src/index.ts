@@ -42,6 +42,7 @@ const ctx: ServerContext = {
           config.VOICE_LLM_SECRET ? (config.ELEVENLABS_SERVER_AGENT_ID ?? null) : null,
         )
       : null,
+  tryoutVoiceDesigns: config.VOICE_TRYOUT_DESIGNS,
   recordingEnabled: config.RECORDING_ENABLED,
   storage: config.S3_BUCKET ? new S3Storage(config.S3_BUCKET, config.S3_REGION) : new LocalStorage(config.STORAGE_DIR),
   // Development falls back to a random secret: media links stop working after a restart.
@@ -56,22 +57,26 @@ ctx.afterEnd = async (session) => {
 if (!ctx.llm) console.warn("[server] No LLM key: the interviewer uses scripted replies and reports are off.");
 if (!ctx.voice) console.warn("[server] ElevenLabs not configured: interviews run in text mode.");
 
+// ElevenLabs calls this for each reply in the "server" voice design. It is served
+// twice: on its own port, so that in development a tunnel exposes only this one
+// route, and under /voice-llm on the main port, for hosts that open only one.
+const voiceLlmApp = config.VOICE_LLM_SECRET ? createVoiceLlmApp(ctx, config.VOICE_LLM_SECRET) : null;
+
 const app = createApp({
   verifyToken: createSupabaseVerifier(config),
   isDatabaseReady,
   webOrigin: config.WEB_ORIGIN,
   ctx,
+  voiceLlm: voiceLlmApp ?? undefined,
 });
 
 const server = app.listen(config.PORT, () => {
   console.log(`[server] listening on :${config.PORT} (${config.NODE_ENV}, sign-in ${config.SUPABASE_URL ? "Supabase" : "off: SUPABASE_URL is not set"}, runner ${runnerKind}, llm ${ctx.llm?.provider ?? "none"}, voice ${ctx.voice ? "on" : "off"}, ${storedProblems} problems from the database)`);
 });
 
-// ElevenLabs calls this for each reply in the "server" voice design. It has its
-// own port so that only this one route needs to be reachable from the internet.
-const voiceLlm = config.VOICE_LLM_SECRET
-  ? createVoiceLlmApp(ctx, config.VOICE_LLM_SECRET).listen(config.VOICE_LLM_PORT, () => {
-      console.log(`[server] voice replies on :${config.VOICE_LLM_PORT} (design "server" ${ctx.voice?.engines.server ? "ready" : "needs ELEVENLABS_SERVER_AGENT_ID"})`);
+const voiceLlm = voiceLlmApp
+  ? voiceLlmApp.listen(config.VOICE_LLM_PORT, () => {
+      console.log(`[server] voice replies on :${config.VOICE_LLM_PORT} and :${config.PORT}/voice-llm (design "server" ${ctx.voice?.engines.server ? "ready" : "needs ELEVENLABS_SERVER_AGENT_ID"})`);
     })
   : null;
 

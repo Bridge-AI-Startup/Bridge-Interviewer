@@ -18,6 +18,8 @@ export interface ServerContext {
   llm: Llm | null;
   /** Null when ElevenLabs is not set up: interviews run in text mode. */
   voice: VoiceProvider | null;
+  /** Off by default: spoken interviews are Server-led only. On, a request may also ask for Agent-led or the original design. */
+  tryoutVoiceDesigns?: boolean;
   /** Off by default: screen recording is archived. */
   recordingEnabled: boolean;
   storage: Storage;

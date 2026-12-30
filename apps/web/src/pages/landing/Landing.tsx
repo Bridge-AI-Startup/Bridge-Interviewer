@@ -1708,8 +1708,7 @@ const CSS = `
 .f-dip{fill:#dff23c}
 .f-axis{font:500 9.5px "Geist Mono","JetBrains Mono",monospace;letter-spacing:.3px;text-transform:uppercase;fill:rgba(33,32,28,.5)}
 .f-axis.on{fill:#21201c;font-weight:600}
-.f-work{font:600 9.5px "Geist Mono","JetBrains Mono",monospace;letter-spacing:.6px;text-transform:uppercase;fill:#21201c}
-@media(max-width:860px){.f-axis:not(.on){display:none}.f-axis,.f-work{font-size:15px}}
+@media(max-width:860px){.f-axis:not(.on){display:none}.f-axis{font-size:15px}}
 .f-rows i.ok{border-color:rgba(33,32,28,.3)}
 /* the problem cards are dark, without glow or glass */
 .r-face{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}

@@ -47,6 +47,10 @@ export async function startInterview(ctx: ServerContext, userId: string, id: str
   }
 
   const engine = request.channel === "voice" ? (request.engine ?? null) : null;
+  // Candidates only get Server-led. The other designs stay in the code for our own tests.
+  if (request.channel === "voice" && engine !== "server" && !ctx.tryoutVoiceDesigns) {
+    throw new HttpError(422, "engine_not_offered", "Spoken interviews use the Server-led design on this server.");
+  }
   if (engine && !ctx.voice?.engines[engine]) {
     throw new HttpError(422, "engine_not_configured", "That voice design isn't set up on this server.");
   }

@@ -173,6 +173,24 @@ describe("server-led: the server thinks", () => {
     expect(res.status).toBe(422);
     expect(res.body.error.code).toBe("engine_not_configured");
   });
+
+  it("is the only spoken design a candidate can start, unless the try-out setting is on", async () => {
+    const app = makeApp(makeContext({ voice: new FakeVoice(), tryoutVoiceDesigns: false }));
+    const create = async () =>
+      (await request(app).post("/api/sessions").set(as("alice")).send({ ...coding, problemId: "largest-number" })).body.session.id as string;
+    const start = async (body: object) =>
+      request(app).post(`/api/sessions/${await create()}/start`).set(as("alice")).send({ channel: "voice", recording: false, ...body });
+
+    for (const body of [{ engine: "agent" }, {}]) {
+      const res = await start(body);
+      expect(res.status).toBe(422);
+      expect(res.body.error.code).toBe("engine_not_offered");
+    }
+    expect((await start({ engine: "server" })).status).toBe(200);
+
+    const settings = await request(app).get("/api/settings").set(as("alice"));
+    expect(settings.body.settings.engines).toEqual({ agent: false, server: true });
+  });
 });
 
 describe("hints", () => {

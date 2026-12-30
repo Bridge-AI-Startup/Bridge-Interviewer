@@ -1,10 +1,21 @@
+import { rmSync } from "node:fs";
 import { fileURLToPath, URL } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+
+// public/animatic holds the launch video's rough-cut voices and music. Only the
+// development-only /animatic pages play them, so they stay out of the built site.
+const leaveOutAnimatic: Plugin = {
+  name: "leave-out-animatic",
+  apply: "build",
+  closeBundle() {
+    rmSync(fileURLToPath(new URL("./dist/animatic", import.meta.url)), { recursive: true, force: true });
+  },
+};
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), leaveOutAnimatic],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
