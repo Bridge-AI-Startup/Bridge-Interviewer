@@ -16,9 +16,9 @@ Music licence confirmed by Saaz.
 **Next:** a signed-in click through on the live site, phone width, full-speed motion.
 **Open questions:** what the permission letters cover. Company names on the cards are still placeholders. Do SQL and machine learning problems run live (needs `build:sandbox` on the live E2B account)?
 
-## Founders note
-**Working on:** built on the landing page's closing screen and on `/notes`; Saaz picks one. Uncommitted.
-**Open questions:** which one to keep; Aditya's LinkedIn; is "Incoming at Microsoft and Amazon" right.
+## About page and founders
+**Working on:** `/about` replaces Bridge Notes (story, founders, posts); the landing page's closing screen has a small founders row linking to it. Uncommitted, checks pass.
+**Open questions:** Saaz to look it over; is "Incoming at Microsoft and Amazon" right for Aditya.
 
 ## Deploy
 Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies streamed (a895a5a). Live and local each have their own voice agent; local voice needs `npm run dev:voice` running.
