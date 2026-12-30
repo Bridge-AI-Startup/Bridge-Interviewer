@@ -17,7 +17,7 @@ Updated: 2026-12-29
 **Next:** Saaz judges it at full speed; then check indigo mode and phone width, and remove the unused card text.
 
 ## Deploy
-Render `interviewer-api` created from `main`, not starting yet. Old Bridge's server is suspended (Bridge Shorts down).
+Render `interviewer-api` made, not starting yet. Old Bridge's server suspended.
 **Next:** Saaz adds the secrets on Render and signs in to Vercel; details in `state/tasks.md`.
 
 ## AI provider
