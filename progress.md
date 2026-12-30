@@ -1,0 +1,105 @@
+# Progress
+
+What Saaz and Aditya finished, day by day, newest first. The task list says what is left; this says what got done.
+
+- **When to add a line:** in the same turn something is finished: shipped, live, posted, paid for, fixed for users, or a document someone can open. Also when a task comes off `state/tasks.md`.
+- **What a line is:** `- **Name:** what a person can now do or see`, in plain words, one line. A commit id or file at the end if it helps. Put it under today's heading (`## YYYY-MM-DD Day`), adding the heading at the top if it is missing.
+- **What stays out:** plans, decisions (those go in the feed), work in progress, and anything only on one machine unless the line says so.
+- **Each person's AI writes only that person's lines.** If a day shows up twice after a sync, join the two.
+- Days before 2026-12-30 were filled in on 2026-12-30 from the commits on `main` and both feeds.
+
+## 2026-12-30 Wed
+
+- **Saaz:** The paid plan is live: $19 a month on Stripe. A real payment, a refund and a cancel were all tried on bridge-jobs.com (e98fb5a)
+- **Saaz:** Free accounts get 3 spoken interviews, then 1 a week; text interviews stay unlimited
+- **Saaz:** Terms and refunds page at `/terms`, and Unlimited for accounts we choose (f5ad1bc)
+- **Saaz:** About page with both founders replaces Bridge Notes, and the top bar shows only About (df6c6ca, e4bf04b)
+- **Saaz:** The landing page works on phones down to 360px wide
+- **Saaz:** Launch video posted on YouTube, music licence confirmed
+- **Saaz:** "No sign-in" removed from the page descriptions and share picture, and "Free." from the video (e3e1522, 1a86f33)
+- **Saaz:** Live database password reset after it was pasted into a chat
+- **Saaz:** This progress log
+
+## 2026-12-29 Tue
+
+- **Saaz:** The new app is live at www.bridge-jobs.com: web app on Vercel, server on Render, Google sign-in working
+- **Saaz:** Sign-in and data moved from Firebase and MongoDB to Supabase, with Google sign-up and account setup
+- **Saaz:** All 1,033 collected problems loaded into the live database
+- **Saaz:** The landing page's wall shows real collected problems, and a click starts that one (f50b49a)
+- **Saaz:** The interview room works on a phone (cb82157)
+- **Saaz:** OpenAI replies arrive word by word, and local voice has its own agent so testing can't break the live one
+- **Saaz:** Framer cancelled and old Bridge's server suspended, so the new server took its $7 a month slot
+- **Saaz:** YouTube channel picture, thumbnail and banners (`docs/youtube/`)
+
+## 2026-12-28 Mon
+
+- **Aditya:** 1,033 problems collected, each with a solution and hidden tests that passed the sandbox checks (about $57 of OpenAI use)
+- **Aditya:** The app runs problems on trees, lists, classes, SQL and machine learning, loads problems from the database, and searches them by title and topic (b43492e)
+- **Aditya:** A script and viewer for facts about NeetCode's problems (faed078, `docs/neetcode-index.html`)
+- **Saaz:** Landing page rebuilt in lime: scroll scene, video, dark problem ring, share preview. Lime is now the only accent in the page, app and video
+- **Saaz:** Launch video reworked after review ("AI interviewer" label, voice bars, new opening and end card) and exported again
+- **Saaz:** An independent check of the collected problems, which repaired 26
+- **Saaz:** The Notes page tells the story from hiring teams to candidates
+
+## 2026-12-27 Sun
+
+- **Saaz:** The launch video exports as an mp4 with one command, plus a 15-second cut
+- **Saaz:** Lime accent tried on the landing page and video (`docs/brand-mood-board.html`)
+- **Saaz:** The notes sync warns when a now page is too long or out of date
+
+## 2026-12-26 Sat
+
+- **Aditya:** Screen recording switched off and replaced by a code replay on the finished page
+- **Aditya:** Text chat has the prepared parts and a real ending (356d520)
+- **Aditya:** Limits: 3 interviews a day per person, 300 replies and 12 voice connections per interview (a730005)
+- **Aditya:** The next part opens only when testing and complexity are both done
+- **Aditya:** Feedback for the whole interview or for one part
+- **Aditya:** Candidates can run a test of their own against our solution
+- **Aditya:** Spoken interviews are Server-led only, and the opening line no longer drops calls (03ba5c0)
+- **Aditya:** A daily run that keeps the task list and decision list current
+- **Saaz:** Practice home, history and interview screens rebuilt
+- **Saaz:** Launch video rough cuts, and the brand boards (`docs/brand-board.html`)
+
+## 2026-12-25 Fri
+
+- **Aditya:** Comparison of voice providers and recording options (`docs/voice-and-video-options.html`)
+
+## 2026-12-24 Thu
+
+- **Saaz:** Product map of the whole product, and the launch video storyboard (`docs/product-map.html`, `docs/launch-video-storyboard.html`)
+
+## 2026-12-23 Wed
+
+- **Saaz:** Landing page reworked and the app restyled to match
+- **Saaz:** Bridge Notes page added
+- **Saaz:** A start request can name its problem, and the warm-up is gone
+
+## 2026-12-22 Tue
+
+- **Saaz:** Landing page at `/` as full-screen scenes with the problem ring; the start screen moved to `/practice`
+- **Saaz:** A shared board in the interview, with hints folded into the interviewer. The first spoken interview with it ran 12.5 minutes and reached part 3
+- **Saaz:** Interview room reworked, and four problems from a spoken interview fixed
+- **Aditya:** One decision list and one task list that both people's sessions load
+
+## 2026-12-20 Sun
+
+- **Saaz:** Multi-part problems in both voice designs
+- **Saaz:** Landing page research and the LeetCode extension proposal (`docs/landing-page-vibes/`, `docs/leetcode-extension.html`)
+
+## 2026-12-19 Sat
+
+- **Saaz:** The interviewer's audio plays in the room, and the running transcript is hidden during a spoken interview
+- **Saaz:** Notes sync: now pages, and notes that reach a person's other chats
+
+## 2026-12-18 Fri
+
+- **Saaz:** Two voice designs to compare (Agent-led and Server-led)
+
+## 2026-12-17 Thu
+
+- **Saaz:** Shared notes that sync by themselves, and GitHub auto-pull
+- **Saaz:** Guests can start without signing in
+
+## 2026-12-16 Wed
+
+- **Aditya:** The first working version, in six milestones: foundation, coding workspace, voice, interviewer behavior, recording and report, beta ready
