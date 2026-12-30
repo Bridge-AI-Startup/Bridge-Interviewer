@@ -1147,3 +1147,7 @@
   cost: everything that called that server is down: Bridge Shorts (shorts.bridge-jobs.com) and the old hiring app (app.bridge-jobs.com) still load from Vercel but their requests fail
   replaces: the 2026-12-29 note that the old server was left alone and the new one stays on the free instance
 2026-12-29 finding: the $7 instance for `interviewer-api` was confirmed in Render and started a new deploy, but the dashboard still showed "Free" while that deploy was building. The deploy cannot succeed until `DATABASE_URL` is set, so check the instance type again after Saaz adds the secrets. The build itself works; the only start error in the log is the missing `DATABASE_URL`.
+2026-12-29 leaning: Saaz wants the app's AI replies and reports on OpenAI instead of Anthropic, because he has far more OpenAI credits. Not switched yet. No code move is needed: `LLM_PROVIDER=openai` with `OPENAI_API_KEY` already does it (`apps/server/src/llm`), locally and on Render.
+  gap: the OpenAI provider has no `chatStream`, so a Server-led spoken reply waits for the whole text before any of it is spoken. That fits Aditya's 2026-12-26 measurement (2.2 s to first words on OpenAI, 0.5 to 1.3 s on Anthropic). Adding it to `llm/openai.ts` is the one change worth making first.
+  not covered: voice. ElevenLabs credits are separate and are the tighter limit; OpenAI realtime voice was rejected on 2026-12-16 (a second voice stack).
+  also: Saaz's `apps/server/.env` has neither AI key set right now, so local replies are the scripted ones.
