@@ -6,7 +6,7 @@ import { AuthProvider, useAuth } from "@/lib/auth";
 import { HistoryPage } from "@/pages/History";
 import { HomePage } from "@/pages/Home";
 import { LandingPage } from "@/pages/landing/Landing";
-import { NotesPage } from "@/pages/landing/Notes";
+import { AboutPage } from "@/pages/landing/About";
 import { PrivacyPage } from "@/pages/Privacy";
 import { SetupPage } from "@/pages/Setup";
 import { AuthCallbackPage, SignUpPage } from "@/pages/SignUp";
@@ -56,7 +56,8 @@ export function App() {
               <Route path="/auth/callback" element={<AuthCallbackPage />} />
               <Route path="/setup" element={<SetupPage />} />
               <Route path="/practice" element={<WhenReady><HomePage /></WhenReady>} />
-              <Route path="/notes" element={<NotesPage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/notes" element={<Navigate to="/about" replace />} />
               {import.meta.env.DEV && <Route path="/animatic" element={<AnimaticPage />} />}
             {import.meta.env.DEV && <Route path="/animatic-first" element={<AnimaticFirstPage />} />}
             {import.meta.env.DEV && <Route path="/animatic-3" element={<AnimaticThreePage />} />}

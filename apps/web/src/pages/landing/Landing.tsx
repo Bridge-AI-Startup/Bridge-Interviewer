@@ -7,6 +7,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type M
 import { Link } from "react-router";
 import { CODE, hl, reduced } from "./code";
 import { useStart, type Start } from "./useStart";
+import { FOUNDERS, FOUNDERS_LINE } from "./founders"
 import "./hero-visual.css";
 
 // The launch video stands where the scroll demo was.
@@ -1283,7 +1284,6 @@ function Hero({ start, hear }: { start: Start; hear: () => void }) {
                             </span>
                             Watch the 23-second video
                         </button>
-                        <span className="s-free">Free.</span>
                         {/* Saaz's wording. It says Bridge was used to get these offers, so it has to stay true of the founders. */}
                         <div className="s-offers" aria-label="Used to get offers from Stripe, Amazon and Microsoft">
                             <span className="o-label">Used to get offers from</span>
@@ -1311,7 +1311,7 @@ export function LandingPage() {
     const [scrolled, setScrolled] = useState(false)
     useSmoothScroll()
     const start = useStart()
-    // Arriving at /#feedback from another page (the Notes page links here): go to that section.
+    // Arriving at /#feedback from another page (the About page links here): go to that section.
     useEffect(() => {
         const id = window.location.hash.slice(1)
         if (!id) return
@@ -1361,7 +1361,7 @@ export function LandingPage() {
                         <a href="#how">Demo</a>
                         <a href="#feedback">Feedback</a>
                         <a href="#problems">Problems</a>
-                        <Link to="/notes">Notes</Link>
+                        <Link to="/about">About</Link>
                     </nav>
                     <StartButton start={start} />
                 </div>
@@ -1391,7 +1391,36 @@ export function LandingPage() {
                                 <Scrub text="Say it out loud before it counts." />
                             </h2>
                             <StartButton start={start} light />
-                            <span className="s-free">Free.</span>
+                        </div>
+                        <div className="s-wrap">
+                            <div className="s-made">
+                                <p>
+                                    <span className="m-label">Who made this</span>
+                                    {FOUNDERS_LINE}
+                                    <Link to="/about">
+                                        About us <em aria-hidden>→</em>
+                                    </Link>
+                                </p>
+                                <ul>
+                                    {FOUNDERS.map((f) => (
+                                        <li key={f.name}>
+                                            <img src={f.photo} alt="" width="56" height="56" loading="lazy" />
+                                            <span>
+                                                <b>
+                                                    {f.linkedin ? (
+                                                        <a href={f.linkedin} target="_blank" rel="noreferrer">
+                                                            {f.name} <em aria-hidden>↗</em>
+                                                        </a>
+                                                    ) : (
+                                                        f.name
+                                                    )}
+                                                </b>
+                                                <i>{f.line}</i>
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
                         </div>
                         <footer className="s-wrap">
                             <span>Never shared with employers</span>
@@ -1443,7 +1472,6 @@ const CSS = `
 .s-pill.light:hover{background:#f1f1ee}
 .s-pill:disabled{opacity:.6;cursor:default;transform:none}
 .s-error{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;padding:10px 16px;border-radius:12px;background:#21201c;color:#fff;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.2)}
-.s-free{font-size:14px;color:rgba(33,32,28,.6)}
 .s-shader{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block}
 .s-shader0{background:linear-gradient(135deg,#9897b4,#c9c7dc)}
 .s-shader1{background:linear-gradient(#e9bdd0,#7d86cf 55%,#131f6b)}
@@ -1474,9 +1502,7 @@ const CSS = `
 .s-bars i:nth-child(5){height:7px;animation-delay:-.7s}
 @keyframes s-bar{50%{transform:scaleY(.45)}}
 @media(prefers-reduced-motion:reduce){.s-bars i{animation:none}}
-.s-herotext .s-free{order:1;flex-basis:100%;margin-top:-9px}
 @media(max-width:860px){
-  .s-herotext .s-free{order:0;flex-basis:auto;margin:0}
   .s-herotext .s-hear{order:1}
   .s-herotext .s-offers{order:2;margin-top:0}
 }
@@ -1630,7 +1656,21 @@ const CSS = `
 .s-endfog{position:absolute;inset:0;z-index:-1;isolation:isolate;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 38%);mask-image:linear-gradient(to bottom,transparent 0,#000 38%)}
 .s-endin{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:26px;padding-top:44vh;padding-bottom:16vh}
 .s-end h2{font-size:clamp(38px,6.6vw,88px);letter-spacing:-.03em;line-height:1.02;max-width:900px}
-.s-end .s-free{color:rgba(255,255,255,.6);margin-top:-10px}
+.s-made{display:flex;align-items:center;justify-content:space-between;gap:24px 48px;flex-wrap:wrap;padding:26px 0 24px;border-top:1px solid rgba(255,255,255,.14)}
+.s-made p{margin:0;max-width:360px;font-size:17px;line-height:1.35;color:rgba(255,255,255,.9)}
+.s-made .m-label{display:block;margin-bottom:8px;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.42px;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.s-made p a{display:block;width:fit-content;margin-top:10px;font-size:14px;color:rgba(255,255,255,.6);transition:color .2s}
+.s-made p a:hover{color:#fff}
+.s-made p em{font-style:normal}
+.s-made ul{display:flex;gap:18px 44px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.s-made li{display:flex;align-items:center;gap:14px}
+.s-made img{display:block;width:56px;height:56px;border-radius:14px;object-fit:cover;object-position:50% 28%;filter:grayscale(1) contrast(1.06)}
+.s-made b{display:block;font-weight:500;font-size:16px;line-height:1.25}
+.s-made b em{font-style:normal;font-size:13px;color:rgba(255,255,255,.5);transition:color .2s}
+.s-made b a:hover{text-decoration:underline;text-underline-offset:3px}
+.s-made b a:hover em{color:#fff}
+.s-made i{display:block;white-space:pre-line;margin-top:3px;font-style:normal;font-size:14px;line-height:1.3;color:rgba(255,255,255,.6)}
+@media(max-width:760px){.s-made{flex-direction:column;align-items:flex-start}.s-made ul{flex-direction:column}}
 .lp footer a{color:rgba(255,255,255,.82);text-decoration:underline;text-underline-offset:3px}
 .lp footer a:hover{color:#fff}
 .lp footer{width:100%;display:flex;justify-content:space-between;gap:20px;padding-top:28px;padding-bottom:36px;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.42px;text-transform:uppercase;color:rgba(255,255,255,.5)}
