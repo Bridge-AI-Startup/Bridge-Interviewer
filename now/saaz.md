@@ -17,7 +17,7 @@ Posted 2026-12-30 (Saaz listened first). Source `/animatic-3`, exports by `scrip
 
 ## Founders note
 **Working on:** built on the landing page's closing screen and on `/notes`; Saaz picks one. Uncommitted.
-**Open questions:** black and white or colour; the wording.
+**Open questions:** which one to keep; Aditya's LinkedIn; is "Incoming at Microsoft and Amazon" right.
 
 ## Deploy
 Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies streamed (a895a5a). Live and local each have their own voice agent; local voice needs `npm run dev:voice` running.
