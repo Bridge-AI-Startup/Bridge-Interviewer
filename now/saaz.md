@@ -17,8 +17,7 @@ Music licence confirmed by Saaz.
 **Open questions:** what the permission letters cover. Company names on the cards are still placeholders. Do SQL and machine learning problems run live (needs `build:sandbox` on the live E2B account)?
 
 ## About page and founders
-Live (e4bf04b): `/about`, founders row, top bar with only About and the start button, no "Free." on the page or share picture. Phone fixes pushed (full-screen video, bubble timing, hero clouds), not seen on a real phone.
-**Next:** Saaz tries them on his phone. Launch review in the feed, 2026-12-30.
+Live (e4bf04b): `/about`, founders row, top bar with only About and the start button, no "Free." on the page or share picture. Phone fixes pushed (full-screen video, bubble timing, hero clouds), not seen on a real phone. **Next:** Saaz tries them on his phone.
 
 ## Deploy
 Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies streamed (a895a5a). Live and local each have their own voice agent; local voice needs `npm run dev:voice` running.
