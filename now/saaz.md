@@ -27,8 +27,8 @@ Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies st
 ## Voice cost and paid version
 Measured 2026-12-30: Server-led bills 400 ElevenLabs credits a minute, so a 40-minute interview is 16,000 credits ($3.20 list). The free limit is 3 interviews a day with no monthly limit.
 Saaz: cutting voice cost is a major task but not urgent, staying on ElevenLabs for now; start thinking about a paid version on Stripe. Both are in `state/tasks.md`. Nothing built.
-Paid version: a subscription only, no packs (Saaz).
-**Open questions:** the price, the spoken allowance, what stays free, and whether to put a monthly limit on free accounts before the public posts.
+Paid version: a subscription only, no packs, with unlimited interviews; charging is to see whether we create value, not for profit (Saaz).
+**Open questions:** the price, what free accounts get, whether subscribers keep the 3-a-day guard, and whether to put a monthly limit on free accounts before the public posts.
 
 ## Product, decided or waiting on Saaz
 - Decided, not built: the app picks the next interview and says why; Home and Problems become separate pages. Drawn in `docs/product-map.html`, not reviewed by Saaz.

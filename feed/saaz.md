@@ -1271,3 +1271,6 @@ type: working-on
 Pushed to `main`: top bar is only About and the start button (phones too); on phones the video opens full screen, the question bubble waits for the pan, the hero clouds start under the headline; "Free." is out of the share tags and picture. None of the phone fixes were seen on a real phone. Ask to Saaz: try them on his phone.
 2026-12-30 decision: the paid version is a monthly subscription only (Saaz). Not built; price, the spoken allowance and what stays free are still open.
   rejected: packs of interviews (the AI suggested them because people prepare for a few weeks and then stop)
+2026-12-30 decision: the subscription gives unlimited interviews, spoken included (Saaz: not worried about profit for now; charging is a way to see whether we are creating value).
+  rejected: a monthly spoken allowance of 5 on the paid plan (the AI's suggestion, sized so voice cost stays under the price)
+  open: the price, what free accounts get, and whether the 3-a-day limit stays for subscribers as a guard against abuse
