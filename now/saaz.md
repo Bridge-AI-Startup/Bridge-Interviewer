@@ -12,8 +12,8 @@ Updated: 2026-12-29
 **Open questions:** none on the cut. Settled: opening lines, offers line, feedback bars, Jessica's voice, no filmed clip, lime. bridge-jobs.com now points at the live site.
 
 ## Landing ring
-**Working on:** the problems ring. Every card is now a collected problem (Two Sum, Merge Intervals and 13 more, with 8 follow-ups) with a drawing of its own example, and a click starts it; a signed-out pick survives sign-up. Uncommitted. The live database now holds all 1,033 collected problems (2026-12-29).
-**Next:** commit and push the cards, then a signed-in click through on the live site, phone width, full-speed motion.
+**Working on:** the problems ring. Every card is now a collected problem (Two Sum, Merge Intervals and 13 more, with 8 follow-ups) with a drawing of its own example, and a click starts it; a signed-out pick survives sign-up. Committed (93580df), not pushed. The live database now holds all 1,033 collected problems (2026-12-29).
+**Next:** push the cards, then a signed-in click through on the live site, phone width, full-speed motion.
 **Open questions:** what the permission letters cover. Company names on the cards are still placeholders. Do SQL and machine learning problems run live (needs `build:sandbox` on the live E2B account)?
 
 ## Deploy

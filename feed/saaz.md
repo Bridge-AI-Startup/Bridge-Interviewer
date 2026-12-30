@@ -1208,3 +1208,4 @@
   replaces: 2026-12-29 "state: not loaded yet"
   not done: the landing page's collected-problem cards are still uncommitted, so the live wall shows the old cards; SQL and machine learning problems need the sandbox image built on the live E2B account (`build:sandbox`), unchecked
 2026-12-29 finding: Saaz cancelled the Framer plan. bridge-jobs.com has served the Vercel app since the DNS move, so nothing depends on Framer now.
+2026-12-29 working-on: committed on local `main`, not pushed (Saaz: "commit the working tree changes"): 93580df the landing page's collected-problem cards and the sign-up carry-through (it also holds the page's two "Free." lines), 2524420 the launch video's "Free." end card and the page's copy of the video, f50b49a a preview entry in `.claude/launch.json`. Type check and lint passed; the full `npm run check` was last run before the "Free." edits.
