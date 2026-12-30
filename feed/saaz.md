@@ -1195,3 +1195,5 @@
   not checked: a spoken interview on either. Saaz's local `.env` still has no AI key, so local replies are scripted until he adds `OPENAI_API_KEY` and `LLM_PROVIDER=openai`
   Aditya: after pulling, run `npm run dev:voice` once and put the id it prints in your `.env`; both of you share the "local" agent on Saaz's account only if you use his key, so on your own account it makes your own
 2026-12-29 finding: the live server replies with OpenAI but the pushed code has no streaming for it (that change is still uncommitted), so a live spoken reply is spoken only after the whole text is written. cb82157 is live on www.bridge-jobs.com.
+2026-12-29 finding: Saaz's local server now replies with OpenAI (key and `LLM_PROVIDER=openai` in his `.env`, server restarted, local agent id in place, tunnel up). `scripts/time-replies.ts` on `gpt-6.1-terra` with streaming: first words after 1.9 s, 1.7 s and 4.4 s over three replies. That is slower than Anthropic's 0.5 to 1.3 s (Aditya, 2026-12-26), and the live site is slower still because streaming is not pushed.
+  not checked: a spoken interview, locally or live
