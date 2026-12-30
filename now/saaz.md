@@ -17,7 +17,7 @@ Updated: 2026-12-29
 **Open questions:** may the collected problems go on the public site (Aditya's 2026-12-28 ask)? Company names on the cards are still placeholders.
 
 ## Deploy
-Live: www.bridge-jobs.com. Voice agent calls Render; local off.
+Live: www.bridge-jobs.com. Live voice agent calls Render.
 **Next:** spoken test.
 
 ## AI provider

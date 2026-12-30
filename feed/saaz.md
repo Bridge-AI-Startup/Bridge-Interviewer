@@ -1188,3 +1188,4 @@
 2026-12-29 decision: the ElevenLabs agent "Practice interviewer (server replies)" now calls the live server (`https://interviewer-api-m3eh.onrender.com/voice-llm`), at Saaz's request; `setup:voice` read it back at that address.
   watch out: spoken interviews on a local server no longer work, for Saaz or Aditya, until a second agent exists or `setup:voice` is rerun against a tunnel (which breaks the live site's voice)
   not checked: a spoken interview on the live site; 3,087 ElevenLabs credits left until the reset on 2026-12-30
+2026-12-29 finding: correction to the note above: local voice is not blocked. `npm run dev:voice -w @interviewer/server` makes its own agent, "Practice interviewer (server replies, local)", and leaves the live one alone. On first run, put the id it prints into `ELEVENLABS_SERVER_AGENT_ID` in the local `apps/server/.env`; the id there now is the live agent's. The local agent does not exist yet.
