@@ -13,8 +13,8 @@ Updated: 2026-12-29
 
 ## Landing ring
 **Working on:** the problems ring. Every card is now a collected problem (Two Sum, Merge Intervals and 13 more, with 8 follow-ups) with a drawing of its own example, and a click starts it; a signed-out pick survives sign-up. Uncommitted.
-**Next:** Saaz decides whether the collected problems are loaded into the live database; until then, pushing this makes every card on the live site fail. Then a signed-in click through, phone width, full-speed motion, and removing the unused card text.
-**Open questions:** may the collected problems go on the public site (Aditya's 2026-12-28 ask)? Company names on the cards are still placeholders.
+**Next:** Saaz said to load the collected problems into the live database (2026-12-29). Not done: it needs the loader run with the live `DATABASE_URL` from Render, then a restart of the Render service. Only after that push the cards. Then a signed-in click through, phone width, full-speed motion.
+**Open questions:** what the permission letters cover. Company names on the cards are still placeholders.
 
 ## Deploy
 Live: www.bridge-jobs.com; its voice agent calls Render. Local voice has its own agent: `npm run dev:voice` (uncommitted).

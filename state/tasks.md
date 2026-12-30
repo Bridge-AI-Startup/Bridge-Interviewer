@@ -29,7 +29,7 @@ Both people's sessions load this list. When the user says "next", take their top
 
 ## Waiting on both
 
-- Whether the collected NeetCode and LeetCode problems may go on a public site. Aditya says yes to using the text; Saaz hasn't answered. Needs what each permission letter covers, written down.
+- What each NeetCode and LeetCode permission letter covers, written down. Both have now said yes to the collected problems on the public site (Saaz, 2026-12-29); the live database is not loaded yet.
 - Whether to build the LeetCode extension. Needs the same letter. The import is built.
 - Whether GitHub should block code that fails its checks from `main`.
 - Whether to make the repo private. It now also holds the collected problems, solutions and hidden tests (`data/problems/`).
