@@ -8,7 +8,7 @@ Updated: 2026-12-29
 
 ## Launch video
 **Working on:** `/animatic-3` (development only). All three cuts exported again 2026-12-29 with the end card reading just "Free." and the board chip "Bridge agent wrote here"; copies in Saaz's Downloads (`bridge-launch-video.mp4` 23 s, `-15s.mp4`, `-15s-vertical.mp4`) and the landing page's copy replaced, made by `scripts/export-video.mjs`. The landing page's free lines also read "Free.". Uncommitted. History: `docs/launch-video-research.md`.
-**Next:** Saaz listens to the export once, then posts. Short vertical video needs new material, not a framed copy. Check the new status chip in a real spoken interview.
+**Next:** Saaz listens to the export once, then posts. YouTube channel picture, thumbnail, title and description are ready in `docs/youtube/` (copies in Downloads), not uploaded. Short vertical video needs new material, not a framed copy. Check the new status chip in a real spoken interview.
 **Open questions:** none on the cut. Settled: opening lines, offers line, feedback bars, Jessica's voice, no filmed clip, lime. bridge-jobs.com now points at the live site.
 
 ## Landing ring
