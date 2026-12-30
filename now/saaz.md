@@ -18,7 +18,7 @@ Updated: 2026-12-30
 
 ## Founders note
 **Working on:** built on the landing page's closing screen and on `/notes`; Saaz picks one. Uncommitted.
-**Open questions:** which photo is whose (assumed by order); the wording; Aditya's school.
+**Open questions:** whose photo is whose; the wording; Aditya's school.
 
 ## Deploy
 Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies streamed (a895a5a). Live and local each have their own voice agent; local voice needs `npm run dev:voice` running.
