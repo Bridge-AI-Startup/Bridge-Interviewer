@@ -17,8 +17,8 @@ Updated: 2026-12-29
 **Next:** Saaz judges it at full speed; then check indigo mode and phone width, and remove the unused card text.
 
 ## Deploy
-Server live on Render (`interviewer-api`). Old server suspended.
-**Next:** Saaz signs in to Vercel; then the web project, sign-in redirects, voice, DNS, cancel Framer.
+Live: bridge-interviewer.vercel.app (web), `interviewer-api` on Render ($7).
+**Next:** Saaz adds that address to Supabase redirects; then test sign-in, keys for AI and voice, DNS, cancel Framer.
 
 ## AI provider
 **Working on:** leaning towards OpenAI for replies and reports (more credits). The switch is `LLM_PROVIDER=openai` plus `OPENAI_API_KEY`; the OpenAI provider now streams replies. Uncommitted, `npm run check` passes.
