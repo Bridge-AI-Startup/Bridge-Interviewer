@@ -17,7 +17,7 @@ Updated: 2026-12-30
 **Open questions:** what the permission letters cover. Company names on the cards are still placeholders. Do SQL and machine learning problems run live (needs `build:sandbox` on the live E2B account)?
 
 ## Founders note
-**Working on:** built twice so Saaz can pick one: the landing page's closing screen and `/notes` (`landing/founders.ts`). Uncommitted.
+**Working on:** built on the landing page's closing screen and on `/notes`; Saaz picks one. Uncommitted.
 **Open questions:** which photo is whose (assumed by order); the wording; Aditya's school.
 
 ## Deploy
