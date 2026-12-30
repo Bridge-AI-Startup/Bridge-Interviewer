@@ -1251,3 +1251,4 @@
 2026-12-30 decision: the founders' lines put the companies first and the school last (Saaz: the school is the least impressive part): "Incoming at Stripe, ex-JPMorgan. DS @ UCSD." and "Incoming at Microsoft and Amazon. DS @ UCSD."
   replaces: 2026-12-30 decision: Saaz's line on the founders note reads "DS @ UCSD. Incoming at Stripe, ex-JPMorgan."
 2026-12-30 finding: on the founders note the school now sits on a line of its own under the companies, in both places, so "DS @ UCSD" never splits (Saaz asked after seeing "DS" stranded at a line end)
+2026-12-30 working-on: pushed e3e1522 to `main` (Saaz: "make sure everything is pushed"): the "no sign-in" removal only. Left uncommitted for the chat that owns it: the About page and founders work (`App.tsx`, `Landing.tsx`, `About.tsx`, `founders.ts`, the photos, `Notes.tsx` deleted)

@@ -31,9 +31,9 @@ Measured 2026-12-30: Server-led bills 400 ElevenLabs credits a minute, so a 40-m
 
 ## Product, decided or waiting on Saaz
 - Decided, not built: the app picks the next interview and says why; Home and Problems become separate pages. Drawn in `docs/product-map.html`, not reviewed by Saaz.
-- Landing page: "no sign-in" removed everywhere (uncommitted); "Free." and "Thousands of problems" stay (Saaz). The company names on the cards are still placeholders.
+- Landing page: "no sign-in" removed everywhere (e3e1522, pushed); "Free." and "Thousands of problems" stay (Saaz). The company names on the cards are still placeholders.
 - Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
 
 ## Asks
 - Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
-**Where the code is:** `main` at f50b49a, pushed 2026-12-30, live.
+**Where the code is:** `main` at e3e1522, pushed 2026-12-30; the About page and founders work is uncommitted.
