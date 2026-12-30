@@ -19,7 +19,7 @@ Music licence confirmed by Saaz.
 ## About page and founders
 Live (df6c6ca): `/about` replaces Bridge Notes; the landing page has a founders row and no "Free." lines.
 **Working on:** uncommitted, checks pass: "Free." out of the share tags and picture; top bar is only About plus the start button, on phones too; phone fixes (video opens full screen, question bubble timing, hero clouds).
-**Next:** push, then Saaz tries the three phone fixes on his phone. Before the public posts: analytics, the YouTube channel. Review in the feed, 2026-12-30.
+**Next:** push, then Saaz tries the phone fixes on his phone. Launch review in the feed, 2026-12-30.
 
 ## Deploy
 Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies streamed (a895a5a). Live and local each have their own voice agent; local voice needs `npm run dev:voice` running.
