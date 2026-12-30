@@ -20,12 +20,17 @@ export interface AppDependencies {
   isDatabaseReady: () => boolean;
   webOrigin: string;
   ctx: ServerContext;
+  /** The voice replies app (services/voiceLlm.ts), also served here under /voice-llm. */
+  voiceLlm?: express.Express;
 }
 
-export function createApp({ verifyToken, isDatabaseReady, webOrigin, ctx }: AppDependencies) {
+export function createApp({ verifyToken, isDatabaseReady, webOrigin, ctx, voiceLlm }: AppDependencies) {
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", 1);
+  // A host that opens one port (Render) reaches the voice replies here. It is
+  // mounted first: ElevenLabs is not a browser, and it has its own body limit.
+  if (voiceLlm) app.use("/voice-llm", voiceLlm);
   app.use(helmet());
   app.use(cors({ origin: webOrigin }));
   app.use(express.json({ limit: "200kb" }));

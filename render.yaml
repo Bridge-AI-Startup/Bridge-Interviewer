@@ -34,6 +34,15 @@ services:
         sync: false
       - key: ELEVENLABS_AGENT_ID
         sync: false
+      # Server-led voice: ElevenLabs asks this server for every reply. Render
+      # opens one port, so it reaches them at https://<this service>/voice-llm.
+      # After the first deploy, on your own machine with the same secret, run
+      #   VOICE_LLM_PUBLIC_URL=https://<this service>/voice-llm npm run setup:voice -w @interviewer/server
+      # and paste the "server" agent's id below.
+      - key: VOICE_LLM_SECRET
+        sync: false
+      - key: ELEVENLABS_SERVER_AGENT_ID
+        sync: false
       # The S3 and AWS values are only needed with RECORDING_ENABLED=true.
       - key: S3_BUCKET
         sync: false
