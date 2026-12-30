@@ -25,6 +25,10 @@ Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies st
 **Next:** Saaz: a spoken interview on each.
 **Open questions:** which OpenAI models; Saaz called these out of date. Local first words took 1.7 to 4.4 s.
 
+## Voice cost
+Measured 2026-12-30: Server-led bills 400 ElevenLabs credits a minute, so a 40-minute interview is 16,000 credits ($3.20 list), not 50,000. Options costed in the feed; nothing built.
+**Open questions:** Saaz picks: microphone gating for the silence discount, our own speech pipeline (about $0.65 an interview), or both.
+
 ## Product, decided or waiting on Saaz
 - Decided, not built: the app picks the next interview and says why; Home and Problems become separate pages. Drawn in `docs/product-map.html`, not reviewed by Saaz.
 - Landing page: the company names and "Thousands of problems" are not true yet (1,033 collected, loaded only locally). The cards themselves are now real collected problems. Reword or build.
