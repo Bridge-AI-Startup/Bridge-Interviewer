@@ -20,12 +20,9 @@ Updated: 2026-12-29
 Done and pushed (1f53fa1): `check:problems`, 26 repairs, all 999 follow-ups read, none wrong. Next: `load:problems`. Open with Aditya: machine learning comparison too strict; 10 follow-ups add only an uncheckable rule.
 
 ## Deploy
-**Working on:** code ready, uncommitted, checks pass (see feed). Nothing deployed.
-**Next:** Saaz signs in to Vercel and Render; deploy; switch DNS; then cancel Framer.
-**Open questions:** deploy `main` now (guests) or after the Supabase move?
-
-## Supabase move and sign-up
-Built on branch `supabase-move`, uncommitted. Google sign-in works. Next: check an interview signed in, hosted tables, the merge.
+**Working on:** Supabase move merged to `main` and pushed; hosted tables made; Render service `interviewer-api` created (free instance), not yet starting.
+**Next:** Saaz adds `DATABASE_URL`, `SIGNING_SECRET`, `E2B_API_KEY` and the AI and ElevenLabs keys on Render, and signs in to Vercel. Then the Vercel project, sign-in redirects, voice setup, DNS, cancel Framer.
+**Open questions:** stay on Render's free instance (sleeps when idle) or pay $7 a month?
 
 ## Product, decided or waiting on Saaz
 - Does Saaz object to the interviewer ending spoken interviews itself (Aditya's 2026-12-26 ask)? Not answered.
@@ -37,4 +34,4 @@ Built on branch `supabase-move`, uncommitted. Google sign-in works. Next: check 
 
 ## Asks
 - Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
-**Where the code is:** `main` at ebbd7d3, pushed 2026-12-28; local `main` is two commits ahead (cdd4782, f0506cf). Not deployed.
+**Where the code is:** `main` at 288089a, pushed 2026-12-29, with the Supabase move. Server created on Render, not live.

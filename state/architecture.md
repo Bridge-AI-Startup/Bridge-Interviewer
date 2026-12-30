@@ -249,16 +249,17 @@ MongoDB `interviewer` database. Every query filters on `userId`.
 - Server tests use a throwaway database on local MongoDB and a fake token
   checker, so they need no Firebase.
 
-## Deploying (not done yet)
+## Deploying (in progress, 2026-12-29)
 
-Server on Render from `render.yaml` (ffmpeg comes from `@ffmpeg-installer`).
-Web app on Vercel from `apps/web` (`vercel.json` sends every path to the SPA);
-set `VITE_API_URL` to the Render URL and the server's `WEB_ORIGIN` to the
-Vercel URL. Production needs E2B and a real Firebase project (S3 only with
-recording on). Render opens one port, so Server-led voice replies are also
-served on the main port under `/voice-llm`: set `VOICE_LLM_PUBLIC_URL` to
-`https://<api address>/voice-llm` when running `setup:voice`. The build leaves
-out `apps/web/public/animatic/`.
+Server: Render service `interviewer-api` from `main`
+(https://interviewer-api-m3eh.onrender.com), settings as in `render.yaml`.
+Render opens one port, so Server-led voice replies are also served on the main
+port under `/voice-llm`: set `VOICE_LLM_PUBLIC_URL` to that address when
+running `setup:voice`. Web app: Vercel from `apps/web`; `vercel.json` sends
+`/api` to the Render service and every other path to the app, so the browser
+sees one address. Data and sign-in: the Supabase project "Bridge Interview";
+its tables come from `supabase/migrations`. The build leaves out
+`apps/web/public/animatic/`.
 
 ## Configuration
 
