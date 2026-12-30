@@ -18,7 +18,8 @@ Music licence confirmed by Saaz.
 
 ## About page and founders
 Live (df6c6ca): `/about` replaces Bridge Notes; the landing page has a founders row and no "Free." lines.
-**Next:** before the public posts: analytics, the YouTube channel (name, description, two old hiring videos), "Free." in the share tags and video. Review in the feed, 2026-12-30.
+**Working on:** uncommitted, checks pass: "Free." out of the share tags and picture; top bar is only About plus the start button, on phones too; phone fixes (video opens full screen, question bubble timing, hero clouds).
+**Next:** push, then Saaz tries the three phone fixes on his phone. Before the public posts: analytics, the YouTube channel. Review in the feed, 2026-12-30.
 
 ## Deploy
 Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies streamed (a895a5a). Live and local each have their own voice agent; local voice needs `npm run dev:voice` running.
@@ -32,7 +33,7 @@ Saaz: cutting voice cost is a major task but not urgent, staying on ElevenLabs f
 
 ## Product, decided or waiting on Saaz
 - Decided, not built: the app picks the next interview and says why; Home and Problems become separate pages. Drawn in `docs/product-map.html`, not reviewed by Saaz.
-- Landing page: "no sign-in" removed everywhere (e3e1522, pushed); "Free." and "Thousands of problems" stay (Saaz). The company names on the cards are still placeholders.
+- Landing page: "no sign-in" and "Free." removed (Saaz, 2026-12-30); "Thousands of problems" stays. The company names on the cards are still placeholders.
 - Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
 
 ## Asks
