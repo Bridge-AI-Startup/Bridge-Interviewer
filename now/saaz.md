@@ -17,9 +17,8 @@ Music licence confirmed by Saaz.
 **Open questions:** what the permission letters cover. Company names on the cards are still placeholders. Do SQL and machine learning problems run live (needs `build:sandbox` on the live E2B account)?
 
 ## About page and founders
-Live (df6c6ca): `/about` replaces Bridge Notes; the landing page has a founders row and no "Free." lines.
-**Working on:** uncommitted, checks pass: "Free." out of the share tags and picture; top bar is only About and the start button; phone fixes (full-screen video, bubble timing, hero clouds).
-**Next:** push, then Saaz tries the phone fixes on his phone. Launch review in the feed, 2026-12-30.
+Live (e4bf04b): `/about`, founders row, top bar with only About and the start button, no "Free." on the page or share picture. Phone fixes pushed (full-screen video, bubble timing, hero clouds), not seen on a real phone.
+**Next:** Saaz tries them on his phone. Launch review in the feed, 2026-12-30.
 
 ## Deploy
 Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies streamed (a895a5a). Live and local each have their own voice agent; local voice needs `npm run dev:voice` running.
@@ -38,4 +37,4 @@ Saaz: cutting voice cost is a major task but not urgent, staying on ElevenLabs f
 
 ## Asks
 - Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
-**Where the code is:** `main` at df6c6ca, pushed 2026-12-30, live.
+**Where the code is:** `main` at e4bf04b, pushed 2026-12-30, live.
