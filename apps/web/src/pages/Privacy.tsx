@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { AppShell, PageHeader } from "@/components/AppShell";
 
 const SECTIONS: [string, string][] = [
@@ -7,7 +8,7 @@ const SECTIONS: [string, string][] = [
   ],
   [
     "Who processes it",
-    "Sign-in is by Google, and accounts and interviews are stored with Supabase. Voice runs through ElevenLabs. Your code runs in isolated E2B sandboxes with no internet access. The interviewer and the report use an AI model provider (Anthropic or OpenAI).",
+    "Sign-in is by Google, and accounts and interviews are stored with Supabase. Voice runs through ElevenLabs. Your code runs in isolated E2B sandboxes with no internet access. The interviewer and the report use an AI model provider (Anthropic or OpenAI). If you subscribe, Stripe takes the payment: we never see your card, and we keep only your Stripe customer number and whether your subscription is active.",
   ],
   [
     "How long",
@@ -28,6 +29,9 @@ export function PrivacyPage() {
           </section>
         ))}
       </div>
+      <p className="mt-5 text-[13px] text-ink/50">
+        See also <Link className="underline hover:text-ink" to="/terms">Terms and refunds</Link>.
+      </p>
     </AppShell>
   );
 }

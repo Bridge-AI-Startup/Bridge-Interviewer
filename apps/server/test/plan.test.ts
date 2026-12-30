@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { StripeBilling, type BillingEvent, type BillingProvider, type Subscription } from "../src/billing/stripe";
+import { query } from "../src/db/pool";
 import { as, clock, coding, FakeVoice, makeApp, makeContext, useTestDatabase } from "./helpers";
 
 useTestDatabase();
@@ -182,6 +183,36 @@ describe("the subscription", () => {
     await start(app);
     const refused = await start(app);
     expect(refused.body.error.message).toBe("You've used your free spoken interviews. Your next one opens on December 23. You can do this one in text chat.");
+  });
+});
+
+describe("an account given Unlimited", () => {
+  const comp = (uid = "alice") =>
+    query(`insert into billing (user_id, comped) values ($1, true) on conflict (user_id) do update set comped = true`, [uid]);
+
+  it("has no spoken limit, pays nothing and can't be sent to checkout", async () => {
+    const { app, billing } = setup(1);
+    expect((await start(app)).status).toBe(200);
+    expect((await start(app)).status).toBe(429);
+    await comp();
+    for (let i = 0; i < 3; i++) expect((await start(app)).status).toBe(200);
+    expect(await plan(app)).toMatchObject({ plan: "paid", comped: true, canManage: false, spoken: { left: null, nextAt: null } });
+    expect((await plan(app, "bob")).comped).toBe(false);
+
+    const checkout = await request(app).post("/api/billing/checkout").set(as("alice"));
+    expect(checkout.status).toBe(409);
+    expect(billing.checkouts).toHaveLength(0);
+  });
+
+  it("keeps it when a subscription of theirs ends", async () => {
+    const { app, billing } = setup(1);
+    await subscribe(app, billing);
+    expect((await plan(app)).comped).toBe(false);
+    await comp();
+    billing.subscriptions.set("sub_1", { id: "sub_1", customerId: "cus_1", status: "canceled", userId: "alice" });
+    await webhook(app, "customer.subscription.deleted", { id: "sub_1" });
+    expect(await plan(app)).toMatchObject({ plan: "paid", comped: true });
+    for (let i = 0; i < 2; i++) expect((await start(app)).status).toBe(200);
   });
 });
 

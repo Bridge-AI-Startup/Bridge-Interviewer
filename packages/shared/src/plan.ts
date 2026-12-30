@@ -1,6 +1,8 @@
 /** What the signed-in person's account allows, for the plan page and the screen before an interview. */
 export interface PlanDto {
   plan: "free" | "paid";
+  /** True when Unlimited was given to this account, not bought: there is nothing to pay or cancel. */
+  comped: boolean;
   /** False when this server has no Stripe keys: nobody can subscribe. */
   billingAvailable: boolean;
   /** Dollars a month for the subscription. */

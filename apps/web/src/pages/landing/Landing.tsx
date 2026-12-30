@@ -1444,7 +1444,10 @@ export function LandingPage() {
                         </div>
                         <footer className="s-wrap">
                             <span>Never shared with employers</span>
-                            <Link to="/privacy">Privacy</Link>
+                            <span style={{ display: "flex", gap: 20 }}>
+                                <Link to="/terms">Terms</Link>
+                                <Link to="/privacy">Privacy</Link>
+                            </span>
                         </footer>
                     </section>
                 </div>

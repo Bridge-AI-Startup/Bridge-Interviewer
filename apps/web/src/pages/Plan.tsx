@@ -1,6 +1,6 @@
 import type { PlanDto } from "@interviewer/shared";
 import { useEffect, useState, type ReactNode } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { AppShell, PageHeader, Spinner } from "@/components/AppShell";
 import { ErrorText } from "@/components/ui/field";
 import { api, errorMessage } from "@/lib/api";
@@ -89,7 +89,9 @@ export function PlanPage() {
   const inStarter = started < freeAtStart;
 
   let action: ReactNode;
-  if (paid) {
+  if (plan.comped) {
+    action = <p className="text-sm text-white/65">On us. Nothing to pay or cancel.</p>;
+  } else if (paid) {
     action = plan.canManage && (
       <button type="button" disabled={leaving} onClick={() => leave("portal")} className={cn(pill, "border border-white/30 text-white hover:border-white")}>
         Manage or cancel
@@ -157,14 +159,18 @@ export function PlanPage() {
             </div>
             <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2">
               {action}
-              {!paid && plan.billingAvailable && <span className="text-[13px] text-white/50">Cancel any time.</span>}
+              {!paid && plan.billingAvailable && <span className="text-[13px] text-white/50">Cancel any time. Refund within 7 days.</span>}
             </div>
           </section>
         </div>
 
         <ErrorText className="mt-4">{error}</ErrorText>
         <p className="mt-5 text-[13px] text-ink/50">
-          Payment is taken by Stripe; we never see your card.
+          Payment is taken by Stripe; we never see your card.{" "}
+          <Link className="underline hover:text-ink" to="/terms">
+            Terms and refunds
+          </Link>
+          .
           {!paid && plan.canManage && (
             <>
               {" "}

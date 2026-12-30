@@ -16,17 +16,20 @@ interface BillingRow {
   last_spoken_at: Date | null;
   stripe_customer_id: string | null;
   subscription_status: string | null;
+  comped: boolean;
 }
 
 async function billingRow(userId: string): Promise<BillingRow | null> {
   const found = await query<BillingRow>(
-    `select spoken_started, last_spoken_at, stripe_customer_id, subscription_status from billing where user_id = $1`,
+    `select spoken_started, last_spoken_at, stripe_customer_id, subscription_status, comped from billing where user_id = $1`,
     [userId],
   );
   return found.rows[0] ?? null;
 }
 
-const isPaid = (row: BillingRow | null) => Boolean(row?.subscription_status && PAID_STATUSES.includes(row.subscription_status));
+const subscribed = (row: BillingRow | null) => Boolean(row?.subscription_status && PAID_STATUSES.includes(row.subscription_status));
+/** Unlimited: a running subscription, or an account we gave it to (`comped`, set by hand in the database). */
+const isPaid = (row: BillingRow | null) => subscribed(row) || Boolean(row?.comped);
 
 /** When a free account that has used its first interviews gets the next one. Null: it can start one now. */
 function nextFreeAt(row: BillingRow | null, freeAtStart: number, now: Date): Date | null {
@@ -43,6 +46,7 @@ export async function getPlan(ctx: ServerContext, userId: string): Promise<PlanD
   const started = row?.spoken_started ?? 0;
   return {
     plan: paid ? "paid" : "free",
+    comped: Boolean(row?.comped) && !subscribed(row),
     billingAvailable: Boolean(ctx.billing),
     monthlyPrice: MONTHLY_PRICE,
     canManage: Boolean(ctx.billing && row?.stripe_customer_id),
@@ -58,7 +62,7 @@ export async function getPlan(ctx: ServerContext, userId: string): Promise<PlanD
 const day = (date: Date) => date.toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
 
 /**
- * Uses one spoken interview. Subscribers always can. A free account can for its first few,
+ * Uses one spoken interview. Subscribers and comped accounts always can. A free account can for its first few,
  * then once a week. One statement, so starts arriving together can't pass the limit.
  */
 export async function reserveSpoken(ctx: ServerContext, userId: string, now: Date): Promise<void> {
@@ -67,7 +71,7 @@ export async function reserveSpoken(ctx: ServerContext, userId: string, now: Dat
     `insert into billing (user_id, spoken_started, last_spoken_at) values ($1, 1, $2)
      on conflict (user_id) do update
        set spoken_started = billing.spoken_started + 1, prev_spoken_at = billing.last_spoken_at, last_spoken_at = $2, updated_at = now()
-       where billing.subscription_status = any($3) or billing.spoken_started < $4
+       where billing.comped or billing.subscription_status = any($3) or billing.spoken_started < $4
           or billing.last_spoken_at is null or billing.last_spoken_at <= $2::timestamptz - interval '7 days'
      returning 1`,
     [userId, now, PAID_STATUSES, free],
@@ -97,7 +101,8 @@ const billingOff = () => new HttpError(503, "billing_not_configured", "Subscript
 export async function startCheckout(ctx: ServerContext, user: SignedInUser): Promise<string> {
   if (!ctx.billing) throw billingOff();
   const row = await billingRow(user.uid);
-  if (isPaid(row)) throw new HttpError(409, "already_subscribed", "You're already subscribed.");
+  if (subscribed(row)) throw new HttpError(409, "already_subscribed", "You're already subscribed.");
+  if (row?.comped) throw new HttpError(409, "already_subscribed", "This account already has Unlimited.");
   return ctx.billing.checkoutUrl({ userId: user.uid, email: user.email, customerId: row?.stripe_customer_id ?? null });
 }
 
