@@ -1296,3 +1296,6 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
 2026-12-30 finding: a real test payment worked end to end on Saaz's machine (Stripe test mode): checkout, the webhook (200) and the plan page turning to subscribed. The portal and cancelling are still untried.
 2026-12-30 finding: Saaz's Stripe account is old Bridge's. In test mode it still has a registered webhook at `bridge-assessements.onrender.com` listening for `checkout.session.completed`, and that server was suspended on 2026-12-29. Stripe's checkout page holds the redirect for up to 10 seconds while a registered webhook fails to answer, which is the several-second wait Saaz saw after paying. Our code adds no wait. Nothing changed (Saaz asked for read-only). Live mode was not looked at and may have the same webhook.
   ask: Saaz to decide: disable that old webhook, in test and live mode, before taking real payments
+2026-12-30 decision: the new product keeps using old Bridge's Stripe account (Saaz: old Bridge never had a real paying customer).
+  rejected: a separate Stripe account for the new product (the AI's suggestion, to keep the two products' records apart)
+  still open: the old webhook at `bridge-assessements.onrender.com` is still enabled, so every checkout waits about 10 seconds before returning
