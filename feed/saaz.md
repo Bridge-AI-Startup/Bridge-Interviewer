@@ -1248,3 +1248,5 @@
   AI's caution, raised with Saaz: 1,033 problems are collected, which is one thousand, not thousands
   replaces: the task-list point that "Thousands of problems" needs rewording
 2026-12-30 finding: Saaz says both founders study data science at UCSD; Aditya's line now reads "DS @ UCSD. Incoming at Microsoft and Amazon."
+2026-12-30 decision: the founders' lines put the companies first and the school last (Saaz: the school is the least impressive part): "Incoming at Stripe, ex-JPMorgan. DS @ UCSD." and "Incoming at Microsoft and Amazon. DS @ UCSD."
+  replaces: 2026-12-30 decision: Saaz's line on the founders note reads "DS @ UCSD. Incoming at Stripe, ex-JPMorgan."
