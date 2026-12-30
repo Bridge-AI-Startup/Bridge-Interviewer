@@ -19,6 +19,7 @@ Reasons and rejected options are not here. When a line affects your work, look u
 - Sign-up is required before the app: landing Start buttons go to Google sign-up, then account setup, then the app. Sign-in and all data are on Supabase (Postgres). The server still checks tokens and ownership. (saaz 2026-12-28)
 - The site is live at www.bridge-jobs.com: the web app on Vercel, which redeploys on every push to `main` and sends `/api` to our server on Render. So there is no `VITE_API_URL` and no cross-site setup. `apps/web/vercel.json` (saaz 2026-12-29)
 - Each person can start 3 interviews per UTC day (`INTERVIEWS_PER_DAY`). There is deliberately no limit across everyone. One interview gets at most 300 interviewer replies and 12 voice connections. `apps/server/src/services/usage.ts` (aditya 2026-12-26)
+- Planned, not built: a paid subscription on Stripe with unlimited interviews, to see whether people will pay, not for profit. No packs. Free accounts will get their first 3 spoken interviews at any pace, then 1 a week, with text open. Until it is built the line above applies. (saaz 2026-12-30)
 - Local development and tests use local Postgres and the team's Supabase project for sign-in, never a sign-in bypass. (2026-12-16-sign-in-emulator.md, saaz 2026-12-28)
 - Stay on React 18, React Router 7 and TypeScript 6.0. (2026-12-16-dependency-versions.md)
 - Every artifact or visualization made for this project is also saved in `.ctx/docs/` and listed in `.ctx/docs/index.md`, in the same turn, without being asked. (aditya 2026-12-26)

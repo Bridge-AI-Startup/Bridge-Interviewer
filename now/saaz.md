@@ -25,7 +25,7 @@ Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies st
 **Open questions:** which OpenAI models; Saaz called these out of date. Local first words took 1.7 to 4.4 s.
 
 ## Voice cost and paid version
-A 40-minute spoken interview costs $3.20 of ElevenLabs (measured 2026-12-30). Cutting it is not urgent. Paid version: subscription only, unlimited interviews, to see whether people will pay; free leans to 2 spoken a week. In `state/tasks.md`; nothing built.
+A 40-minute spoken interview costs $3.20 of ElevenLabs (measured 2026-12-30). Cutting it is not urgent. Paid version: subscription only, unlimited interviews, to see whether people will pay; free gets the first 3 spoken interviews, then 1 a week. In `state/tasks.md`; nothing built.
 **Open questions:** the price; whether subscribers keep the 3-a-day guard.
 
 ## Product, decided or waiting on Saaz

@@ -1277,3 +1277,8 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
 2026-12-30 leaning: free accounts get 2 spoken interviews a week (Saaz: "maybe"), in place of 3 a day. Not built.
   rejected: 1 spoken interview a month on free (the AI's suggestion)
   cost: up to about $28 of voice a month for a free account that uses every one, at $3.20 each
+2026-12-30 decision: free accounts get their first 3 spoken interviews at any pace, then 1 a week; text interviews stay open (Saaz). Subscribers are unlimited. Not built, so 3 a day still applies to everyone until it is.
+  why: people need a few interviews before they can decide to pay, and should be able to reach that decision in days
+  replaces: 2026-12-30 leaning: free accounts get 2 spoken interviews a week
+  still open: the price (the AI suggested $19 a month); whether subscribers keep the 3-a-day guard
+  ask: Aditya, this changes your per-day limit in `usage.ts` (2026-12-26) for free accounts once built. Objections?
