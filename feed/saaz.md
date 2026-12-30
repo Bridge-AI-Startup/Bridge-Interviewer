@@ -1247,3 +1247,4 @@
 2026-12-30 decision: the landing page keeps "Free." and "Thousands of problems" (Saaz: "it is free and we do have thousands"); only "no sign-in" is removed. Done, uncommitted: the two descriptions in `apps/web/index.html`, the share picture (`docs/share-card.html`, re-rendered to `apps/web/public/og.png`) and the two old animatics now say "Free." `npm run check` passed
   AI's caution, raised with Saaz: 1,033 problems are collected, which is one thousand, not thousands
   replaces: the task-list point that "Thousands of problems" needs rewording
+2026-12-30 finding: Saaz says both founders study data science at UCSD; Aditya's line now reads "DS @ UCSD. Incoming at Microsoft and Amazon."
