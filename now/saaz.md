@@ -1,5 +1,5 @@
 # Saaz, now
-Updated: 2026-12-30
+Updated: 2026-12-31
 
 ## App screens
 **Working on:** the rebuilt screens (`/practice` as a home with a start panel, feedback by area, a problem table, recent interviews; `GET /api/problems`) are merged with Aditya's 2026-12-26 work, committed and pushed.
@@ -15,7 +15,7 @@ Music licence confirmed by Saaz.
 ## Landing ring
 **Working on:** the problems ring. Every card is now a collected problem (Two Sum, Merge Intervals and 13 more, with 8 follow-ups) with a drawing of its own example, and a click starts it; a signed-out pick survives sign-up. Pushed and live (f50b49a, 2026-12-30). The live database now holds all 1,033 collected problems (2026-12-29).
 **Next:** a signed-in click through on the live site, phone width, full-speed motion.
-**Open questions:** what the permission letters cover. Company names on the cards are still placeholders. Do SQL and machine learning problems run live (needs `build:sandbox` on the live E2B account)?
+**Open questions:** what the permission letters cover. Company tags on the cards are placeholders, to fix later (Saaz, 2026-12-31); the page's other claims are closed. Do SQL and machine learning problems run live (needs `build:sandbox` on the live E2B account)?
 
 ## About page and founders
 Live (e4bf04b): `/about`, founders row, top bar with only About and the start button, no "Free." on the page or share picture. Phone fixes pushed (full-screen video, bubble timing, hero clouds), not seen on a real phone. **Next:** Saaz tries them on his phone.
@@ -36,4 +36,4 @@ Stripe task closed; Aditya is comped too. ElevenLabs auto top-up is on, capped a
 - Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
 
 ## Asks
-**Where the code is:** `main` at 18849cd, pushed, live.
+**Where the code is:** `main` at bdcb763, pushed.
