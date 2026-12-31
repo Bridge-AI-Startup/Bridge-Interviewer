@@ -35,5 +35,5 @@ A 40-minute spoken interview costs $3.20 of ElevenLabs; cutting it is not urgent
 - Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
 
 ## Asks
-- Aditya: daily run: fill `progress.md`, save its instructions in `state/prompts/`, remove old `aditheawesome` pages.
+- Aditya: daily run: fill `progress.md`, save its instructions in `state/prompts/`.
 **Where the code is:** `main` at e3b35d0, pushed, live.
