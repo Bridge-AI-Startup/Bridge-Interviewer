@@ -3,7 +3,8 @@ Updated: 2026-12-31
 
 ## App screens
 **Working on:** the rebuilt screens (`/practice` as a home with a start panel, feedback by area, a problem table, recent interviews; `GET /api/problems`) are merged with Aditya's 2026-12-26 work, committed and pushed.
-**Next:** try a real interview on a phone (room fixed and live, cb82157; seen with sample data only), run the browser tests, then `setup:voice` and a spoken interview.
+Signed-in screens checked at 375px on the live site 2026-12-31; three small room fixes are uncommitted.
+**Next:** a spoken interview on a real phone, run the browser tests, then `setup:voice` and a spoken interview.
 **Open questions:** is the mean of the scored areas the right "overall" score?
 
 ## Launch video
