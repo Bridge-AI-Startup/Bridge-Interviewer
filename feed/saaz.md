@@ -1321,3 +1321,5 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
   left, Saaz: add `charge.refunded` to the live webhook's events in Stripe, or nothing happens; the restricted key must be allowed to write Subscriptions
 2026-12-30 working-on: pushed 08dccf0, live on Render at 01:33 UTC on 2026-12-31 (health up): a full refund cancels the subscription. It does nothing until Saaz adds `charge.refunded` to the live webhook's events in Stripe, and it has never run against real Stripe.
   replaces: 2026-12-30 "Committed, not pushed"
+2026-12-30 finding: Saaz added `charge.refunded` to the live webhook (now five events) and confirmed the restricted live key has Subscriptions set to Write. Refund-ends-access is fully set up on live but still untested: no refund has been made since.
+  replaces: 2026-12-30 "It does nothing until Saaz adds `charge.refunded`"

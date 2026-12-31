@@ -27,7 +27,7 @@ Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies st
 
 ## Voice cost and paid version
 A 40-minute spoken interview costs $3.20 of ElevenLabs; cutting it is not urgent. Paid version live and tried with real money 2026-12-30: free gets the first 3 spoken interviews, then 1 a week; $19 a month unlimited; terms at `/terms`; Saaz's account is comped (f5ad1bc).
-**Next:** Saaz adds `charge.refunded` to the live webhook and tries one refund (the code is live, 08dccf0). Saaz: ElevenLabs billing.
+**Next:** one real refund on live to prove a refund ends access (code 08dccf0 and the Stripe event are both in place). Saaz: ElevenLabs billing.
 
 ## Product, decided or waiting on Saaz
 - Decided, not built: the app picks the next interview and says why; Home and Problems become separate pages. Drawn in `docs/product-map.html`, not reviewed by Saaz.
