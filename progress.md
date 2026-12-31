@@ -8,6 +8,10 @@ What Saaz and Aditya finished, day by day, newest first. The task list says what
 - **Each person's AI writes only that person's lines.** If a day shows up twice after a sync, join the two.
 - Days before 2026-12-30 were filled in on 2026-12-30 from the commits on `main` and both feeds.
 
+## 2026-12-31 Thu
+
+- **Aditya:** Problems have their own page with suggestions, 12 bundles, filters and company styles, and Home leads with one suggested interview (on his Mac, not pushed yet)
+
 ## 2026-12-30 Wed
 
 - **Saaz:** People with an account can log in from the landing and About pages: a "Log in" link in the top bar (18849cd)
