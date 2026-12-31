@@ -49,7 +49,7 @@ search them.
 | Running code | `server/src/services/e2b/graderSandbox.ts` | One sandbox per interview, created on first run and killed at the end |
 | Evidence checks | `server/src/services/evaluation/communication.ts`, `llmJson.ts` | Keep the rule that every citation must match a real moment |
 | Replay | `client/src/components/proctoring/VideoTimelineWithCriteria.jsx` | Seek to report moments |
-| Auth | `server/src/utils/auth.ts`, `server/src/config/firebaseAdmin.ts`, `shorts/client/src/lib/useAuth.js`, `socialAuth.js` | New Firebase project |
+| Auth | `server/src/utils/auth.ts`, `server/src/config/firebaseAdmin.ts`, `shorts/client/src/lib/useAuth.js`, `socialAuth.js` | Not used: sign-in is Supabase with Google (`apps/server/src/auth/supabase.ts`, `apps/web/src/lib/auth.tsx`) |
 
 ## Core design
 
