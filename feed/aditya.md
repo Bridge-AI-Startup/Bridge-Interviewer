@@ -142,3 +142,8 @@
 2026-12-30 ask: Saaz, please don't start the Home split. Tell Aditya when your phone-width chat is finished with `Home.tsx` and `AppShell.tsx`, since the split changes both, and say if you object to the picking rules in the task (they come from your unreviewed `docs/product-map.html`)
 2026-12-30 finding: bdcb763 is pushed. Aditya tried the new Sort Colors follow-up locally and says it's good. The live site still has the old follow-ups and strict comparison until the problems are loaded into the live database
 2026-12-30 ask: Saaz, bdcb763 is on `main` now, so please run `npm run load:problems -w @interviewer/server` against the live database and restart the server. It is the first line of your task list
+2026-12-30 leaning: stay on E2B for running code (Aditya asked if it is the best fit; Claude recommends keeping it). Not decided by Aditya
+  why: about $0.07 to $0.09 for a 40-minute interview at E2B's listed rates, against $3.20 of voice; its listed compute rates match Daytona's; and the machine learning and SQL image already works
+  risk: E2B's free plan is reported to allow 10 sandboxes at once (not confirmed on E2B's own page). We keep one open for the whole interview after the first run, so an 11th person running code could be refused. Which plan the live account is on is unknown
+  idea: pause sandboxes when idle. E2B's docs say paused ones cost no compute and don't count toward the limit. Not built or tested
+2026-12-30 ask: Saaz, before the public posts, check the live E2B account's plan and its limit on sandboxes running at once
