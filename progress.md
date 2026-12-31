@@ -10,7 +10,7 @@ What Saaz and Aditya finished, day by day, newest first. The task list says what
 
 ## 2026-12-31 Thu
 
-- **Saaz:** the two old merged branches (`voice-designs`, `claude/project-thread-9qe6d9`) are gone from GitHub
+- **Saaz:** the four old branches are gone from GitHub (`voice-designs`, `claude/project-thread-9qe6d9`, `app-landing`) and from his Mac (`supabase-move`); only `main`, `ctx` and `board` are left
 - **Aditya:** Problems have their own page with suggestions, 12 bundles, filters and company styles, and Home leads with one suggested interview (on his Mac, not pushed yet)
 
 ## 2026-12-30 Wed
