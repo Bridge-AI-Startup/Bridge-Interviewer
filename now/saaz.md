@@ -32,7 +32,7 @@ A 40-minute spoken interview costs $3.20 of ElevenLabs; cutting it is not urgent
 ## Product, decided or waiting on Saaz
 - Decided, not built: the app picks the next interview and says why; Home and Problems become separate pages. Drawn in `docs/product-map.html`, not reviewed by Saaz.
 - Landing page: "no sign-in" and "Free." removed (Saaz, 2026-12-30); "Thousands of problems" stays. The company names on the cards are still placeholders.
-- Board of done and left (`docs/board/`, `progress.md`) is built: put it on GitHub Pages and push?
+- Board (`docs/board/`): put it on GitHub Pages and push?
 - Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
 
 ## Asks
