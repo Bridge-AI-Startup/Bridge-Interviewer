@@ -3,7 +3,7 @@ Updated: 2026-12-31
 
 ## App screens
 **Working on:** the rebuilt screens (`/practice` as a home with a start panel, feedback by area, a problem table, recent interviews; `GET /api/problems`) are merged with Aditya's 2026-12-26 work, committed and pushed.
-Signed-in screens checked at 375px on the live site 2026-12-31; three small room fixes are uncommitted.
+Signed-in screens checked at 375px on the live site 2026-12-31; three small room fixes are committed (f9fc921), not pushed.
 **Next:** a spoken interview on a real phone, run the browser tests, then `setup:voice` and a spoken interview.
 **Open questions:** is the mean of the scored areas the right "overall" score?
 
@@ -37,4 +37,4 @@ Stripe task closed; Aditya is comped too. ElevenLabs auto top-up is on, capped a
 - Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
 
 ## Asks
-**Where the code is:** `main` at bdcb763, pushed.
+**Where the code is:** `main` at f9fc921, not pushed (bdcb763 is live).
