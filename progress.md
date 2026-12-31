@@ -10,6 +10,8 @@ What Saaz and Aditya finished, day by day, newest first. The task list says what
 
 ## 2026-12-31 Thu
 
+- **Saaz:** the shared notes describe the app as it is now: Google sign-up, Postgres on Supabase, the $19 plan and today's limits (`state/architecture.md`, `state/product.md`, `state/prompts/build.md`)
+- **Saaz:** signing in at localhost:5173 with Google works, so Aditya can run the app locally
 - **Saaz:** the four old branches are gone from GitHub (`voice-designs`, `claude/project-thread-9qe6d9`, `app-landing`) and from his Mac (`supabase-move`); only `main`, `ctx` and `board` are left
 - **Aditya:** Problems have their own page with suggestions, 12 bundles, filters and company styles, and Home leads with one suggested interview (on his Mac, not pushed yet)
 

@@ -35,5 +35,9 @@ Stripe task closed; Aditya is comped too. ElevenLabs auto top-up is on, capped a
 - Decided, not built: the app picks the next interview and says why; Home and Problems become separate pages. Drawn in `docs/product-map.html`, not reviewed by Saaz.
 - Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
 
+## Ready tasks (2026-12-31)
+**Working on:** Saaz asked for every Ready task. Done: the state pages match Supabase, and local Google sign-in works.
+**Next:** Saaz: load the fixed problems (run `load:problems` with the live address, or let Claude read it from Render), approve Vercel Pro ($20 a month; it is on Hobby), add the browser-test user in Supabase, sign in to E2B to check its plan, and do the spoken interview.
+
 ## Asks
 **Where the code is:** `main` at 1881bb0, pushed 2026-12-31 (README and the phone fixes f9fc921). GitHub has only `main`, `ctx` and `board`.
