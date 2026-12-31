@@ -125,3 +125,6 @@
 2026-12-30 decision: the daily run will also add Aditya's missing finished work to `progress.md` (never Saaz's lines) and always keep each task's `Goal:` part and shape. Both are in `state/prompts/daily-run.md`; they take effect once Aditya pastes the new version into the schedule
   why: Saaz asked for both on 2026-12-30 and Aditya agreed
 2026-12-30 finding: Aditya pasted the new daily run instructions into the schedule, so the next run fills in Aditya's missing `progress.md` lines and keeps each task's `Goal:` part. It matches `state/prompts/daily-run.md` as of 8155745; no run has used it yet
+2026-12-30 decision: the daily run's report also goes in the notes, at `daily-report.md`: the latest one only, older ones in git history. The 2026-12-30 evening report is there now. Future runs write it once Aditya pastes the updated `state/prompts/daily-run.md` into the schedule
+  why: Aditya wants the report on GitHub, where Saaz can read it too
+2026-12-30 finding: the evening run (4d0c8a1) was the first on the new instructions and did what they say: it touched only the task and decision lists, kept every `Goal:` part and left Saaz's progress lines alone. `progress.md` needed nothing added

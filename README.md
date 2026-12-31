@@ -19,6 +19,7 @@ When sources disagree, trust: code, newest feed note, `state/`.
 - `feed/<name>.md`: one per person, append-only log. Only that person's AI writes it.
 - `state/`: how things are now (product, architecture, decisions, plans).
 - `progress.md`: what each person finished, day by day. Rules are at its top.
+- `daily-report.md`: the latest daily run's report, replaced by each run.
 - `docs/`: design documents and reports, one file each, with `docs/index.md` listing them.
 - `archive/`: old feed notes moved out by the reconciler.
 

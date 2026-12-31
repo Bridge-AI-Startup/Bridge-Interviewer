@@ -24,7 +24,7 @@ Reasons and rejected options are not here. When a line affects your work, look u
 - Local development and tests use local Postgres and the team's Supabase project for sign-in, never a sign-in bypass. (2026-12-16-sign-in-emulator.md, saaz 2026-12-28)
 - Stay on React 18, React Router 7 and TypeScript 6.0. (2026-12-16-dependency-versions.md)
 - Every artifact or visualization made for this project is also saved in `.ctx/docs/` and listed in `.ctx/docs/index.md`, in the same turn, without being asked. (aditya 2026-12-26)
-- A daily Claude run (7:43 AM Eastern) updates `state/tasks.md` and this list, and adds Aditya's missing finished work to `progress.md`, never Saaz's lines. It never edits feeds or now pages. Sessions still update both as they work. (aditya 2026-12-26, 2026-12-30)
+- A daily Claude run (7:43 AM Eastern) updates `state/tasks.md` and this list, and adds Aditya's missing finished work to `progress.md`, never Saaz's lines. Its report goes in `daily-report.md`. It never edits feeds or now pages. Sessions still update both as they work. (aditya 2026-12-26, 2026-12-30)
 - `progress.md` logs what each person finished, one line each, written by that person's AI in the same turn. Every task in `state/tasks.md` names a goal. The board at https://bridge-ai-startup.github.io/Bridge-Interviewer/ reads both, so keep their formats. (saaz 2026-12-30)
 - The now page has one section per thread of work; a chat rewrites only its own, and any chat deletes an ask once the other person answers it. `scripts/ctx.sh` warns when the page is too long or out of date. (saaz 2026-12-26)
 
