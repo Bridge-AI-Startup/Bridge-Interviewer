@@ -1340,3 +1340,4 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
 2026-12-30 finding: a short guide to the whole notes system is at `docs/how-the-notes-work.html`
 2026-12-30 finding: Aditya's Google account has Unlimited on live now (Saaz asked; set by Claude on the `billing` table by his sign-in id, since he has no profile yet). Saaz's school account already had it. Not seen on Aditya's plan page.
   replaces: 2026-12-30 ask "To give your own account Unlimited on live" (Aditya no longer needs to run the insert; the `db:migrate` ask stands)
+2026-12-30 finding: the board has a third view, Columns (Saaz asked for a more visual way to see tasks): one lane per person, tasks under Waiting, Ready and In progress by the first words after each task's title, and what that person finished in the last 7 days. Live. It reads the same two files, so the task list's status words (Ready, In progress, Blocked, Waits, Not urgent) now decide the column

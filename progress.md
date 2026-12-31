@@ -20,6 +20,7 @@ What Saaz and Aditya finished, day by day, newest first. The task list says what
 - **Saaz:** Live database password reset after it was pasted into a chat
 - **Saaz:** A full refund now ends the subscription by itself; live, not yet tried with a real refund (08dccf0)
 - **Saaz:** This progress log, and the board that shows it beside the task list, live at https://bridge-ai-startup.github.io/Bridge-Interviewer/ (e3b35d0)
+- **Saaz:** The board has a Columns view: each person's tasks under Waiting, Ready and In progress, beside what they finished in the last 7 days
 - **Saaz:** A guide to how the shared notes, the log and the board work (`docs/how-the-notes-work.html`)
 
 ## 2026-12-29 Tue
