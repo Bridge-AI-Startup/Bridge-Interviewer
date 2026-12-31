@@ -100,6 +100,26 @@
   .both { margin-top: 48px; }
   .both ul { list-style: none; padding: 0; margin: 0; }
   .both li { padding: 12px 0; border-top: 1px solid var(--s200); max-width: 80ch; color: var(--s600); }
+  /* columns: one lane per person, tasks sorted into columns by status */
+  .kscroll { overflow-x: auto; padding-top: 22px; }
+  .kb { display: grid; grid-template-columns: repeat(4, minmax(210px, 1fr)); column-gap: 14px; min-width: 900px; }
+  .kb .head { padding: 0 2px 10px; border-bottom: 1px solid var(--ink); display: flex; justify-content: space-between; align-items: baseline; }
+  .kb .head .label { color: var(--ink); }
+  .kb .head.go .label:first-child { background: var(--lime); padding: 1px 6px; border-radius: 3px; }
+  .kb .lane { grid-column: 1 / -1; font-family: var(--display); font-weight: 500; font-size: 20px; letter-spacing: -.015em; padding: 26px 2px 10px; display: flex; align-items: baseline; gap: 10px; }
+  .kb .cell { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--s200); min-width: 0; }
+  .kb .none { color: var(--s400); font-size: 14px; padding: 8px 2px; }
+  details.card { background: var(--s50); border: 1px solid var(--s200); border-radius: 10px; }
+  details.card[open] { background: var(--paper); border-color: var(--ink); }
+  details.card summary { list-style: none; cursor: pointer; padding: 11px 12px; font-size: 15px; font-weight: 500; line-height: 1.35; }
+  details.card summary::-webkit-details-marker { display: none; }
+  details.card summary .chip { display: inline-block; margin: 7px 0 0; }
+  details.card .more { padding: 0 12px 12px; font-size: 14px; color: var(--s600); }
+  details.card .more p { margin: 0 0 8px; }
+  details.card .more .donewhen { color: var(--ink); }
+  .card.did { background: none; border: 1px solid var(--s200); border-radius: 10px; padding: 10px 12px; font-size: 14px; line-height: 1.4; color: var(--s600); }
+  .card.did .label { display: block; margin-bottom: 3px; font-size: 10px; }
+  .kb .morelink { font-family: var(--label); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 4px 2px; color: var(--s600); }
   .empty, .err { padding: 40px 0; color: var(--s600); }
   .err { color: var(--ink); }
 
@@ -136,6 +156,7 @@
     <div class="seg" id="views">
       <button type="button" data-view="progress">Done <span class="c" id="c-done"></span></button>
       <button type="button" data-view="tasks">Left <span class="c" id="c-left"></span></button>
+      <button type="button" data-view="columns">Columns</button>
     </div>
     <div class="seg" id="people">
       <button type="button" data-who="">Both</button>
@@ -272,13 +293,40 @@ function renderTasks() {
   return `<div class="cols${names.length < 2 ? " one" : ""}">${cols}</div>${both}`;
 }
 
+function renderColumns() {
+  const weekAgo = iso(new Date(Date.now() - 6 * 864e5));
+  const cols = [["Waiting", ""], ["Ready", ""], ["In progress", "go"], ["Done, last 7 days", ""]];
+  const column = (t) => t.status[1] === "go" ? 2 : t.status[1] === "ready" ? 1 : 0;
+  const names = [...new Set([...state.tasks.map((t) => t.name), ...state.days.flatMap((d) => d.items.map((i) => i.name))])]
+    .filter((n) => !state.who || n.toLowerCase() === state.who);
+  const lanes = names.map((n) => {
+    const who = n.toLowerCase();
+    const tasks = state.tasks.filter((t) => t.who === who);
+    const done = state.days.filter((d) => d.date >= weekAgo).flatMap((d) => d.items.filter((i) => i.who === who).map((i) => ({ ...i, date: d.date })));
+    const cells = [0, 1, 2].map((c) => tasks.filter((t) => column(t) === c).map((t) =>
+      `<details class="card"><summary>${inline(t.title)}${c === 0 && t.status[0] !== "Waiting" ? `<br><span class="chip ${t.status[1]}">${t.status[0]}</span>` : ""}</summary>
+        <div class="more">${t.rest ? `<p>${inline(t.rest)}</p>` : ""}${t.done ? `<p class="donewhen"><span class="label">Done when</span><br>${inline(t.done)}.</p>` : ""}</div></details>`));
+    cells.push(done.slice(0, 6).map((i) => `<div class="card did"><span class="label">${longDay(i.date)}</span>${inline(i.text)}</div>`)
+      .concat(done.length > 6 ? [`<a class="morelink" href="#progress">+ ${done.length - 6} more in Done</a>`] : []));
+    const counts = [0, 1, 2].map((c) => tasks.filter((t) => column(t) === c).length).concat(done.length);
+    return { n, cells, counts, left: tasks.length };
+  });
+  if (!lanes.length) return '<p class="empty">Nothing here yet.</p>';
+  const total = (c) => lanes.reduce((sum, l) => sum + l.counts[c], 0);
+  return `<div class="kscroll"><div class="kb">
+    ${cols.map(([name, cls], c) => `<div class="head ${cls}"><span class="label">${name}</span><span class="label">${total(c)}</span></div>`).join("")}
+    ${lanes.map((l) => `<div class="lane">${esc(l.n)} <span class="label">${l.left} left · ${l.counts[3]} done this week</span></div>
+      ${l.cells.map((cards) => `<div class="cell">${cards.join("") || '<span class="none">Nothing</span>'}</div>`).join("")}`).join("")}
+  </div></div>`;
+}
+
 function render() {
   for (const b of document.querySelectorAll("#views button")) b.setAttribute("aria-pressed", b.dataset.view === state.view);
   for (const b of document.querySelectorAll("#people button")) b.setAttribute("aria-pressed", b.dataset.who === state.who);
   document.getElementById("c-done").textContent = state.days.flatMap((d) => d.items).filter(mine).length;
   document.getElementById("c-left").textContent = state.tasks.filter(mine).length;
   renderPanel();
-  document.getElementById("main").innerHTML = state.view === "tasks" ? renderTasks() : renderProgress();
+  document.getElementById("main").innerHTML = state.view === "tasks" ? renderTasks() : state.view === "columns" ? renderColumns() : renderProgress();
   stamp();
 }
 
@@ -309,7 +357,7 @@ async function load() {
 
 function fromHash() {
   const h = location.hash.slice(1);
-  if (h === "tasks" || h === "progress") state.view = h;
+  if (h === "tasks" || h === "progress" || h === "columns") state.view = h;
   if (h.startsWith("d-")) state.view = "progress";
 }
 document.getElementById("views").addEventListener("click", (e) => {
