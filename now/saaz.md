@@ -36,4 +36,4 @@ Stripe task closed; Aditya is comped too. ElevenLabs auto top-up is on, capped a
 - Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
 
 ## Asks
-**Where the code is:** `main` at f9fc921, not pushed (bdcb763 is live).
+**Where the code is:** `main` at 1881bb0, pushed 2026-12-31 (README and the phone fixes f9fc921). GitHub has only `main`, `ctx` and `board`.
