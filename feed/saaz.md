@@ -1338,3 +1338,5 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
 2026-12-30 finding: the board is live at https://bridge-ai-startup.github.io/Bridge-Interviewer/ (Saaz said to publish it). GitHub Pages serves the `board` branch, which holds only a copy of `docs/board/index.html`; after changing that file, copy it to the branch. The reminder and the missing-day warning are pushed to `main` (e3b35d0), so Aditya gets them on his next pull
   replaces: 2026-12-30 finding: `docs/board/index.html` is one page for done and left (its "Not at a link yet")
 2026-12-30 finding: a short guide to the whole notes system is at `docs/how-the-notes-work.html`
+2026-12-30 finding: Aditya's Google account has Unlimited on live now (Saaz asked; set by Claude on the `billing` table by his sign-in id, since he has no profile yet). Saaz's school account already had it. Not seen on Aditya's plan page.
+  replaces: 2026-12-30 ask "To give your own account Unlimited on live" (Aditya no longer needs to run the insert; the `db:migrate` ask stands)
