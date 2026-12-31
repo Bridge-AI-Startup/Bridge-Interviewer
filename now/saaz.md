@@ -28,13 +28,13 @@ Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies st
 
 ## Voice cost and paid version
 A 40-minute spoken interview costs $3.20 of ElevenLabs; cutting it is not urgent. Paid version live and tried with real money 2026-12-30: free gets the first 3 spoken interviews, then 1 a week; $19 a month unlimited; terms at `/terms`; Saaz's account is comped (f5ad1bc).
-Stripe task closed 2026-12-30; Aditya's account is comped too. ElevenLabs auto top-up is on, capped at $20 a month (about 10 interviews in all).
-**Next:** nothing to build. Watch the first real refund and the test subscription's month end (2027-01-30); raise the cap before the public posts.
+Stripe task closed; Aditya is comped too. ElevenLabs auto top-up is on, capped at $20 a month (about 10 interviews).
+**Next:** raise the cap before the public posts.
 
 ## Product, decided or waiting on Saaz
 - Decided, not built: the app picks the next interview and says why; Home and Problems become separate pages. Drawn in `docs/product-map.html`, not reviewed by Saaz.
 - Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
 
 ## Asks
-- Aditya: daily run: fill `progress.md`, save its instructions in `state/prompts/`.
+- Aditya: daily run: fill `progress.md`.
 **Where the code is:** `main` at e3b35d0, pushed, live.
