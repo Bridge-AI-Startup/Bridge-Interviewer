@@ -16,6 +16,7 @@ import { getPlan, handleBillingEvent, openPortal, startCheckout } from "./servic
 import { getProfile, saveProfile } from "./services/profile";
 import { createSession, getSession, listSessions, loadOwned } from "./services/sessions";
 import { languagesOf, listedProblems } from "./problems";
+import { companiesFor } from "./problems/companies";
 
 export interface AppDependencies {
   verifyToken: TokenVerifier;
@@ -139,6 +140,8 @@ export function createApp({ verifyToken, isDatabaseReady, webOrigin, ctx, voiceL
         title: p.title,
         difficulty: p.difficulty,
         topics: p.topics ?? [],
+        kind: p.kind ?? "algorithm",
+        companies: companiesFor(p),
         languages: languagesOf(p),
         followUps: (p.followUps ?? []).map((f) => f.title),
       })),

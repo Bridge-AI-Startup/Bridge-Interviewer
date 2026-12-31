@@ -1,10 +1,10 @@
-import type { Difficulty, Language } from "@interviewer/shared";
+import type { Difficulty, Language, ProblemKind } from "@interviewer/shared";
 import { query } from "../db/pool";
 import { Problem, ProblemTests } from "../models/problem";
 import { canonical } from "../runner/compare";
 import { ofType } from "./accepts";
 import { addProblems } from "./index";
-import type { Compare, FollowUpDef, PartDef, ProblemDef, ProblemKind, TestCase } from "./types";
+import type { Compare, FollowUpDef, PartDef, ProblemDef, TestCase } from "./types";
 
 /** A part as saved in the database: plain data, with code as text. */
 export interface StoredPart {

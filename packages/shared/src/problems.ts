@@ -28,12 +28,18 @@ export interface PublicProblem {
   parts: PublicPart[];
 }
 
+/** Anything but "algorithm" is only started by choosing it. */
+export type ProblemKind = "algorithm" | "ml" | "sql" | "lesson";
+
 /** One line of the problem list: what anyone may see before an interview starts. */
 export interface ProblemSummary {
   id: string;
   title: string;
   difficulty: Difficulty;
   topics: string[];
+  kind: ProblemKind;
+  /** Companies whose interview style it resembles, closest first. Our own match, not reports of what was asked. */
+  companies: string[];
   /** What it can be solved in. */
   languages: Language[];
   /** Titles of its prepared follow-up parts, in order. */

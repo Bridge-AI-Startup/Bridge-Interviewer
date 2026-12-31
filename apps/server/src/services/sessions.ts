@@ -13,7 +13,8 @@ import { InterviewSession, type InterviewSessionDoc } from "../models/interviewS
 import { getProblem, languagesOf, listedProblems, toPublicProblem } from "../problems";
 import { requireInterviewLeft } from "./usage";
 
-const LIST_LIMIT = 50;
+// shortcut: the problem list works out what is solved from these, so past 500 interviews old ones stop counting.
+const LIST_LIMIT = 500;
 
 export function toDto(doc: InterviewSessionDoc): SessionDto {
   const problem = doc.problemId ? getProblem(doc.problemId) : null;

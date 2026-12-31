@@ -1,4 +1,4 @@
-import type { Difficulty, Language } from "@interviewer/shared";
+import type { Difficulty, Language, ProblemKind } from "@interviewer/shared";
 import type { Accepts } from "./accepts";
 
 /** "approx" allows 1e-5 on decimals. "checker" asks the part's own `checker`, for problems with several right answers. */
@@ -57,9 +57,6 @@ export interface PartDef {
 }
 
 export type FollowUpDef = PartDef & { whatsNew: string };
-
-export const PROBLEM_KINDS = ["algorithm", "ml", "sql", "lesson"] as const;
-export type ProblemKind = (typeof PROBLEM_KINDS)[number];
 
 export interface ProblemDef extends PartDef {
   id: string;
