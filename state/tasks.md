@@ -26,6 +26,8 @@ Both people's sessions load this list. When the user says "next", take their top
 - **Split Home into Home and Problems, with a next-interview card.** Waits on Saaz's review of `docs/product-map.html` and on the phone-width check. Changes: `apps/web/src/pages`, problem topic tags. Done when Home leads with one suggested interview and says why.
 - **Bring the shared notes up to date with Supabase.** Ready. `state/architecture.md`, `state/product.md` and `state/prompts/build.md` still describe MongoDB, Firebase, anonymous guests, no interview cap and 25 voice connections; the code has Postgres, Google sign-up, 3 interviews a day and 12 connections. Changes: those three files. Done when they match `main`.
 
+- **Put the board at a link.** Waits on Saaz's yes. `docs/board/index.html` shows `progress.md` and this list on one page and works locally. Left: a `board` branch with that file, GitHub Pages turned on for it, and pushing the `scripts/ctx.sh` reminder so Aditya's sessions get it. Changes: `scripts/ctx.sh`, `scripts/ctx.test.mjs`, `AGENTS.md`, `.claude/launch.json`. Done when both people can open the link and a new line shows up there without anyone publishing.
+
 ## Waiting on both
 
 - Whether the collected problems stay on the public site, and what each NeetCode and LeetCode letter covers, written down. Saaz said yes on 2026-12-29 and they are live. Aditya's 2026-12-28 note set two conditions: Saaz's yes, and letters that cover commercial display. The second is still open.

@@ -1323,3 +1323,10 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
   replaces: 2026-12-30 "Committed, not pushed"
 2026-12-30 finding: Saaz added `charge.refunded` to the live webhook (now five events) and confirmed the restricted live key has Subscriptions set to Write. Refund-ends-access is fully set up on live but still untested: no refund has been made since.
   replaces: 2026-12-30 "It does nothing until Saaz adds `charge.refunded`"
+2026-12-30 decision: there is now a progress log, `progress.md`, for what each person finished, day by day (Saaz asked for an easier way to see daily progress and what he and Aditya got done, apart from the task list). Each person's AI adds one plain line in the same turn something is finished; a finished task moves from `state/tasks.md` to it. Days from 2026-12-16 were filled in from the commits on `main` and both feeds
+  why: finished tasks were deleted from the task list, so nothing showed what got done
+  note: this is not a status file. It holds only finished things, never work in progress (2026-12-17: status files are gone)
+  how it stays current: the rule is in the README and at the file's top (synced already); the reminder on every prompt and a session-start warning for a day with commits and no line are in `scripts/ctx.sh`, uncommitted on Saaz's `main` with a test and the `AGENTS.md` rule
+2026-12-30 finding: `docs/board/index.html` is one page for done and left: it reads `progress.md` and `state/tasks.md` from the `ctx` branch on GitHub when opened, so it needs no publishing after the first time. Seen working locally. Not at a link yet: a Claude artifact can't do it (artifacts may not fetch from other sites), so Claude proposes GitHub Pages from a `board` branch holding only this file, and is waiting on Saaz's yes
+  note: the page depends on the two files' formats, which are written in the README
+2026-12-30 ask: Aditya, could the daily run also add any of your finished work that is missing from `progress.md` (from the day's commits), and keep the task list's `- **Title.** Status. ... Done when ...` shape, which the board reads?

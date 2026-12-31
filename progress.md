@@ -18,7 +18,8 @@ What Saaz and Aditya finished, day by day, newest first. The task list says what
 - **Saaz:** Launch video posted on YouTube, music licence confirmed
 - **Saaz:** "No sign-in" removed from the page descriptions and share picture, and "Free." from the video (e3e1522, 1a86f33)
 - **Saaz:** Live database password reset after it was pasted into a chat
-- **Saaz:** This progress log
+- **Saaz:** A full refund now ends the subscription by itself, once `charge.refunded` is added to the live webhook (08dccf0)
+- **Saaz:** This progress log, and a board page that shows it beside the task list (`docs/board/index.html`)
 
 ## 2026-12-29 Tue
 
