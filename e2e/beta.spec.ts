@@ -4,7 +4,7 @@ import { openApp } from "./helpers";
 test("history deletes an interview", async ({ page }) => {
   await openApp(page);
 
-  await page.getByLabel("Coding interview").getByRole("button", { name: "Start coding interview" }).click();
+  await page.getByLabel("Your next interview").getByRole("button", { name: "Start interview" }).click();
   await expect(page).toHaveURL(/\/interviews\/[a-f0-9]{24}$/);
 
   await page.getByRole("link", { name: "History" }).click();

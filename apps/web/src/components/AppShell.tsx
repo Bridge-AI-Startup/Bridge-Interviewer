@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 
 const NAV = [
   ["/practice", "Practice"],
+  ["/problems", "Problems"],
   ["/history", "History"],
   ["/plan", "Plan"],
   ["/privacy", "Privacy"],
@@ -19,13 +20,14 @@ export function AppShell({ children, wide = false }: { children: ReactNode; wide
   const { user, signOut } = useAuth();
   return (
     <div className="min-h-screen">
-      <header className="hairline sticky top-0 z-20 border-b bg-paper/90 backdrop-blur">
-        <div className={cn("mx-auto flex h-14 items-center gap-1", wide ? "max-w-none px-4" : "max-w-6xl px-6")}>
+      <header className={cn("hairline sticky top-0 z-20 border-b bg-paper/90 backdrop-blur", wide && "max-sm:static")}>
+        <div className={cn("mx-auto flex h-14 items-center gap-1 max-sm:h-auto max-sm:flex-wrap max-sm:py-2", wide ? "max-w-none px-4" : "max-w-6xl px-6")}>
           <Link to="/practice" className="mr-auto flex items-center gap-2 font-display text-[17px]">
             <img src="/logo.png" alt="" width="28" height="28" className="size-7 object-cover" />
             Bridge
           </Link>
-          <nav className="flex items-center gap-1">
+          {/* A phone has no room for the links beside the logo: they get a row of their own. */}
+          <nav className="flex items-center gap-1 max-sm:order-last max-sm:-mx-2 max-sm:w-full">
             {NAV.map(([to, name]) => (
               <NavLink
                 key={to}
@@ -33,8 +35,6 @@ export function AppShell({ children, wide = false }: { children: ReactNode; wide
                 className={({ isActive }) =>
                   cn(
                     "rounded-md px-2 py-1.5 text-sm transition-colors hover:text-ink sm:px-3",
-                    // A phone has no room for it beside Sign out; the landing page's footer links to it.
-                    to === "/privacy" && "max-sm:hidden",
                     isActive ? "bg-black/[.05] font-medium text-ink" : "text-ink/60",
                   )
                 }
@@ -42,17 +42,17 @@ export function AppShell({ children, wide = false }: { children: ReactNode; wide
                 {name}
               </NavLink>
             ))}
-            {user && (
-              <button
-                type="button"
-                title={user.email ?? undefined}
-                onClick={() => void signOut()}
-                className="ml-1 whitespace-nowrap rounded-md border border-black/12 px-2 py-1.5 text-sm sm:ml-2 sm:px-3 text-ink/60 transition-colors hover:border-ink hover:text-ink"
-              >
-                Sign out
-              </button>
-            )}
           </nav>
+          {user && (
+            <button
+              type="button"
+              title={user.email ?? undefined}
+              onClick={() => void signOut()}
+              className="ml-1 whitespace-nowrap rounded-md border border-black/12 px-2 py-1.5 text-sm sm:ml-2 sm:px-3 text-ink/60 transition-colors hover:border-ink hover:text-ink"
+            >
+              Sign out
+            </button>
+          )}
         </div>
       </header>
       <main className={cn("mx-auto", wide ? "max-w-none px-4 py-4" : "max-w-6xl px-6 pb-20 pt-8")}>{children}</main>

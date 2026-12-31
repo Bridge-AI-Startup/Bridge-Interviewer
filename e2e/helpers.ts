@@ -24,6 +24,14 @@ export async function openApp(page: Page) {
   await expect(home).toBeVisible();
 }
 
+/** Sets up a JavaScript interview on a named problem, from the Problems page. */
+export async function startProblem(page: Page, title: string) {
+  await page.getByRole("link", { name: "Problems", exact: true }).click();
+  await page.getByLabel("Interview language").selectOption("javascript");
+  await page.getByLabel("Search problems").fill(title);
+  await page.getByRole("button", { name: new RegExp(`^(Start|Practice again): ${title}$`) }).click();
+}
+
 /** One-line JavaScript solutions to the easy problems, so typing into the editor is simple. */
 export const EASY_SOLUTIONS: Record<string, string> = {
   "Pair Sum":

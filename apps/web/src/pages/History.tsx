@@ -56,7 +56,7 @@ export function HistoryPage() {
             Clear {unstarted.length} never started
           </Button>
         )}
-        <Link to="/practice">
+        <Link to="/problems">
           <Button size="sm">New interview</Button>
         </Link>
       </PageHeader>

@@ -1,46 +1,18 @@
-import { MODES, type CreateSessionRequest, type Language, type ProblemSummary, type SessionDto } from "@interviewer/shared";
-import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { getMode } from "@interviewer/shared";
+import { Link } from "react-router";
 import { AppShell, PageHeader } from "@/components/AppShell";
-import { ProblemTable } from "@/components/ProblemTable";
+import { NextInterview } from "@/components/NextInterview";
 import { Progress } from "@/components/Progress";
 import { SessionList } from "@/components/SessionList";
-import { StartPanel } from "@/components/StartPanel";
 import { ErrorText } from "@/components/ui/field";
-import { api, errorMessage } from "@/lib/api";
-import { describeSession, languageFor, overallScore, progressByArea } from "@/lib/sessions";
+import { usePractice } from "@/hooks/usePractice";
+import { describeSession, overallScore, progressByArea } from "@/lib/sessions";
 
 const RECENT = 5;
-// Only what can be started today. Modes still being built are not advertised.
-const LIVE_MODES = MODES.filter((mode) => mode.status === "live");
+const MODE = getMode("coding");
 
 export function HomePage() {
-  const navigate = useNavigate();
-  const [sessions, setSessions] = useState<SessionDto[] | null>(null);
-  const [problems, setProblems] = useState<ProblemSummary[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [language, setLanguage] = useState<Language | undefined>(LIVE_MODES[0]?.options.languages[0]);
-  const [starting, setStarting] = useState(false);
-  const [startError, setStartError] = useState<string | null>(null);
-
-  useEffect(() => {
-    api.listSessions().then(setSessions, (err) => setError(errorMessage(err, "Couldn't load your interviews.")));
-    api.problems().then(setProblems, () => setProblems([]));
-  }, []);
-
-  async function start(request: CreateSessionRequest) {
-    setStarting(true);
-    setStartError(null);
-    try {
-      const session = await api.createSession(request);
-      navigate(`/interviews/${session.id}`);
-    } catch (err) {
-      setStartError(errorMessage(err, "Couldn't start the interview. Try again."));
-      setStarting(false);
-    }
-  }
-
-  const mode = LIVE_MODES[0];
+  const { sessions, sessionsError: error, problemsError, suggestions, language, setLanguage, starting, startError, start } = usePractice();
   const all = sessions ?? [];
   const begun = all.filter((s) => s.status !== "created");
   // One thing to pick back up: an interview under way, or the newest one set up and never started.
@@ -66,33 +38,19 @@ export function HomePage() {
         </Link>
       )}
 
-      {mode && (
-        <div className="grid gap-5 lg:grid-cols-[340px_1fr]">
-          <StartPanel
-            mode={mode}
-            language={language}
-            onLanguage={setLanguage}
-            starting={starting}
-            error={startError}
-            onStart={(difficulty) => void start({ mode: mode.id, difficulty, ...(language ? { language } : {}) })}
-          />
-          <Progress areas={progressByArea(all, mode.id)} interviews={all.filter((s) => s.mode === mode.id && overallScore(s) !== null).length} />
-        </div>
-      )}
-
-      {mode && problems && problems.length > 0 && (
-        <div className="mt-10">
-          <ProblemTable
-            problems={problems}
-            sessions={all}
-            language={language}
-            starting={starting}
-            onStart={(problem) =>
-              void start({ mode: mode.id, difficulty: problem.difficulty, problemId: problem.id, language: languageFor(problem, language) })
-            }
-          />
-        </div>
-      )}
+      <div className="grid gap-5 lg:grid-cols-[380px_1fr]">
+        <NextInterview
+          suggestion={suggestions?.[0]}
+          // Without the list or past interviews there is nothing to suggest from: the server picks.
+          loading={!suggestions && !error && !problemsError}
+          language={language}
+          onLanguage={setLanguage}
+          starting={starting}
+          error={startError}
+          onStart={() => void start(suggestions?.[0]?.problem)}
+        />
+        <Progress areas={progressByArea(all, MODE.id)} interviews={all.filter((s) => s.mode === MODE.id && overallScore(s) !== null).length} />
+      </div>
 
       <div className="mb-3 mt-10 flex items-baseline justify-between">
         <h2 className="font-sans text-[15px] font-semibold tracking-normal">Recent interviews</h2>

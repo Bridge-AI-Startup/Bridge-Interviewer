@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { startProblem } from "./helpers";
 
 test("a visitor starts a coding interview without signing in", async ({ page, browser }) => {
   await page.goto("/practice");
@@ -12,10 +13,7 @@ test("a visitor starts a coding interview without signing in", async ({ page, br
   }
   await expect(page.getByText("Coming soon")).toHaveCount(0);
 
-  const coding = page.getByLabel("Coding interview");
-  await coding.getByLabel("Difficulty").selectOption("hard");
-  await coding.getByLabel("Language").selectOption("javascript");
-  await coding.getByRole("button", { name: "Start coding interview" }).click();
+  await startProblem(page, "Window Peaks");
 
   await expect(page).toHaveURL(/\/interviews\/[a-f0-9]{24}$/);
   await expect(page.getByRole("heading", { name: /coding · hard · javascript/i })).toBeVisible();
