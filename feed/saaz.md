@@ -1347,3 +1347,6 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
   note: a task with no goal shows under "No goal yet". The rule is at the top of the task list and in the README
 2026-12-30 ask: Aditya, please have the daily run keep the `Goal: <goal>.` part when it rewrites the task list, and say if a task of yours sits under the wrong goal
 2026-12-30 finding: the board's views (Done, Left, Goals, Columns, Calendar) are all kept as tabs while Saaz tries them, and the page reopens on the one used last. Live
+2026-12-30 decision: the Stripe task is closed (Saaz). Paying, cancelling, the terms page and refund-ends-access are all live; what is left is only watching, kept as a small task: the first real refund, and the cancelled test subscription dropping to Free about 2027-01-30.
+2026-12-30 finding: ElevenLabs auto top-up is on (Saaz): Starter stays $6 a month, $20 was added (balance 132,329 credits), refills are $5 when the prepaid balance falls under $2, capped at $20 a month. That is about 10 forty-minute spoken interviews a month in all; past the cap voice still stops for everyone, subscribers included. No interview has been tried since the change.
+  replaces: 2026-12-30 "usage-based billing is off"
