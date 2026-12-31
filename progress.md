@@ -22,6 +22,7 @@ What Saaz and Aditya finished, day by day, newest first. The task list says what
 - **Saaz:** This progress log, and the board that shows it beside the task list, live at https://bridge-ai-startup.github.io/Bridge-Interviewer/ (e3b35d0)
 - **Saaz:** The board has a Columns view: each person's tasks under Waiting, Ready and In progress, beside what they finished in the last 7 days
 - **Saaz:** The board has a Calendar view: a month grid shaded by how much was finished each day, with that day's list beside it
+- **Saaz:** The board has a Goals view: both people's tasks grouped under six goals, each marked with its owner and status, and it reopens on the view you used last
 - **Saaz:** A guide to how the shared notes, the log and the board work (`docs/how-the-notes-work.html`)
 
 ## 2026-12-29 Tue
