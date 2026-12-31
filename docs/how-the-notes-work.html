@@ -73,7 +73,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="brand"><b></b><span class="label">Bridge · how it works · 30 Dec 2026</span></div>
+  <div class="brand"><b></b><span class="label">Bridge · how it works · updated 31 Dec 2026</span></div>
 
   <h1>How Bridge's shared notes work</h1>
   <p class="lede">Saaz and Aditya each run many AI chats on the same project. This is how those chats know what the others decided, what is left to do and what got done, without anyone committing, pushing or pasting context around.</p>
@@ -91,6 +91,7 @@
       <li>Every AI chat reads the notes when it starts and writes to them as it works. The rules for what to write are in the notes themselves.</li>
       <li>A small script, <code>scripts/ctx.sh</code>, sends and fetches the notes by itself: when a chat starts, on every message, after tool calls and when a turn ends.</li>
       <li>The board is a web page that reads two of those files from GitHub each time it opens. Nobody publishes it.</li>
+      <li>A task moves on the board only when a chat or the daily run edits its line. Nothing detects finished work by itself.</li>
     </ol>
   </section>
 
@@ -139,7 +140,7 @@
   </figure>
 
   <h2>What each file is for</h2>
-  <p>Seven kinds of file. Each has one job and a named writer, which is what stops them drifting apart.</p>
+  <p>Eight kinds of file. Each has one job and a named writer, which is what stops them drifting apart.</p>
   <div class="scroll">
   <table>
     <thead><tr><th>File</th><th>What it holds</th><th>Who writes it</th><th>What keeps it true</th></tr></thead>
@@ -147,8 +148,9 @@
       <tr><td><code>feed/&lt;name&gt;.md</code></td><td>A running log, added to and never edited: decisions, rejected options, leanings, findings, what is being worked on, asks for the other person. Each with its reason.</td><td>Only that person's AI</td><td>A reminder on every message. Most turns write nothing.</td></tr>
       <tr><td><code>now/&lt;name&gt;.md</code></td><td>Where that person is right now, one section per chat, rewritten in place. The first thing the other person's AI reads.</td><td>Each chat rewrites its own section</td><td>A warning when it passes 40 lines or 3,500 characters, or is older than the newest note.</td></tr>
       <tr><td><code>state/decisions/index.md</code></td><td>The big decisions still in force, 50 lines at most. Replaced ones come off.</td><td>Both, and the daily run</td><td>Loaded into every chat at the start. A chat checks new ideas against it and stops if one conflicts.</td></tr>
-      <tr><td><code>state/tasks.md</code></td><td>What is left, by owner, with what each task waits on and when it counts as done.</td><td>Both, and the daily run</td><td>Updated when a task starts, gets blocked or finishes. A finished task moves to the progress log.</td></tr>
+      <tr><td><code>state/tasks.md</code></td><td>What is left, by owner. Each line names its goal, its status, what it waits on and when it counts as done.</td><td>Both, and the daily run</td><td>Updated when a task starts, gets blocked or finishes. A finished task moves to the progress log.</td></tr>
       <tr><td><mark><code>progress.md</code></mark></td><td>What each person finished, day by day, one plain line each. New on 30 Dec; earlier days filled in from the commits and both feeds.</td><td>Each person's AI, its own lines</td><td>A reminder on every message, and a warning at the start of a chat when a day has that person's commits and no line.</td></tr>
+      <tr><td><code>daily-report.md</code></td><td>The latest report from the daily run: what it changed, each person's top task, decisions waiting, and anything that looks off.</td><td>Only the daily run</td><td>Replaced on every run. Older ones are in the branch's history.</td></tr>
       <tr><td><code>state/</code> (the rest)</td><td>How things are now: the product, the architecture, plans, the build instructions.</td><td>Whoever changes how it works</td><td>Updated in the same session as the code change. This is the weakest link today.</td></tr>
       <tr><td><code>docs/</code></td><td>The source of every page, report, diagram or mockup made for the project, with <code>docs/index.md</code> listing them. This page is one of them.</td><td>Whoever's chat made it</td><td>Required before the turn ends, without being asked.</td></tr>
     </tbody>
@@ -164,6 +166,36 @@
     <li><div class="when">The turn ends<span class="label">Stop</span></div><p>A last quiet sync sends whatever the turn wrote. By now it is on GitHub and on the board.</p></li>
   </ul>
 
+  <h2>How a task gets on and off the board</h2>
+  <p>The board never decides anything. It draws what the two files say at that moment. So a task moves only when someone's AI, or the daily run, edits a line.</p>
+  <ul class="steps">
+    <li><div class="when">It appears<span class="label">a line is added</span></div><p>A session adds a line to <code>state/tasks.md</code> under its owner, or the daily run turns an open ask or finding into one. Shape: <code>- **Title.** Goal: Problems. Ready. Details. Done when ...</code></p></li>
+    <li><div class="when">It moves<span class="label">the status word changes</span></div><p>The first word after the goal picks the column: <strong>Ready</strong>, <strong>In progress</strong>, <strong>Blocked</strong>, <strong>Waits</strong> or <strong>Not urgent</strong>. The session that starts or gets stuck on the task rewrites that word.</p></li>
+    <li><div class="when">It finishes<span class="label">the line moves to the log</span></div><p>The session that did the work deletes the task's line and adds one line under today's date in <code>progress.md</code>. On the board it leaves Left, Goals and Columns and shows up in Done and on the Calendar.</p></li>
+    <li><div class="when">It reaches the page<span class="label">within about five minutes</span></div><p>The notes sync when that turn ends. The board picks the change up the next time it opens, when you press Refresh, or at its five-minute check.</p></li>
+  </ul>
+  <p><strong>The gap to know about:</strong> work done outside an AI chat is invisible. If you run a command in your own terminal, or click something in a dashboard, no session saw it, so the task stays where it was until you tell a chat or the daily run finds proof.</p>
+
+  <section class="short" style="margin-top:22px">
+    <span class="label">A real case, checked 31 Dec</span>
+    <p style="margin:10px 0 0">There were two loads of problems into the live database, and the board shows them differently because only one has happened.</p>
+    <ol>
+      <li><strong>The first load is done.</strong> All 1,033 problems went into the live database on 29 Dec. It is in Done under that day.</li>
+      <li><strong>The second load is not done.</strong> On 30 Dec Aditya fixed the machine learning comparison and replaced ten weak follow-ups (commit <code>bdcb763</code>). Those fixes are in the code but the live database still has the old rows: Sort Colors there still has the follow-up "Sort Colors in One Pass", not the new "Fewest Swaps to Sort". So "Load the fixed problems into the live database" is correctly still under Saaz, Ready, in the Problems goal.</li>
+      <li><strong>What closes it:</strong> run <code>npm run load:problems -w @interviewer/server</code> with the live database address, restart the server on Render, and have the chat that did it move the line to the log.</li>
+    </ol>
+  </section>
+
+  <h2>The daily run</h2>
+  <p>A scheduled Claude run on Aditya's account, at 7:43 AM Eastern, on trial until 9 Jan 2027. It reads the new commits on <code>main</code>, everything added to the feeds, and the shared Drive folder, then does four things:</p>
+  <ol>
+    <li>Brings the decision list in line with decisions settled in the feeds.</li>
+    <li>Rewrites the task list: every open ask, question and finding becomes a task or a decision for you two, and a task comes off only after checking it is done. It keeps each task's goal and shape.</li>
+    <li>Adds Aditya's finished work that is missing from the progress log. It never touches Saaz's lines.</li>
+    <li>Writes its report to <code>daily-report.md</code>.</li>
+  </ol>
+  <p>It never edits feeds or now pages and never pushes to <code>main</code>. Its instructions are in the notes at <code>state/prompts/daily-run.md</code>, but the schedule works from its own copy, so a change there takes effect only after Aditya pastes it in.</p>
+
   <h2>What one sync does</h2>
   <ol>
     <li>Saves anything changed in <code>.ctx/</code> as a commit called <code>notes: saaz</code> or <code>notes: aditya</code>.</li>
@@ -174,9 +206,21 @@
   <p>Two people can't collide much, because each writes mostly to their own files. The three files both edit (decisions, tasks, progress) keep both sides' lines when they change at once. Only one sync runs at a time on a computer, and when GitHub can't be reached the script says so instead of failing silently.</p>
 
   <h2>The board</h2>
-  <p>One page for the two questions you ask most: what got done, and what's left. <strong>Done</strong> is <code>progress.md</code> by day and person, with counts for today and the last 7 days and a bar for each of the last 14 days. <strong>Left</strong> is <code>state/tasks.md</code> by owner, in-progress first, plus the things waiting on both of you. A filter shows one person.</p>
+  <p>One page for the two questions you ask most: what got done, and what's left. It has five views while you try them out, and reopens on the one you used last. A filter shows one person in any of them.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>View</th><th>Reads</th><th>What it shows</th></tr></thead>
+    <tbody>
+      <tr><td>Done</td><td><code>progress.md</code></td><td>What was finished, by day and person. Counts for today and the last 7 days, and a bar for each of the last 14 days, sit above every view.</td></tr>
+      <tr><td>Left</td><td><code>state/tasks.md</code></td><td>Each person's tasks, in-progress first, plus the things waiting on both of you.</td></tr>
+      <tr><td>Goals</td><td><code>state/tasks.md</code></td><td>Both people's tasks grouped under the goal named on each line, each marked with its owner and status.</td></tr>
+      <tr><td>Columns</td><td>both files</td><td>A row per person: Waiting, Ready, In progress, and what they finished in the last 7 days.</td></tr>
+      <tr><td>Calendar</td><td><code>progress.md</code></td><td>A month grid shaded by how much was finished each day, with the picked day's list beside it.</td></tr>
+    </tbody>
+  </table>
+  </div>
   <p>The page holds no data. It asks GitHub for the two files when it opens, when you come back to its tab, and every five minutes. Its corner shows two times: when it last checked, and when the notes last changed. It is served by GitHub Pages from a branch called <code>board</code> that contains only the page, so the page itself changes only when its design does.</p>
-  <p>It depends on the shape of the two files: <code>## 2026-12-30 Wed</code> then <code>- **Saaz:** what was finished</code> in the log, and <code>- **Title.** Status. Details. Done when ...</code> in the task list. Those shapes are written in the notes' rules.</p>
+  <p>It depends on the shape of the two files: <code>## 2026-12-30 Wed</code> then <code>- **Saaz:** what was finished</code> in the log, and <code>- **Title.** Goal: &lt;goal&gt;. Status. Details. Done when ...</code> in the task list. Those shapes are written in the notes' rules.</p>
 
   <h2>Code and notes travel differently</h2>
   <div class="two">
@@ -205,7 +249,8 @@
   <h2>Where it can still go wrong</h2>
   <ul>
     <li><strong>It relies on the AI doing what the reminder says.</strong> The warnings catch a stale now page and a missing day in the log. Nothing checks that a decision was written down, or that <code>state/architecture.md</code> matches the code.</li>
-    <li><strong>The daily run lives on Aditya's account.</strong> It tidies the task and decision lists each morning, on a trial until 9 Jan 2027. Its instructions are not in the notes yet, so Saaz can't read or change them.</li>
+    <li><strong>Work done by hand is invisible.</strong> A command you run yourself or a setting you change in a dashboard moves nothing on the board until a chat is told or the daily run checks.</li>
+    <li><strong>The daily run lives on Aditya's account.</strong> Its instructions are in the notes now, but the schedule uses its own copy, so only Aditya can put a change into effect.</li>
     <li><strong>The notes are public.</strong> The repository is public, so the notes and the board are too. No secrets, keys or passwords go in them.</li>
     <li><strong>The board can lag by a few minutes.</strong> GitHub allows 60 fresh reads an hour from one network without signing in. Past that the page falls back to a copy that can be five minutes old.</li>
     <li><strong>Several chats share one now page.</strong> Each rewrites only its own section, so the page fills up fast and has to be trimmed often.</li>
