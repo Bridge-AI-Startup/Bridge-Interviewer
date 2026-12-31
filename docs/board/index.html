@@ -46,6 +46,7 @@
 
   /* the numbers and the 14 days */
   .panel { background: var(--s50); border: 1px solid var(--s200); border-radius: 18px; padding: 22px 24px; display: grid; grid-template-columns: auto 1fr; gap: 36px; align-items: end; }
+  .panel[hidden] { display: none; }
   .nums { display: flex; gap: 32px; }
   .num .n { font-family: var(--display); font-weight: 500; font-size: 40px; line-height: 1; letter-spacing: -.03em; }
   .num .label { display: block; margin-top: 8px; }
@@ -156,7 +157,14 @@ const inline = (s) => esc(s)
   .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
   .replace(/(^|[\s(])(https:\/\/[^\s<)]+[^\s<).,])/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
 
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+
 async function read(path) {
+  // Served from a checkout's .ctx folder (see .claude/launch.json): read the files on disk.
+  if (LOCAL) {
+    const r = await fetch(`../../${path}`, { cache: "no-store" });
+    if (r.ok) return r.text();
+  }
   // The API is fresh; the raw address can be five minutes behind but has no hourly limit.
   try {
     const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${BRANCH}`, { headers: { Accept: "application/vnd.github.raw" } });
