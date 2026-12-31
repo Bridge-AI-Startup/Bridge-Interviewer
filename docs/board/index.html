@@ -148,7 +148,7 @@
 <script>
 const REPO = "Bridge-AI-Startup/Bridge-Interviewer", BRANCH = "ctx";
 const FILES = { progress: "progress.md", tasks: "state/tasks.md" };
-const state = { view: "progress", who: "", days: [], tasks: [], both: [], tasksUpdated: "", synced: null };
+const state = { view: "progress", who: "", days: [], tasks: [], both: [], tasksUpdated: "", synced: null, checked: null };
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // The notes are text other sessions wrote: escape first, then allow only code, bold and https links.
@@ -167,7 +167,7 @@ async function read(path) {
   }
   // The API is fresh; the raw address can be five minutes behind but has no hourly limit.
   try {
-    const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${BRANCH}`, { headers: { Accept: "application/vnd.github.raw" } });
+    const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${BRANCH}`, { headers: { Accept: "application/vnd.github.raw" }, cache: "no-store" });
     if (r.ok) return await r.text();
   } catch {}
   const r = await fetch(`https://raw.githubusercontent.com/${REPO}/${BRANCH}/${path}`);
@@ -277,18 +277,27 @@ function render() {
   document.getElementById("c-left").textContent = state.tasks.filter(mine).length;
   renderPanel();
   document.getElementById("main").innerHTML = state.view === "tasks" ? renderTasks() : renderProgress();
-  document.getElementById("synced").textContent = state.synced ? `Notes synced ${ago(state.synced)}` : "Up to date";
+  stamp();
 }
 
+// Two different times: when this page last read GitHub, and when the notes last changed there.
+function stamp() {
+  if (!state.checked) return;
+  document.getElementById("synced").textContent = `Checked ${ago(state.checked)}` + (state.synced ? ` · last change ${ago(state.synced)}` : "");
+}
+setInterval(stamp, 30000);
+
 async function load() {
+  document.getElementById("synced").textContent = "Checking";
   try {
     const [p, t] = await Promise.all([read(FILES.progress), read(FILES.tasks)]);
     state.days = parseProgress(p);
     Object.assign(state, (({ tasks, both, updated }) => ({ tasks, both, tasksUpdated: updated }))(parseTasks(t)));
     try {
-      const r = await fetch(`https://api.github.com/repos/${REPO}/commits?sha=${BRANCH}&per_page=1`);
+      const r = await fetch(`https://api.github.com/repos/${REPO}/commits?sha=${BRANCH}&per_page=1`, { cache: "no-store" });
       if (r.ok) state.synced = new Date((await r.json())[0].commit.committer.date).getTime();
     } catch {}
+    state.checked = Date.now();
     render();
   } catch (e) {
     if (!state.days.length) document.getElementById("main").innerHTML = `<p class="err">Could not read the notes from GitHub (${esc(String(e.message))}). Try Refresh in a minute.</p>`;
