@@ -473,7 +473,9 @@ function fromHash() {
 }
 document.getElementById("views").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
-  state.view = b.dataset.view; history.replaceState(null, "", "#" + state.view); render();
+  state.view = b.dataset.view; history.replaceState(null, "", "#" + state.view);
+  try { localStorage.setItem("board-view", state.view); } catch {}
+  render();
 });
 document.getElementById("people").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
@@ -485,7 +487,8 @@ document.getElementById("main").addEventListener("click", (e) => {
 });
 document.getElementById("reload").addEventListener("click", load);
 addEventListener("hashchange", () => { const before = state.view; fromHash(); if (before !== state.view) { render(); document.getElementById(location.hash.slice(1))?.scrollIntoView(); } });
-try { state.who = localStorage.getItem("board-who") || ""; } catch {}
+// Open on the view this person used last, unless the link names one.
+try { state.who = localStorage.getItem("board-who") || ""; state.view = localStorage.getItem("board-view") || state.view; } catch {}
 fromHash();
 load();
 setInterval(() => { if (!document.hidden) load(); }, 5 * 60 * 1000);
