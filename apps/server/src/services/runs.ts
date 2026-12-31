@@ -8,8 +8,8 @@ const MAX_OUTPUT = 1000;
 
 const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0, max)}…` : text);
 
-export const isRight = (part: Pick<PartDef, "compare" | "checker">, args: unknown[], expected: unknown, actual: unknown) =>
-  part.checker ? checkAnswer(part.checker, args, expected, actual) : matches(part.compare, expected, actual);
+export const isRight = (part: Pick<PartDef, "compare" | "places" | "checker">, args: unknown[], expected: unknown, actual: unknown) =>
+  part.checker ? checkAnswer(part.checker, args, expected, actual) : matches(part.compare, expected, actual, part.places);
 
 /**
  * The right answer for a custom test, or what's wrong with its input. A stored problem's

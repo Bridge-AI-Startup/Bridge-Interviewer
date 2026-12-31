@@ -153,6 +153,9 @@ describe("comparing answers", () => {
     expect(matches("approx", 1.5, 1.51)).toBe(false);
     expect(matches("approx", [1], [1, 1])).toBe(false);
     expect(matches("approx", 0, null)).toBe(false);
+    expect(matches("approx", [0.1234], [0.1235])).toBe(false);
+    expect(matches("approx", [0.1234], [0.1235], 4)).toBe(true);
+    expect(matches("approx", [0.1234], [0.1236], 4)).toBe(false);
   });
 
   it("asks the problem's own checker, and treats a broken or endless one as wrong", () => {

@@ -24,11 +24,11 @@ function sortedByCanonical(items: unknown[]): unknown[] {
 }
 
 const TOLERANCE = 1e-5;
-function close(expected: unknown, actual: unknown): boolean {
+function close(expected: unknown, actual: unknown, unit: number): boolean {
   if (typeof expected === "number" && typeof actual === "number") {
-    return Math.abs(expected - actual) <= TOLERANCE * Math.max(1, Math.abs(expected));
+    return Math.abs(expected - actual) <= Math.max(unit, TOLERANCE * Math.max(1, Math.abs(expected)));
   }
-  if (Array.isArray(expected) && Array.isArray(actual)) return expected.length === actual.length && expected.every((e, i) => close(e, actual[i]));
+  if (Array.isArray(expected) && Array.isArray(actual)) return expected.length === actual.length && expected.every((e, i) => close(e, actual[i], unit));
   return canonical(expected) === canonical(actual);
 }
 
@@ -47,12 +47,14 @@ export function checkAnswer(checker: string, args: unknown[], expected: unknown,
   }
 }
 
-export function matches(compare: Compare, expected: unknown, actual: unknown): boolean {
+/** `places`: how many decimals the answer is rounded to. "approx" then allows one unit in the last one, since a value on a rounding edge can go either way. */
+export function matches(compare: Compare, expected: unknown, actual: unknown, places?: number): boolean {
   switch (compare) {
     case "exact":
       return canonical(expected) === canonical(actual);
     case "approx":
-      return close(expected, actual);
+      // The extra 1% covers how computers store decimals: 0.1235 - 0.1234 comes out just above 0.0001.
+      return close(expected, actual, places === undefined ? 0 : 1.01 * 10 ** -places);
     case "checker":
       throw new Error("Use checkAnswer for a part with its own checker");
     case "unordered":

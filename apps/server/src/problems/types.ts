@@ -40,6 +40,8 @@ export interface PartDef {
   /** Stored problems only: reads the hidden tests, with their answers, when code runs. */
   loadTests?: () => Promise<TestCase[]>;
   compare: Compare;
+  /** With compare "approx": the decimals the answer is rounded to, so one unit in the last one is allowed. */
+  places?: number;
   /** With compare "checker": JavaScript defining check(args, expected, actual), true when `actual` is right. */
   checker?: string;
   /** Stored problems only: Python defining check_input(...), which returns what's wrong with a custom test, or None. */

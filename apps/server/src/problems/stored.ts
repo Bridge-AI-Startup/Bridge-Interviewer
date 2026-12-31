@@ -15,6 +15,7 @@ export interface StoredPart {
   functionName: string;
   examples: (TestCase & { explanation?: string })[];
   compare: Compare;
+  places?: number;
   checker?: string;
   /** Left out: no custom tests. */
   inputRules?: string;
@@ -62,6 +63,7 @@ function toPart({ _id: problemId, kind }: StoredProblem, part: StoredPart, index
       return JSON.parse(doc.tests) as TestCase[];
     },
     compare: part.compare,
+    ...(part.places === undefined ? {} : { places: part.places }),
     ...(part.checker ? { checker: part.checker } : {}),
     ...(part.inputRules ? { inputRules: part.inputRules } : {}),
     // Only the examples' answers are known here. Hidden tests carry theirs, and custom tests are worked out in a sandbox.
