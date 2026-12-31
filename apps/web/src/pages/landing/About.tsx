@@ -38,9 +38,10 @@ export function AboutPage() {
                         <Link to="/about" aria-current="page">
                             About
                         </Link>
+                        <Link to="/login">Log in</Link>
                     </nav>
                     <Link className="ab-pill" to="/">
-                        Start an interview
+                        Start<span className="more">&nbsp;an interview</span>
                     </Link>
                 </div>
             </header>
@@ -194,12 +195,14 @@ const CSS = `
 .ab-end h2{margin:0;max-width:900px;font-size:clamp(38px,6.6vw,88px);letter-spacing:-.03em;line-height:1.02}
 .ab footer{display:flex;justify-content:space-between;gap:20px;padding-top:28px;padding-bottom:36px;${MONO};font-size:12px;color:rgba(255,255,255,.5)}
 .ab footer a{color:rgba(255,255,255,.82);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:520px){.ab-nav .more{display:none}.ab-nav nav{gap:14px}.ab-nav .ab-navin{gap:14px}}
 @media (max-width:860px){
   .ab-wrap{padding-left:20px;padding-right:20px}
   .ab-nav.scrolled .ab-navin{max-width:calc(100% - 24px)}
   .ab-navin{gap:18px}
   .ab-logo{flex-shrink:0}
   .ab-navin .ab-pill{height:32px;padding:0 11px;font-size:12px}
+  .ab-nav nav a{white-space:nowrap}
   .ab-nav.scrolled .ab-navin{gap:14px}
   .ab-top{padding-top:36px}
   .ab-who{grid-template-columns:1fr;gap:44px;padding-top:48px}

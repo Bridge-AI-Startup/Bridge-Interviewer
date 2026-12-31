@@ -1230,7 +1230,13 @@ const OFFERS: [string, string, number, number][] = [
 function StartButton({ start, light = false }: { start: Start; light?: boolean }) {
     return (
         <button type="button" className={"s-pill" + (light ? " light" : "")} onClick={() => start.start()} disabled={start.starting}>
-            {start.starting ? "Starting…" : "Start an interview"}
+            {start.starting ? (
+                "Starting…"
+            ) : (
+                <>
+                    Start<span className="more">&nbsp;an interview</span>
+                </>
+            )}
         </button>
     )
 }
@@ -1382,6 +1388,8 @@ export function LandingPage() {
                     {/* only links that leave the page; the page itself is one scroll */}
                     <nav>
                         <Link to="/about">About</Link>
+                        {/* for people who already have an account; someone still signed in goes straight on to the app */}
+                        <Link to="/login">Log in</Link>
                     </nav>
                     <StartButton start={start} />
                 </div>
@@ -1699,11 +1707,13 @@ const CSS = `
 .lp footer{width:100%;display:flex;justify-content:space-between;gap:20px;padding-top:28px;padding-bottom:36px;font-family:"Geist Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.42px;text-transform:uppercase;color:rgba(255,255,255,.5)}
 
 @media(max-width:1400px){.r-tilt{--rs:.82}}
+@media(max-width:520px){.s-nav .more{display:none}.s-nav nav{gap:14px}.s-nav .s-navin{gap:14px}}
 @media(max-width:860px){
   .s-wrap{padding:0 16px}
   .s-navin{gap:18px}
   .s-logo{flex-shrink:0}
   .s-navin .s-pill{height:32px;padding:0 11px;font-size:12px}
+  .s-nav nav a{white-space:nowrap}
   .s-nav.scrolled .s-navin{max-width:calc(100% - 24px);gap:14px}
   .s-sub{font-size:17px}
   .s-hero{height:auto}

@@ -47,8 +47,11 @@ function TestSignIn({ onError }: { onError: (message: string) => void }) {
   );
 }
 
-/** The one way in: every landing page Start button leads here when nobody is signed in. */
-export function SignUpPage() {
+/**
+ * The one way in: every landing page Start button leads here when nobody is signed in.
+ * `/login` shows the same page worded for someone coming back; the Google button does both jobs.
+ */
+export function SignUpPage({ returning = false }: { returning?: boolean }) {
   const { user, signInWithGoogle } = useAuth();
   const [params] = useSearchParams();
   const next = safeNext(params.get("next"));
@@ -75,9 +78,11 @@ export function SignUpPage() {
         Bridge
       </Link>
       <div className="panel w-full max-w-sm p-7">
-        <h1 className="text-[22px] leading-tight tracking-[-.01em]">Create your account</h1>
+        <h1 className="text-[22px] leading-tight tracking-[-.01em]">{returning ? "Welcome back" : "Create your account"}</h1>
         <p className="mt-2 text-sm leading-relaxed text-ink/60">
-          Your interviews and feedback are saved to it, so you can pick up on any device.
+          {returning
+            ? "Log in to get to your interviews and feedback."
+            : "Your interviews and feedback are saved to it, so you can pick up on any device."}
         </p>
         <Button className="mt-6 w-full bg-white text-ink ring-1 ring-black/15 hover:bg-white hover:ring-ink" onClick={google} disabled={leaving}>
           <GoogleMark />
@@ -85,7 +90,7 @@ export function SignUpPage() {
         </Button>
         <ErrorText className="mt-3">{error}</ErrorText>
         <p className="mt-5 text-xs leading-relaxed text-ink/50">
-          Already have an account? The same button signs you in. See what we keep in our{" "}
+          {returning ? "New here? The same button creates your account." : "Already have an account? The same button signs you in."} See what we keep in our{" "}
           <Link to="/privacy" className="underline underline-offset-2 hover:text-ink">
             privacy notes
           </Link>

@@ -55,6 +55,7 @@ export function App() {
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/signup" element={<SignUpPage />} />
+              <Route path="/login" element={<SignUpPage returning />} />
               <Route path="/auth/callback" element={<AuthCallbackPage />} />
               <Route path="/setup" element={<SetupPage />} />
               <Route path="/practice" element={<WhenReady><HomePage /></WhenReady>} />
