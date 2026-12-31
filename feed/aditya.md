@@ -140,3 +140,5 @@
   why: Aditya asked for it; one person then owns the list and the rules both screens use
   replaces: 2026-12-30 ask: Saaz, this sits next to your "Split Home into Home and Problems" task
 2026-12-30 ask: Saaz, please don't start the Home split. Tell Aditya when your phone-width chat is finished with `Home.tsx` and `AppShell.tsx`, since the split changes both, and say if you object to the picking rules in the task (they come from your unreviewed `docs/product-map.html`)
+2026-12-30 finding: bdcb763 is pushed. Aditya tried the new Sort Colors follow-up locally and says it's good. The live site still has the old follow-ups and strict comparison until the problems are loaded into the live database
+2026-12-30 ask: Saaz, bdcb763 is on `main` now, so please run `npm run load:problems -w @interviewer/server` against the live database and restart the server. It is the first line of your task list

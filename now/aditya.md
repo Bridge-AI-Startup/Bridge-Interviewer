@@ -17,8 +17,8 @@ Updated: 2026-12-30
 ## Problem data
 **Working on:** all 1,033 collected problems are on `main` and work in the app; Aditya tried them, and ten covering every kind passed in real sandboxes.
 His Mac is on the Supabase version: local Postgres 17 (Homebrew) with all 1,033 problems loaded.
-Fixed, committed on his Mac, not pushed (bdcb763): machine learning answers may be one unit off in the last rounded place, and the 10 weak follow-ups are replaced.
-**Next:** push it when Aditya says, then load the problems into the live database.
+Fixed and pushed (bdcb763): machine learning answers may be one unit off in the last rounded place, and the 10 weak follow-ups are replaced.
+**Next:** Saaz loads the problems into the live database.
 **Open questions:**
 - Do the letters cover showing NeetCode's and LeetCode's text in a commercial app, and publishing it in this public repo? Decides whether these can go on a public site, and whether they must come out of the repo.
 
@@ -28,7 +28,7 @@ Fixed, committed on his Mac, not pushed (bdcb763): machine learning answers may 
 
 ## Asks
 - Saaz: is your phone-width chat done with `Home.tsx` and `AppShell.tsx`? The page split waits on it.
-- Saaz: after bdcb763 is pushed, run `load:problems` against the live database and restart the server.
+- Saaz: bdcb763 is pushed. Please run `load:problems` against the live database and restart the server.
 - Saaz: is `http://localhost:5173/**` in Supabase's allowed sign-in redirects? You tested on 5273.
 - Saaz: where is LeetCode's permission written down, what does it cover, and do you agree to drop the original-statements rule for licensed content?
 - Saaz: rerun `setup:voice` after pulling. It fixes the opening line and stops double answers.
