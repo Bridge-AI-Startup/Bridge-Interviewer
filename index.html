@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<!--
+  The Bridge board: one page for what Saaz and Aditya finished (progress.md)
+  and what is left (state/tasks.md). It holds no data. Every time it opens, and
+  every five minutes after, it reads both files from the `ctx` branch on GitHub,
+  so it is current as soon as a session's notes sync. Nothing to build.
+
+  Source: .ctx/docs/board/index.html. The published copy is the same file on the
+  `board` branch, served by GitHub Pages. To change the page, edit this file and
+  copy it to that branch.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bridge board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    --ink: #21201c; --paper: #fcfcfa; --lime: #dff23c;
+    --s50: #f7f7f4; --s100: #f1f1ee; --s200: #e8e7e2; --s300: #d8d7d1;
+    --s400: #a9a8a1; --s500: #7d7c76; --s600: #5e5d57;
+    --sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+    --display: Inter, ui-sans-serif, system-ui, sans-serif;
+    --label: "Geist Mono", ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  body { margin: 0; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 24px 96px; }
+  .label { font-family: var(--label); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--s500); }
+  code { font-family: var(--label); font-size: .86em; background: var(--s100); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  a { color: inherit; text-underline-offset: 3px; }
+
+  header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand b { display: inline-block; width: 10px; height: 10px; background: var(--lime); border: 1px solid var(--ink); border-radius: 50%; }
+  .sync { display: flex; align-items: center; gap: 10px; }
+  .sync button { font: inherit; font-family: var(--label); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; background: none; border: 1px solid var(--s300); border-radius: 999px; padding: 5px 12px; cursor: pointer; color: var(--ink); }
+  .sync button:hover { border-color: var(--ink); }
+
+  h1 { font-family: var(--display); font-weight: 500; font-size: clamp(30px, 5vw, 46px); line-height: 1.08; letter-spacing: -.025em; margin: 44px 0 10px; max-width: 16ch; }
+  .sub { color: var(--s600); max-width: 56ch; margin: 0 0 28px; }
+
+  /* the numbers and the 14 days */
+  .panel { background: var(--s50); border: 1px solid var(--s200); border-radius: 18px; padding: 22px 24px; display: grid; grid-template-columns: auto 1fr; gap: 36px; align-items: end; }
+  .panel[hidden] { display: none; }
+  .nums { display: flex; gap: 32px; }
+  .num .n { font-family: var(--display); font-weight: 500; font-size: 40px; line-height: 1; letter-spacing: -.03em; }
+  .num .label { display: block; margin-top: 8px; }
+  .days { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; align-items: end; min-width: 0; }
+  .day { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; text-decoration: none; }
+  .bars { height: 64px; display: flex; align-items: flex-end; gap: 2px; }
+  .bars i { display: block; width: 7px; border-radius: 2px 2px 0 0; background: var(--ink); min-height: 0; }
+  .bars i.a { background: var(--s400); }
+  .day .label { font-size: 10px; letter-spacing: .02em; }
+  .day.today .label { color: var(--ink); background: var(--lime); padding: 0 4px; border-radius: 3px; }
+  .key { display: flex; gap: 16px; margin-top: 12px; }
+  .key span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--ink); margin-right: 6px; }
+  .key span.a::before { background: var(--s400); }
+
+  /* controls */
+  .bar { position: sticky; top: 0; z-index: 2; background: var(--paper); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 18px 0 14px; margin-top: 26px; border-bottom: 1px solid var(--s200); }
+  .seg { display: flex; gap: 6px; }
+  .seg button { font: inherit; font-family: var(--label); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--s300); background: none; color: var(--ink); cursor: pointer; }
+  .seg button:hover { border-color: var(--ink); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .seg button .c { opacity: .55; margin-left: 6px; }
+
+  /* progress */
+  .dayrow { display: grid; grid-template-columns: 150px 1fr; gap: 24px; padding: 26px 0; border-bottom: 1px solid var(--s200); scroll-margin-top: 80px; }
+  .dayrow .when { position: sticky; top: 84px; align-self: start; }
+  .dayrow .when .d { font-family: var(--display); font-weight: 500; font-size: 20px; letter-spacing: -.01em; }
+  .dayrow .when .today { display: inline-block; background: var(--lime); color: var(--ink); font-family: var(--label); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 1px 6px; border-radius: 3px; margin-bottom: 6px; }
+  .who { margin: 0 0 4px; }
+  .who + ul + .who { margin-top: 18px; }
+  ul.done { list-style: none; margin: 0; padding: 0; }
+  ul.done li { padding: 9px 0; border-top: 1px solid var(--s100); }
+  ul.done li:first-child { border-top: 0; }
+
+  /* tasks */
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; padding-top: 26px; }
+  .cols.one { grid-template-columns: 1fr; }
+  .col h2, .both h2 { font-family: var(--display); font-weight: 500; font-size: 22px; letter-spacing: -.015em; margin: 0 0 10px; display: flex; align-items: baseline; gap: 10px; }
+  details.task { border-top: 1px solid var(--s200); }
+  details.task:last-child { border-bottom: 1px solid var(--s200); }
+  details.task summary { list-style: none; cursor: pointer; padding: 14px 0; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: start; }
+  details.task summary::-webkit-details-marker { display: none; }
+  details.task summary .t { font-weight: 500; }
+  details.task summary:hover .t { text-decoration: underline; text-underline-offset: 3px; }
+  .chip { font-family: var(--label); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--s300); border-radius: 999px; padding: 2px 9px; white-space: nowrap; color: var(--s600); margin-top: 2px; }
+  .chip.go { background: var(--lime); border-color: var(--ink); color: var(--ink); }
+  .chip.ready { border-color: var(--ink); color: var(--ink); }
+  .chip.stop { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  details.task .more { padding: 0 0 16px; color: var(--s600); font-size: 15px; max-width: 62ch; }
+  details.task .more p { margin: 0 0 10px; }
+  details.task .more .donewhen { color: var(--ink); }
+  .both { margin-top: 48px; }
+  .both ul { list-style: none; padding: 0; margin: 0; }
+  .both li { padding: 12px 0; border-top: 1px solid var(--s200); max-width: 80ch; color: var(--s600); }
+  .empty, .err { padding: 40px 0; color: var(--s600); }
+  .err { color: var(--ink); }
+
+  @media (max-width: 760px) {
+    .panel { grid-template-columns: 1fr; gap: 22px; }
+    .dayrow { grid-template-columns: 1fr; gap: 12px; }
+    .dayrow .when { position: static; }
+    .cols { grid-template-columns: 1fr; }
+    .bars i { width: 5px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><b></b><span class="label">Bridge · board</span></div>
+    <div class="sync"><span class="label" id="synced">Loading</span><button id="reload" type="button">Refresh</button></div>
+  </header>
+
+  <h1>What got done, and what's left.</h1>
+  <p class="sub">Written by Saaz's and Aditya's AI sessions as they work. It reads the shared notes straight from GitHub, so there is nothing to publish.</p>
+
+  <section class="panel" id="panel" hidden>
+    <div>
+      <div class="nums" id="nums"></div>
+      <div class="key"><span class="label">Saaz</span><span class="label a">Aditya</span></div>
+    </div>
+    <div class="days" id="days" aria-label="Things finished on each of the last 14 days"></div>
+  </section>
+
+  <div class="bar">
+    <div class="seg" id="views">
+      <button type="button" data-view="progress">Done <span class="c" id="c-done"></span></button>
+      <button type="button" data-view="tasks">Left <span class="c" id="c-left"></span></button>
+    </div>
+    <div class="seg" id="people">
+      <button type="button" data-who="">Both</button>
+      <button type="button" data-who="saaz">Saaz</button>
+      <button type="button" data-who="aditya">Aditya</button>
+    </div>
+  </div>
+
+  <main id="main"><p class="empty">Loading the notes.</p></main>
+</div>
+
+<script>
+const REPO = "Bridge-AI-Startup/Bridge-Interviewer", BRANCH = "ctx";
+const FILES = { progress: "progress.md", tasks: "state/tasks.md" };
+const state = { view: "progress", who: "", days: [], tasks: [], both: [], tasksUpdated: "", synced: null, checked: null };
+
+const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// The notes are text other sessions wrote: escape first, then allow only code, bold and https links.
+const inline = (s) => esc(s)
+  .replace(/`([^`]+)`/g, "<code>$1</code>")
+  .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+  .replace(/(^|[\s(])(https:\/\/[^\s<)]+[^\s<).,])/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+
+async function read(path) {
+  // Served from a checkout's .ctx folder (see .claude/launch.json): read the files on disk.
+  if (LOCAL) {
+    const r = await fetch(`../../${path}`, { cache: "no-store" });
+    if (r.ok) return r.text();
+  }
+  // The API is fresh; the raw address can be five minutes behind but has no hourly limit.
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${BRANCH}`, { headers: { Accept: "application/vnd.github.raw" }, cache: "no-store" });
+    if (r.ok) return await r.text();
+  } catch {}
+  const r = await fetch(`https://raw.githubusercontent.com/${REPO}/${BRANCH}/${path}`);
+  if (!r.ok) throw new Error(`${path}: ${r.status}`);
+  return r.text();
+}
+
+function parseProgress(text) {
+  const days = [];
+  let day = null;
+  for (const line of text.split("\n")) {
+    const h = line.match(/^## (\d{4}-\d{2}-\d{2})/);
+    if (h) { day = days.find((d) => d.date === h[1]); if (!day) days.push(day = { date: h[1], items: [] }); continue; }
+    const m = day && line.match(/^- \*\*([^:*]+):\*\*\s*(.+)$/);
+    if (m) day.items.push({ who: m[1].trim().toLowerCase(), name: m[1].trim(), text: m[2] });
+  }
+  return days.sort((a, b) => b.date.localeCompare(a.date));
+}
+
+function parseTasks(text) {
+  const tasks = [], both = [];
+  let section = "";
+  for (const line of text.split("\n")) {
+    const h = line.match(/^## (.+)$/);
+    if (h) { section = h[1].trim(); continue; }
+    if (!section || !line.startsWith("- ")) continue;
+    const body = line.slice(2);
+    if (/^waiting/i.test(section)) { both.push(body); continue; }
+    const m = body.match(/^\*\*(.+?)\*\*\s*(.*)$/);
+    const title = m ? m[1].replace(/\.$/, "") : body, rest = m ? m[2] : "";
+    const s = rest.match(/^(In progress|Ready|Blocked|Waits|Waiting|Not urgent|Live)/i);
+    const word = s ? s[1].toLowerCase() : "open";
+    const status = word === "in progress" ? ["In progress", "go"] : word === "ready" ? ["Ready", "ready"]
+      : word === "blocked" ? ["Blocked", "stop"] : word.startsWith("wait") ? ["Waiting", ""]
+      : word === "not urgent" ? ["Later", ""] : word === "live" ? ["In progress", "go"] : ["Open", ""];
+    const d = rest.match(/Done when (.+?)\.?$/);
+    tasks.push({ who: section.toLowerCase(), name: section, title, status, done: d ? d[1] : "", rest: d ? rest.slice(0, d.index).trim() : rest });
+  }
+  const u = text.match(/^Updated:\s*(\S+)/m);
+  return { tasks, both, updated: u ? u[1] : "" };
+}
+
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const at = (date) => new Date(date + "T12:00:00");
+const longDay = (date) => at(date).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+const mine = (x) => !state.who || x.who === state.who;
+
+function ago(t) {
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  return h < 24 ? `${h} h ago` : `${Math.round(h / 24)} d ago`;
+}
+
+function renderPanel() {
+  const today = iso(new Date());
+  const count = (from, who) => state.days.filter((d) => d.date >= from).flatMap((d) => d.items).filter((i) => !who || i.who === who).length;
+  const weekAgo = iso(new Date(Date.now() - 6 * 864e5));
+  const nums = [["Today", count(today, state.who) - 0], ["Last 7 days", count(weekAgo, state.who)], ["Since Dec 16", count("0", state.who)]];
+  document.getElementById("nums").innerHTML = nums.map(([l, n]) => `<div class="num"><div class="n">${n}</div><span class="label">${l}</span></div>`).join("");
+  const span = [];
+  for (let i = 13; i >= 0; i--) span.push(iso(new Date(Date.now() - i * 864e5)));
+  const per = span.map((date) => {
+    const items = (state.days.find((d) => d.date === date) || { items: [] }).items;
+    return { date, s: items.filter((i) => i.who === "saaz").length, a: items.filter((i) => i.who === "aditya").length };
+  });
+  const max = Math.max(1, ...per.flatMap((p) => [p.s, p.a]));
+  document.getElementById("days").innerHTML = per.map((p) =>
+    `<a class="day${p.date === today ? " today" : ""}" href="#d-${p.date}" title="${longDay(p.date)}: Saaz ${p.s}, Aditya ${p.a}">
+      <span class="bars"><i style="height:${(p.s / max) * 100}%"></i><i class="a" style="height:${(p.a / max) * 100}%"></i></span>
+      <span class="label">${at(p.date).getDate()}</span></a>`).join("");
+  document.getElementById("panel").hidden = false;
+}
+
+function renderProgress() {
+  const today = iso(new Date());
+  const rows = state.days.map((d) => {
+    const items = d.items.filter(mine);
+    if (!items.length) return "";
+    const people = [...new Set(items.map((i) => i.name))];
+    return `<section class="dayrow" id="d-${d.date}">
+      <div class="when">${d.date === today ? '<span class="today">Today</span><br>' : ""}<span class="d">${longDay(d.date)}</span></div>
+      <div>${people.map((p) => `<p class="who label">${esc(p)}</p><ul class="done">${items.filter((i) => i.name === p).map((i) => `<li>${inline(i.text)}</li>`).join("")}</ul>`).join("")}</div>
+    </section>`;
+  }).join("");
+  return rows || '<p class="empty">Nothing logged yet.</p>';
+}
+
+function renderTasks() {
+  const names = [...new Set(state.tasks.map((t) => t.name))].filter((n) => !state.who || n.toLowerCase() === state.who);
+  const order = { go: 0, ready: 1, stop: 2, "": 3 };
+  const cols = names.map((n) => {
+    const list = state.tasks.filter((t) => t.name === n).sort((a, b) => order[a.status[1]] - order[b.status[1]]);
+    return `<div class="col"><h2>${esc(n)} <span class="label">${list.length} left</span></h2>${list.map((t) =>
+      `<details class="task"><summary><span class="t">${inline(t.title)}</span><span class="chip ${t.status[1]}">${t.status[0]}</span></summary>
+        <div class="more">${t.rest ? `<p>${inline(t.rest)}</p>` : ""}${t.done ? `<p class="donewhen"><span class="label">Done when</span><br>${inline(t.done)}.</p>` : ""}</div></details>`).join("")}</div>`;
+  }).join("");
+  const both = state.who ? "" : `<section class="both"><h2>Waiting on both <span class="label">${state.both.length} to decide</span></h2><ul>${state.both.map((b) => `<li>${inline(b)}</li>`).join("")}</ul></section>`;
+  return `<div class="cols${names.length < 2 ? " one" : ""}">${cols}</div>${both}`;
+}
+
+function render() {
+  for (const b of document.querySelectorAll("#views button")) b.setAttribute("aria-pressed", b.dataset.view === state.view);
+  for (const b of document.querySelectorAll("#people button")) b.setAttribute("aria-pressed", b.dataset.who === state.who);
+  document.getElementById("c-done").textContent = state.days.flatMap((d) => d.items).filter(mine).length;
+  document.getElementById("c-left").textContent = state.tasks.filter(mine).length;
+  renderPanel();
+  document.getElementById("main").innerHTML = state.view === "tasks" ? renderTasks() : renderProgress();
+  stamp();
+}
+
+// Two different times: when this page last read GitHub, and when the notes last changed there.
+function stamp() {
+  if (!state.checked) return;
+  document.getElementById("synced").textContent = `Checked ${ago(state.checked)}` + (state.synced ? ` · last change ${ago(state.synced)}` : "");
+}
+setInterval(stamp, 30000);
+
+async function load() {
+  document.getElementById("synced").textContent = "Checking";
+  try {
+    const [p, t] = await Promise.all([read(FILES.progress), read(FILES.tasks)]);
+    state.days = parseProgress(p);
+    Object.assign(state, (({ tasks, both, updated }) => ({ tasks, both, tasksUpdated: updated }))(parseTasks(t)));
+    try {
+      const r = await fetch(`https://api.github.com/repos/${REPO}/commits?sha=${BRANCH}&per_page=1`, { cache: "no-store" });
+      if (r.ok) state.synced = new Date((await r.json())[0].commit.committer.date).getTime();
+    } catch {}
+    state.checked = Date.now();
+    render();
+  } catch (e) {
+    if (!state.days.length) document.getElementById("main").innerHTML = `<p class="err">Could not read the notes from GitHub (${esc(String(e.message))}). Try Refresh in a minute.</p>`;
+    document.getElementById("synced").textContent = "Could not refresh";
+  }
+}
+
+function fromHash() {
+  const h = location.hash.slice(1);
+  if (h === "tasks" || h === "progress") state.view = h;
+  if (h.startsWith("d-")) state.view = "progress";
+}
+document.getElementById("views").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  state.view = b.dataset.view; history.replaceState(null, "", "#" + state.view); render();
+});
+document.getElementById("people").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  state.who = b.dataset.who; try { localStorage.setItem("board-who", state.who); } catch {} render();
+});
+document.getElementById("reload").addEventListener("click", load);
+addEventListener("hashchange", () => { const before = state.view; fromHash(); if (before !== state.view) { render(); document.getElementById(location.hash.slice(1))?.scrollIntoView(); } });
+try { state.who = localStorage.getItem("board-who") || ""; } catch {}
+fromHash();
+load();
+setInterval(() => { if (!document.hidden) load(); }, 5 * 60 * 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+</script>
+</body>
+</html>
