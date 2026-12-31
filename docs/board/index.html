@@ -120,6 +120,23 @@
   .card.did { background: none; border: 1px solid var(--s200); border-radius: 10px; padding: 10px 12px; font-size: 14px; line-height: 1.4; color: var(--s600); }
   .card.did .label { display: block; margin-bottom: 3px; font-size: 10px; }
   .kb .morelink { font-family: var(--label); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 4px 2px; color: var(--s600); }
+  /* goals: one band per goal, both people's tasks together, each marked with its owner */
+  .goal { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 32px; padding: 28px 0; border-bottom: 1px solid var(--s200); }
+  .goal h2 { font-family: var(--display); font-weight: 500; font-size: 26px; letter-spacing: -.02em; line-height: 1.1; margin: 0 0 12px; }
+  .strip { display: flex; gap: 4px; margin: 0 0 12px; }
+  .strip i { flex: 1; max-width: 46px; height: 10px; border-radius: 3px; border: 1px solid var(--s300); background: var(--s100); }
+  .strip i.go { background: var(--lime); border-color: var(--ink); }
+  .strip i.ready { background: var(--paper); border-color: var(--ink); }
+  .strip i.stop { background: var(--ink); border-color: var(--ink); }
+  .goal .turn { display: flex; flex-direction: column; gap: 4px; }
+  .gcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; align-content: start; }
+  .gcards details.card summary { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
+  .own { width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--paper); font-family: var(--label); font-size: 11px; display: grid; place-items: center; border: 1.5px solid var(--ink); flex: none; }
+  .own.a { background: var(--paper); color: var(--ink); }
+  .gcards .chip { display: inline-block; margin-top: 7px; }
+  .gkey { display: flex; flex-wrap: wrap; gap: 18px; padding-top: 18px; align-items: center; }
+  .gkey .strip { display: inline-flex; width: 22px; margin: 0 6px 0 0; vertical-align: middle; }
+  @media (max-width: 760px) { .goal { grid-template-columns: 1fr; gap: 16px; } }
   /* calendar: a month grid on the left, the picked day's list on the right */
   .calwrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px; padding-top: 26px; align-items: start; }
   .month + .month { margin-top: 36px; }
@@ -180,6 +197,7 @@
     <div class="seg" id="views">
       <button type="button" data-view="progress">Done <span class="c" id="c-done"></span></button>
       <button type="button" data-view="tasks">Left <span class="c" id="c-left"></span></button>
+      <button type="button" data-view="goals">Goals</button>
       <button type="button" data-view="columns">Columns</button>
       <button type="button" data-view="calendar">Calendar</button>
     </div>
@@ -245,14 +263,17 @@ function parseTasks(text) {
     const body = line.slice(2);
     if (/^waiting/i.test(section)) { both.push(body); continue; }
     const m = body.match(/^\*\*(.+?)\*\*\s*(.*)$/);
-    const title = m ? m[1].replace(/\.$/, "") : body, rest = m ? m[2] : "";
+    const title = m ? m[1].replace(/\.$/, "") : body;
+    let rest = m ? m[2] : "";
+    const g = rest.match(/^Goal:\s*([^.]+)\.\s*/);
+    if (g) rest = rest.slice(g[0].length);
     const s = rest.match(/^(In progress|Ready|Blocked|Waits|Waiting|Not urgent|Live)/i);
     const word = s ? s[1].toLowerCase() : "open";
     const status = word === "in progress" ? ["In progress", "go"] : word === "ready" ? ["Ready", "ready"]
       : word === "blocked" ? ["Blocked", "stop"] : word.startsWith("wait") ? ["Waiting", ""]
       : word === "not urgent" ? ["Later", ""] : word === "live" ? ["In progress", "go"] : ["Open", ""];
     const d = rest.match(/Done when (.+?)\.?$/);
-    tasks.push({ who: section.toLowerCase(), name: section, title, status, done: d ? d[1] : "", rest: d ? rest.slice(0, d.index).trim() : rest });
+    tasks.push({ who: section.toLowerCase(), name: section, goal: g ? g[1].trim() : "", title, status, done: d ? d[1] : "", rest: d ? rest.slice(0, d.index).trim() : rest });
   }
   const u = text.match(/^Updated:\s*(\S+)/m);
   return { tasks, both, updated: u ? u[1] : "" };
@@ -345,6 +366,33 @@ function renderColumns() {
   </div></div>`;
 }
 
+function renderGoals() {
+  const tasks = state.tasks.filter(mine);
+  if (!tasks.length) return '<p class="empty">Nothing left here.</p>';
+  const rank = { go: 0, ready: 1, stop: 2, "": 3 };
+  const names = [...new Set(tasks.map((t) => t.goal || "No goal yet"))];
+  const goals = names.map((n) => ({ n, list: tasks.filter((t) => (t.goal || "No goal yet") === n).sort((a, b) => rank[a.status[1]] - rank[b.status[1]]) }))
+    // Goals with something moving come first, then the ones with the most left.
+    .sort((a, b) => (a.n === "No goal yet") - (b.n === "No goal yet") || rank[a.list[0].status[1]] - rank[b.list[0].status[1]] || b.list.length - a.list.length);
+  const bands = goals.map(({ n, list }) => {
+    const people = [...new Set(list.map((t) => t.name))];
+    const moving = list.filter((t) => t.status[1] === "go").length;
+    return `<section class="goal"><div>
+        <h2>${esc(n)}</h2>
+        <div class="strip" aria-hidden="true">${list.map((t) => `<i class="${t.status[1]}"></i>`).join("")}</div>
+        <div class="turn"><span class="label">${list.length} left · ${moving} in progress</span>
+          ${people.map((p) => `<span class="label">${esc(p)} ${list.filter((t) => t.name === p).length}</span>`).join("")}</div>
+      </div>
+      <div class="gcards">${list.map((t) => `<details class="card"><summary><span class="own${t.who === "aditya" ? " a" : ""}" title="${esc(t.name)}">${esc(t.name[0])}</span>
+        <span>${inline(t.title)}<br><span class="chip ${t.status[1]}">${t.status[0]}</span></span></summary>
+        <div class="more">${t.rest ? `<p>${inline(t.rest)}</p>` : ""}${t.done ? `<p class="donewhen"><span class="label">Done when</span><br>${inline(t.done)}.</p>` : ""}</div></details>`).join("")}</div>
+    </section>`;
+  }).join("");
+  const key = `<div class="gkey"><span class="label"><span class="own" style="display:inline-grid;vertical-align:middle;margin-right:6px">S</span>Saaz</span><span class="label"><span class="own a" style="display:inline-grid;vertical-align:middle;margin-right:6px">A</span>Aditya</span>
+    <span class="label"><span class="strip"><i class="go"></i></span>In progress</span><span class="label"><span class="strip"><i class="ready"></i></span>Ready</span><span class="label"><span class="strip"><i class="stop"></i></span>Blocked</span><span class="label"><span class="strip"><i></i></span>Waiting or later</span></div>`;
+  return key + bands;
+}
+
 function renderCalendar() {
   const today = iso(new Date());
   const byDate = new Map(state.days.map((d) => [d.date, d.items.filter(mine)]));
@@ -389,7 +437,7 @@ function render() {
   document.getElementById("c-done").textContent = state.days.flatMap((d) => d.items).filter(mine).length;
   document.getElementById("c-left").textContent = state.tasks.filter(mine).length;
   renderPanel();
-  document.getElementById("main").innerHTML = state.view === "tasks" ? renderTasks() : state.view === "columns" ? renderColumns() : state.view === "calendar" ? renderCalendar() : renderProgress();
+  document.getElementById("main").innerHTML = state.view === "tasks" ? renderTasks() : state.view === "goals" ? renderGoals() : state.view === "columns" ? renderColumns() : state.view === "calendar" ? renderCalendar() : renderProgress();
   stamp();
 }
 
@@ -420,7 +468,7 @@ async function load() {
 
 function fromHash() {
   const h = location.hash.slice(1);
-  if (h === "tasks" || h === "progress" || h === "columns" || h === "calendar") state.view = h;
+  if (h === "tasks" || h === "progress" || h === "columns" || h === "calendar" || h === "goals") state.view = h;
   if (h.startsWith("d-")) state.view = "progress";
 }
 document.getElementById("views").addEventListener("click", (e) => {

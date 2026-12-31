@@ -105,7 +105,8 @@ when a day with your commits has no line of yours.
 and by day). It holds no data and reads the two files from this branch on
 GitHub each time it opens, so it never needs publishing. Keep the formats it
 reads: `## YYYY-MM-DD Day` and `- **Name:** text` in `progress.md`; `## Name`
-and `- **Title.** Status. ... Done when ...` in `state/tasks.md`. To see it
+and `- **Title.** Goal: <goal>. Status. ... Done when ...` in `state/tasks.md`
+(the goal groups tasks in the board's Goals view; the status picks the column). To see it
 with this machine's unsynced notes, start the `board` entry in
 `.claude/launch.json` and open `http://localhost:4321/docs/board/index.html`.
 
