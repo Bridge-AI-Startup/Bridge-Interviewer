@@ -4,7 +4,7 @@ Updated: 2026-12-30 (daily run), from `main` f50b49a and `ctx` 9819a4e. Owners a
 
 Both people's sessions load this list. When the user says "next", take their top task that isn't waiting on anything.
 - One owner per outcome. Open tasks must not change the same files. A change to a shared file (`packages/shared`, models, `config.ts`, `context.ts`, `errors.ts`, `problems/index.ts`) lands first, on its own.
-- Update a task's line when it starts, gets blocked or changes owner. Delete it when it's done. If two lines disagree, keep the newer one.
+- Update a task's line when it starts, gets blocked or changes owner. When it's done, delete it and add one line for it to `progress.md`. If two lines disagree, keep the newer one.
 
 ## Aditya
 

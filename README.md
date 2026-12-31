@@ -18,6 +18,7 @@ When sources disagree, trust: code, newest feed note, `state/`.
 - `now/<name>.md`: one per person, short, rewritten in place. Where they are now.
 - `feed/<name>.md`: one per person, append-only log. Only that person's AI writes it.
 - `state/`: how things are now (product, architecture, decisions, plans).
+- `progress.md`: what each person finished, day by day. Rules are at its top.
 - `docs/`: design documents and reports, one file each, with `docs/index.md` listing them.
 - `archive/`: old feed notes moved out by the reconciler.
 
@@ -90,6 +91,23 @@ Updated: 2026-12-26
 - Keep the page under 40 lines and 3,500 characters. `scripts/ctx.sh` warns
   when it is longer, and when its date is older than your newest feed note.
   Act on the warning in the same turn.
+
+## The progress log and the board
+
+`progress.md` is the record of what got done; `state/tasks.md` is what is left.
+In the same turn something is finished (shipped, live, posted, fixed for users,
+a document someone can open, or a task coming off the task list), add one plain
+line under today's date, for your own person only. Don't wait to be asked, and
+don't log plans or work in progress. `scripts/ctx.sh` says at session start
+when a day with your commits has no line of yours.
+
+`docs/board/index.html` shows both files as one page (done and left, by person
+and by day). It holds no data and reads the two files from this branch on
+GitHub each time it opens, so it never needs publishing. Keep the formats it
+reads: `## YYYY-MM-DD Day` and `- **Name:** text` in `progress.md`; `## Name`
+and `- **Title.** Status. ... Done when ...` in `state/tasks.md`. To see it
+with this machine's unsynced notes, start the `board` entry in
+`.claude/launch.json` and open `http://localhost:4321/docs/board/index.html`.
 
 ## Design documents
 
