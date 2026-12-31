@@ -1364,3 +1364,5 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
 2026-12-31 finding: a first `README.md` is written at the repo root (what Bridge is, layout, how to run, which branches exist), uncommitted on Saaz's `main`
 2026-12-31 finding: Saaz said to delete both leftover branches. `app-landing` is gone from GitHub and locally (its tip was d20d3bf; the parked in-app landing commit 994ec1c is no longer on any branch). Local `supabase-move` and its folder `../Bridge-Interviewer-supabase` are removed. GitHub now has only `main`, `ctx` and `board`
   replaces: 2026-12-31 "Still there, waiting on Saaz: `app-landing` ... and local-only `supabase-move`"
+2026-12-31 finding: `main` is pushed at 1881bb0 at Saaz's request: the new `README.md` plus the three phone fixes for the interview room (f9fc921), which are now deploying. `npm run check` passed first
+  replaces: 2026-12-31 "a first `README.md` is written at the repo root ... uncommitted" and 2026-12-31 "the three phone fixes are committed on Saaz's `main` as f9fc921, not pushed"
