@@ -230,6 +230,20 @@ test("a now page that is too long, or has no date, says so", () => {
   assert.match(sync(saaz, "--remind"), /Now page has no "Updated: YYYY-MM-DD" line/);
 });
 
+test("a day with commits and no line in the progress log says so", () => {
+  bothJoin();
+  const today = new Date().toLocaleDateString("en-CA");
+  writeFileSync(join(saaz, ".ctx/progress.md"), `# Progress\n\n## ${today} Wed\n\n- **Aditya:** shipped a thing\n`);
+  assert.doesNotMatch(sync(saaz, "--start", "--only", "notes"), /Progress log/);
+  writeFileSync(join(saaz, "feature.txt"), "x\n");
+  git(saaz, "add", "feature.txt");
+  git(saaz, "commit", "--quiet", "--no-verify", "-m", "a feature");
+  assert.match(sync(saaz, "--start", "--only", "notes"), new RegExp(`Progress log is missing saaz's lines for: ${today}`));
+  append(saaz, "progress.md", "- **Saaz:** shipped a feature\n");
+  assert.doesNotMatch(sync(saaz, "--start", "--only", "notes"), /Progress log/);
+  assert.match(sync(saaz, "--remind"), /progress\.md/);
+});
+
 test("a person with no now page gets no warning", () => {
   bothJoin();
   assert.doesNotMatch(sync(aditya, "--remind"), /Now page/);

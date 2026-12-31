@@ -185,6 +185,20 @@ check_now() {
   fi
 }
 
+# The progress log is only as good as its last line. Say when this person has
+# commits on main from a recent day and no line of theirs under that day.
+check_progress() {
+  [ -f progress.md ] || return 0
+  author=$(git -C "$root" config user.name)
+  [ -n "$author" ] || return 0
+  missing=""
+  for d in $(git -C "$root" log main --since="3 days ago" --author="$author" --no-merges --date=short --pretty=%ad 2>/dev/null | sort -u); do
+    awk -v d="$d" '/^## /{on=($2==d)} on' progress.md | grep -qi "^- \*\*$me:" || missing="$missing $d"
+  done
+  [ -n "$missing" ] && echo "Progress log is missing $me's lines for:$missing. This turn, add what $me finished on those days to $dir/progress.md (from the commits on main and $dir/feed/$me.md), by the rules at its top."
+  return 0
+}
+
 show_lists() {
   index=state/decisions/index.md
   if [ -f "$index" ]; then
@@ -209,6 +223,7 @@ show_notes() {
   )
   printf '%s\n' "$notes"
   check_now
+  check_progress
   # Recent notes get whatever room is left, newest kept.
   room=$((MAX_OUTPUT - $(printf %s "$notes" | wc -c)))
   for f in feed/*.md; do
@@ -259,7 +274,7 @@ out=$(
     changed=$(git diff --name-only "$seen" "$head" -- state README.md)
     [ -n "$changed" ] && echo "Shared pages changed in $dir:" && echo "$changed" | sed 's/^/- /'
   fi
-  [ -n "$remind" ] && echo "Shared notes: before this turn ends, if it produced a decision, a rejected option, a change of direction, a finding or an ask that the other person would act on, append it to $dir/feed/$me.md, and if what $me is working on, the next step, an open question or an open ask changed, rewrite this chat's section of $dir/now/$me.md and its Updated date, leaving other chats' sections as they are (formats in $dir/README.md). If it was a big decision, also update $dir/state/decisions/index.md, and if a task started, got blocked or finished, $dir/state/tasks.md. Required: if this turn made or changed an artifact or visualization for this project, save its source in $dir/docs/ and list it in $dir/docs/index.md. Otherwise write nothing."
+  [ -n "$remind" ] && echo "Shared notes: before this turn ends, if it produced a decision, a rejected option, a change of direction, a finding or an ask that the other person would act on, append it to $dir/feed/$me.md, and if what $me is working on, the next step, an open question or an open ask changed, rewrite this chat's section of $dir/now/$me.md and its Updated date, leaving other chats' sections as they are (formats in $dir/README.md). If it was a big decision, also update $dir/state/decisions/index.md, and if a task started, got blocked or finished, $dir/state/tasks.md. If this turn finished something (shipped, live, posted, fixed for users, a document someone can open, or a task done), add one plain line for it under today's date in $dir/progress.md, as its top says. Required: if this turn made or changed an artifact or visualization for this project, save its source in $dir/docs/ and list it in $dir/docs/index.md. Otherwise write nothing."
   [ -n "$remind" ] && check_now
 )
 [ -n "$out" ] || exit 0

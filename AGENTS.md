@@ -43,6 +43,9 @@ by itself through `scripts/ctx.sh`. Do not add it to this file or to the code.
   stop and ask. Don't read whole feeds.
 - Keep the decision list and `.ctx/state/tasks.md` current by the rules at the
   top of each.
+- When something is finished (shipped, live, posted, fixed for users, a task
+  done), add one plain line for it to `.ctx/progress.md` in the same turn,
+  without being asked. Rules are at its top.
 - When the user says "next", start their top task that isn't waiting on anything.
 
 ## Commands
