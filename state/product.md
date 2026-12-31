@@ -19,8 +19,9 @@ work, and every piece of feedback points to a specific moment.
 
 ## Limits
 
-- Free, no sign-in for now (each browser is an anonymous guest)
-- No cap on interviews for now; 40 minutes each
+- Sign-up with Google is required before the app; there are no guests
+- Free: 3 spoken interviews, then 1 a week; text interviews don't count. Unlimited is $19 a month
+- Everyone: 3 interviews a day, 40 minutes each
 - Python and JavaScript
 - Screen recording is archived (off by default); the replay is built from saved code
 
@@ -29,8 +30,8 @@ work, and every piece of feedback points to a specific moment.
 - Practice, not proctoring. Never accuse, and help when someone is stuck.
 - Feedback needs evidence. With none, say so instead of guessing.
 - Judge clarity, never accent or how much someone talks.
-- Problem statements in the code are original. Imported ones use NeetCode and LeetCode text (Aditya, 2026-12-28; awaiting Saaz, and not public until then).
+- Problem statements in the code are original. Imported ones use NeetCode and LeetCode text (Aditya, 2026-12-28) and are on the public site since 2026-12-29, when Saaz agreed; letters covering commercial display are still open.
 
 ## Not building now
 
-Payments, teams, employer features, cheating detection, or coding on mobile.
+Teams, employer features, cheating detection, or coding on mobile. (Payments are built: the $19 a month plan went live on 2026-12-30.)

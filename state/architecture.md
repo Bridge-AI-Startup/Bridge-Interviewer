@@ -9,8 +9,8 @@ npm workspaces. TypeScript everywhere, run without a compile step.
 | Path | Purpose |
 |---|---|
 | `packages/shared` | Interview mode definitions, Zod request schemas, shared types. Imported as TypeScript source |
-| `apps/server` | Express 4 API on tsx, Mongoose, Firebase token checks, E2B |
-| `apps/web` | React 18 and Vite 8, Tailwind 4, React Router 7, no sign-in screen (guest identity, below). `/` is the landing page (`src/pages/landing`: its own CSS in a style tag, WebGL backdrops, Start buttons that create a medium coding interview), `/practice` is the mode cards and your interviews, plus `/history`, `/privacy`. All of these share the landing page's look through `src/styles.css` and `components/ui`. The interview page is lazy-loaded |
+| `apps/server` | Express 4 API on tsx, Postgres through `pg` (`db/pool.ts`, and `db/store.ts`, a small table layer that turns filter and update objects into one SQL statement each), Supabase token checks, E2B |
+| `apps/web` | React 18 and Vite 8, Tailwind 4, React Router 7, Google sign-up through Supabase (below). `/` is the landing page (`src/pages/landing`: its own CSS in a style tag, WebGL backdrops, Start buttons that go to `/signup`), `/signup` and `/login` are the Google button, `/auth/callback` is where Google returns, `/setup` is account setup, `/practice` is home, plus `/history`, `/plan`, `/about`, `/privacy`, `/terms`. All of these share the landing page's look through `src/styles.css` and `components/ui`. The interview page is lazy-loaded |
 | `e2e` | Playwright browser test of the full flow |
 
 ## Interview modes
@@ -23,17 +23,25 @@ mode-specific options on both sides.
 
 ## Sign-in
 
-There is no sign-in screen. On first load the web app creates an anonymous
-Firebase user for that browser (`lib/auth.tsx`) and sends its ID token as
-`Authorization: Bearer`. The server verifies it with `firebase-admin`, which
-needs only the project ID. `requireUser` puts `{ uid, email }` on the request;
-`email` is null for guests. Clearing browser data loses the guest and its
-interviews. A remembered guest that no longer exists (the emulator forgets
-users on restart) is replaced with a new one on load. Production needs the Anonymous provider enabled in Firebase.
+Everyone has an account; there are no guests (changed 2026-12-28). The web
+app signs people in with Google through Supabase (`lib/supabase.ts`,
+`lib/auth.tsx`): the landing page's Start buttons go to `/signup`, Google
+returns to `/auth/callback`, a first-time user answers four questions on
+`/setup` (saved in `profiles`), then lands in the app. The pages behind
+sign-in wait for both the user and the profile.
 
-Locally, both sides use the Firebase sign-in emulator with the fake project
-`demo-interviewer`, so no Firebase account is needed. The server refuses to
-start in production if the emulator setting is present.
+The browser sends Supabase's access token as `Authorization: Bearer`. The
+server checks it against the project's public signing keys
+(`auth/supabase.ts`), which needs only `SUPABASE_URL` and no secret, and
+refuses a token for an anonymous visitor. `requireUser` puts `{ uid, email }`
+on the request.
+
+There is no local stand-in for sign-in: development uses the team's Supabase
+project, so `SUPABASE_URL` goes in `apps/server/.env` and the project's two
+public values in `apps/web/.env.development.local`, and
+`http://localhost:5173/**` must be in Supabase's allowed redirect addresses.
+The sign-up page also has an email and password form for a test user, which
+the browser tests use (`E2E_EMAIL`, `E2E_PASSWORD`; `e2e/helpers.ts`).
 
 ## API
 
@@ -41,7 +49,11 @@ All errors are `{ error: { code, message } }`, and messages are safe to show.
 
 | Route | Sign-in | Notes |
 |---|---|---|
-| `GET /api/health` | No | 503 when MongoDB is down |
+| `GET /api/health` | No | 503 when the database is down |
+| `GET/PUT /api/profile` | Yes | The account setup answers. `GET` is null until setup is done |
+| `GET /api/plan` | Yes | Free or Unlimited, and what is left of the free spoken interviews |
+| `POST /api/billing/checkout`, `/portal` | Yes | Stripe's payment page and its manage-subscription page |
+| `POST /api/billing/webhook` | Stripe's signature | Subscription changes and refunds |
 | `GET /api/settings` | Yes | Interview length and whether voice is set up |
 | `GET /api/problems` | Yes | Every problem: id, title, difficulty, topics, kind, company styles (worked out in `problems/companies.ts`), languages, follow-up titles. No statements, tests or hints |
 | `GET /api/sessions` | Yes | Your 50 newest |
@@ -52,7 +64,7 @@ All errors are `{ error: { code, message } }`, and messages are safe to show.
 | `POST /api/sessions/:id/runs` | Yes | `{ code, kind: examples or hidden }`, or `{ code, kind: custom, input: [text per parameter] }`. One run at a time |
 | `GET/POST /api/sessions/:id/transcript` | Yes | Voice lines from the browser, batched. Agent notes are dropped |
 | `POST /api/sessions/:id/messages` | Yes | Text mode: saves the message, returns the interviewer's reply |
-| `POST /api/sessions/:id/voice/token` | Yes | `{ resume }`. Token, prompt, first message. 25 per interview |
+| `POST /api/sessions/:id/voice/token` | Yes | `{ resume }`. Token, prompt, first message. 12 per interview (`MAX_VOICE_TOKENS`) |
 | `POST /api/sessions/:id/channel/text` | Yes | Switch a voice interview to text |
 | `POST /api/sessions/:id/end` | Yes | Final run on the latest code, frees the sandbox |
 | `GET /api/sessions/:id/live` | Yes | Phase, clock, hints, pending move. Polled every 4 s; runs the director |
@@ -69,7 +81,7 @@ Session routes also end an interview whose deadline has passed.
 
 ## Running code
 
-- 10 original problems in `apps/server/src/problems/`: statement, examples,
+- 11 original problems in `apps/server/src/problems/` (the collected ones are under "Imported problems" below): statement, examples,
   hidden tests, hints, expected approach, mistakes and reference solutions.
   Expected outputs come from a trusted `solve` function. Only the statement,
   examples and starter code reach the browser.
@@ -232,22 +244,40 @@ candidate gets the same parts in order; nothing is generated live.
 
 ## Data
 
-MongoDB `interviewer` database. Every query filters on `userId`.
+Postgres, on Supabase when deployed and a local database named `interviewer`
+in development. Tables come from `supabase/migrations`
+(`npm run db:migrate` applies them locally). Only the server reads and writes
+them: row level security is on with no policies, so the browser's Supabase key
+reaches sign-in and nothing else. Every query filters on the user's id. The
+files in `models/` keep their old names and describe each table to
+`db/store.ts`.
 
-- `InterviewSession`: options, status, problem, phase, clock, latest code and
-  run, director state, recording and report state.
-- `InterviewEvent`: the evidence log. `t` is milliseconds from the start;
-  types are transcript, code-snapshot, test-run, hint, phase-change, note.
+- `interviews` (`models/interviewSession.ts`): options, status, problem,
+  phase, clock, latest code and run, director state, recording and report
+  state. Plain columns for what is searched and counted, JSON for the rest.
+- `interview_events` (`models/interviewEvent.ts`): the evidence log. `t` is
+  milliseconds from the start; types are transcript, code-snapshot, test-run,
+  hint, phase-change, note.
+- `profiles`: name, goal, timeline and language from account setup.
+- `usage`: interviews started per person per UTC day.
+- `billing`: the Stripe customer and subscription, the free spoken count, and
+  `comped`.
+- `problems` and `problem_tests`: the collected problems and their hidden
+  tests.
 
 ## Running and testing
 
-- `npm run dev` starts the sign-in emulator (:9099), server (:4000) and web
-  app (:5173). Vite forwards `/api` to the server. Needs local MongoDB.
-- `npm run check` runs the context check, lint, type checks, unit tests and
-  build. CI runs the same steps on every PR, with MongoDB as a service.
-- `npm run test:e2e` runs the browser test and starts whatever is not running.
-- Server tests use a throwaway database on local MongoDB and a fake token
-  checker, so they need no Firebase.
+- `npm run dev` starts the server (:4000) and web app (:5173). Vite forwards
+  `/api` to the server. Needs Postgres running locally (`npm run db:migrate`
+  once) and the Supabase values above for sign-in.
+- `npm run check` runs lint, type checks, the notes and unit tests, and the
+  build. CI runs the same steps on every PR, with Postgres 17 as a service.
+- `npm run test:e2e` runs the browser tests and starts whatever is not
+  running. They sign in as the test user, so they need `E2E_EMAIL` and
+  `E2E_PASSWORD`.
+- Server tests make a throwaway database on local Postgres
+  (`DATABASE_URL_TEST`, default the local `postgres`) and use a fake token
+  checker, so they need no Supabase.
 
 ## Deployed (2026-12-29)
 
@@ -263,10 +293,11 @@ its tables come from `supabase/migrations`. The build leaves out
 
 ## Configuration
 
-The server needs no `.env` in development. Production settings are listed in
+In development the server needs only `SUPABASE_URL` in `apps/server/.env`;
+the database defaults to local Postgres. Production settings are listed in
 `apps/server/.env.example` and `apps/web/.env.example`.
-`apps/web/.env.development` is committed on purpose: it holds only demo values
-for the emulator.
+`apps/web/.env.development` is committed on purpose and holds no values: the
+two Supabase ones go in the git-ignored `.env.development.local`.
 
 ## The board (added 2026-12-22)
 
@@ -292,7 +323,7 @@ The two spoken designs have no hint button, no `request_hint` tool and no hint c
 
 ## Limits on use (added 2026-12-26)
 
-`services/usage.ts` holds them. Starting an interview takes one of the person's `INTERVIEWS_PER_DAY` (3; 1000 in development) from a counter per guest per UTC day (`models/usage.ts`, deleted after a week). Creating an interview only checks the counter, so the message appears before the start screen. Deleting an interview gives nothing back. Each text message, hint in text chat and Server-led reply raises `replyCount` on the session, up to `MAX_REPLIES_PER_INTERVIEW` (300). After that, text chat returns 429 and a call says one fixed line; neither calls the model. `MAX_VOICE_TOKENS` is 12.
+`services/usage.ts` holds them. Starting an interview takes one of the person's `INTERVIEWS_PER_DAY` (3; 1000 in development) from a counter per person per UTC day (`models/usage.ts`, the `usage` table, deleted after a week). Creating an interview only checks the counter, so the message appears before the start screen. Deleting an interview gives nothing back. Each text message, hint in text chat and Server-led reply raises `replyCount` on the session, up to `MAX_REPLIES_PER_INTERVIEW` (300). After that, text chat returns 429 and a call says one fixed line; neither calls the model. `MAX_VOICE_TOKENS` is 12.
 
 **Plans and the subscription (added 2026-12-30).** `services/plan.ts` limits spoken interviews for free accounts: the first `FREE_SPOKEN_INTERVIEWS` (3; 1000 in development) at any pace, then one per 7 days from the last. The count lives in the `billing` table, taken in one statement at the start of a spoken interview and given back if the start fails. A Stripe subscription whose status is active, trialing or past_due lifts it; the daily limit above still applies. `billing/stripe.ts` is the only code that talks to Stripe (plain requests, no SDK), behind `ctx.billing`, which is null without the three `STRIPE_` values. `POST /api/billing/webhook` is mounted before the JSON parser, checks Stripe's signature on the raw body, and reads the subscription from Stripe again before saving its status. `GET /api/plan` feeds the `/plan` page and the screen before an interview. A payment refunded in full (`charge.refunded`) cancels that customer's subscription at once. An account with `billing.comped` set (by hand, in the database) is Unlimited without a subscription; Stripe's webhook never changes it.
 

@@ -22,12 +22,13 @@ and follow it.
 
 npm workspaces, TypeScript throughout:
 - `apps/web`: React 18, Vite, Tailwind, shadcn/ui, Monaco, `@elevenlabs/react`
-- `apps/server`: Express 4 on tsx, Mongoose, Zod, Vitest
+- `apps/server`: Express 4 on tsx, Postgres through `pg`, Zod, Vitest
 - `packages/shared`: Zod schemas, types and interview mode definitions
-- Firebase Auth, MongoDB Atlas, S3 (local disk in dev), E2B sandboxes, and the
-  Anthropic SDK called directly. No LangChain.
+- Supabase for Google sign-up and Postgres (tables in `supabase/migrations`),
+  Stripe for the $19 a month plan, S3 (local disk in dev), E2B sandboxes, and
+  the Anthropic or OpenAI API called directly. No LangChain.
 
-Use a new Firebase project, database, S3 bucket and ElevenLabs agent. Never
+Use this project's own Supabase project, S3 bucket and ElevenLabs agent. Never
 point this app at old Bridge's production resources.
 
 ## Reusing old Bridge
@@ -100,8 +101,9 @@ director and `claude-opus-5-5` for the report.
 - The ElevenLabs agent is private. The server mints a conversation token only
   after checking sign-in, the user's cap and a site-wide daily limit. The
   browser never receives an agent ID it can use alone.
-- Defaults, set by environment variable: 3 interviews per user, 40 minutes
-  each. Reserve a use atomically at the start and return it if the interview
+- Defaults, set by environment variable: 3 interviews per user per day, 40
+  minutes each, 12 voice connections per interview. Free accounts get 3
+  spoken interviews, then 1 a week; a subscription lifts that. Reserve a use atomically at the start and return it if the interview
   fails within 2 minutes. The time limit must hold if the browser misbehaves.
 - Every session route checks that the session belongs to the signed-in user.
 - User code runs only in E2B, with time, memory and output limits, no secrets,
@@ -146,7 +148,7 @@ Behavioral and system design come after this, from `.ctx/state/plans/`.
   citation checks, test comparison. Mock paid services in automated tests.
 - Try the real flow in a browser before calling a milestone done. If you could
   not test something, such as live voice, say so.
-- Do not build payments, teams, employer features, cheating detection or mobile
-  coding.
+- Do not build teams, employer features, cheating detection or mobile coding.
+  Payments are built (Stripe, 2026-12-30).
 - Work on a branch and open a PR. Do not push to main or deploy without asking.
 - Finish by updating `.ctx/state/` and your feed as `.ctx/README.md` says.
