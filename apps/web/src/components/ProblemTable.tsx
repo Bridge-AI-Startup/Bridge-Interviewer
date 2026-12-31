@@ -120,14 +120,14 @@ export function ProblemTable({
       </div>
 
       {/* A new search starts again from the first page. */}
-      <List key={params.toString()} found={found} language={language} starting={starting} onStart={onStart} />
+      <List key={params.toString()} found={found} styles={params.getAll("style")} language={language} starting={starting} onStart={onStart} />
     </div>
   );
 }
 
 const COLUMNS = "grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-3 px-4 md:grid-cols-[20px_minmax(0,1fr)_190px_84px_44px_150px]";
 
-function List({ found, language, starting, onStart }: { found: Row[]; language: Language; starting: boolean; onStart: (problem: ProblemSummary) => void }) {
+function List({ found, styles, language, starting, onStart }: { found: Row[]; styles: string[]; language: Language; starting: boolean; onStart: (problem: ProblemSummary) => void }) {
   const [limit, setLimit] = useState(PAGE);
   if (found.length === 0) return <p className="panel px-4 py-8 text-center text-sm text-ink/60">No problems match these filters.</p>;
   return (
@@ -143,7 +143,7 @@ function List({ found, language, starting, onStart }: { found: Row[]; language: 
         </div>
         <ul className="divide-y divide-black/[.06]">
           {found.slice(0, limit).map((row) => (
-            <Line key={row.problem.id} row={row} language={language} starting={starting} onStart={onStart} />
+            <Line key={row.problem.id} row={row} styles={styles} language={language} starting={starting} onStart={onStart} />
           ))}
         </ul>
       </div>
@@ -159,12 +159,13 @@ function List({ found, language, starting, onStart }: { found: Row[]; language: 
   );
 }
 
-function Line({ row, language, starting, onStart }: { row: Row; language: Language; starting: boolean; onStart: (problem: ProblemSummary) => void }) {
+function Line({ row, styles, language, starting, onStart }: { row: Row; styles: string[]; language: Language; starting: boolean; onStart: (problem: ProblemSummary) => void }) {
   const { problem, status, attempts, reached, best, last } = row;
   const used = languageFor(problem, language);
   const history =
     status === "new" ? STATUS_LABELS.new : `${STATUS_LABELS[status]}: reached part ${reached} of ${1 + problem.followUps.length}, last tried ${dateFormat.format(new Date(last!))}`;
-  const companies = problem.companies.slice(0, 2).join(", ");
+  // Any company filtered by comes first, so it isn't hidden behind the "+2".
+  const companies = [...problem.companies].sort((a, b) => Number(styles.includes(b)) - Number(styles.includes(a))).slice(0, 2).join(", ");
   const more = problem.companies.length - 2;
   const style = companies && (
     <span title={`In the style of ${problem.companies.join(", ")}`}>
