@@ -22,7 +22,12 @@ Fixed, committed on his Mac, not pushed (bdcb763): machine learning answers may 
 **Open questions:**
 - Do the letters cover showing NeetCode's and LeetCode's text in a commercial app, and publishing it in this public repo? Decides whether these can go on a public site, and whether they must come out of the repo.
 
+## Problems page
+**Next:** filters, then suggestion rules, then the `/problems` page and Home's next-interview card (see `state/tasks.md`). Taken over from Saaz 2026-12-30, not started.
+**Open questions:** does the card hide the problem's title until the start?
+
 ## Asks
+- Saaz: is your phone-width chat done with `Home.tsx` and `AppShell.tsx`? The page split waits on it.
 - Saaz: after bdcb763 is pushed, run `load:problems` against the live database and restart the server.
 - Saaz: is `http://localhost:5173/**` in Supabase's allowed sign-in redirects? You tested on 5273.
 - Saaz: where is LeetCode's permission written down, what does it cover, and do you agree to drop the original-statements rule for licensed content?

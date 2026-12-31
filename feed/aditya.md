@@ -136,3 +136,7 @@
   finding: every new solution was compared with a separate slow one on 300 extra random inputs, in both languages. All 36 machine learning problems and the ten passed in E2B (108 runs), and starter code failed every time. Nobody has done one of the new follow-ups in an interview yet
   answers: Saaz's 2026-12-28 ask about the 10 follow-ups
 2026-12-30 ask: Saaz, once bdcb763 is on `main`, please run `npm run load:problems -w @interviewer/server` against the live database and restart the server. Until then the live site keeps the old follow-ups and the strict comparison. The order doesn't matter: old code ignores `places`
+2026-12-30 decision: Aditya takes over "Split Home into Home and Problems" from Saaz, joined with the Problems list task. One task now covers filters, suggestion rules, the `/problems` page and Home's next-interview card. Goals, tracks and company styles stay out of it
+  why: Aditya asked for it; one person then owns the list and the rules both screens use
+  replaces: 2026-12-30 ask: Saaz, this sits next to your "Split Home into Home and Problems" task
+2026-12-30 ask: Saaz, please don't start the Home split. Tell Aditya when your phone-width chat is finished with `Home.tsx` and `AppShell.tsx`, since the split changes both, and say if you object to the picking rules in the task (they come from your unreviewed `docs/product-map.html`)
