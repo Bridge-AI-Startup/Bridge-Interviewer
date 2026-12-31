@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Bridge's shared notes work</title>
+<meta name="claude:search" content="A guide to how two founders' AI coding sessions share context on the Bridge project: the notes branch, what each file holds and who writes it, what happens during one chat, how a sync works, the progress log, the task list and the live board page. A reference page with a flow diagram and tables, in off-white with a lime accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: one reading column, 68ch, with tables and the diagram allowed to run wider. Bridge's own look, light only. */
+  :root {
+    color-scheme: light;
+    --ink: #21201c; --paper: #fcfcfa; --lime: #dff23c;
+    --soft: #f7f7f4; --line: #e8e7e2; --muted: #5e5d57; --faint: #a9a8a1;
+    --body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+    --display: Inter, ui-sans-serif, system-ui, sans-serif;
+    --label: "Geist Mono", ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 32px 24px 96px; }
+  .label { font-family: var(--label); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-family: var(--display); font-weight: 500; font-size: clamp(32px, 5.4vw, 50px); line-height: 1.06; letter-spacing: -.028em; margin: 40px 0 14px; max-width: 17ch; text-wrap: balance; }
+  h2 { font-family: var(--display); font-weight: 500; font-size: 27px; letter-spacing: -.02em; line-height: 1.15; margin: 64px 0 12px; text-wrap: balance; }
+  p, ul, ol { max-width: 68ch; margin: 0 0 14px; }
+  li { margin-bottom: 6px; }
+  .lede { font-size: 19px; color: var(--muted); }
+  code { font-family: var(--label); font-size: .84em; background: #f1f1ee; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  a { color: inherit; text-underline-offset: 3px; }
+  mark { background: var(--lime); color: var(--ink); padding: 0 4px; border-radius: 3px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand b { width: 10px; height: 10px; background: var(--lime); border: 1px solid var(--ink); border-radius: 50%; }
+
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; }
+  .links a { font-family: var(--label); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--ink); border-radius: 999px; padding: 9px 16px; }
+  .links a.main { background: var(--ink); color: var(--paper); }
+  .links a:focus-visible, summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  .short { background: var(--soft); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; margin-top: 36px; }
+  .short ol { margin: 10px 0 0; padding-left: 20px; }
+
+  figure { margin: 22px 0 0; }
+  .scroll { overflow-x: auto; }
+  svg { display: block; width: 100%; min-width: 760px; height: auto; color: var(--ink); font-family: var(--label); }
+  figcaption { color: var(--muted); font-size: 15px; max-width: 68ch; margin-top: 12px; }
+
+  table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 15.5px; margin-top: 8px; }
+  th { text-align: left; font-family: var(--label); font-weight: 400; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 10px 14px 10px 0; border-bottom: 1px solid var(--ink); }
+  td { vertical-align: top; padding: 13px 14px 13px 0; border-bottom: 1px solid var(--line); }
+  td:first-child { white-space: nowrap; }
+
+  .steps { list-style: none; padding: 0; margin: 14px 0 0; max-width: none; }
+  .steps li { display: grid; grid-template-columns: 190px 1fr; gap: 24px; padding: 16px 0; border-top: 1px solid var(--line); margin: 0; }
+  .steps li:last-child { border-bottom: 1px solid var(--line); }
+  .steps .when { font-family: var(--display); font-weight: 500; font-size: 18px; }
+  .steps .when .label { display: block; margin-top: 4px; }
+  .steps p { margin: 0; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; margin-top: 14px; }
+  .two > div { padding: 22px 24px; }
+  .two > div + div { border-left: 1px solid var(--line); background: var(--soft); }
+  .two h3 { font-family: var(--display); font-weight: 500; font-size: 19px; margin: 6px 0 10px; }
+  .two ul { padding-left: 18px; margin: 0; font-size: 16px; }
+
+  @media (max-width: 700px) {
+    .steps li { grid-template-columns: 1fr; gap: 6px; }
+    .two { grid-template-columns: 1fr; }
+    .two > div + div { border-left: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><b></b><span class="label">Bridge · how it works · 30 Dec 2026</span></div>
+
+  <h1>How Bridge's shared notes work</h1>
+  <p class="lede">Saaz and Aditya each run many AI chats on the same project. This is how those chats know what the others decided, what is left to do and what got done, without anyone committing, pushing or pasting context around.</p>
+  <div class="links">
+    <a class="main" href="https://bridge-ai-startup.github.io/Bridge-Interviewer/">Open the board</a>
+    <a href="https://github.com/Bridge-AI-Startup/Bridge-Interviewer/blob/ctx/progress.md">Progress log</a>
+    <a href="https://github.com/Bridge-AI-Startup/Bridge-Interviewer/blob/ctx/state/tasks.md">Task list</a>
+    <a href="https://github.com/Bridge-AI-Startup/Bridge-Interviewer/tree/ctx">All the notes</a>
+  </div>
+
+  <section class="short">
+    <span class="label">The short version</span>
+    <ol>
+      <li>The code lives on the <code>main</code> branch. The notes live on a second branch, <code>ctx</code>, which each computer keeps in a folder called <code>.ctx/</code>.</li>
+      <li>Every AI chat reads the notes when it starts and writes to them as it works. The rules for what to write are in the notes themselves.</li>
+      <li>A small script, <code>scripts/ctx.sh</code>, sends and fetches the notes by itself: when a chat starts, on every message, after tool calls and when a turn ends.</li>
+      <li>The board is a web page that reads two of those files from GitHub each time it opens. Nobody publishes it.</li>
+    </ol>
+  </section>
+
+  <h2>Where a note travels</h2>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 330" role="img" aria-label="A note written in one of Saaz's chats is saved in his .ctx folder, synced to the ctx branch on GitHub, and from there reaches Aditya's chats, the board page and the daily run.">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+      </defs>
+      <g fill="none" stroke="currentColor" stroke-width="1.2">
+        <rect x="10" y="50" width="140" height="64" rx="10"/>
+        <rect x="210" y="50" width="140" height="64" rx="10"/>
+        <rect x="430" y="50" width="140" height="64" rx="10" fill="#dff23c"/>
+        <rect x="650" y="50" width="140" height="64" rx="10"/>
+        <rect x="850" y="50" width="140" height="64" rx="10"/>
+        <rect x="290" y="236" width="160" height="64" rx="10"/>
+        <rect x="550" y="236" width="160" height="64" rx="10"/>
+        <line x1="152" y1="82" x2="206" y2="82" marker-end="url(#ah)" marker-start="url(#ah)"/>
+        <line x1="352" y1="82" x2="426" y2="82" marker-end="url(#ah)" marker-start="url(#ah)"/>
+        <line x1="572" y1="82" x2="646" y2="82" marker-end="url(#ah)" marker-start="url(#ah)"/>
+        <line x1="792" y1="82" x2="846" y2="82" marker-end="url(#ah)" marker-start="url(#ah)"/>
+        <line x1="470" y1="116" x2="384" y2="232" marker-end="url(#ah)"/>
+        <line x1="530" y1="116" x2="616" y2="232" marker-end="url(#ah)" marker-start="url(#ah)"/>
+      </g>
+      <g fill="currentColor" font-size="12.5" text-anchor="middle">
+        <text x="80" y="78">Saaz's chats</text><text x="80" y="96" font-size="11" opacity=".65">several at once</text>
+        <text x="280" y="78">.ctx/ folder</text><text x="280" y="96" font-size="11" opacity=".65">Saaz's Mac</text>
+        <text x="500" y="78">ctx branch</text><text x="500" y="96" font-size="11">on GitHub</text>
+        <text x="720" y="78">.ctx/ folder</text><text x="720" y="96" font-size="11" opacity=".65">Aditya's Mac</text>
+        <text x="920" y="78">Aditya's chats</text><text x="920" y="96" font-size="11" opacity=".65">several at once</text>
+        <text x="370" y="264">The board</text><text x="370" y="282" font-size="11" opacity=".65">a web page</text>
+        <text x="630" y="264">The daily run</text><text x="630" y="282" font-size="11" opacity=".65">7:43 AM Eastern</text>
+      </g>
+      <g fill="currentColor" font-size="11" text-anchor="middle">
+        <text x="179" y="40">read</text><text x="179" y="134">write</text>
+        <text x="389" y="40">sync</text><text x="389" y="134">by itself</text>
+        <text x="609" y="40">sync</text><text x="609" y="134">by itself</text>
+        <text x="819" y="40">read</text><text x="819" y="134">write</text>
+        <text x="372" y="180" text-anchor="end">reads on open,</text><text x="372" y="195" text-anchor="end">then every 5 min</text>
+        <text x="628" y="180" text-anchor="start">tidies the task</text><text x="628" y="195" text-anchor="start">and decision lists</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption>Everything goes through one place, the <code>ctx</code> branch on GitHub. A chat only ever reads and writes plain files in its own <code>.ctx/</code> folder; the script moves them. The board and the daily run read the same branch, so they are never a separate copy to keep up.</figcaption>
+  </figure>
+
+  <h2>What each file is for</h2>
+  <p>Seven kinds of file. Each has one job and a named writer, which is what stops them drifting apart.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>File</th><th>What it holds</th><th>Who writes it</th><th>What keeps it true</th></tr></thead>
+    <tbody>
+      <tr><td><code>feed/&lt;name&gt;.md</code></td><td>A running log, added to and never edited: decisions, rejected options, leanings, findings, what is being worked on, asks for the other person. Each with its reason.</td><td>Only that person's AI</td><td>A reminder on every message. Most turns write nothing.</td></tr>
+      <tr><td><code>now/&lt;name&gt;.md</code></td><td>Where that person is right now, one section per chat, rewritten in place. The first thing the other person's AI reads.</td><td>Each chat rewrites its own section</td><td>A warning when it passes 40 lines or 3,500 characters, or is older than the newest note.</td></tr>
+      <tr><td><code>state/decisions/index.md</code></td><td>The big decisions still in force, 50 lines at most. Replaced ones come off.</td><td>Both, and the daily run</td><td>Loaded into every chat at the start. A chat checks new ideas against it and stops if one conflicts.</td></tr>
+      <tr><td><code>state/tasks.md</code></td><td>What is left, by owner, with what each task waits on and when it counts as done.</td><td>Both, and the daily run</td><td>Updated when a task starts, gets blocked or finishes. A finished task moves to the progress log.</td></tr>
+      <tr><td><mark><code>progress.md</code></mark></td><td>What each person finished, day by day, one plain line each. New on 30 Dec; earlier days filled in from the commits and both feeds.</td><td>Each person's AI, its own lines</td><td>A reminder on every message, and a warning at the start of a chat when a day has that person's commits and no line.</td></tr>
+      <tr><td><code>state/</code> (the rest)</td><td>How things are now: the product, the architecture, plans, the build instructions.</td><td>Whoever changes how it works</td><td>Updated in the same session as the code change. This is the weakest link today.</td></tr>
+      <tr><td><code>docs/</code></td><td>The source of every page, report, diagram or mockup made for the project, with <code>docs/index.md</code> listing them. This page is one of them.</td><td>Whoever's chat made it</td><td>Required before the turn ends, without being asked.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>What happens during one chat</h2>
+  <p>Claude Code runs the script at four moments. Other tools get the same effect from git hooks on every commit, pull and push.</p>
+  <ul class="steps">
+    <li><div class="when">The chat starts<span class="label">SessionStart</span></div><p>The code is pulled from GitHub. Then the chat is shown the decision list, the task list, the rules, both people's now pages and the other person's latest 15 lines of notes. Any warnings come here too: a now page that is too long or stale, a day missing from the progress log.</p></li>
+    <li><div class="when">You send a message<span class="label">UserPromptSubmit</span></div><p>One line reminds the AI what to write before the turn ends: a note if something was decided or found, its section of the now page, the task list, a line in the progress log if something was finished, and a saved copy of any page it made.</p></li>
+    <li><div class="when">The AI uses a tool<span class="label">PostToolUse, once a minute at most</span></div><p>The notes sync. If the other person wrote something since the last look, the AI is told in the middle of its work and adjusts. Notes from your own other chats arrive the same way, marked as yours.</p></li>
+    <li><div class="when">The turn ends<span class="label">Stop</span></div><p>A last quiet sync sends whatever the turn wrote. By now it is on GitHub and on the board.</p></li>
+  </ul>
+
+  <h2>What one sync does</h2>
+  <ol>
+    <li>Saves anything changed in <code>.ctx/</code> as a commit called <code>notes: saaz</code> or <code>notes: aditya</code>.</li>
+    <li>Fetches the other person's notes and puts yours on top of them.</li>
+    <li>Pushes to GitHub, and tries once more if the other person pushed in between.</li>
+    <li>Works out what this chat has not seen yet and tells it, leaving out the notes it wrote itself.</li>
+  </ol>
+  <p>Two people can't collide much, because each writes mostly to their own files. The three files both edit (decisions, tasks, progress) keep both sides' lines when they change at once. Only one sync runs at a time on a computer, and when GitHub can't be reached the script says so instead of failing silently.</p>
+
+  <h2>The board</h2>
+  <p>One page for the two questions you ask most: what got done, and what's left. <strong>Done</strong> is <code>progress.md</code> by day and person, with counts for today and the last 7 days and a bar for each of the last 14 days. <strong>Left</strong> is <code>state/tasks.md</code> by owner, in-progress first, plus the things waiting on both of you. A filter shows one person.</p>
+  <p>The page holds no data. It asks GitHub for the two files when it opens, when you come back to its tab, and every five minutes. Its corner shows two times: when it last checked, and when the notes last changed. It is served by GitHub Pages from a branch called <code>board</code> that contains only the page, so the page itself changes only when its design does.</p>
+  <p>It depends on the shape of the two files: <code>## 2026-12-30 Wed</code> then <code>- **Saaz:** what was finished</code> in the log, and <code>- **Title.** Status. Details. Done when ...</code> in the task list. Those shapes are written in the notes' rules.</p>
+
+  <h2>Code and notes travel differently</h2>
+  <div class="two">
+    <div>
+      <span class="label">The product</span>
+      <h3>Code on <code>main</code></h3>
+      <ul>
+        <li>Committed and pushed only when you ask.</li>
+        <li><code>npm run check</code> runs first.</li>
+        <li>A push puts the web app live.</li>
+        <li>The AI works on <code>main</code> unless asked for a branch.</li>
+      </ul>
+    </div>
+    <div>
+      <span class="label">The context</span>
+      <h3>Notes on <code>ctx</code></h3>
+      <ul>
+        <li>Saved and pushed by the script, every turn.</li>
+        <li>Nothing to check or build.</li>
+        <li>Nothing goes live except the board's contents.</li>
+        <li><code>.ctx/</code> is ignored by <code>main</code>, so notes never ride along with code.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Where it can still go wrong</h2>
+  <ul>
+    <li><strong>It relies on the AI doing what the reminder says.</strong> The warnings catch a stale now page and a missing day in the log. Nothing checks that a decision was written down, or that <code>state/architecture.md</code> matches the code.</li>
+    <li><strong>The daily run lives on Aditya's account.</strong> It tidies the task and decision lists each morning, on a trial until 9 Jan 2027. Its instructions are not in the notes yet, so Saaz can't read or change them.</li>
+    <li><strong>The notes are public.</strong> The repository is public, so the notes and the board are too. No secrets, keys or passwords go in them.</li>
+    <li><strong>The board can lag by a few minutes.</strong> GitHub allows 60 fresh reads an hour from one network without signing in. Past that the page falls back to a copy that can be five minutes old.</li>
+    <li><strong>Several chats share one now page.</strong> Each rewrites only its own section, so the page fills up fast and has to be trimmed often.</li>
+    <li><strong>The script's own changes travel as code.</strong> The rules reach both people at once because they are notes. A change to <code>scripts/ctx.sh</code> reaches the other person only after a push to <code>main</code> and a pull.</li>
+  </ul>
+
+  <p class="label" style="margin-top:56px">Earlier, longer reports: docs/shared-notes-system.html (19 Dec) and docs/shared-notes-owners.html (26 Dec)</p>
+</div>
+</body>
+</html>
