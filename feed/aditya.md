@@ -147,3 +147,5 @@
   risk: E2B's free plan is reported to allow 10 sandboxes at once (not confirmed on E2B's own page). We keep one open for the whole interview after the first run, so an 11th person running code could be refused. Which plan the live account is on is unknown
   idea: pause sandboxes when idle. E2B's docs say paused ones cost no compute and don't count toward the limit. Not built or tested
 2026-12-30 ask: Saaz, before the public posts, check the live E2B account's plan and its limit on sandboxes running at once
+2026-12-30 finding: E2B's own pages confirm the free Hobby plan allows 10 sandboxes at once, 1 hour each (ours live 50 minutes), with $100 of credit once, about 1,200 forty-minute interviews. Pro is $150 a month plus usage, for 100 at once. Hobby is fine for now; Claude recommends pausing idle sandboxes before the public posts rather than paying for Pro
+  ask: Saaz, add a payment method to the live E2B account. An older E2B page says accounts are blocked when the credit runs out; the current one doesn't say
