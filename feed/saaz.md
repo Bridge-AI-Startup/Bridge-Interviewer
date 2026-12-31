@@ -1360,3 +1360,5 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
   ask: Aditya, your Problems page push changes the top bar and Home: check at 375px that "Bridge" no longer overlaps "Practice" (it does on live) and that no problem table cuts off its Status column
 2026-12-31 working-on: the three phone fixes are committed on Saaz's `main` as f9fc921, not pushed
   replaces: 2026-12-31 "Three fixes uncommitted on Saaz's `main`"
+2026-12-31 finding: GitHub branches cleaned up at Saaz's request. Deleted on GitHub: `voice-designs` and `claude/project-thread-9qe6d9` (both fully in `main`). Kept: `main`, `ctx`, `board` (GitHub Pages serves the board from it). Still there, waiting on Saaz: `app-landing` (one parked commit, 994ec1c, the old in-app landing page, not in `main`) and local-only `supabase-move` with its folder `../Bridge-Interviewer-supabase` (fully in `main`)
+2026-12-31 finding: a first `README.md` is written at the repo root (what Bridge is, layout, how to run, which branches exist), uncommitted on Saaz's `main`
