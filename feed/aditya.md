@@ -153,3 +153,13 @@
   leaning: Claude still recommends E2B with idle sandboxes paused, and Modal as the first one to try if we outgrow it. Not decided by Aditya
 2026-12-30 finding: the live web app was put on Saaz's Vercel Hobby account, and Vercel's terms limit Hobby to personal or non-commercial use. The site now charges $19 a month
   ask: Saaz, is it still on Hobby? If so, move it to Pro, so Vercel has no reason to pause the site
+
+2026-12-31 decision: the Problems page is built at `/problems`: up to three suggestions with reasons, 12 bundles (four by time, eight by role), and filters for difficulty, status, topics, company style, type, language and follow-ups, kept in the address. Home leads with one suggested interview. Committed on Aditya's `main`, not pushed
+  why: 1,044 problems sat in one table on Home, and nothing said what to do next
+  rules: medium on a first visit; a step harder after passing every part with a mean of 4 or more; a step easier on the same topic after getting stuck on part 1; a failed problem comes back after 7 days or 3 other interviews; lessons are never suggested
+2026-12-31 decision: every problem carries 2 to 4 company names from a list of 31, worded "in the style of", with a line saying they are our match and not confirmed questions (Aditya wanted realistic tags on every problem and chose this wording). Keeps Saaz's 2026-12-24 rule. 19 problems use the companies their collected page named; the rest are matched by topic in `apps/server/src/problems/companies.ts`
+  rejected: heading them "Companies" with a note
+2026-12-31 decision: Home's next-interview card hides the problem's title; the Problems page shows titles. Answers the open question in the task
+2026-12-31 decision: Aditya went ahead with `Home.tsx` and `AppShell.tsx` without waiting for Saaz's word on the phone-width chat
+  ask: Saaz, pull before more phone work on those two. On phones the top bar is now two rows, and in the interview room it scrolls away
+2026-12-31 finding: React Router's delayed updates made filter checkboxes lag behind the click, so `App.tsx` sets `useTransitions={false}`. Keep it while anything typed is stored in the address
