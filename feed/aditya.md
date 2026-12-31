@@ -149,3 +149,7 @@
 2026-12-30 ask: Saaz, before the public posts, check the live E2B account's plan and its limit on sandboxes running at once
 2026-12-30 finding: E2B's own pages confirm the free Hobby plan allows 10 sandboxes at once, 1 hour each (ours live 50 minutes), with $100 of credit once, about 1,200 forty-minute interviews. Pro is $150 a month plus usage, for 100 at once. Hobby is fine for now; Claude recommends pausing idle sandboxes before the public posts rather than paying for Pro
   ask: Saaz, add a payment method to the live E2B account. An older E2B page says accounts are blocked when the credit runs out; the current one doesn't say
+2026-12-30 finding: sandbox providers that scale up more gradually than E2B (free to $150 a month), from their own pages: Modal has no monthly fee, $30 of credit every month and 250 sandboxes at once; Daytona gives $200 of credit once and 10 vCPUs at once (about 5 of our sandboxes), then 100 (about 50) after a single $25 top-up; Vercel Pro is about $20 a month with $20 of credit and 10,000 at once. None tried with our code
+  leaning: Claude still recommends E2B with idle sandboxes paused, and Modal as the first one to try if we outgrow it. Not decided by Aditya
+2026-12-30 finding: the live web app was put on Saaz's Vercel Hobby account, and Vercel's terms limit Hobby to personal or non-commercial use. The site now charges $19 a month
+  ask: Saaz, is it still on Hobby? If so, move it to Pro, so Vercel has no reason to pause the site
