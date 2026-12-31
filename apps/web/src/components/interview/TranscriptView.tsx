@@ -16,7 +16,7 @@ export function TranscriptView({ lines, pending }: { lines: Pick<TranscriptLine,
       {lines.map((line, i) => {
         const interviewer = line.speaker === "interviewer";
         return (
-          <div key={i} className="grid grid-cols-[84px_minmax(0,1fr)] items-baseline gap-3">
+          <div key={i} className="grid items-baseline gap-x-3 gap-y-1 sm:grid-cols-[84px_minmax(0,1fr)]">
             <span className={cn("text-[9px] font-semibold uppercase tracking-[1.2px]", interviewer ? "text-ink" : "text-ink/45")}>
               {interviewer ? "Interviewer" : "You"}
               <span className="sr-only">: </span>
