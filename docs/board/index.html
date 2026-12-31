@@ -104,6 +104,8 @@
   .err { color: var(--ink); }
 
   @media (max-width: 760px) {
+    header.top { flex-wrap: wrap; }
+    .brand, .sync .label { white-space: nowrap; }
     .panel { grid-template-columns: 1fr; gap: 22px; }
     .dayrow { grid-template-columns: 1fr; gap: 12px; }
     .dayrow .when { position: static; }

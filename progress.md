@@ -19,7 +19,8 @@ What Saaz and Aditya finished, day by day, newest first. The task list says what
 - **Saaz:** "No sign-in" removed from the page descriptions and share picture, and "Free." from the video (e3e1522, 1a86f33)
 - **Saaz:** Live database password reset after it was pasted into a chat
 - **Saaz:** A full refund now ends the subscription by itself; live, not yet tried with a real refund (08dccf0)
-- **Saaz:** This progress log, and a board page that shows it beside the task list (`docs/board/index.html`)
+- **Saaz:** This progress log, and the board that shows it beside the task list, live at https://bridge-ai-startup.github.io/Bridge-Interviewer/ (e3b35d0)
+- **Saaz:** A guide to how the shared notes, the log and the board work (`docs/how-the-notes-work.html`)
 
 ## 2026-12-29 Tue
 

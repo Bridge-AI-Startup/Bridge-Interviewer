@@ -1335,3 +1335,6 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
   rejected: the link reading "My interviews" when signed in (the AI's first build; Saaz wanted plain "Log in")
   changes: 2026-12-30 decision "the top bar on the landing and About pages has only About and the start button". Under 520px the top bar's button now reads "Start", because the three items do not fit beside the full label
   checked: both pages at desktop and 375px signed out, `/login`, `npm run check`. Not checked: a real Google log-in through `/login`, and the link while signed in (no local test user)
+2026-12-30 finding: the board is live at https://bridge-ai-startup.github.io/Bridge-Interviewer/ (Saaz said to publish it). GitHub Pages serves the `board` branch, which holds only a copy of `docs/board/index.html`; after changing that file, copy it to the branch. The reminder and the missing-day warning are pushed to `main` (e3b35d0), so Aditya gets them on his next pull
+  replaces: 2026-12-30 finding: `docs/board/index.html` is one page for done and left (its "Not at a link yet")
+2026-12-30 finding: a short guide to the whole notes system is at `docs/how-the-notes-work.html`
