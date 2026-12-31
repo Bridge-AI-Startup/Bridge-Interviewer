@@ -349,7 +349,7 @@ function renderCalendar() {
   const today = iso(new Date());
   const byDate = new Map(state.days.map((d) => [d.date, d.items.filter(mine)]));
   const withItems = state.days.filter((d) => d.items.some(mine)).map((d) => d.date);
-  if (!state.sel || !byDate.has(state.sel)) state.sel = byDate.get(today)?.length ? today : withItems[0] || today;
+  if (!state.sel) state.sel = byDate.get(today)?.length ? today : withItems[0] || today;
   const first = (withItems[withItems.length - 1] || today).slice(0, 7);
   const months = [];
   for (let m = today.slice(0, 7); m >= first; ) {
