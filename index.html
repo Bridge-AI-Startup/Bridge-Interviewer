@@ -120,6 +120,30 @@
   .card.did { background: none; border: 1px solid var(--s200); border-radius: 10px; padding: 10px 12px; font-size: 14px; line-height: 1.4; color: var(--s600); }
   .card.did .label { display: block; margin-bottom: 3px; font-size: 10px; }
   .kb .morelink { font-family: var(--label); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 4px 2px; color: var(--s600); }
+  /* calendar: a month grid on the left, the picked day's list on the right */
+  .calwrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px; padding-top: 26px; align-items: start; }
+  .month + .month { margin-top: 36px; }
+  .month h2 { font-family: var(--display); font-weight: 500; font-size: 22px; letter-spacing: -.015em; margin: 0 0 12px; display: flex; align-items: baseline; gap: 10px; }
+  .grid7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .grid7 .dow { text-align: left; padding: 0 2px 2px; font-size: 10px; }
+  .cday { font: inherit; text-align: left; aspect-ratio: 1 / 1; min-height: 58px; border: 1px solid var(--s200); border-radius: 10px; background: var(--paper); color: var(--ink); padding: 7px 8px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; min-width: 0; }
+  .cday:hover { border-color: var(--ink); }
+  .cday.off { border-color: transparent; background: none; cursor: default; }
+  .cday.future { color: var(--s400); cursor: default; }
+  .cday.future:hover { border-color: var(--s200); }
+  .cday.sel { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .cday .num { font-family: var(--label); font-size: 12px; display: flex; justify-content: space-between; }
+  .cday .num b { font-weight: 500; }
+  .cday.today .num span:first-child { background: var(--ink); color: var(--paper); padding: 0 5px; border-radius: 3px; }
+  .dots { display: flex; flex-wrap: wrap; gap: 3px; }
+  .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+  .dots i.a { background: var(--paper); border: 1.5px solid var(--ink); }
+  .dayside { position: sticky; top: 84px; border: 1px solid var(--s200); background: var(--s50); border-radius: 18px; padding: 20px 22px; }
+  .dayside h3 { font-family: var(--display); font-weight: 500; font-size: 22px; letter-spacing: -.015em; margin: 4px 0 14px; }
+  .dayside ul.done li { font-size: 15px; border-top-color: var(--s200); }
+  .calkey { display: flex; gap: 16px; margin-top: 16px; align-items: center; }
+  .calkey .dots { display: inline-flex; margin-right: 6px; }
+  @media (max-width: 760px) { .calwrap { grid-template-columns: 1fr; gap: 24px; } .dayside { position: static; } .cday { padding: 5px; min-height: 46px; } }
   .empty, .err { padding: 40px 0; color: var(--s600); }
   .err { color: var(--ink); }
 
@@ -157,6 +181,7 @@
       <button type="button" data-view="progress">Done <span class="c" id="c-done"></span></button>
       <button type="button" data-view="tasks">Left <span class="c" id="c-left"></span></button>
       <button type="button" data-view="columns">Columns</button>
+      <button type="button" data-view="calendar">Calendar</button>
     </div>
     <div class="seg" id="people">
       <button type="button" data-who="">Both</button>
@@ -171,7 +196,7 @@
 <script>
 const REPO = "Bridge-AI-Startup/Bridge-Interviewer", BRANCH = "ctx";
 const FILES = { progress: "progress.md", tasks: "state/tasks.md" };
-const state = { view: "progress", who: "", days: [], tasks: [], both: [], tasksUpdated: "", synced: null, checked: null };
+const state = { view: "progress", who: "", days: [], tasks: [], both: [], tasksUpdated: "", synced: null, checked: null, sel: "" };
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // The notes are text other sessions wrote: escape first, then allow only code, bold and https links.
@@ -320,13 +345,51 @@ function renderColumns() {
   </div></div>`;
 }
 
+function renderCalendar() {
+  const today = iso(new Date());
+  const byDate = new Map(state.days.map((d) => [d.date, d.items.filter(mine)]));
+  const withItems = state.days.filter((d) => d.items.some(mine)).map((d) => d.date);
+  if (!state.sel) state.sel = byDate.get(today)?.length ? today : withItems[0] || today;
+  const first = (withItems[withItems.length - 1] || today).slice(0, 7);
+  const months = [];
+  for (let m = today.slice(0, 7); m >= first; ) {
+    months.push(m);
+    const [y, mo] = m.split("-").map(Number);
+    m = mo === 1 ? `${y - 1}-12` : `${y}-${String(mo - 1).padStart(2, "0")}`;
+  }
+  const max = Math.max(1, ...[...byDate.values()].map((i) => i.length));
+  const dow = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => `<span class="dow label">${d}</span>`).join("");
+  const grids = months.map((m) => {
+    const [y, mo] = m.split("-").map(Number);
+    const lead = new Date(y, mo - 1, 1).getDay(), count = new Date(y, mo, 0).getDate();
+    let cells = '<span class="cday off"></span>'.repeat(lead), total = 0;
+    for (let d = 1; d <= count; d++) {
+      const date = `${m}-${String(d).padStart(2, "0")}`, items = byDate.get(date) || [];
+      total += items.length;
+      if (date > today) { cells += `<span class="cday future"><span class="num"><span>${d}</span></span></span>`; continue; }
+      // Lime gets stronger with the number of things finished that day.
+      const fill = items.length ? ` style="background: rgba(223, 242, 60, ${(0.25 + 0.75 * items.length / max).toFixed(2)})"` : "";
+      const dots = items.map((i) => `<i class="${i.who === "aditya" ? "a" : ""}"></i>`).join("");
+      cells += `<button type="button" class="cday${date === today ? " today" : ""}${date === state.sel ? " sel" : ""}" data-date="${date}"${fill} aria-label="${longDay(date)}: ${items.length} finished">
+        <span class="num"><span>${d}</span>${items.length ? `<b>${items.length}</b>` : ""}</span><span class="dots">${dots}</span></button>`;
+    }
+    const name = new Date(y, mo - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    return `<section class="month"><h2>${name} <span class="label">${total} finished</span></h2><div class="grid7">${dow}${cells}</div></section>`;
+  }).join("");
+  const items = byDate.get(state.sel) || [];
+  const people = [...new Set(items.map((i) => i.name))];
+  const side = `<aside class="dayside"><span class="label">${state.sel === today ? "Today" : "Picked day"}</span><h3>${longDay(state.sel)}</h3>
+    ${items.length ? people.map((p) => `<p class="who label">${esc(p)}</p><ul class="done">${items.filter((i) => i.name === p).map((i) => `<li>${inline(i.text)}</li>`).join("")}</ul>`).join("") : '<p class="none" style="color:var(--s500)">Nothing logged for this day.</p>'}</aside>`;
+  return `<div class="calwrap"><div>${grids}<div class="calkey"><span class="label"><span class="dots"><i></i></span>Saaz</span><span class="label"><span class="dots"><i class="a"></i></span>Aditya</span><span class="label">Stronger lime, more finished</span></div></div>${side}</div>`;
+}
+
 function render() {
   for (const b of document.querySelectorAll("#views button")) b.setAttribute("aria-pressed", b.dataset.view === state.view);
   for (const b of document.querySelectorAll("#people button")) b.setAttribute("aria-pressed", b.dataset.who === state.who);
   document.getElementById("c-done").textContent = state.days.flatMap((d) => d.items).filter(mine).length;
   document.getElementById("c-left").textContent = state.tasks.filter(mine).length;
   renderPanel();
-  document.getElementById("main").innerHTML = state.view === "tasks" ? renderTasks() : state.view === "columns" ? renderColumns() : renderProgress();
+  document.getElementById("main").innerHTML = state.view === "tasks" ? renderTasks() : state.view === "columns" ? renderColumns() : state.view === "calendar" ? renderCalendar() : renderProgress();
   stamp();
 }
 
@@ -357,7 +420,7 @@ async function load() {
 
 function fromHash() {
   const h = location.hash.slice(1);
-  if (h === "tasks" || h === "progress" || h === "columns") state.view = h;
+  if (h === "tasks" || h === "progress" || h === "columns" || h === "calendar") state.view = h;
   if (h.startsWith("d-")) state.view = "progress";
 }
 document.getElementById("views").addEventListener("click", (e) => {
@@ -367,6 +430,10 @@ document.getElementById("views").addEventListener("click", (e) => {
 document.getElementById("people").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   state.who = b.dataset.who; try { localStorage.setItem("board-who", state.who); } catch {} render();
+});
+document.getElementById("main").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-date]"); if (!b) return;
+  state.sel = b.dataset.date; render();
 });
 document.getElementById("reload").addEventListener("click", load);
 addEventListener("hashchange", () => { const before = state.view; fromHash(); if (before !== state.view) { render(); document.getElementById(location.hash.slice(1))?.scrollIntoView(); } });
