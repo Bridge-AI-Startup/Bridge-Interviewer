@@ -10,6 +10,7 @@ What Saaz and Aditya finished, day by day, newest first. The task list says what
 
 ## 2026-12-30 Wed
 
+- **Saaz:** People with an account can log in from the landing and About pages: a "Log in" link in the top bar (18849cd)
 - **Saaz:** The paid plan is live: $19 a month on Stripe. A real payment, a refund and a cancel were all tried on bridge-jobs.com (e98fb5a)
 - **Saaz:** Free accounts get 3 spoken interviews, then 1 a week; text interviews stay unlimited
 - **Saaz:** Terms and refunds page at `/terms`, and Unlimited for accounts we choose (f5ad1bc)

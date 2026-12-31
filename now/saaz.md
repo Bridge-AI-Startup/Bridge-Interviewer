@@ -19,7 +19,7 @@ Music licence confirmed by Saaz.
 
 ## About page and founders
 Live (e4bf04b): `/about`, founders row, top bar with only About and the start button, no "Free." on the page or share picture. Phone fixes pushed (full-screen video, bubble timing, hero clouds), not seen on a real phone. **Next:** Saaz tries them on his phone.
-Uncommitted: a "Log in" link in both top bars leading to `/login` ("Welcome back", then `/practice`); on phones the top bar's button reads "Start". **Next:** commit and push when Saaz says, then a real log-in on the live site.
+"Log in" link in both top bars is live (18849cd): it leads to `/login` ("Welcome back", then `/practice`); on phones the top bar's button reads "Start". **Next:** Saaz tries a real log-in through it on the live site.
 
 ## Deploy
 Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies streamed (a895a5a). Live and local each have their own voice agent; local voice needs `npm run dev:voice` running.
@@ -37,4 +37,4 @@ Stripe task closed; Aditya is comped too. ElevenLabs auto top-up is on, capped a
 
 ## Asks
 - Aditya: daily run: fill `progress.md`.
-**Where the code is:** `main` at e3b35d0, pushed, live.
+**Where the code is:** `main` at 18849cd, pushed, live.
