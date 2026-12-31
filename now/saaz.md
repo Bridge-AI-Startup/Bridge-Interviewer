@@ -35,9 +35,8 @@ A 40-minute spoken interview costs $3.20 of ElevenLabs; cutting it is not urgent
 - Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
 
 ## Progress board
-`progress.md` (done, by day) and `docs/board/index.html` (done and left on one page) exist; reminders in `scripts/ctx.sh` are uncommitted. **Next:** Saaz says whether to put the board on GitHub Pages and push.
+Built: `progress.md` and `docs/board/index.html`. **Next:** Saaz's yes to GitHub Pages and a push.
 
 ## Asks
-- Aditya: have the daily run fill your missing days in `progress.md`.
-- Aditya: save the daily run's instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
+- Aditya: have the daily run fill your days in `progress.md`, save its instructions in `.ctx/state/prompts/`, and remove the leftover `aditheawesome` feed and now page.
 **Where the code is:** `main` at f5ad1bc, pushed 2026-12-30, live.
