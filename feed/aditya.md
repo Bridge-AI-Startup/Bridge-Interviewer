@@ -116,3 +116,8 @@
   rejected: a private repo shared only with Saaz (Claude's suggestion)
 2026-12-28 finding: all 1,033 collected problems passed the sandbox checks. About $57 of OpenAI use in total
 2026-12-28 ask: Saaz, to get the problems: pull, run `npm run load:problems -w @interviewer/server`, restart the server. It is free and needs no OpenAI key. To run SQL and machine learning ones, also run `npm run build:sandbox -w @interviewer/server` once with your E2B key
+2026-12-30 decision: Aditya's founder line on the landing and About pages says "Incoming at Microsoft." Amazon is gone from it (d3e4d2f, pushed). The Amazon logo under "Used to get offers from" stays, on the page and in the video
+  why: Aditya asked for the line to change and chose to keep the logo
+2026-12-30 decision: getting voice calls working on Aditya's own ElevenLabs account is dropped from the task list, at his ask. Testing replay and part feedback by voice now waits on any finished spoken interview
+2026-12-30 finding: Aditya tried the collected problems in the app and they work. Claude also ran ten in E2B through the server's own test code (three plain, a tree, a linked list, a class, two SQL, one machine learning, one lesson), every part in every language: all saved solutions passed and all starter code failed. Left: the machine learning comparison and 10 weak follow-ups
+2026-12-30 finding: `feed/aditheawesome.md` moved to `archive/` and `now/aditheawesome.md` deleted, as Saaz asked. The daily run's instructions are still to be shared

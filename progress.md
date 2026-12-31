@@ -24,6 +24,9 @@ What Saaz and Aditya finished, day by day, newest first. The task list says what
 - **Saaz:** The board has a Calendar view: a month grid shaded by how much was finished each day, with that day's list beside it
 - **Saaz:** The board has a Goals view: both people's tasks grouped under six goals, each marked with its owner and status, and it reopens on the view you used last
 - **Saaz:** A guide to how the shared notes, the log and the board work (`docs/how-the-notes-work.html`)
+- **Aditya:** Tried the collected problems in the app and they work; ten more, covering every kind, passed in real sandboxes
+- **Aditya:** The site now says Aditya is incoming at Microsoft, no longer Amazon (d3e4d2f)
+- **Aditya:** Old `aditheawesome` pages cleared from the notes, so chats stop printing them
 
 ## 2026-12-29 Tue
 
