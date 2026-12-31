@@ -27,6 +27,7 @@ What Saaz and Aditya finished, day by day, newest first. The task list says what
 - **Aditya:** Tried the collected problems in the app and they work; ten more, covering every kind, passed in real sandboxes
 - **Aditya:** The site now says Aditya is incoming at Microsoft, no longer Amazon (d3e4d2f)
 - **Aditya:** Old `aditheawesome` pages cleared from the notes, so chats stop printing them
+- **Aditya:** The daily run's instructions are in the notes, where Saaz can read and change them (`state/prompts/daily-run.md`)
 
 ## 2026-12-29 Tue
 
