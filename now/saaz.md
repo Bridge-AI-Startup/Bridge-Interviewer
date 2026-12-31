@@ -36,5 +36,4 @@ Stripe task closed; Aditya is comped too. ElevenLabs auto top-up is on, capped a
 - Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
 
 ## Asks
-- Aditya: daily run: fill `progress.md`.
 **Where the code is:** `main` at 18849cd, pushed, live.
