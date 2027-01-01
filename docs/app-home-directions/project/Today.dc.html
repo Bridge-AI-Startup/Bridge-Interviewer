@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The home screen that is live today</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Inter:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#21201c}a:hover{color:#000}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;font-weight:500;margin:0;letter-spacing:-.012em}
+p{margin:0}
+.lb{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;line-height:1.4;letter-spacing:.6px;text-transform:uppercase;color:#66655f}
+.pn{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.bt{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 24px;border-radius:999px;border:1px solid #21201c;background:#21201c;color:#fff;font-family:"Geist Mono",ui-monospace,monospace;font-size:13px;letter-spacing:.42px;text-transform:uppercase;cursor:pointer;text-decoration:none}
+.nv{font-size:14px;color:#66655f;text-decoration:none;padding:6px 12px;border-radius:6px}
+.sl{height:40px;border:1px solid rgba(0,0,0,.14);border-radius:8px;padding:0 10px;font:inherit;font-size:14px;background:#fff;color:#21201c;width:100%}
+.rw{display:flex;align-items:center;gap:16px;padding:11px 16px;border-bottom:1px solid rgba(0,0,0,.06);font-size:14px}
+.nm{flex:0 0 26px;height:26px;border-radius:50%;background:#b42318;color:#fff;font-family:"Geist Mono",monospace;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+</style>
+</helmet>
+<div style="min-height: 1180px; box-sizing: border-box; background: #fcfcfa; color: #21201c; font-family: 'DM Sans', system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+<header style="border-bottom: 1px solid rgba(0,0,0,.08)">
+<div style="max-width: 1080px; margin: 0 auto; padding: 0 24px; min-height: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px">
+<a href="#" style="margin-right: auto; display: flex; align-items: center; gap: 8px; font-family: Inter, sans-serif; font-weight: 500; font-size: 17px; text-decoration: none"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 6px; background: #21201c; display: inline-block"></span>Bridge</a>
+<a href="#" class="nv" style="background: rgba(0,0,0,.05); color: #21201c; font-weight: 500">Practice</a>
+<a href="#" class="nv">History</a>
+<a href="#" class="nv">Plan</a>
+<a href="#" class="nv">Privacy</a>
+<button type="button" style="margin-left: 8px; height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid rgba(0,0,0,.14); background: transparent; font: inherit; font-size: 14px; color: #66655f; cursor: pointer">Sign out</button>
+</div>
+</header>
+<main style="max-width: 1080px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 24px">
+<div>
+<h1 style="font-size: 22px; line-height: 1.25">Practice an interview</h1>
+<p style="font-size: 14px; color: #66655f; margin-top: 4px">The interviewer talks with you, watches you work and gives feedback afterwards.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+<section class="pn" style="flex: 1 1 320px; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<h2 style="font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px"><span class="nm" aria-label="Note 1">1</span>Coding interview</h2>
+<span class="lb">40 min</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="t-diff" style="font-size: 13px; color: #46453f">Difficulty</label><select id="t-diff" class="sl"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="t-lang" style="font-size: 13px; color: #46453f">Language</label><select id="t-lang" class="sl"><option>Python</option><option>JavaScript</option></select></div>
+</div>
+<button type="button" class="bt" style="width: 100%">Start coding interview</button>
+<p style="font-size: 12px; color: #66655f; text-align: center">We pick a problem you haven't seen. Or choose one below.</p>
+</section>
+<section class="pn" style="flex: 2 1 480px; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<h2 style="font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px"><span class="nm" aria-label="Note 2">2</span>Your feedback so far</h2>
+<span class="lb">3 scored interviews</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; font-size: 14px">
+<div><div style="display: flex; justify-content: space-between"><span>Understanding</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px">4.0/5</span></div><div style="height: 4px; border-radius: 2px; background: rgba(0,0,0,.07); margin-top: 6px"><div style="width: 80%; height: 4px; border-radius: 2px; background: #15803d"></div></div></div>
+<div><div style="display: flex; justify-content: space-between"><span>Approach</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px">3.7/5</span></div><div style="height: 4px; border-radius: 2px; background: rgba(0,0,0,.07); margin-top: 6px"><div style="width: 74%; height: 4px; border-radius: 2px; background: #15803d"></div></div></div>
+<div><div style="display: flex; justify-content: space-between"><span>Correctness</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px">4.3/5</span></div><div style="height: 4px; border-radius: 2px; background: rgba(0,0,0,.07); margin-top: 6px"><div style="width: 86%; height: 4px; border-radius: 2px; background: #15803d"></div></div></div>
+<div><div style="display: flex; justify-content: space-between"><span style="font-weight: 500">Testing</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px">2.3/5</span></div><div style="height: 4px; border-radius: 2px; background: rgba(0,0,0,.07); margin-top: 6px"><div style="width: 46%; height: 4px; border-radius: 2px; background: #b45309"></div></div></div>
+<div><div style="display: flex; justify-content: space-between"><span>Complexity</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px">3.3/5</span></div><div style="height: 4px; border-radius: 2px; background: rgba(0,0,0,.07); margin-top: 6px"><div style="width: 66%; height: 4px; border-radius: 2px; background: #b45309"></div></div></div>
+<div><div style="display: flex; justify-content: space-between"><span>Communication</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px">3.0/5</span></div><div style="height: 4px; border-radius: 2px; background: rgba(0,0,0,.07); margin-top: 6px"><div style="width: 60%; height: 4px; border-radius: 2px; background: #b45309"></div></div></div>
+</div>
+<p style="font-size: 14px; padding-top: 12px; border-top: 1px solid rgba(0,0,0,.08)"><span class="lb" style="background: #dff23c; color: #21201c; padding: 1px 5px; border-radius: 4px; margin-right: 8px">Work on</span><b style="font-weight: 500">Testing.</b> <span style="color: #66655f">Ran the examples only and stopped.</span></p>
+</section>
+</div>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<h2 style="font-size: 15px; font-weight: 600; margin-right: auto; display: flex; align-items: center; gap: 8px"><span class="nm" aria-label="Note 3">3</span>Problems <span class="lb">1,033</span></h2>
+<span class="lb" style="background: rgba(0,0,0,.06); color: #21201c; padding: 6px 10px; border-radius: 6px">All</span><span class="lb">Easy</span><span class="lb">Medium</span><span class="lb">Hard</span>
+<label for="t-q" style="position: absolute; left: -9999px">Search problems</label><input id="t-q" type="search" placeholder="Search" class="sl" style="width: 180px">
+</div>
+<div class="pn" style="overflow: hidden">
+<div class="rw lb" style="padding-top: 9px; padding-bottom: 9px"><span style="flex: 1 1 240px">Problem</span><span style="flex: 0 0 90px">Difficulty</span><span style="flex: 0 0 200px">Topics</span><span style="flex: 0 0 90px">Status</span></div>
+<div class="rw"><span style="flex: 1 1 240px; font-weight: 500">Two Sum</span><span style="flex: 0 0 90px; color: #15803d">Easy</span><span style="flex: 0 0 200px; color: #66655f">Array, Hash Table</span><span style="flex: 0 0 90px; color: #66655f">Not tried</span></div>
+<div class="rw"><span style="flex: 1 1 240px; font-weight: 500">Add Two Numbers</span><span style="flex: 0 0 90px; color: #b45309">Medium</span><span style="flex: 0 0 200px; color: #66655f">Linked List, Math</span><span style="flex: 0 0 90px; color: #66655f">Not tried</span></div>
+<div class="rw"><span style="flex: 1 1 240px; font-weight: 500">Longest Substring Without Repeating Characters</span><span style="flex: 0 0 90px; color: #b45309">Medium</span><span style="flex: 0 0 200px; color: #66655f">Hash Table, Sliding Window</span><span style="flex: 0 0 90px; color: #66655f">Not tried</span></div>
+<div class="rw"><span style="flex: 1 1 240px; font-weight: 500">Median of Two Sorted Arrays</span><span style="flex: 0 0 90px; color: #b42318">Hard</span><span style="flex: 0 0 200px; color: #66655f">Array, Binary Search</span><span style="flex: 0 0 90px; color: #66655f">Not tried</span></div>
+<div class="rw"><span style="flex: 1 1 240px; font-weight: 500">Longest Palindromic Substring</span><span style="flex: 0 0 90px; color: #b45309">Medium</span><span style="flex: 0 0 200px; color: #66655f">String, Dynamic Programming</span><span style="flex: 0 0 90px; color: #66655f">Not tried</span></div>
+<div class="rw"><span style="flex: 1 1 240px; font-weight: 500">Container With Most Water</span><span style="flex: 0 0 90px; color: #b45309">Medium</span><span style="flex: 0 0 200px; color: #66655f">Array, Two Pointers</span><span style="flex: 0 0 90px; color: #66655f">Not tried</span></div>
+<div class="rw" style="border-bottom: 0; justify-content: center; color: #66655f; background: #f7f7f4">44 more rows on this page, then “Show 50 more”, 20 times</div>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px"><span class="nm" aria-label="Note 4">4</span>Recent interviews</h2>
+<div class="pn" style="overflow: hidden">
+<div class="rw"><span style="flex: 1 1 240px; font-weight: 500">Merge Intervals</span><span style="flex: 0 0 90px; font-family: 'Geist Mono', monospace">3.8/5</span><span style="flex: 0 0 200px; color: #46453f">Testing 2/5</span><span style="flex: 0 0 90px; color: #66655f">30 Dec</span></div>
+<div class="rw" style="border-bottom: 0"><span style="flex: 1 1 240px; font-weight: 500">Two Sum II</span><span style="flex: 0 0 90px; font-family: 'Geist Mono', monospace">4.2/5</span><span style="flex: 0 0 200px; color: #46453f">Complexity 3/5</span><span style="flex: 0 0 90px; color: #66655f">28 Dec</span></div>
+</div>
+</section>
+<section class="pn" style="padding: 20px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 28px; font-size: 14px; line-height: 1.5; background: #fff8f6; border-color: rgba(180,35,24,.3)">
+<p><span class="nm" aria-hidden="true" style="margin-right: 8px">1</span>The first thing asked is a difficulty. People know their deadline and their weak spots, not their level.</p>
+<p><span class="nm" aria-hidden="true" style="margin-right: 8px">2</span>The feedback sits beside the start button but doesn't change what it starts.</p>
+<p><span class="nm" aria-hidden="true" style="margin-right: 8px">3</span>The catalogue is the biggest thing on the page, so the product reads as a problem list with a voice added.</p>
+<p><span class="nm" aria-hidden="true" style="margin-right: 8px">4</span>What a returning person wants first is last, under 50 rows.</p>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1180}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
