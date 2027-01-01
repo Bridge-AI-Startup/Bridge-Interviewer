@@ -7,8 +7,7 @@ Updated: 2027-01-01
 **Open questions:** is the mean of the scored areas the right "overall" score?
 
 ## Launch video
-Posted 2026-12-30 (Saaz listened first). Source `/animatic-3`, exports by `scripts/export-video.mjs`, history in `docs/launch-video-research.md`. Channel art in `docs/youtube/`.
-Music licence confirmed by Saaz.
+Posted 2026-12-30. History in `docs/launch-video-research.md`.
 "Free." is off the end card in all three cuts, re-exported 2026-12-30; the page's copy is live (1a86f33). The cut on YouTube and its description still say free.
 **Next:** get ready for the public posts on LinkedIn and others (see `state/tasks.md`). A short vertical video needs new material.
 
