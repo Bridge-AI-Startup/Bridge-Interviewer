@@ -10,6 +10,7 @@ What Saaz and Aditya finished, day by day, newest first. The task list says what
 
 ## 2027-01-01 Fri
 
+- **Saaz:** the live site has the fixed problems: all 1,033 reloaded and the server restarted, so Sort Colors on bridge-jobs.com now has the follow-up "Fewest Swaps to Sort" and machine learning answers allow for rounding
 - **Saaz:** the YouTube channel is updated for the candidate product (Saaz did it by hand; the name, description, old hiring videos and launch video description were the open points)
 
 ## 2026-12-31 Thu
