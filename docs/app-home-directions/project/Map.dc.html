@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home as a map of topics</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Inter:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#21201c}a:hover{color:#000}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;font-weight:500;margin:0;letter-spacing:-.012em}
+p{margin:0}
+.lb{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;line-height:1.4;letter-spacing:.6px;text-transform:uppercase;color:#66655f}
+.pn{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.bt{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 24px;border-radius:999px;border:1px solid #21201c;background:#21201c;color:#fff;font-family:"Geist Mono",ui-monospace,monospace;font-size:13px;letter-spacing:.42px;text-transform:uppercase;cursor:pointer;text-decoration:none}
+.nv{font-size:14px;color:#66655f;text-decoration:none;padding:6px 12px;border-radius:6px}
+.st{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding:16px 24px;border-top:1px solid rgba(0,0,0,.07);text-decoration:none}
+.no{flex:0 0 30px;height:30px;border-radius:50%;border:1px solid rgba(0,0,0,.25);display:inline-flex;align-items:center;justify-content:center;font-family:"Geist Mono",monospace;font-size:12px;box-sizing:border-box}
+.pp{width:14px;height:14px;border-radius:50%;border:1.5px solid #21201c;box-sizing:border-box;display:inline-block}
+.ck{width:13px;height:13px;border:1.5px solid #21201c;box-sizing:border-box;display:inline-block;transform:rotate(45deg);margin-left:5px}
+</style>
+</helmet>
+<div style="min-height: 1180px; box-sizing: border-box; background: #fcfcfa; color: #21201c; font-family: 'DM Sans', system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+<header style="border-bottom: 1px solid rgba(0,0,0,.08)">
+<div style="max-width: 1080px; margin: 0 auto; padding: 0 24px; min-height: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px">
+<a href="#" style="margin-right: auto; display: flex; align-items: center; gap: 8px; font-family: Inter, sans-serif; font-weight: 500; font-size: 17px; text-decoration: none"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 6px; background: #21201c; display: inline-block"></span>Bridge</a>
+<a href="#" class="nv" style="background: rgba(0,0,0,.05); color: #21201c; font-weight: 500">Map</a>
+<a href="#" class="nv">History</a>
+<label for="m-q" style="position: absolute; left: -9999px">Find a problem</label>
+<input id="m-q" type="search" placeholder="Find a problem" style="margin-left: 8px; width: 170px; height: 40px; box-sizing: border-box; border: 1px solid rgba(0,0,0,.14); border-radius: 999px; padding: 0 14px; font: inherit; font-size: 14px; background: #fff">
+<button type="button" aria-label="Account: plan, privacy, sign out" style="margin-left: 8px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(0,0,0,.14); background: #fff; font-family: 'Geist Mono', monospace; font-size: 13px; color: #21201c; cursor: pointer">SM</button>
+</div>
+</header>
+<main style="max-width: 1080px; margin: 0 auto; padding: 40px 24px 64px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span class="lb">New-grad track · 9 stages</span>
+<h1 style="font-size: 30px; line-height: 1.2">You're on stage 4, sorting and intervals</h1>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 13px; color: #46453f">
+<span style="display: inline-flex; align-items: center; gap: 6px"><span class="pp" style="background: #21201c"></span>interview done</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><span class="pp"></span>to do</span>
+<span style="display: inline-flex; align-items: center; gap: 10px"><span class="ck" style="margin-left: 2px"></span>checkpoint, no hints</span>
+</div>
+</div>
+<section class="pn" style="overflow: hidden">
+<a href="#" class="st" style="border-top: 0"><span class="no">1</span><b style="flex: 1 1 200px; font-weight: 500">Hash tables</b><span style="flex: 0 0 120px; font-size: 14px; color: #66655f">197 problems</span><span style="flex: 0 0 110px; display: flex; gap: 6px; align-items: center"><span class="pp"></span><span class="pp"></span><span class="ck"></span></span><span style="flex: 0 0 170px; font-size: 14px; color: #66655f">Not started</span></a>
+<a href="#" class="st"><span class="no" style="background: #21201c; color: #fff; border-color: #21201c">2</span><b style="flex: 1 1 200px; font-weight: 500">Two pointers</b><span style="flex: 0 0 120px; font-size: 14px; color: #66655f">91 problems</span><span style="flex: 0 0 110px; display: flex; gap: 6px; align-items: center"><span class="pp" style="background: #21201c"></span><span class="pp"></span><span class="ck"></span></span><span style="flex: 0 0 170px; font-size: 14px; color: #46453f">1 of 2 · scored 4.2</span></a>
+<a href="#" class="st"><span class="no" style="background: #21201c; color: #fff; border-color: #21201c">3</span><b style="flex: 1 1 200px; font-weight: 500">Stacks</b><span style="flex: 0 0 120px; font-size: 14px; color: #66655f">76 problems</span><span style="flex: 0 0 110px; display: flex; gap: 6px; align-items: center"><span class="pp" style="background: #21201c"></span><span class="pp"></span><span class="ck"></span></span><span style="flex: 0 0 170px; font-size: 14px; color: #46453f">1 of 2 · scored 3.1</span></a>
+<div style="border-top: 1px solid rgba(0,0,0,.07); background: #f7f7f4; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px">
+<span class="no" style="background: #dff23c; border-color: #21201c; font-weight: 500">4</span><b style="flex: 1 1 200px; font-family: Inter, sans-serif; font-weight: 500; font-size: 20px">Sorting and intervals</b><span style="flex: 0 0 120px; font-size: 14px; color: #46453f">146 problems</span><span style="flex: 0 0 110px; display: flex; gap: 6px; align-items: center"><span class="pp" style="background: #21201c"></span><span class="pp" style="background: #dff23c"></span><span class="pp"></span><span class="ck"></span></span><span style="flex: 0 0 170px; font-size: 14px; color: #46453f">1 of 3 · scored 3.8</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; padding-left: 50px">
+<div class="pn" style="flex: 999 1 380px; min-width: 0; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px">
+<span class="lb">Next in this stage · interview 2 of 3</span>
+<p style="font-size: 17px; line-height: 1.45">A medium problem you haven't seen. You got Merge Intervals passing but tested only the examples, so the interviewer will ask for the breaking input.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding-top: 4px">
+<button type="button" class="bt">Start interview 2</button>
+<a href="#" style="font-size: 14px">Pick from the 146 yourself</a>
+</div>
+</div>
+<div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: #46453f">
+<span class="lb">To finish the stage</span>
+<p>One more interview after this, then the checkpoint: same topic, no hints given. Score 3.5 or more and stage 5 opens as the suggested next.</p>
+<p>Every stage is open. The order is a suggestion.</p>
+</div>
+</div>
+</div>
+<a href="#" class="st"><span class="no">5</span><b style="flex: 1 1 200px; font-weight: 500">Binary search</b><span style="flex: 0 0 120px; font-size: 14px; color: #66655f">83 problems</span><span style="flex: 0 0 110px; display: flex; gap: 6px; align-items: center"><span class="pp"></span><span class="pp"></span><span class="ck"></span></span><span style="flex: 0 0 170px; font-size: 14px; color: #66655f">Suggested next</span></a>
+<a href="#" class="st"><span class="no">6</span><b style="flex: 1 1 200px; font-weight: 500">Linked lists</b><span style="flex: 0 0 120px; font-size: 14px; color: #66655f">48 problems</span><span style="flex: 0 0 110px; display: flex; gap: 6px; align-items: center"><span class="pp"></span><span class="pp"></span><span class="ck"></span></span><span style="flex: 0 0 170px; font-size: 14px; color: #66655f">Not started</span></a>
+<a href="#" class="st"><span class="no">7</span><b style="flex: 1 1 200px; font-weight: 500">Trees</b><span style="flex: 0 0 120px; font-size: 14px; color: #66655f">98 problems</span><span style="flex: 0 0 110px; display: flex; gap: 6px; align-items: center"><span class="pp"></span><span class="pp"></span><span class="pp"></span><span class="ck"></span></span><span style="flex: 0 0 170px; font-size: 14px; color: #66655f">Not started</span></a>
+<a href="#" class="st"><span class="no">8</span><b style="flex: 1 1 200px; font-weight: 500">Graphs</b><span style="flex: 0 0 120px; font-size: 14px; color: #66655f">40 problems</span><span style="flex: 0 0 110px; display: flex; gap: 6px; align-items: center"><span class="pp"></span><span class="pp"></span><span class="pp"></span><span class="ck"></span></span><span style="flex: 0 0 170px; font-size: 14px; color: #66655f">Not started</span></a>
+<a href="#" class="st"><span class="no">9</span><b style="flex: 1 1 200px; font-weight: 500">Dynamic programming</b><span style="flex: 0 0 120px; font-size: 14px; color: #66655f">183 problems</span><span style="flex: 0 0 110px; display: flex; gap: 6px; align-items: center"><span class="pp"></span><span class="pp"></span><span class="pp"></span><span class="ck"></span></span><span style="flex: 0 0 170px; font-size: 14px; color: #66655f">Not started</span></a>
+</section>
+<p style="font-size: 14px; color: #66655f">3 of 22 interviews on the track done. The other 71 problems, in topics off the track, are under <a href="#">More topics</a>.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1180}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
