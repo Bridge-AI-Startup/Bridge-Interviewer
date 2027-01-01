@@ -3,6 +3,8 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import { AppShell, PageHeader, Spinner } from "@/components/AppShell";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AuthProvider, useAuth } from "@/lib/auth";
+import { useLetIn } from "@/lib/soon";
+import { ComingSoonPage } from "@/pages/ComingSoon";
 import { HistoryPage } from "@/pages/History";
 import { HomePage } from "@/pages/Home";
 import { LandingPage } from "@/pages/landing/Landing";
@@ -23,6 +25,7 @@ const InterviewPage = lazy(() => import("@/pages/Interview").then((m) => ({ defa
 /** The app's pages need an account with setup finished: anyone else is sent to sign up, then to setup, then back here. */
 function WhenReady({ children }: { children: ReactNode }) {
   const { user, profile, failed } = useAuth();
+  const letIn = useLetIn(user?.id);
   const here = useLocation();
   const next = encodeURIComponent(here.pathname + here.search);
   if (failed) {
@@ -33,6 +36,9 @@ function WhenReady({ children }: { children: ReactNode }) {
     );
   }
   if (user === null) return <Navigate to={`/signup?next=${next}`} replace />;
+  // Before the site opens, the published app is only for accounts with Unlimited. See `lib/soon.ts`.
+  if (user && letIn === undefined) return <Spinner />;
+  if (user && !letIn) return <ComingSoonPage />;
   if (user === undefined || profile === undefined) return <Spinner />;
   if (profile === null) return <Navigate to={`/setup?next=${next}`} replace />;
   return children;
@@ -61,6 +67,7 @@ export function App() {
               <Route path="/practice" element={<WhenReady><HomePage /></WhenReady>} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/notes" element={<Navigate to="/about" replace />} />
+              {import.meta.env.DEV && <Route path="/soon" element={<ComingSoonPage />} />}
               {import.meta.env.DEV && <Route path="/animatic" element={<AnimaticPage />} />}
             {import.meta.env.DEV && <Route path="/animatic-first" element={<AnimaticFirstPage />} />}
             {import.meta.env.DEV && <Route path="/animatic-3" element={<AnimaticThreePage />} />}
