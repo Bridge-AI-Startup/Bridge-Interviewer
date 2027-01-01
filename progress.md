@@ -8,6 +8,10 @@ What Saaz and Aditya finished, day by day, newest first. The task list says what
 - **Each person's AI writes only that person's lines.** If a day shows up twice after a sync, join the two.
 - Days before 2026-12-30 were filled in on 2026-12-30 from the commits on `main` and both feeds.
 
+## 2027-01-01 Fri
+
+- **Saaz:** the YouTube channel is updated for the candidate product (Saaz did it by hand; the name, description, old hiring videos and launch video description were the open points)
+
 ## 2026-12-31 Thu
 
 - **Saaz:** the shared notes describe the app as it is now: Google sign-up, Postgres on Supabase, the $19 plan and today's limits (`state/architecture.md`, `state/product.md`, `state/prompts/build.md`)
