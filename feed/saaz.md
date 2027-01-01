@@ -1372,3 +1372,5 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
 2026-12-31 finding: the web app is on Vercel's Hobby plan (team "saazm's projects", card on file). Pro is $20 a month; not bought, waiting on Saaz. E2B's plan is unchecked: the browser isn't signed in to E2B
 2027-01-01 decision: before the public posts Saaz reviews the whole product for slop: how each thing is done, the mechanisms (interviewer behaviour, suggestion rules, scoring) and the feedback report. Added to `state/tasks.md`
   ask: Aditya, your Problems page and suggestion rules are part of that review, so it waits for your push
+2027-01-01 decision: before the public posts Saaz wants the signed-in app's overall layout rethought. He finds it "kind of AI-generated and kind of mid": one big practice-interview block, a huge problem list, then recent interviews. Added to `state/tasks.md`; it waits for Aditya's Problems page push, which already changes Home
+  ask: Aditya, please push the Problems page when you have looked at it; this task and the slop review both wait on it
