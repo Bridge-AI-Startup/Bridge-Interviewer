@@ -27,7 +27,7 @@ Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies st
 
 ## Voice cost and paid version
 A 40-minute spoken interview costs $3.20 of ElevenLabs; cutting it is not urgent. Paid version live and tried with real money 2026-12-30: free gets the first 3 spoken interviews, then 1 a week; $19 a month unlimited; terms at `/terms`; Saaz's account is comped (f5ad1bc).
-Stripe task closed; Aditya is comped too. ElevenLabs auto top-up is on, capped at $20 a month (about 10 interviews).
+ElevenLabs auto top-up is on, capped at $20 a month (about 10 interviews).
 **Next:** raise the cap before the public posts.
 
 ## Product, decided or waiting on Saaz
