@@ -2,7 +2,7 @@
 Updated: 2027-01-01
 
 ## App screens
-**Working on:** phone width. Signed-in screens checked at 375px on the live site 2026-12-31; three small room fixes are committed (f9fc921), not pushed.
+**Working on:** phone width. Signed-in screens checked at 375px on the live site 2026-12-31; three small room fixes are pushed (f9fc921).
 **Next:** a spoken interview on a real phone, then the browser tests.
 **Open questions:** is the mean of the scored areas the right "overall" score?
 
