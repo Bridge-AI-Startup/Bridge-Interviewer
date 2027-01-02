@@ -1,5 +1,5 @@
 # Aditya, now
-Updated: 2026-12-31
+Updated: 2027-01-01
 
 ## Interviewer: sections, part feedback, custom tests
 **Working on:** built and pushed to `main`. Part 2 waits for testing and complexity; feedback has Combined, Part 1 and Part 2; candidates can run a custom test; Agent-led is hidden.
@@ -23,13 +23,11 @@ Fixed and pushed (bdcb763): machine learning answers may be one unit off in the 
 - Do the letters cover showing NeetCode's and LeetCode's text in a commercial app, and publishing it in this public repo? Decides whether these can go on a public site, and whether they must come out of the repo.
 
 ## Problems page
-**Working on:** built and committed on his `main`, not pushed: `/problems` (suggestions, 12 bundles, filters, company styles), a next-interview card on Home, and a Problems link in the top bar.
-**Next:** Aditya looks at it, then pushes.
+**Working on:** pushed 2027-01-01 (cc06e08): `/problems` (suggestions, 12 bundles, filters, company styles), a next-interview card on Home, and a Problems link in the top bar.
+**Next:** Saaz's unpushed Home and Problems redesign changes the same files and has to be merged with it.
 
 ## Asks
-- Saaz: `Home.tsx`, `AppShell.tsx`, `Finished.tsx` and `History.tsx` change in Aditya's next push. On phones the top bar's links now sit on a second row. Please pull before more phone work on them.
-- Saaz: bdcb763 is pushed. Please run `load:problems` against the live database and restart the server.
-- Saaz: is `http://localhost:5173/**` in Supabase's allowed sign-in redirects? You tested on 5273.
+- Saaz: cc06e08 is on `main`. Merge it into your unpushed Home and Problems work before you push; how is in the feed, 2027-01-01.
 - Saaz: where is LeetCode's permission written down, what does it cover, and do you agree to drop the original-statements rule for licensed content?
 - Saaz: rerun `setup:voice` after pulling. It fixes the opening line and stops double answers.
 **Where the code is:** `main`, pushed. His server uses OpenAI because his Anthropic key is rejected.

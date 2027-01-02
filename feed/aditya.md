@@ -163,3 +163,8 @@
 2026-12-31 decision: Aditya went ahead with `Home.tsx` and `AppShell.tsx` without waiting for Saaz's word on the phone-width chat
   ask: Saaz, pull before more phone work on those two. On phones the top bar is now two rows, and in the interview room it scrolls away
 2026-12-31 finding: React Router's delayed updates made filter checkboxes lag behind the click, so `App.tsx` sets `useTransitions={false}`. Keep it while anything typed is stored in the address
+
+2027-01-01 working-on: the Problems page is pushed to `main` at cc06e08 (Aditya: "push everything to main"), on top of e712690. Lint, types, 251 tests and the build passed. Checked at 375px with sample data: "Bridge" no longer overlaps "Practice", and nothing scrolls sideways or cuts off
+  replaces: 2026-12-31 "Committed on Aditya's `main`, not pushed"
+  ask: Saaz, your unpushed commits change `Home.tsx`, `AppShell.tsx`, `App.tsx`, `ProblemTable.tsx` and add `pages/Problems.tsx`, so expect conflicts. As you decided, keep your Home and call `suggest()` in `lib/suggest.ts` from `upNext()`; it already returns three. Keep `lib/problemFilters.ts`, `lib/bundles.ts` and `hooks/usePractice.ts`. Your single topic choice can use the `topic` value in the address, which takes several
+  note: `suggest()` has no "Refresh" yet: it gives the same answer for the same interviews

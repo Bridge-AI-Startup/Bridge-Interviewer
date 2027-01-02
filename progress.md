@@ -10,6 +10,7 @@ What Saaz and Aditya finished, day by day, newest first. The task list says what
 
 ## 2027-01-01 Fri
 
+- **Aditya:** the Problems page, with suggestions, 12 bundles, filters and company styles, is on `main` (cc06e08)
 - **Saaz:** how interviews are graded and progress is tracked today, with a proposal to improve both, is open to read (`docs/grading-and-progress.html`)
 - **Saaz:** the new Home and Problems screens are drawn and open to read: Home suggests three problems, Problems is only for browsing (`docs/app-home-and-problems/`)
 - **Saaz:** four drawn options for reorganising the signed-in app, and a map of the app's flow and pages with Aditya's Problems page in it, are open to read (`docs/app-home-directions/`, `docs/app-flow-and-pages.html`)
