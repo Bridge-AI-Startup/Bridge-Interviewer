@@ -101,7 +101,7 @@ describe("report", () => {
 describe("evidence checks", () => {
   const events: EventDto[] = [
     { id: "a", t: 0, type: "transcript", data: { speaker: "interviewer", text: "Hello there, how are you?" } },
-    { id: "b", t: 1000, type: "transcript", data: { speaker: "candidate", text: "I’d sort   the words first." } },
+    { id: "b", t: 1000, type: "transcript", data: { speaker: "candidate", text: "I’d sort   the words first, then compare each neighbouring pair once." } },
     { id: "c", t: 2000, type: "test-run", data: { kind: "examples", summary: "Ran example tests: 2 of 3 passed." } },
   ];
 
@@ -146,6 +146,51 @@ describe("evidence checks", () => {
     expect(report.scores.find((s) => s.rubricId === "approach")!.citations).toEqual([{ eventId: "b", t: 1000, quote: "i'd sort the WORDS" }]);
     expect(report.scores.find((s) => s.rubricId === "testing")!.citations.map((c) => c.eventId)).toEqual(["c"]);
     expect(report.scores.find((s) => s.rubricId === "correctness")!.score).toBeNull();
+  });
+
+  describe("what the server settles itself", () => {
+    const log: EventDto[] = [
+      { id: "s", t: 500, type: "transcript", data: { speaker: "candidate", text: "So we want two numbers that add up to the target, and I'd keep a map of the ones seen." } },
+      { id: "k", t: 900, type: "code-snapshot", data: { code: "seen = {}  # value to index" } },
+    ];
+    const grade = (session: Partial<InterviewSessionDoc>, scores: ReportDraft["scores"], events = log) =>
+      finalizeReport(
+        { mode: "coding", latestRun: null, problemId: "pair-sum", ...session } as unknown as InterviewSessionDoc,
+        { summary: "", scores, parts: [], practiceNext: [] },
+        packEvidence(events).packed,
+        null,
+        "m",
+      ).scores;
+    const of = (scores: { rubricId: string; score: number | null }[], id: string) => scores.find((s) => s.rubricId === id)!;
+    const cited = (rubricId: string, ref: string, quote: string) => ({ rubricId, score: 4, summary: "ok", citations: [{ ref, quote }] });
+
+    it("takes only the candidate's words as proof of understanding, approach and communication", () => {
+      const scores = grade({}, [cited("understanding", "E2", "value to index"), cited("approach", "E1", "keep a map of the ones seen"), cited("testing", "E2", "value to index")]);
+      expect(of(scores, "understanding").score).toBeNull();
+      expect(of(scores, "approach").score).toBe(4);
+      expect(of(scores, "testing").score).toBe(4);
+    });
+
+    it("gives no score for how someone thinks when they said almost nothing", () => {
+      const quiet: EventDto[] = [{ id: "s", t: 500, type: "transcript", data: { speaker: "candidate", text: "not sure yet" } }];
+      const scores = grade({ endReason: "time" }, [cited("approach", "E1", "not sure yet"), { rubricId: "communication", score: 0, summary: "", citations: [] }], quiet);
+      expect(of(scores, "approach")).toMatchObject({ score: null, summary: expect.stringMatching(/said too little/) });
+      expect(of(scores, "communication").score).toBeNull();
+    });
+
+    it("turns the model's 'not enough evidence' into 'not shown' only when they had the chance", () => {
+      const nothing = [{ rubricId: "communication", score: 0, summary: "", citations: [] }, { rubricId: "testing", score: 0, summary: "", citations: [] }];
+      expect(of(grade({ endReason: "time" }, nothing), "communication")).toMatchObject({ score: 1, citations: [] });
+      // They stopped early, or the call broke: no chance, so no score.
+      expect(of(grade({ endReason: "finished" }, nothing), "communication").score).toBeNull();
+      expect(of(grade({ endReason: "technical" }, nothing), "communication").score).toBeNull();
+      // Testing has its own section: it counts only once they agreed to leave it unfinished.
+      expect(of(grade({ endReason: "time" }, nothing), "testing").score).toBeNull();
+      const left = grade({ endReason: "time", parts: [{ sections: { testing: "incomplete", complexity: "open" } }] as never }, nothing);
+      expect(of(left, "testing")).toMatchObject({ score: 1, summary: expect.stringMatching(/chose to leave testing unfinished/) });
+      // A score the model gave but couldn't back with a real quote stays blank, never a 1.
+      expect(of(grade({ endReason: "time" }, [cited("communication", "E1", "words never said")]), "communication").score).toBeNull();
+    });
   });
 
   it("scores each part on its own evidence and its own tests", () => {

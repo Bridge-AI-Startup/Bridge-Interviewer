@@ -2,12 +2,15 @@ import type { SessionDto } from "@interviewer/shared";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { AppShell, PageHeader, Spinner } from "@/components/AppShell";
+import { Progress } from "@/components/Progress";
 import { SessionList } from "@/components/SessionList";
 import { Button } from "@/components/ui/button";
 import { ErrorText } from "@/components/ui/field";
 import { api, errorMessage } from "@/lib/api";
-import { describeSession } from "@/lib/sessions";
+import { describeSession, overallScore, progressByArea } from "@/lib/sessions";
+import { LIVE_MODE } from "@/lib/start";
 
+/** History: how it has been going in each feedback area, then every interview, newest first. */
 export function HistoryPage() {
   const [sessions, setSessions] = useState<SessionDto[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -40,6 +43,7 @@ export function HistoryPage() {
   };
 
   const finished = sessions?.filter((s) => s.status === "completed").length ?? 0;
+  const mode = LIVE_MODE;
 
   return (
     <AppShell>
@@ -61,6 +65,14 @@ export function HistoryPage() {
         </Link>
       </PageHeader>
       {error && <ErrorText className="mb-4">{error}</ErrorText>}
+      {sessions && mode && finished > 0 && (
+        <div className="mb-8">
+          <Progress
+            areas={progressByArea(sessions, mode.id)}
+            interviews={sessions.filter((s) => s.mode === mode.id && overallScore(s) !== null).length}
+          />
+        </div>
+      )}
       {sessions ? <SessionList sessions={sessions} onDelete={(s) => void remove(s)} /> : !error && <Spinner />}
     </AppShell>
   );

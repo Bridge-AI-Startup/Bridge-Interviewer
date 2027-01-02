@@ -96,11 +96,12 @@ export function reportPrompt(session: InterviewSessionDoc, evidence: string[]): 
   const mode = getMode(session.mode);
   const problem = getProblem(session.problemId!);
   const rubric = mode.rubric.filter((r) => r.scoredBy === "model");
+  const wordsOnly = rubric.filter((r) => r.proof === "words").map((r) => r.id);
   const system = `You write feedback for a practice technical interview. The reader is the candidate, preparing for real interviews. Be specific, honest and kind, like a good mentor. Base everything on the evidence log; never assume what isn't there.
 
 Scoring, 1 to 5 per rubric item: 1 = not shown, 2 = weak, 3 = adequate, 4 = strong, 5 = excellent for a real interview. Use 0 when the log doesn't hold enough evidence to judge that item.
 
-Citations: every score from 1 to 5 needs one to three citations. Each citation names an event ref (like "E12") and quotes a short, exact excerpt of that event's text (copy it character for character, 3 to 25 words). Only cite Candidate lines, code snapshots, test runs and hints, never Interviewer lines. A score without a valid citation is discarded.
+Citations: every score from 1 to 5 needs one to three citations. Each citation names an event ref (like "E12") and quotes a short, exact excerpt of that event's text (copy it character for character, 3 to 25 words). Only cite Candidate lines, code snapshots, test runs and hints, never Interviewer lines. A score without a valid citation is discarded.${wordsOnly.length ? ` For ${wordsOnly.join(", ")}, cite only Candidate lines: what they said counts, never their code, test runs or hints.` : ""}
 
 Communication: judge how clearly they explained their thinking and whether they checked their understanding. Never judge accent, grammar, speaking speed or how much they talked.
 
@@ -196,6 +197,20 @@ function partCorrectness(session: InterviewSessionDoc, index: number, packed: Pa
 }
 
 const NO_EVIDENCE = "Not enough evidence in this interview to judge this.";
+const SAID_TOO_LITTLE = "You said too little in this interview to judge this.";
+const NOT_SHOWN = "Nothing you said in this interview showed this, so it counts as not shown.";
+/** Fewer words than this from the candidate is too little to judge how they think or explain. A guess: raise it if thin interviews still get scores. */
+export const MIN_WORDS = 10;
+
+/** The interview ran to its end: the clock ran out, or every part was solved. */
+const ranItsCourse = (session: InterviewSessionDoc): boolean =>
+  session.endReason === "time" || Boolean(session.problemId && currentPart(session).passed && !currentPart(session).hasNext);
+
+/** Whether the candidate agreed to leave this area's section (testing, complexity) unfinished, in one part or in any. */
+function leftUnfinished(session: InterviewSessionDoc, rubricId: string, part: number | null): boolean {
+  const parts = (session.parts ?? []).filter((_, i) => part === null || i === part);
+  return parts.some((p) => (p?.sections as Record<string, string> | undefined)?.[rubricId] === "incomplete");
+}
 
 /**
  * Turns the model's draft into a report the app can trust: known rubric ids
@@ -210,6 +225,18 @@ export function finalizeReport(
   model: string,
 ): Report {
   const byRef = new Map(packed.map((p) => [p.ref, p]));
+  const said = (p: PackedEvent) => p.event.type === "transcript" && p.event.data.speaker === "candidate";
+  const words = packed.filter(said).reduce((n, p) => n + p.citable.split(/\s+/).filter(Boolean).length, 0);
+  /**
+   * The model's "not enough evidence" is settled here, not by the model: it is a 1
+   * ("not shown") when the candidate had the chance, and blank when they didn't.
+   * A score the model gave but couldn't back with a real quote stays blank.
+   */
+  const hadChance = (item: { id: string; proof?: "words" }, part: number | null): boolean => {
+    if (session.endReason === "technical") return false;
+    if (leftUnfinished(session, item.id, part)) return true;
+    return item.proof === "words" && part === null && ranItsCourse(session);
+  };
   const combinedCorrectness = (rubricId: string): ScoreEntry => {
     const run = (session.latestRun as TestRunResult | null) ?? null;
     // Later parts are extra: once part 1 has passed, an unfinished follow-up doesn't lower the score.
@@ -238,15 +265,21 @@ export function finalizeReport(
       citations: score !== null && finalRunEvent ? [{ eventId: finalRunEvent.id, t: finalRunEvent.t, quote: String(finalRunEvent.data.summary ?? "") }] : [],
     };
   };
-  const toScores = (written: ReportDraft["scores"] | undefined, correctness: (rubricId: string) => ScoreEntry): ScoreEntry[] => getMode(session.mode).rubric.map((item) => {
+  const toScores = (written: ReportDraft["scores"] | undefined, correctness: (rubricId: string) => ScoreEntry, part: number | null): ScoreEntry[] => getMode(session.mode).rubric.map((item) => {
     if (item.scoredBy === "tests") return correctness(item.id);
+    if (item.proof === "words" && words < MIN_WORDS) return { rubricId: item.id, score: null, summary: SAID_TOO_LITTLE, citations: [] };
     const entry = written?.find((s) => s.rubricId === item.id);
+    if (entry && entry.score === 0 && hadChance(item, part)) {
+      const summary = leftUnfinished(session, item.id, part) ? `You chose to leave ${item.name.toLowerCase()} unfinished, and nothing before that showed it.` : NOT_SHOWN;
+      return { rubricId: item.id, score: 1, summary, citations: [] };
+    }
     if (!entry || !(entry.score >= 1 && entry.score <= 5)) return { rubricId: item.id, score: null, summary: entry?.summary || NO_EVIDENCE, citations: [] };
     const citations = entry.citations
       .flatMap((c) => {
         const p = byRef.get(c.ref.trim());
         const quote = c.quote.trim().replace(/^["']|["']$/g, "");
         if (!p || !p.citable || quote.length < 4) return [];
+        if (item.proof === "words" && !said(p)) return [];
         if (!normalize(p.citable).includes(normalize(quote))) return [];
         return [{ eventId: p.event.id, t: p.event.t, quote: quote.slice(0, 300) }];
       })
@@ -262,13 +295,13 @@ export function finalizeReport(
       index,
       title: getPart(getProblem(session.problemId!), index).title,
       summary: written?.summary.trim() || "",
-      scores: toScores(written?.scores, (rubricId) => ({ ...partCorrectness(session, index, packed), rubricId })),
+      scores: toScores(written?.scores, (rubricId) => ({ ...partCorrectness(session, index, packed), rubricId }), index),
     };
   });
 
   return {
     summary: draft?.summary.trim() || "",
-    scores: toScores(draft?.scores, combinedCorrectness),
+    scores: toScores(draft?.scores, combinedCorrectness, null),
     practiceNext: (draft?.practiceNext ?? []).filter((p) => p.title.trim()).slice(0, 3),
     model,
     ...(reached > 0 ? { parts } : {}),

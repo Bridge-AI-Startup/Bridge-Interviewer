@@ -2,20 +2,19 @@ import { totalMinutes, type ProblemSummary, type SessionDto } from "@interviewer
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { AppShell, PageHeader } from "@/components/AppShell";
-import { Progress } from "@/components/Progress";
 import { SessionList } from "@/components/SessionList";
 import { Suggestions } from "@/components/Suggestions";
 import { Button } from "@/components/ui/button";
 import { ErrorText } from "@/components/ui/field";
 import { api, errorMessage } from "@/lib/api";
-import { describeSession, overallScore, progressByArea } from "@/lib/sessions";
+import { describeSession } from "@/lib/sessions";
 import { LIVE_MODE, useLanguage, useStartProblem } from "@/lib/start";
 import { upNext } from "@/lib/upNext";
 
 const RECENT = 5;
 const SUGGESTED = 3;
 
-/** Home: what to do next, how it has been going, and the last few interviews. Browsing is on the Problems page. */
+/** Home: what to do next and the last few interviews. Browsing is on the Problems page; how it has been going is on History. */
 export function HomePage() {
   const [sessions, setSessions] = useState<SessionDto[] | null>(null);
   const [problems, setProblems] = useState<ProblemSummary[] | null>(null);
@@ -82,12 +81,6 @@ export function HomePage() {
             Browse all {problems.length.toLocaleString()} problems →
           </Link>
         </p>
-      )}
-
-      {mode && (
-        <div className="mt-10">
-          <Progress areas={progressByArea(all, mode.id)} interviews={all.filter((s) => s.mode === mode.id && overallScore(s) !== null).length} />
-        </div>
       )}
 
       <div className="mb-3 mt-10 flex items-baseline justify-between">
