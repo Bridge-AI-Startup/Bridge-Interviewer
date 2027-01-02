@@ -31,9 +31,8 @@ ElevenLabs auto top-up is on, capped at $20 a month (about 10 interviews).
 **Next:** raise the cap before the public posts.
 
 ## Product, decided or waiting on Saaz
-- Decided, not built: the app picks the next interview and says why; Home and Problems become separate pages. Drawn in `docs/product-map.html`, not reviewed by Saaz.
 - Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
-- Home redesign: four directions drawn in `docs/app-home-directions/` (brief, plan, map, skills) and the flow in `docs/app-flow-and-pages.html`. **Next:** Saaz picks one or a mix, after looking at Aditya's pushed Home and Problems.
+- Home redesign: four directions in `docs/app-home-directions/`, flow in `docs/app-flow-and-pages.html`. Saaz leans: all suggestions on Home, Problems only for browsing. **Next:** Saaz confirms and picks a direction.
 
 ## Launch list (2027-01-01)
 **Working on:** the launch list. A "coming soon" gate for the published site (everyone but accounts with Unlimited, lime countdown to 2027-01-03 18:10 Eastern) is live (e712690).
