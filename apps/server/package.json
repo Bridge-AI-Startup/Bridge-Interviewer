@@ -17,6 +17,7 @@
     "load:problems": "tsx --env-file-if-exists=.env scripts/load-problems.ts",
     "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "check:problems": "tsx scripts/check-problems.ts",
+    "add:typed": "tsx scripts/add-typed-languages.ts",
     "simulate": "tsx --env-file=.env scripts/simulate.ts"
   },
   "dependencies": {
@@ -32,6 +33,7 @@
     "jose": "6.3.1",
     "openai": "^7.76.0",
     "pg": "8.23.1",
+    "ts-blank-space": "^0.10.1",
     "tsx": "^4.23.16",
     "zod": "^4.6.7"
   },

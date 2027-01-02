@@ -1,4 +1,4 @@
-import { GOALS, PROFILE_LANGUAGES, TIMELINES, type ProfileInput } from "@interviewer/shared";
+import { GOALS, LANGUAGE_LABELS, PROFILE_LANGUAGES, TIMELINES, type ProfileInput } from "@interviewer/shared";
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { Spinner } from "@/components/AppShell";
@@ -8,7 +8,6 @@ import { errorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { safeNext } from "@/lib/next";
 
-const LANGUAGE_NAMES: Record<(typeof PROFILE_LANGUAGES)[number], string> = { python: "Python", javascript: "JavaScript" };
 
 /** Account setup: four answers, asked once, right after the first sign-in. */
 export function SetupPage() {
@@ -81,7 +80,7 @@ export function SetupPage() {
           <Select id="language" name="language" defaultValue="python">
             {PROFILE_LANGUAGES.map((id) => (
               <option key={id} value={id}>
-                {LANGUAGE_NAMES[id]}
+                {LANGUAGE_LABELS[id]}
               </option>
             ))}
           </Select>

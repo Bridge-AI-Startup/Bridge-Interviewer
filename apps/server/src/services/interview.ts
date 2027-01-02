@@ -60,7 +60,7 @@ export async function startInterview(ctx: ServerContext, userId: string, id: str
   const seen = await InterviewSession.distinct("problemId", { userId, problemId: { $ne: null } });
   const problem = session.wantedProblemId
     ? getProblem(session.wantedProblemId)
-    : chooseProblem(session.difficulty, seen as string[]);
+    : chooseProblem(session.difficulty, seen as string[], Math.random, session.language);
   const firstPhase = getMode(session.mode).phases[0]!.id;
   await reserveInterview(ctx.limits, userId, now);
   const spoken = request.channel === "voice";

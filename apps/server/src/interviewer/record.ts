@@ -1,6 +1,6 @@
 import { describeRun, LANGUAGE_LABELS, SYSTEM_NOTE_PREFIX, type Engine, type TestRunResult } from "@interviewer/shared";
 import type { InterviewSessionDoc } from "../models/interviewSession";
-import { describeTask, expectedOutput, formatInput, formatOutput, getPart, getProblem } from "../problems";
+import { describeTask, expectedOutput, formatInput, formatOutput, functionNameIn, getPart, getProblem } from "../problems";
 import { currentPart, leaveQuestion, sectionsLine } from "../services/parts";
 import { clipCode, minutesLeft } from "./prompts";
 
@@ -128,7 +128,7 @@ export function interviewerBrief(session: InterviewSessionDoc, engine: Engine, n
     .join("\n");
   const earlier = Array.from({ length: part.index }, (_, i) => {
     const done = getPart(whole, i);
-    return `Part ${i + 1}, already solved (${done.functionName[language]}): ${done.statement}`;
+    return `Part ${i + 1}, already solved (${functionNameIn(done, language)}): ${done.statement}`;
   }).join("\n\n");
   const total = session.startedAt && session.deadlineAt ? Math.round((session.deadlineAt.getTime() - session.startedAt.getTime()) / 60_000) : 40;
 

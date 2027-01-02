@@ -1,5 +1,5 @@
 import type { CaseResult, Language, RunKind, TestRunResult } from "@interviewer/shared";
-import { expectedOutput, formatInput, formatOutput, getPart, getProblem, type PartDef, type TestCase } from "../problems";
+import { driverIn, expectedOutput, formatInput, formatOutput, functionNameIn, getPart, getProblem, type PartDef, type TestCase } from "../problems";
 import { checkAnswer, matches } from "../runner/compare";
 import type { CodeRunner } from "../runner/types";
 
@@ -60,8 +60,8 @@ export async function runTests(
     sessionId: input.sessionId,
     language: input.language,
     code: input.code,
-    functionName: problem.functionName[input.language] ?? "_",
-    ...(problem.driver ? { driver: problem.driver[input.language] } : {}),
+    functionName: functionNameIn(problem, input.language) ?? "_",
+    ...(problem.driver ? { driver: driverIn(problem, input.language) } : {}),
     ...(problem.heavy ? { heavy: true } : {}),
     cases: cases.map((c) => c.args),
   });

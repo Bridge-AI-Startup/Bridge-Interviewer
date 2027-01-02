@@ -97,6 +97,21 @@ describe("running code", () => {
     expect(res.body.run.cases[0]).toMatchObject({ status: "failed", actual: "12345" });
   });
 
+  it("runs TypeScript on a problem written for JavaScript", async () => {
+    const { id, res } = await startInterview("alice", { ...coding, language: "typescript" });
+    const problem = getProblem(res.body.session.problem.id);
+    expect(res.body.session.language).toBe("typescript");
+    expect(res.body.session.problem.starterCode.typescript).toContain(`function ${problem.functionName.javascript}(`);
+    const typed = problem.reference.javascript.replace(/function (\w+)\(([^)]*)\)/, (_, name: string, params: string) => `function ${name}(${params.split(",").map((p) => `${p.trim()}: any`).join(", ")}): any`);
+    expect(typed).toContain(": any");
+    const run = await request(app).post(`/api/sessions/${id}/runs`).set(as("alice")).send({ code: typed, kind: "examples" });
+    expect(run.status).toBe(200);
+    expect(run.body.run.passed).toBe(run.body.run.total);
+    clock.advance(5000);
+    const hidden = await request(app).post(`/api/sessions/${id}/runs`).set(as("alice")).send({ code: typed, kind: "hidden" });
+    expect(hidden.body.run.passed).toBe(problem.tests.length);
+  });
+
   it("logs code snapshots and test runs as evidence", async () => {
     const { id, problem } = await started("python");
     clock.advance(30_000);

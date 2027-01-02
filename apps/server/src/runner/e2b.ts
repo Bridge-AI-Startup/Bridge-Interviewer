@@ -1,3 +1,4 @@
+import { COMPILED_LANGUAGES } from "@interviewer/shared";
 import { CommandExitError, Sandbox, TimeoutError } from "e2b";
 import { command, runFiles, newMarker, parseOutput, RESULT_MARKER_ENV, RUN_TIMEOUT_MS } from "./protocol";
 import type { CodeRunner, RawRunOutput, RunRequest } from "./types";
@@ -5,6 +6,8 @@ import type { CodeRunner, RawRunOutput, RunRequest } from "./types";
 const WORK_DIR = "/home/user/work";
 /** numpy, torch and Postgres. Made by scripts/build-sandbox.ts. */
 export const HEAVY_TEMPLATE = "interviewer-heavy";
+/** A JDK and g++, for Java and C++. Made by scripts/build-sandbox.ts. */
+export const COMPILED_TEMPLATE = "interviewer-compiled";
 
 /**
  * One E2B sandbox per interview, created on the first run, reused after that
@@ -21,7 +24,7 @@ export class E2BRunner implements CodeRunner {
     private readonly sandboxLifetimeMs: number,
   ) {}
 
-  private sandboxFor({ sessionId, heavy }: RunRequest): Promise<Sandbox> {
+  private sandboxFor({ sessionId, heavy, language }: RunRequest): Promise<Sandbox> {
     let sandbox = this.sandboxes.get(sessionId);
     if (!sandbox) {
       const options = {
@@ -30,7 +33,8 @@ export class E2BRunner implements CodeRunner {
         allowInternetAccess: false,
         metadata: { purpose: "practice-interview" },
       };
-      sandbox = heavy ? Sandbox.create(HEAVY_TEMPLATE, options) : Sandbox.create(options);
+      const template = heavy ? HEAVY_TEMPLATE : COMPILED_LANGUAGES.includes(language) ? COMPILED_TEMPLATE : null;
+      sandbox = template ? Sandbox.create(template, options) : Sandbox.create(options);
       sandbox.catch(() => this.sandboxes.delete(sessionId));
       this.sandboxes.set(sessionId, sandbox);
     }

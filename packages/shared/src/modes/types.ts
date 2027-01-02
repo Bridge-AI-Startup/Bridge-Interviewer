@@ -10,15 +10,45 @@ export type ModeId = (typeof MODE_IDS)[number];
 export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
-export const LANGUAGES = ["python", "javascript", "sql"] as const;
+export const LANGUAGES = ["python", "javascript", "typescript", "java", "cpp", "sql"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 /** What an interview on a random problem can be in. SQL is only for problems picked from the list. */
-export const GENERAL_LANGUAGES: readonly Language[] = ["python", "javascript"];
+export const GENERAL_LANGUAGES: readonly Language[] = ["python", "javascript", "typescript"];
+
+/** What someone can choose to practise in. A problem that isn't ready in the chosen one starts in one it has. */
+export const PICKABLE_LANGUAGES: readonly Language[] = ["python", "java", "cpp", "javascript", "typescript"];
+
+/** Compiled before they run, with typed starter code made for each problem. Only problems that list them have it. */
+export const COMPILED_LANGUAGES: readonly Language[] = ["java", "cpp"];
+
+/**
+ * The language whose starter code, function names and test driver a language uses.
+ * TypeScript runs as JavaScript once its types are taken out, so it borrows JavaScript's.
+ */
+export const contentLanguage = (language: Language): Language => (language === "typescript" ? "javascript" : language);
+
+/**
+ * A follow-up's starter code joined to the code written so far. Java's new method goes inside
+ * the class that is already there; everywhere else the new code goes underneath.
+ */
+export function addStarter(language: Language, code: string, starter: string): string {
+  const method = language === "java" ? /^(?:\/\*\*[\s\S]*?\*\/\s*)?class Solution \{\n([\s\S]*?)\n\}\s*$/.exec(starter)?.[1] : undefined;
+  const end = code.lastIndexOf("}");
+  if (method !== undefined && end >= 0 && /class\s+Solution\b/.test(code)) return `${code.slice(0, end).trimEnd()}\n\n${method}\n${code.slice(end)}`;
+  return `${code.trimEnd()}\n\n\n${starter}`;
+}
+
+/** A problem written for these languages can be solved in these: TypeScript comes with JavaScript. */
+export const withBorrowers = (languages: readonly Language[]): Language[] =>
+  languages.flatMap((l) => (l === "javascript" && !languages.includes("typescript") ? [l, "typescript" as const] : [l]));
 
 export const LANGUAGE_LABELS: Record<Language, string> = {
   python: "Python",
   javascript: "JavaScript",
+  typescript: "TypeScript",
+  java: "Java",
+  cpp: "C++",
   sql: "SQL",
 };
 

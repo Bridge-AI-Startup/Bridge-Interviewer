@@ -16,7 +16,7 @@ export const TIMELINES = [
   ["none", "Nothing scheduled"],
 ] as const;
 
-export const PROFILE_LANGUAGES = ["python", "javascript"] as const;
+export const PROFILE_LANGUAGES = ["python", "java", "cpp", "javascript", "typescript"] as const;
 
 const ids = <T extends readonly (readonly [string, string])[]>(list: T) => list.map(([id]) => id) as [T[number][0], ...T[number][0][]];
 

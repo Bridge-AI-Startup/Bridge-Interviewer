@@ -1,4 +1,4 @@
-import { getMode, type SessionDto, type TestRunResult } from "@interviewer/shared";
+import { addStarter, getMode, type SessionDto, type TestRunResult } from "@interviewer/shared";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { ErrorText } from "@/components/ui/field";
@@ -69,7 +69,7 @@ export function Room({ session, onEnded, interviewer, phase, serverOffsetMs, onR
     seenPart.current = part.index;
     // Also on load: a reload right after the switch must not lose the new function.
     const now = latestCode.current;
-    if (part.index > 0 && !now.includes(part.functionName)) setCode(`${now.trimEnd()}\n\n\n${part.starterCode[language] ?? ""}`);
+    if (part.index > 0 && !now.includes(part.functionName)) setCode(addStarter(language, now, part.starterCode[language] ?? ""));
     if (!isNew) return;
     setRun(null);
     setAnnounce(part.index);

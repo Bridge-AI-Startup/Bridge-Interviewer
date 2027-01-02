@@ -1,11 +1,11 @@
-import { GENERAL_LANGUAGES, MODES, type Language } from "@interviewer/shared";
+import { PICKABLE_LANGUAGES as ALL_PICKABLE, MODES, type Language } from "@interviewer/shared";
 import { useState } from "react";
 import { useAuth } from "./auth";
 
 /** The kind of interview that can be started today. Kinds still being built are not offered. */
 export const LIVE_MODE = MODES.find((mode) => mode.status === "live");
 /** The languages offered in the page's picker. A problem in SQL or another special one starts in its own. */
-export const PICKABLE_LANGUAGES = (LIVE_MODE?.options.languages ?? []).filter((l) => GENERAL_LANGUAGES.includes(l));
+export const PICKABLE_LANGUAGES = (LIVE_MODE?.options.languages ?? []).filter((l) => ALL_PICKABLE.includes(l)).sort((a, b) => ALL_PICKABLE.indexOf(a) - ALL_PICKABLE.indexOf(b));
 
 const KEY = "bridge.language";
 

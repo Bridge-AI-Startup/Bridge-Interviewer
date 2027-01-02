@@ -31,7 +31,7 @@ export function CodeEditor({ language, value, onChange, readOnly = false }: { la
           fontLigatures: false,
           lineHeight: 23,
           scrollBeyondLastLine: false,
-          tabSize: language === "python" ? 4 : 2,
+          tabSize: language === "python" || language === "java" || language === "cpp" ? 4 : 2,
           automaticLayout: true,
           readOnly,
           wordWrap: "on",

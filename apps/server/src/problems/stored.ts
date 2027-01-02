@@ -1,4 +1,4 @@
-import type { Difficulty, Language, ProblemKind } from "@interviewer/shared";
+import { COMPILED_LANGUAGES, GENERAL_LANGUAGES, withBorrowers, type Difficulty, type Language, type ProblemKind } from "@interviewer/shared";
 import { query } from "../db/pool";
 import { Problem, ProblemTests } from "../models/problem";
 import { canonical } from "../runner/compare";
@@ -50,7 +50,7 @@ function toPart({ _id: problemId, kind }: StoredProblem, part: StoredPart, index
     statement: part.statement,
     params: part.params.map((p) => p.name),
     accepts: part.params.map((p) => ofType(p.type)),
-    functionName: { python: part.functionName, javascript: part.functionName, sql: part.functionName },
+    functionName: { python: part.functionName, javascript: part.functionName, typescript: part.functionName, java: part.functionName, cpp: part.functionName, sql: part.functionName },
     ...(part.starter ? { starter: part.starter } : {}),
     ...(part.driver ? { driver: part.driver } : {}),
     heavy: kind === "ml" || kind === "sql",
@@ -82,6 +82,9 @@ function toPart({ _id: problemId, kind }: StoredProblem, part: StoredPart, index
 
 export function toProblem(doc: StoredProblem): ProblemDef {
   const [first, ...rest] = doc.parts.map((part, i) => toPart(doc, part, i));
+  // Java and C++ are offered where every part has their typed starter (scripts/add-typed-languages.ts).
+  const compiled = COMPILED_LANGUAGES.filter((l) => !doc.languages?.includes(l) && doc.parts.every((part) => part.starter?.[l]));
+  const languages = compiled.length > 0 ? [...withBorrowers(doc.languages ?? GENERAL_LANGUAGES), ...compiled] : doc.languages;
   return {
     ...first!,
     id: doc._id,
@@ -89,7 +92,7 @@ export function toProblem(doc: StoredProblem): ProblemDef {
     difficulty: doc.difficulty,
     topics: doc.topics,
     kind: doc.kind ?? "algorithm",
-    ...(doc.languages ? { languages: doc.languages } : {}),
+    ...(languages ? { languages } : {}),
     hidden: doc.hidden,
     followUps: rest as FollowUpDef[],
   };

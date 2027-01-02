@@ -44,7 +44,7 @@ describe("problems from the database", () => {
   it("lists them with topics, and leaves out hidden ones", async () => {
     const { problems } = (await request(app).get("/api/problems").set(as("alice"))).body;
     expect(problems).toHaveLength(12);
-    expect(problems.find((p: { id: string }) => p.id === "halve-it")).toMatchObject({ id: "halve-it", title: "Halve It", difficulty: "hard", topics: ["Math"], kind: "algorithm", languages: ["python", "javascript"], followUps: [] });
+    expect(problems.find((p: { id: string }) => p.id === "halve-it")).toMatchObject({ id: "halve-it", title: "Halve It", difficulty: "hard", topics: ["Math"], kind: "algorithm", languages: ["python", "javascript", "typescript"], followUps: [] });
     expect(getProblem("old-halve").title).toBe("Halve It");
     expect((await start("old-halve")).status).toBe(400);
     for (let i = 0; i < 50; i++) expect(chooseProblem("hard", ["halve-it"]).id).not.toBe("old-halve");

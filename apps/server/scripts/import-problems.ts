@@ -11,6 +11,7 @@
  * Finished problems are kept in data/problems/generated and reused, so a rerun carries on.
  * To load the finished ones into another database, use load-problems.ts.
  */
+import { addTypedStarters } from "../src/problems/typed";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
@@ -502,6 +503,7 @@ await Promise.all(
       try {
         const finished = await source.fill(worker);
         finished.problem._id = source.id;
+        addTypedStarters(finished);
         writeFileSync(fileFor(source.id), JSON.stringify(finished));
         if (!dryRun) await saveProblem(finished);
         delete failed[source.id];

@@ -1,4 +1,4 @@
-import { GENERAL_LANGUAGES, type Difficulty, type Language, type PublicPart, type PublicProblem } from "@interviewer/shared";
+import { COMPILED_LANGUAGES, contentLanguage, GENERAL_LANGUAGES, withBorrowers, type Difficulty, type Language, type PublicPart, type PublicProblem } from "@interviewer/shared";
 import { balancedBracketsProblem, largestNumberProblem, longestRunProblem, pairSumProblem } from "./easy";
 import { shortestWindowProblem, trappedWaterProblem, windowMaximumsProblem } from "./hard";
 import {
@@ -8,6 +8,7 @@ import {
   productsExceptSelfProblem,
 } from "./medium";
 import { FOLLOW_UPS } from "./followups";
+import { typedStarter, type Typed } from "./typed";
 import type { PartDef, ProblemDef } from "./types";
 
 export type { Compare, FollowUpDef, PartDef, ProblemDef, TestCase } from "./types";
@@ -40,7 +41,29 @@ const TOPICS: Record<string, string[]> = {
   [largestNumberProblem.id]: ["Array"],
 };
 
-const problems: ProblemDef[] = BASE_PROBLEMS.map((p) => ({ ...p, topics: TOPICS[p.id] ?? [], followUps: FOLLOW_UPS[p.id] ?? [] }));
+/** Java and C++ for a problem written in code: the same typed starters the stored problems get, worked out from its tests. */
+function withCompiled(problem: ProblemDef): ProblemDef {
+  const name = (part: PartDef) => part.functionName.javascript!;
+  const parts: PartDef[] = [problem, ...(problem.followUps ?? [])];
+  const typed = parts.map((part) => {
+    const answered = (args: unknown[]) => ({ args, expected: expectedOutput(part, args) });
+    const params = part.params.map((param) => ({ name: param, type: "" }));
+    return typedStarter({ params, functionName: name(part), examples: part.examples.map((e) => answered(e.args)), compare: part.compare, starter: part.starter, driver: part.driver }, part.tests.map(answered));
+  });
+  if (typed.some((t) => "unsupported" in t)) return problem;
+  const [first, ...rest] = parts.map((part, i) => {
+    const one = typed[i] as Extract<Typed, { starter: unknown }>;
+    return {
+      ...part,
+      functionName: { ...part.functionName, java: name(part), cpp: name(part) },
+      starter: { ...part.starter, ...one.starter },
+      ...(one.driver && part.driver ? { driver: { ...part.driver, java: one.driver, cpp: one.driver } } : {}),
+    };
+  });
+  return { ...(first as ProblemDef), languages: [...(problem.languages ?? GENERAL_LANGUAGES), ...COMPILED_LANGUAGES], followUps: rest as ProblemDef["followUps"] };
+}
+
+const problems: ProblemDef[] = BASE_PROBLEMS.map((p) => withCompiled({ ...p, topics: TOPICS[p.id] ?? [], followUps: FOLLOW_UPS[p.id] ?? [] }));
 /** The problems in code, plus the database's once `loadProblems` has run. */
 export const PROBLEMS: readonly ProblemDef[] = problems;
 
@@ -51,7 +74,7 @@ export function addProblems(added: ProblemDef[]): void {
   }
 }
 
-export const languagesOf = (problem: ProblemDef): readonly Language[] => problem.languages ?? GENERAL_LANGUAGES;
+export const languagesOf = (problem: ProblemDef): readonly Language[] => (problem.languages ? withBorrowers(problem.languages) : GENERAL_LANGUAGES);
 
 /** What people can see and start. */
 export const listedProblems = () => PROBLEMS.filter((p) => !p.hidden);
@@ -61,6 +84,11 @@ export function getProblem(id: string): ProblemDef {
   if (!problem) throw new Error(`Unknown problem: ${id}`);
   return problem;
 }
+
+/** The name to define in a language, and the driver that calls it. TypeScript uses JavaScript's. */
+export const functionNameIn = (part: Pick<PartDef, "functionName">, language: Language): string | undefined =>
+  part.functionName[language] ?? part.functionName[contentLanguage(language)];
+export const driverIn = (part: Pick<PartDef, "driver">, language: Language): string | undefined => part.driver?.[language] ?? part.driver?.[contentLanguage(language)];
 
 /** How many parts a problem has, counting the problem itself. */
 export const partCount = (problem: ProblemDef): number => 1 + (problem.followUps?.length ?? 0);
@@ -77,8 +105,11 @@ export function getPart(problem: ProblemDef, index: number): PartDef {
 export const STARTER_PROBLEM_ID = largestNumberProblem.id;
 
 /** Picks a problem of the chosen difficulty, preferring ones the person hasn't seen. */
-export function chooseProblem(difficulty: Difficulty, seenIds: string[], random = Math.random): ProblemDef {
-  const pool = listedProblems().filter((p) => p.difficulty === difficulty && (p.kind ?? "algorithm") === "algorithm");
+export function chooseProblem(difficulty: Difficulty, seenIds: string[], random = Math.random, language?: Language | null): ProblemDef {
+  const ofLevel = listedProblems().filter((p) => p.difficulty === difficulty && (p.kind ?? "algorithm") === "algorithm");
+  // Not every problem is ready in Java and C++. With none at this level, any will do: the room falls back to its starter.
+  const inLanguage = language ? ofLevel.filter((p) => languagesOf(p).includes(language)) : ofLevel;
+  const pool = inLanguage.length > 0 ? inLanguage : ofLevel;
   const fresh = pool.filter((p) => !seenIds.includes(p.id));
   const options = fresh.length > 0 ? fresh : pool;
   return options[Math.floor(random() * options.length)]!;
@@ -138,13 +169,18 @@ export function formatOutput(value: unknown, language: Language = "javascript"):
 
 /** One line for the interviewer: what the candidate has to write. */
 export function describeTask(part: PartDef, language: Language): string {
-  if (part.starter) return `They start from this code:\n${starterCode(part, language)}`;
-  return `They write a function named ${part.functionName[language]}(${part.params.join(", ")}).`;
+  if (writtenStarter(part, language)) return `They start from this code:\n${starterCode(part, language)}`;
+  return `They write a function named ${functionNameIn(part, language)}(${part.params.join(", ")}).`;
 }
 
+const writtenStarter = (part: Pick<PartDef, "starter">, language: Language): string | undefined => part.starter?.[language] ?? part.starter?.[contentLanguage(language)];
+
 export function starterCode(part: Pick<PartDef, "functionName" | "params" | "starter">, language: Language, partIndex = 0): string {
-  if (part.starter) return part.starter[language] ?? "";
-  const name = part.functionName[language];
+  const written = writtenStarter(part, language);
+  if (written !== undefined) return written;
+  // A part that is one function on plain values has no written starter in Python or JavaScript.
+  if (COMPILED_LANGUAGES.includes(language) || (part.starter && Object.keys(part.starter).some((l) => !COMPILED_LANGUAGES.includes(l as Language)))) return "";
+  const name = functionNameIn(part, language);
   const params = part.params.join(", ");
   const note = partIndex > 0 ? `Part ${partIndex + 1}: write your solution here` : "Write your solution here";
   if (language === "python") return `def ${name}(${params}):\n    # ${note}\n    pass\n`;
@@ -166,7 +202,7 @@ function toPublicPart(part: PartDef, index: number, language: Language): PublicP
     whatsNew: part.whatsNew ?? null,
     statement: part.statement,
     examples: formatExamples(part, language),
-    functionName: part.functionName[language] ?? "",
+    functionName: functionNameIn(part, language) ?? "",
     inputs: part.customTests === false ? [] : part.params.map((name, i) => ({ name, example: formatValue(part.examples[0]!.args[i], language) })),
     starterCode: { [language]: starterCode(part, language, index) },
   };
