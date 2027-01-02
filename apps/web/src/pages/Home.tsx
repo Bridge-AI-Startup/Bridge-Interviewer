@@ -1,10 +1,9 @@
 import { getMode, totalMinutes } from "@interviewer/shared";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link } from "react-router";
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { SessionList } from "@/components/SessionList";
 import { Suggestions } from "@/components/Suggestions";
-import { Button } from "@/components/ui/button";
 import { ErrorText } from "@/components/ui/field";
 import { usePractice } from "@/hooks/usePractice";
 import { useAuth } from "@/lib/auth";
@@ -20,7 +19,6 @@ export function HomePage() {
   const { sessions, problems, sessionsError: error, language, starting, startError, start } = usePractice();
   const { profile } = useAuth();
   const timeline = profile?.timeline;
-  const [round, setRound] = useState(0);
 
   const all = useMemo(() => sessions ?? [], [sessions]);
   const begun = all.filter((s) => s.status !== "created");
@@ -28,22 +26,13 @@ export function HomePage() {
   const unfinished = all.find((s) => s.status === "in-progress") ?? (all[0]?.status === "created" ? all[0] : null);
   // Wait for both lists, so the suggestions don't change under someone once their history arrives.
   const suggested = useMemo(
-    () => (problems && sessions ? upNext({ problems, sessions, language, timeline, count: SUGGESTED, round }) : null),
-    [problems, sessions, language, timeline, round],
+    () => (problems && sessions ? upNext({ problems, sessions, language, timeline, count: SUGGESTED }) : null),
+    [problems, sessions, language, timeline],
   );
 
   return (
     <AppShell>
-      <PageHeader title="Your next interview" sub="Picked for you. Start the first, or take one of the others.">
-        {problems && problems.length > SUGGESTED && (
-          <Button variant="outline" aria-label="Refresh problems" onClick={() => setRound(round + 1)}>
-            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3" />
-            </svg>
-            Refresh<span className="max-sm:hidden"> problems</span>
-          </Button>
-        )}
-      </PageHeader>
+      <PageHeader title="Your next interview" sub="Picked for you. Start the first, or take one of the others." />
 
       {unfinished && (
         <Link
