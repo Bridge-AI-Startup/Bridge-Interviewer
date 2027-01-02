@@ -234,7 +234,12 @@ candidate gets the same parts in order; nothing is generated live.
   the model scores each rubric item 1 to 5 with exact quotes. The server
   keeps a citation only if the event exists, is the candidate's (never an
   interviewer line) and contains the quote; a score with none becomes "Not
-  enough evidence". Correctness comes from the final test run. Without an
+  enough evidence". Understanding, approach and communication take only the
+  candidate's words as proof, and get no score under 10 words said. The
+  model's "not enough evidence" becomes a 1 ("not shown") when the candidate
+  had the chance: they agreed to leave that section unfinished, or (for the
+  three word areas) the interview ran to its end. A technical ending never
+  does. Correctness comes from the final test run. Without an
   LLM the report holds the test results only.
 - When more than one part was reached, the report also holds `parts`: a summary and scores for each part, written in the same model call. Each part's correctness comes from its own tests, so an unfinished part can score 1 there while the combined score stays 5. The page has Combined, Part 1 and Part 2 tabs.
 - The report page: scores with clickable moments that seek the video and

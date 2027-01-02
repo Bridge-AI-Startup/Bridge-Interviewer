@@ -1423,3 +1423,12 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
 2027-01-01 finding: the topic tiles on the Problems page are committed on Saaz's `main` (159cc87), not pushed. Browser tests not run
 2027-01-01 finding: every topic on the Problems page now has its own tile and drawing (69, in `apps/web/src/components/topicArt.tsx`, keyed by the topic's exact name; a new topic falls back to the older by-kind drawing), and the topics have their own search box. Saaz: "weird that its just a few of them". Eight show first, "Show all 69" opens the rest. Local on top of 159cc87, not committed. The shared drawing helpers moved to `components/art.tsx`
 2027-01-01 finding: the tiles and drawings for all 69 topics and the topic search are committed on Saaz's `main` (f6acb23), not pushed. Browser tests not run
+2027-01-01 decision: "Your feedback so far" is on History, above the list, and off Home (Saaz: "Build all three"). Built on Saaz's machine, uncommitted: `History.tsx`, `Home.tsx`
+  replaces: 2026-12-23 decision "`/practice` is a real home", for the progress panel only
+  ask: Aditya, your pushed Home (cc06e08) and Saaz's unpushed one both change `Home.tsx`; whoever merges, leave the progress panel off Home
+2027-01-01 decision: two grading rules, built on Saaz's machine, uncommitted (`apps/server/src/interviewer/report.ts`, `packages/shared/src/modes/coding.ts`, `types.ts`; `npm run check` passes, 234 tests)
+  - understanding, approach and communication have `proof: "words"`: only the candidate's own lines can be cited, never code, test runs or hints, and under 10 words said (`MIN_WORDS`, a guess) they get no score
+  - the server settles the model's "not enough evidence" (score 0): it becomes 1, "not shown", when the candidate agreed to leave that section (testing, complexity) incomplete, or for the three word areas when the interview ran to its end (clock ran out or every part solved). Never after a technical ending. A score whose quotes don't match stays blank
+  why: on the live database a candidate who sent no messages got Understanding 3 and Approach 4 from their code, and silence scored 1 in one interview and blank in another
+  note: communication was added to the words-only areas by the AI; Saaz agreed understanding and approach. Old reports are not regraded. No rubric version is stored yet, so old and new scores mix in the averages
+  not checked: a real graded interview with the new rules; History with scored interviews (the local database has none)
