@@ -66,7 +66,9 @@ export function App() {
               <Route path="/login" element={<SignUpPage returning />} />
               <Route path="/auth/callback" element={<AuthCallbackPage />} />
               <Route path="/setup" element={<SetupPage />} />
-              <Route path="/practice" element={<WhenReady><HomePage /></WhenReady>} />
+              <Route path="/home" element={<WhenReady><HomePage /></WhenReady>} />
+              {/* Home was at /practice until 2027-01-02: old links and bookmarks still land. */}
+              <Route path="/practice" element={<Navigate to="/home" replace />} />
               <Route path="/problems" element={<WhenReady><ProblemsPage /></WhenReady>} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/notes" element={<Navigate to="/about" replace />} />

@@ -24,7 +24,7 @@ export function useStart() {
   useEffect(() => {
     if (!wanted || user === undefined) return;
     // someone who picked a problem returns here to start it; anyone else goes on to the app
-    const next = encodeURIComponent(problemId ? `/?problem=${encodeURIComponent(problemId)}` : "/practice");
+    const next = encodeURIComponent(problemId ? `/?problem=${encodeURIComponent(problemId)}` : "/home");
     if (user === null) return void navigate(`/signup?next=${next}`);
     if (profile === undefined) return;
     if (profile === null) return void navigate(`/setup?next=${next}`);

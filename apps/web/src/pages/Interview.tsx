@@ -33,7 +33,7 @@ export function InterviewPage() {
   return (
     <AppShell wide={live}>
       {!live && (
-        <Link to="/practice" className="text-sm text-ink/55 transition-colors hover:text-ink">
+        <Link to="/home" className="text-sm text-ink/55 transition-colors hover:text-ink">
           ← All interviews
         </Link>
       )}

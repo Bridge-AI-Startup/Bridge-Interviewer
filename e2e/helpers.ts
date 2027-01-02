@@ -9,7 +9,7 @@ export async function openApp(page: Page) {
   const email = process.env.E2E_EMAIL;
   const password = process.env.E2E_PASSWORD;
   if (!email || !password) throw new Error("Set E2E_EMAIL and E2E_PASSWORD to a test user in the Supabase project. See e2e/helpers.ts.");
-  await page.goto("/practice");
+  await page.goto("/home");
   await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
