@@ -7,8 +7,7 @@ Updated: 2027-01-01
 **Open questions:** is the mean of the scored areas the right "overall" score?
 
 ## Launch video
-Posted 2026-12-30. History in `docs/launch-video-research.md`.
-"Free." is off the end card in all three cuts, re-exported 2026-12-30; the page's copy is live (1a86f33). The cut on YouTube and its description still say free.
+Posted 2026-12-30. History in `docs/launch-video-research.md`. "Free." is off the end card in all three cuts, re-exported 2026-12-30; the page's copy is live (1a86f33). The cut on YouTube and its description still say free.
 **Next:** get ready for the public posts on LinkedIn and others (see `state/tasks.md`). A short vertical video needs new material.
 
 ## Landing ring
@@ -34,11 +33,8 @@ ElevenLabs auto top-up is on, capped at $20 a month (about 10 interviews).
 
 ## Product, decided or waiting on Saaz
 - Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
-- Home redesign: on `main` to f6acb23, check passes, not pushed: must merge cc06e08 (ten conflicts). **Next:** Saaz says how.
+- Home redesign, progress on History and two grading rules: on `main` to 66bfe45, not pushed: must merge cc06e08 (ten conflicts). **Next:** Saaz says how.
 
 ## Launch list (2027-01-01)
 **Working on:** the launch list. A "coming soon" gate for the published site (everyone but accounts with Unlimited, lime countdown to 2027-01-03 18:10 Eastern) is live (e712690).
 **Next:** Saaz says whether to change the live database password (it was shown in his terminal); Aditya pushes the Problems page; then the spoken interview, Vercel Pro, E2B's plan, the browser-test user.
-
-## Grading and progress
-Progress on History and two grading rules: committed (66bfe45), not pushed. **Next:** merge with Aditya's cc06e08, then push.
