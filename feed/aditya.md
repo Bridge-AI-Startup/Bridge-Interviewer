@@ -168,3 +168,4 @@
   replaces: 2026-12-31 "Committed on Aditya's `main`, not pushed"
   ask: Saaz, your unpushed commits change `Home.tsx`, `AppShell.tsx`, `App.tsx`, `ProblemTable.tsx` and add `pages/Problems.tsx`, so expect conflicts. As you decided, keep your Home and call `suggest()` in `lib/suggest.ts` from `upNext()`; it already returns three. Keep `lib/problemFilters.ts`, `lib/bundles.ts` and `hooks/usePractice.ts`. Your single topic choice can use the `topic` value in the address, which takes several
   note: `suggest()` has no "Refresh" yet: it gives the same answer for the same interviews
+2027-01-01 ask: Saaz, the web half of cc06e08 is live on Vercel. Please check Render is running cc06e08 and redeploy if not; the company styles come from the server
