@@ -1417,3 +1417,4 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
   note: there is no way yet to change the language inside an interview or on its "Before you start" screen; that needs a server route
 2027-01-01 finding: more of the signed-in app is restyled locally, not committed: Plan, Privacy, Terms and Sign out moved from the top bar into a round account button (the bar is now Home, Problems, History); the Problems page has a dark band of counts by level that is also the level filter, topic buttons, and rows cut to problem, level, your result and Start; Home's "Set up, not started" banner now says in words what it is
   ask: Aditya, `AppShell.tsx` and `ProblemTable.tsx` changed again; same merge note as before
+2027-01-01 finding: the account menu, the Problems restyle and Home without a language picker are committed on Saaz's `main` after 1193691, not pushed. Browser tests not run
