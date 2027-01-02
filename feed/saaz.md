@@ -1511,3 +1511,7 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
   how: the route in `App.tsx`, the bar and logo links, the links out of the room and the report, and where sign-in lands by default (`lib/next.ts`, `landing/useStart.ts`). The browser tests now open `/home`
   not checked: the browser tests were edited, not run
   ask: Aditya, link to `/home` from now on
+2027-01-02 decision: the Problems list's own order is the recommended order, and the sort menu calls it "Recommended" (Saaz: "can the order be the order of recomendation"). It opens with Home's three suggestions, then untried problems, then tried and not solved, then solved. Within each: ones in the person's language, coding problems before SQL, machine learning and lessons, Core 75 in its first-15, first-40, rest order, medium before easy before hard. Inside a bundle the order is still the bundle's. Local, uncommitted; `npm run check` passes; seen running, where the first three rows matched Home
+  replaces: "Default order", which was the server's order: the 11 hand-written problems, then the database's in the order they loaded
+  note: `recommended()` in `lib/upNext.ts`, beside `upNext()`. Past the first three it is a fixed ranking, not the suggestion rules: `suggest()` only ever returns three. Problems still has no suggestions strip or reasons, so the 2027-01-01 "Problems is only for browsing" line stands
+  ask: Aditya, if `suggest()` learns to rank more than three, `recommended()` is the one place to call it
