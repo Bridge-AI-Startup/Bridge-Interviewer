@@ -1400,3 +1400,5 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
   rejected (by the AI): more areas, a weighted average, comparing people to each other, a skill-rating model
   not checked: how much the model's scores move when one interview is graded twice; Aditya's unpushed suggestion rules
   ask: Aditya, the behaviours in the page's table are a draft; say what you would change before anyone builds it
+2027-01-01 finding: Home's suggestions are restyled after Saaz said the first build "looks kinda ai generated": the first suggestion is a dark card with a line drawing, the other two are rows beside it, and "Show others" is now "Refresh problems". Local only, not committed
+  note: drawings are in `apps/web/src/components/ProblemArt.tsx`. A problem the landing ring drew uses that drawing (`ART` is now exported from `Landing.tsx`); any other gets one of 11 drawings by its first matching topic, which says nothing about the answer
