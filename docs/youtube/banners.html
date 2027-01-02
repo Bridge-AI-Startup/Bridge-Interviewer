@@ -8,7 +8,7 @@
    All three are ink with the headline as large as it goes, then one line saying what Bridge is and the address.
    No picture and no quoted line.
    youtube   2560 by 1440, rendered with &t=paper (light, to match the light thumbnails under it). Everything sits in the middle 1546 by 423, the only part phones and desktop both show.
-   company   1128 by 191 (LinkedIn company page), rendered at twice the size. Nothing sits in the left 176, where the page's logo is.
+   company   1128 by 191 (LinkedIn company page), rendered at twice the size. Only the name sits in the left 176, above where the page's logo is.
    personal  1584 by 396 (LinkedIn profile), rendered at twice the size. Only the name sits in the left third, where the profile photo is.
    Render (C is Chrome's binary, P the full path of this folder):
    "$C" --headless=new --hide-scrollbars --virtual-time-budget=5000 --window-size=2560,1440 --screenshot=$P/banner-youtube.png "file://$P/banners.html?v=youtube"
@@ -39,10 +39,11 @@ h1 span{opacity:.5}
 
 /* LinkedIn company page: one line, right of the page logo */
 .company .safe{inset:0;padding:0 40px 0 176px}
+.company .brand{display:flex;position:absolute;left:26px;top:22px;font-size:27px;gap:8px}.company .brand img{width:40px;height:40px}
 .company h1{font-size:51px}
 .company .foot{margin-top:18px}
-.company .what{font-size:16px}
-.company .url{font-size:12px}
+.company .what{font-size:17.5px}
+.company .url{font-size:13.5px}
 
 /* LinkedIn profile: the profile photo covers the bottom left (a quarter of the width on desktop, a third on a phone) */
 .personal .safe{inset:0;padding:0 52px 0 470px}
