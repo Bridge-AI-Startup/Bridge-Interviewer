@@ -1,5 +1,5 @@
 # Saaz, now
-Updated: 2027-01-01
+Updated: 2027-01-02
 
 ## App screens
 **Working on:** phone width. Signed-in screens checked at 375px on the live site 2026-12-31; three small room fixes are pushed (f9fc921).
@@ -30,7 +30,7 @@ A 40-minute spoken interview costs $3.20 of ElevenLabs; cutting it is not urgent
 ## Product, decided or waiting on Saaz
 - Grading rules pushed (98a5b84); next, try them on a real graded interview.
 - Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
-- Problems page redone (bundle rail, search, one row of pill filters, plain list; no language picker): local, uncommitted, check passes. **Next:** Saaz says whether "Style of" becomes "Company", then commit.
+- Problems page redone (bundle rail, search, one row of pill filters, plain list; no language picker): local, uncommitted, check passes. The company filter is named "Company". **Next:** Saaz says commit or change.
 
 ## Launch list (2027-01-01)
 **Working on:** the launch list. A "coming soon" gate for the published site (everyone but accounts with Unlimited, lime countdown to 2027-01-03 18:10 Eastern) is live (e712690).
