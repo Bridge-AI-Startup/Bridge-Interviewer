@@ -30,7 +30,7 @@ A 40-minute spoken interview costs $3.20 of ElevenLabs; cutting it is not urgent
 ## Product, decided or waiting on Saaz
 - Grading rules pushed (98a5b84); next, try them on a real graded interview.
 - Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
-- Problems page redone, by-time bundles removed, Core 75 cuts: pushed (a8d4448). On top, local and uncommitted: the list opens in recommended order. **Next:** Saaz says commit and push; then the browser tests.
+- Problems page redone, by-time bundles removed, Core 75 cuts: pushed (a8d4448). The list in recommended order is committed (9c12691), not pushed: it sits on the unpushed Home trim (7bb30c4). **Next:** Saaz says whether to push both.
 
 ## Launch list (2027-01-01)
 **Working on:** the launch list. A "coming soon" gate for the published site (everyone but accounts with Unlimited, lime countdown to 2027-01-03 18:10 Eastern) is live (e712690).
