@@ -1434,3 +1434,5 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
   not checked: a real graded interview with the new rules; History with scored interviews (the local database has none)
 2027-01-01 finding: Saaz asked to push `main` and it is not pushed. His four commits (1193691 to f6acb23) pass `npm run check` on a clean copy, but `origin/main` moved to cc06e08 and the two have split, four commits each. A trial merge conflicts in ten files: `AppShell.tsx`, `LanguageSelect.tsx`, `ProblemTable.tsx`, `Home.tsx`, `Problems.tsx` and five browser test files. Saaz's checkout also holds other chats' uncommitted changes to `Home.tsx`, `History.tsx`, `lib/start.ts` and server files, so the merge cannot be done in place without them
   waiting: Saaz says how the Problems page should combine the two versions and where to do the merge
+2027-01-01 finding: progress on History and the two grading rules are committed on Saaz's `main` (66bfe45), not pushed. The commit holds only those six files; the other uncommitted work in the checkout is untouched
+  replaces: 2027-01-01 "built on Saaz's machine, uncommitted" in the two decisions above

@@ -39,4 +39,4 @@ ElevenLabs auto top-up is on, capped at $20 a month (about 10 interviews).
 **Next:** Saaz says whether to change the live database password (it was shown in his terminal); Aditya pushes the Problems page; then the spoken interview, Vercel Pro, E2B's plan, the browser-test user.
 
 ## Grading and progress
-Built locally 2027-01-01, uncommitted: progress panel on History, words-only proof, blanks decided by the server. **Next:** Saaz says when to commit; merge with Aditya's cc06e08.
+Progress on History and two grading rules: committed (66bfe45), not pushed. **Next:** merge with Aditya's cc06e08, then push.
