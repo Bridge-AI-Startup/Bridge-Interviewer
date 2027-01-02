@@ -16,7 +16,7 @@ Posted 2026-12-30. History in `docs/launch-video-research.md`. "Free." is off th
 **Open questions:** what the permission letters cover. Company tags on the cards are placeholders, to fix later (Saaz, 2026-12-31); the page's other claims are closed. Do SQL and machine learning problems run live (needs `build:sandbox` on the live E2B account)?
 
 ## Banners
-All three redrawn in ink 2027-01-01 (`docs/youtube/banner-*.png`): big headline, one line, the address, no quote. Not uploaded. **Next:** Saaz uploads them or asks for changes.
+All three redrawn in ink 2027-01-01 (`docs/youtube/banner-*.png`), no quote. Not uploaded. **Next:** Saaz uploads them or asks for changes.
 
 ## Deploy
 Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies streamed (a895a5a). Live and local each have their own voice agent; local voice needs `npm run dev:voice` running.
