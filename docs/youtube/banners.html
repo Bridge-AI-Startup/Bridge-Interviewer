@@ -5,54 +5,92 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500&family=Geist+Mono:wght@400;500&display=swap">
 <style>
 /* Three banners from one page, picked with ?v=
-   youtube   2560 by 1440. Everything sits in the middle 1546 by 423, the only part phones and desktop both show.
-   company   1128 by 191 (LinkedIn company page), rendered at twice the size. Words are centred; the page's logo covers only the bottom left corner.
-   personal  1584 by 396 (LinkedIn profile), rendered at twice the size. Words are centred, a little high, clear of the profile photo at the bottom left.
-   Render, from the repo root (C is Chrome's binary, P the full path of this folder):
+   Each has the words on the left (headline, one line saying what Bridge is, the address) and a small picture of the
+   interview room on the right (the code, with the interviewer speaking). No quoted line: it read as part of the copy.
+   youtube   2560 by 1440. Words and room sit in the middle 1546 by 423, the only part phones and desktop both show.
+             Sound bars run out to both edges of the 2560 by 423 strip that desktop shows.
+   company   1128 by 191 (LinkedIn company page), rendered at twice the size. Nothing sits in the left 170, where the page's logo is.
+   personal  1584 by 396 (LinkedIn profile), rendered at twice the size. Nothing but the name sits in the left third, where the profile photo is.
+   Render (C is Chrome's binary, P the full path of this folder):
    "$C" --headless=new --hide-scrollbars --virtual-time-budget=5000 --window-size=2560,1440 --screenshot=$P/banner-youtube.png "file://$P/banners.html?v=youtube"
    "$C" --headless=new --hide-scrollbars --virtual-time-budget=5000 --force-device-scale-factor=2 --window-size=1128,191 --screenshot=$P/banner-linkedin-company.png "file://$P/banners.html?v=company"
    "$C" --headless=new --hide-scrollbars --virtual-time-budget=5000 --force-device-scale-factor=2 --window-size=1584,396 --screenshot=$P/banner-linkedin-personal.png "file://$P/banners.html?v=personal" */
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:#fcfcfa;color:#21201c;font-family:"Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 body{position:relative}
+.safe{position:absolute;display:flex;align-items:center;justify-content:space-between}
 .brand{display:flex;align-items:center;font-weight:500;letter-spacing:-.02em}
 h1{font-weight:500;letter-spacing:-.04em;line-height:1;white-space:nowrap}
 h1 mark{background:#dff23c;color:inherit;padding:.02em .14em .08em;margin:0 -.08em 0 -.04em;border-radius:.12em}
 h1 span{color:rgba(33,32,28,.5)}
-.say{white-space:nowrap;background:#21201c;color:#fff;line-height:1.12;font-weight:500;letter-spacing:-.02em;box-shadow:0 24px 60px rgba(33,32,28,.28)}
-.say small{display:flex;align-items:center;gap:.8em;margin-bottom:.7em;font:500 .36em "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#dff23c}
-.say small span{display:flex;align-items:center;gap:.22em;height:1.4em}
-.say small i{width:.22em;border-radius:2px;background:#dff23c}
+.what{line-height:1.35;letter-spacing:-.01em;color:rgba(33,32,28,.72)}
 .url{font:500 1em "Geist Mono",monospace;letter-spacing:.04em;text-transform:uppercase;color:rgba(33,32,28,.55)}
 
+/* The room: sized by its own font-size, so each banner only sets that and a width */
+.room{flex:none;background:#21201c;color:rgba(255,255,255,.86);border-radius:1.1em;padding:1em 1.2em 1.25em;font-family:"Geist Mono",monospace;box-shadow:0 1.4em 3.4em rgba(33,32,28,.22)}
+.room header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9em;color:rgba(255,255,255,.5);font-size:.82em;letter-spacing:.04em}
+.room .who{display:flex;align-items:center;gap:.6em;background:#dff23c;color:#21201c;border-radius:99px;padding:.32em .8em;font-weight:500;text-transform:uppercase}
+.room .who span{display:flex;align-items:center;gap:.16em;height:1.1em}
+.room .who i{width:.16em;border-radius:2px;background:#21201c}
+.room pre{font:inherit;line-height:1.7}
+.room pre b{font-weight:400;color:rgba(255,255,255,.5)}
+.room pre u{text-decoration:none;display:block;margin:0 -1.2em;padding:0 1.2em;background:rgba(255,255,255,.09)}
+
+.bars{display:none}
+
 /* YouTube: a 1546 by 423 box in the middle */
-.youtube .safe{position:absolute;left:507px;top:508px;width:1546px;height:423px;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
-.youtube .brand{font-size:40px;gap:12px;margin-left:-8px}.youtube .brand img{width:64px;height:64px}
-.youtube h1{font-size:82px;margin-top:22px}.youtube h1 span{display:block;margin-top:.06em}
-.youtube .url{font-size:22px;margin-top:30px}
-.youtube .say{font-size:44px;padding:24px 34px 28px;border-radius:28px 28px 8px 28px}
+.youtube .safe{left:507px;top:508px;width:1546px;height:423px;padding:0 24px}
+.youtube .brand{font-size:34px;gap:10px;margin-left:-6px}.youtube .brand img{width:52px;height:52px}
+.youtube h1{font-size:80px;margin-top:16px}.youtube h1 span{display:block;margin-top:.06em}
+.youtube .what{font-size:27px;margin-top:24px;max-width:700px}
+.youtube .url{font-size:20px;margin-top:22px}
+.youtube .room{font-size:20px;width:640px}
+.youtube .bars{position:absolute;top:508px;height:423px;width:400px;display:flex;align-items:center;gap:14px}
+.youtube .bars.l{left:40px;justify-content:flex-end}.youtube .bars.r{right:40px}
+.youtube .bars i{flex:none;width:8px;border-radius:4px;background:#21201c}
 
-/* LinkedIn company page: one centred line in the top half, clear of the page logo, which covers the bottom left (more of it on a phone) */
-.company .safe{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:38px}
-.company .brand,.company .say{display:none}
-.company h1{font-size:44px}
-.company .url{font-size:13px;margin-top:18px}
+/* LinkedIn company page: everything right of the page logo */
+.company .safe{inset:0;padding:0 34px 0 176px}
+.company .brand,.company .url{display:none}
+.company h1{font-size:34px}
+.company .what{font-size:15.5px;margin-top:14px}
+.company .room{font-size:9px;width:262px;padding-bottom:1em}
+.company .room pre{line-height:1.55}
 
-/* LinkedIn profile: one centred line in the top half, bubble centred under it. The profile photo covers the bottom left
-   (to about a quarter of the width on desktop, a third on a phone), so nothing sits there. */
-.personal .safe{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding-bottom:24px}
-.personal .brand,.personal .url{display:none}
-.personal h1{font-size:62px}
-.personal .say{margin-top:46px;margin-left:120px;font-size:27px;padding:15px 22px 18px;border-radius:18px 18px 18px 6px}
+/* LinkedIn profile: the profile photo covers the bottom left (a quarter of the width on desktop, a third on a phone) */
+.personal .safe{inset:0;padding:0 52px 0 548px}
+.personal .brand{position:absolute;left:48px;top:40px;font-size:27px;gap:8px}.personal .brand img{width:40px;height:40px}
+.personal h1{font-size:56px}.personal h1 span{display:block;margin-top:.06em}
+.personal .what{font-size:18.5px;margin-top:20px;max-width:480px}
+.personal .url{font-size:13.5px;margin-top:16px}
+.personal .room{font-size:13px;width:418px}
 </style></head>
 <body>
+<div class="bars l"></div>
 <div class="safe">
   <div class="words">
     <div class="brand"><img src="bridge-mark.svg" alt="">Bridge</div>
     <h1>Interviews are <mark>out loud.</mark> <span>Your practice isn’t.</span></h1>
+    <p class="what">Practice coding interviews with an AI interviewer that talks with you and sees your code.</p>
     <div class="url">bridge-jobs.com</div>
   </div>
-  <div class="say"><small>AI interviewer <span><i style="height:30%"></i><i style="height:65%"></i><i style="height:90%"></i><i style="height:45%"></i><i style="height:80%"></i><i style="height:35%"></i><i style="height:70%"></i><i style="height:100%"></i><i style="height:55%"></i><i style="height:30%"></i><i style="height:68%"></i><i style="height:40%"></i></span></small>Wait. What if the list is empty?</div>
+  <div class="room">
+    <header>two_sum.py<div class="who">AI interviewer <span><i style="height:30%"></i><i style="height:65%"></i><i style="height:90%"></i><i style="height:45%"></i><i style="height:80%"></i><i style="height:35%"></i><i style="height:70%"></i><i style="height:100%"></i><i style="height:55%"></i><i style="height:30%"></i></span></div></header>
+<pre><b>def</b> two_sum(nums, target):
+    seen = {}
+    <b>for</b> i, n <b>in</b> enumerate(nums):
+<u>        <b>if</b> target - n <b>in</b> seen:</u>            <b>return</b> [seen[target - n], i]
+        seen[n] = i</pre>
+  </div>
 </div>
-<script>document.body.className=new URLSearchParams(location.search).get("v")||"youtube"</script>
+<div class="bars r"></div>
+<script>
+document.body.className=new URLSearchParams(location.search).get("v")||"youtube";
+// Sound bars for the YouTube strip: tall near the words, fading out to the edge.
+const H=[34,62,88,46,72,30,96,54,78,40,66,90,36,58,82,44,70,28];
+for(const side of ["l","r"]){
+  const el=document.querySelector(".bars."+side);
+  H.forEach((h,i)=>{const b=document.createElement("i");const k=side==="l"?i:H.length-1-i;b.style.height=h*1.5+"px";b.style.opacity=(.03+.13*k/(H.length-1)).toFixed(3);el.append(b)});
+}
+</script>
 </body></html>
