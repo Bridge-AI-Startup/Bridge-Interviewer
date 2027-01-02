@@ -4,8 +4,8 @@ import { EASY_SOLUTIONS, replaceCode, openApp } from "./helpers";
 test("finish an interview, get a cited report and replay the code", async ({ page }) => {
   test.setTimeout(120_000);
   await openApp(page);
-  const coding = page.getByLabel("Coding interview");
-  await coding.getByLabel("Language").selectOption("javascript");
+  await page.goto("/problems");
+  await page.getByLabel("Language").selectOption("javascript");
   // One of our own: the database may hold problems EASY_SOLUTIONS doesn't cover.
   await page.getByRole("button", { name: "Start: Balanced Brackets" }).click();
   await page.getByLabel(/Text chat/).check();

@@ -66,7 +66,6 @@ export function ProblemTable({
   return (
     <section aria-label="Problems">
       <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h2 className="font-sans text-[15px] font-semibold tracking-normal">Problems</h2>
         <span className="text-sm text-ink/50">
           {solved} of {rows.length} solved
         </span>

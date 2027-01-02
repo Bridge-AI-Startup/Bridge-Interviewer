@@ -461,7 +461,9 @@ const L6 = lay(6), L7 = lay(7)
 // thin bars under a row of four boxes, one for each stretch a to b
 const spans = (list: [number, number][], y: number, step: number) =>
     list.map(([a, b], i) => <rect key={"s" + i} x={L4.x(a)} y={y + i * step} width={L4.x(b) + L4.w - L4.x(a)} height="5" rx="2.5" fill="var(--ah)" />)
-const ART: Record<string, ReactNode> = {
+// Home's suggestion cards use these too (`components/ProblemArt.tsx`).
+// eslint-disable-next-line react-refresh/only-export-components
+export const ART: Record<string, ReactNode> = {
     // twoSum([3, 4, 5, 6], 7): 3 and 4
     "Two Sum": svg(
         <>

@@ -14,7 +14,7 @@ export async function openApp(page: Page) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in as test user" }).click();
-  const home = page.getByRole("heading", { name: "Practice an interview" });
+  const home = page.getByRole("heading", { name: "Your next interview" });
   const setup = page.getByRole("button", { name: "Continue" });
   await expect(home.or(setup)).toBeVisible();
   if (await setup.isVisible()) {

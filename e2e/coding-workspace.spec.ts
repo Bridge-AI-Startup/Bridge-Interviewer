@@ -5,8 +5,8 @@ test("solve a problem: wrong answer, right answer, hidden tests, final grade", a
   test.setTimeout(120_000);
   await openApp(page);
 
-  const coding = page.getByLabel("Coding interview");
-  await coding.getByLabel("Language").selectOption("javascript");
+  await page.goto("/problems");
+  await page.getByLabel("Language").selectOption("javascript");
   // One of our own: the database may hold problems EASY_SOLUTIONS doesn't cover.
   await page.getByRole("button", { name: "Start: Balanced Brackets" }).click();
   await page.getByLabel(/Text chat/).check();

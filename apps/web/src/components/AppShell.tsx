@@ -4,7 +4,8 @@ import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  ["/practice", "Practice"],
+  ["/practice", "Home"],
+  ["/problems", "Problems"],
   ["/history", "History"],
   ["/plan", "Plan"],
   ["/privacy", "Privacy"],
@@ -21,9 +22,9 @@ export function AppShell({ children, wide = false }: { children: ReactNode; wide
     <div className="min-h-screen">
       <header className="hairline sticky top-0 z-20 border-b bg-paper/90 backdrop-blur">
         <div className={cn("mx-auto flex h-14 items-center gap-1", wide ? "max-w-none px-4" : "max-w-6xl px-6")}>
-          <Link to="/practice" className="mr-auto flex items-center gap-2 font-display text-[17px]">
+          <Link to="/practice" aria-label="Bridge" className="mr-auto flex items-center gap-2 font-display text-[17px]">
             <img src="/logo.png" alt="" width="28" height="28" className="size-7 object-cover" />
-            Bridge
+            <span className="max-sm:hidden">Bridge</span>
           </Link>
           <nav className="flex items-center gap-1">
             {NAV.map(([to, name]) => (

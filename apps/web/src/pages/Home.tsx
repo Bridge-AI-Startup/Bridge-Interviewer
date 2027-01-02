@@ -1,54 +1,59 @@
-import { MODES, type CreateSessionRequest, type Language, type ProblemSummary, type SessionDto } from "@interviewer/shared";
-import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { totalMinutes, type ProblemSummary, type SessionDto } from "@interviewer/shared";
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router";
 import { AppShell, PageHeader } from "@/components/AppShell";
-import { ProblemTable } from "@/components/ProblemTable";
+import { LanguageSelect } from "@/components/LanguageSelect";
 import { Progress } from "@/components/Progress";
 import { SessionList } from "@/components/SessionList";
-import { StartPanel } from "@/components/StartPanel";
+import { Suggestions } from "@/components/Suggestions";
+import { Button } from "@/components/ui/button";
 import { ErrorText } from "@/components/ui/field";
 import { api, errorMessage } from "@/lib/api";
-import { describeSession, languageFor, overallScore, progressByArea } from "@/lib/sessions";
+import { describeSession, overallScore, progressByArea } from "@/lib/sessions";
+import { LIVE_MODE, useLanguage, useStartProblem } from "@/lib/start";
+import { upNext } from "@/lib/upNext";
 
 const RECENT = 5;
-// Only what can be started today. Modes still being built are not advertised.
-const LIVE_MODES = MODES.filter((mode) => mode.status === "live");
+const SUGGESTED = 3;
 
+/** Home: what to do next, how it has been going, and the last few interviews. Browsing is on the Problems page. */
 export function HomePage() {
-  const navigate = useNavigate();
   const [sessions, setSessions] = useState<SessionDto[] | null>(null);
   const [problems, setProblems] = useState<ProblemSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [language, setLanguage] = useState<Language | undefined>(LIVE_MODES[0]?.options.languages[0]);
-  const [starting, setStarting] = useState(false);
-  const [startError, setStartError] = useState<string | null>(null);
+  const [language, setLanguage] = useLanguage();
+  const [round, setRound] = useState(0);
+  const { start, starting, error: startError } = useStartProblem(language);
 
   useEffect(() => {
     api.listSessions().then(setSessions, (err) => setError(errorMessage(err, "Couldn't load your interviews.")));
     api.problems().then(setProblems, () => setProblems([]));
   }, []);
 
-  async function start(request: CreateSessionRequest) {
-    setStarting(true);
-    setStartError(null);
-    try {
-      const session = await api.createSession(request);
-      navigate(`/interviews/${session.id}`);
-    } catch (err) {
-      setStartError(errorMessage(err, "Couldn't start the interview. Try again."));
-      setStarting(false);
-    }
-  }
-
-  const mode = LIVE_MODES[0];
-  const all = sessions ?? [];
+  const mode = LIVE_MODE;
+  const all = useMemo(() => sessions ?? [], [sessions]);
   const begun = all.filter((s) => s.status !== "created");
   // One thing to pick back up: an interview under way, or the newest one set up and never started.
   const unfinished = all.find((s) => s.status === "in-progress") ?? (all[0]?.status === "created" ? all[0] : null);
+  // Wait for both lists, so the suggestions don't change under someone once their history arrives.
+  const suggested = useMemo(
+    () => (problems && sessions ? upNext({ problems, sessions, language, count: SUGGESTED, round }) : null),
+    [problems, sessions, language, round],
+  );
 
   return (
     <AppShell>
-      <PageHeader title="Practice an interview" sub="The interviewer talks with you, watches you work and gives feedback afterwards." />
+      <PageHeader title="Your next interview" sub="Picked for you. Start the first, or take one of the others.">
+        <LanguageSelect value={language} onChange={setLanguage} />
+        {problems && problems.length > SUGGESTED && (
+          <Button variant="outline" aria-label="Refresh problems" onClick={() => setRound(round + 1)}>
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3" />
+            </svg>
+            Refresh<span className="max-sm:hidden"> problems</span>
+          </Button>
+        )}
+      </PageHeader>
 
       {unfinished && (
         <Link
@@ -66,31 +71,22 @@ export function HomePage() {
         </Link>
       )}
 
-      {mode && (
-        <div className="grid gap-5 lg:grid-cols-[340px_1fr]">
-          <StartPanel
-            mode={mode}
-            language={language}
-            onLanguage={setLanguage}
-            starting={starting}
-            error={startError}
-            onStart={(difficulty) => void start({ mode: mode.id, difficulty, ...(language ? { language } : {}) })}
-          />
-          <Progress areas={progressByArea(all, mode.id)} interviews={all.filter((s) => s.mode === mode.id && overallScore(s) !== null).length} />
-        </div>
+      {mode && suggested && suggested.length > 0 && (
+        <Suggestions problems={suggested} minutes={totalMinutes(mode)} language={language} starting={starting} onStart={start} />
+      )}
+      {suggested?.length === 0 && <p className="panel px-5 py-6 text-sm text-ink/60">No problems are loaded yet.</p>}
+      <ErrorText className="mt-3">{startError}</ErrorText>
+      {problems && problems.length > 0 && (
+        <p className="mt-4 text-right text-sm">
+          <Link to="/problems" className="font-medium underline underline-offset-4 transition-colors hover:text-black">
+            Browse all {problems.length.toLocaleString()} problems →
+          </Link>
+        </p>
       )}
 
-      {mode && problems && problems.length > 0 && (
+      {mode && (
         <div className="mt-10">
-          <ProblemTable
-            problems={problems}
-            sessions={all}
-            language={language}
-            starting={starting}
-            onStart={(problem) =>
-              void start({ mode: mode.id, difficulty: problem.difficulty, problemId: problem.id, language: languageFor(problem, language) })
-            }
-          />
+          <Progress areas={progressByArea(all, mode.id)} interviews={all.filter((s) => s.mode === mode.id && overallScore(s) !== null).length} />
         </div>
       )}
 
