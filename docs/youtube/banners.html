@@ -7,13 +7,14 @@
 /* Three banners from one page, picked with ?v=
    All three are ink with the headline as large as it goes, then one line saying what Bridge is and the address.
    No picture and no quoted line.
-   youtube   2560 by 1440, rendered with &t=paper (light, to match the light thumbnails under it). Everything sits in the middle 1546 by 423, the only part phones and desktop both show.
+   youtube   2560 by 1440. Everything sits in the middle 1546 by 423, the only part phones and desktop both show.
    company   1128 by 191 (LinkedIn company page), rendered at twice the size. Only the name sits in the left 176, above where the page's logo is.
    personal  1584 by 396 (LinkedIn profile), rendered at twice the size. Only the name sits in the left third, where the profile photo is.
-   Render (C is Chrome's binary, P the full path of this folder):
-   "$C" --headless=new --hide-scrollbars --virtual-time-budget=5000 --window-size=2560,1440 --screenshot=$P/banner-youtube.png "file://$P/banners.html?v=youtube"
-   "$C" --headless=new --hide-scrollbars --virtual-time-budget=5000 --force-device-scale-factor=2 --window-size=1128,191 --screenshot=$P/banner-linkedin-company.png "file://$P/banners.html?v=company"
-   "$C" --headless=new --hide-scrollbars --virtual-time-budget=5000 --force-device-scale-factor=2 --window-size=1584,396 --screenshot=$P/banner-linkedin-personal.png "file://$P/banners.html?v=personal" */
+   Each is rendered twice, dark (as is) and light (add &t=paper), to banner-<name>-dark.png and banner-<name>-light.png.
+   Render (C is Chrome's binary, P the full path of this folder, T is dark or light, Q is empty or "&t=paper"):
+   "$C" --headless=new --hide-scrollbars --virtual-time-budget=5000 --window-size=2560,1440 --screenshot=$P/banner-youtube-$T.png "file://$P/banners.html?v=youtube$Q"
+   "$C" --headless=new --hide-scrollbars --virtual-time-budget=5000 --force-device-scale-factor=2 --window-size=1128,191 --screenshot=$P/banner-linkedin-company-$T.png "file://$P/banners.html?v=company$Q"
+   "$C" --headless=new --hide-scrollbars --virtual-time-budget=5000 --force-device-scale-factor=2 --window-size=1584,396 --screenshot=$P/banner-linkedin-personal-$T.png "file://$P/banners.html?v=personal$Q" */
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:#21201c;color:#fff;font-family:"Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 body{position:relative}
