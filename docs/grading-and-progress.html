@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bridge grading and progress</title>
-<meta name="claude:search" content="How the Bridge practice-interview app grades one interview and tracks progress across interviews as of 1 January 2027, and a proposal to improve both. A flow diagram of grading, the six-area rubric, the gaps, a draft checklist rubric, an example progress panel and a build order. A design note with tables and small charts.">
+<meta name="claude:search" content="How the Bridge practice-interview app grades one interview and tracks progress across interviews as of 1 January 2027, and a proposal to improve both. A flow diagram of grading, the six-area rubric, the gaps, a draft checklist rubric, an example progress panel and a build order. A design note with tables and small charts. It includes a check of the proposal against the interviewer's instructions, seven real interviews and published interview rubrics.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Inter:wght@500;600&display=swap">
 <style>
 /* Layout: one reading column. Today first (diagram, rubric, gaps), then the proposal (checklist, example panel, order). App's own paper, ink and lime. */
@@ -58,7 +58,7 @@ ul,ol{margin:0;padding-left:20px;max-width:72ch;display:flex;flex-direction:colu
 <body>
 <main>
 <header style="display:flex;flex-direction:column;gap:12px">
-<span class="lb">Bridge · 1 January 2027 · proposal, nothing built</span>
+<span class="lb">Bridge · 1 January 2027 · proposal, checked against the code and the live database, nothing built</span>
 <h1>How interviews are graded, how progress is tracked, and what I would change</h1>
 <p>Each interview gets six scores from 1 to 5. Progress is the all-time average of each score. The grading is careful about evidence but loose about what a 3 or a 4 means, and the progress view cannot show whether someone is getting better. The fix for both is the same: grade named behaviours, then count them over time.</p>
 </header>
@@ -164,35 +164,60 @@ ul,ol{margin:0;padding-left:20px;max-width:72ch;display:flex;flex-direction:colu
 </section>
 
 <section>
-<div class="part">Proposal · the rubric</div>
+<div class="part">Check · what actually happens</div>
+<h2>The first draft assumed things the interviewer and the log do not do</h2>
+<p>I read the interviewer's instructions, looked at the seven interviews on the live database, and compared the areas with published interview rubrics. Ten things came out of it. The rubric below is the corrected one.</p>
+<div class="tw">
+<table>
+<thead><tr><th>Found</th><th>Where</th><th>What it changes</th></tr></thead>
+<tbody>
+<tr><td>The interviewer asks for everything</td><td>Its instructions: it opens with "tell me how you understand it" and must finish a testing and a complexity section on every part.</td><td>"Without being asked" can hardly happen. A behaviour has to judge the answer, not whether it was volunteered.</td></tr>
+<tr><td>Testing and complexity are already marked live</td><td>In spoken interviews the interviewer marks each as open, partial, covered or left incomplete, with its own definition of covered.</td><td>The rubric should use those same definitions, so the interviewer and the report cannot disagree about what counted.</td></tr>
+<tr><td>Spoken interviews never leave the first phase</td><td>Both spoken interviews on the live database end with the phase still "intro" and one phase change logged.</td><td>My "blank decided by phase reached" does not work for spoken interviews. The section marks do.</td></tr>
+<tr><td>Help is invisible in spoken interviews</td><td>The interviewer gives hints from private notes in its own words and logs nothing. Text interviews do log hints (1, 2 and 3 in three of them).</td><td>The help note is needed, as proposed.</td></tr>
+<tr><td>Code is accepted as proof for any area</td><td>One live interview where the candidate typed nothing to the interviewer got Understanding 3 and Approach 4, cited from the code.</td><td>Each behaviour must say what counts as proof. Understanding and Approach take words only.</td></tr>
+<tr><td>Saying nothing scores two ways</td><td>Two live interviews with no candidate words: Communication is 1 in one and blank in the other.</td><td>Confirms the blank rule has to be fixed by the server, not left to the model.</td></tr>
+<tr><td>Abandoned interviews run the full 40 minutes</td><td>Four of the seven have one candidate line or none and ended when the clock ran out. Two of them still got scores of 1.</td><td>Leave interviews out by how much the candidate did, not by how long they lasted.</td></tr>
+<tr><td>A silence clock breaks two existing rules</td><td>The interviewer is told silence while coding is normal. The report is told never to judge how much someone talked.</td><td>I dropped "no long silence". It is replaced by saying what you are about to write and explaining it after.</td></tr>
+<tr><td>The candidate's own test runs are logged</td><td>Every run is stored as examples, custom, hidden or final.</td><td>Testing can use a fact: they ran the examples or a case of their own before the hidden tests.</td></tr>
+<tr><td>Real rubrics use four areas and hire bands</td><td><a href="https://www.techinterviewhandbook.org/coding-interview-rubrics/">Tech Interview Handbook</a>: communication, problem solving, technical competency and testing, each banded from strong no hire to strong hire.</td><td>Ours lines up, with two differences: Complexity is its own area here, and nothing scores the code itself beyond the tests passing. The bands support a pass readout over an average.</td></tr>
+</tbody>
+</table>
+</div>
+<p class="soft">The sample is thin. All seven interviews look like our own tests, and only one is a real spoken conversation: six minutes, thirteen things said. There is no full spoken interview on the live database to check the behaviours against.</p>
+</section>
+
+<section>
+<div class="part">Proposal · the rubric, corrected</div>
 <h2>Grade named behaviours, and let the server do the arithmetic</h2>
 <p>Each area becomes three or four things a candidate either did or did not do. The model marks each one as shown, not shown or never came up, with a quote, exactly as it cites today. The server turns the marks into the 1 to 5 score. The report can then say "3 of 4" and name the one that was missed.</p>
 <div class="tw">
 <table>
-<thead><tr><th>Area</th><th>Draft behaviours</th><th>How it is known</th></tr></thead>
+<thead><tr><th>Area</th><th>Behaviours</th><th>What counts as proof</th></tr></thead>
 <tbody>
-<tr><td>Understanding</td><td><ul><li>Restated the problem in their own words before coding</li><li>Asked about a limit or an edge case</li><li>Walked one example to confirm the expected output</li></ul></td><td>Model, with a quote</td></tr>
-<tr><td>Approach</td><td><ul><li>Said a plan before typing</li><li>Said why it works, or what it costs against a simpler one</li><li>Got to the idea without being handed it</li></ul></td><td>Model, plus a help note the interviewer logs</td></tr>
+<tr><td>Understanding</td><td><ul><li>Restated it correctly: the input, the output and what is asked</li><li>Asked about a limit or an edge case, or stated an assumption</li><li>Confirmed with an example</li></ul></td><td>Their words only, never their code</td></tr>
+<tr><td>Approach</td><td><ul><li>Said a plan before writing code</li><li>Said why it works, or what it costs against a simpler one</li><li>Got to the idea without a hint</li></ul></td><td>Their words, plus a help note the interviewer logs</td></tr>
 <tr><td>Correctness</td><td><ul><li>Unchanged: the share of hidden tests passed</li></ul></td><td>Tests</td></tr>
-<tr><td>Testing</td><td><ul><li>Traced the code on an example before running it</li><li>Named an edge case without being asked</li><li>After a failed run, found the cause before editing</li></ul></td><td>Model, plus the order of runs and edits in the log</td></tr>
-<tr><td>Complexity</td><td><ul><li>Gave the right time cost</li><li>Gave the right space cost</li><li>Tied it to the code: which loop or structure causes it</li></ul></td><td>Model, checked against the problem's target</td></tr>
-<tr><td>Communication</td><td><ul><li>Kept talking while coding, with no long silence</li><li>Answered the question that was asked</li><li>Checked their understanding after help</li></ul></td><td>Silence from the clock; the rest by the model</td></tr>
+<tr><td>Testing</td><td><ul><li>Ran the examples or a case of their own before the hidden tests</li><li>Worked through the cases that matter for this problem</li><li>Said what their code does with each</li></ul></td><td>The run log for the first; their words for the rest. Same definition as the interviewer's testing section</td></tr>
+<tr><td>Complexity</td><td><ul><li>Gave the right time cost, with the reason</li><li>Gave the right space cost, with the reason</li><li>Got there on the first answer</li></ul></td><td>Their words, checked against the problem's target. Same definition as the interviewer's complexity section</td></tr>
+<tr><td>Communication</td><td><ul><li>Said what they were about to write before a stretch of coding</li><li>Explained a line of their own code when asked about it</li><li>Answered the question that was asked</li></ul></td><td>Their words only. Never how much or how fast they spoke</td></tr>
 </tbody>
 </table>
 </div>
-<p class="soft">The behaviours are my first draft and need your eye and Aditya's. The six areas stay as they are.</p>
+<p class="soft">The behaviours are my second draft, after the check above, and need your eye and Aditya's. The six areas stay as they are.</p>
 <h3>Four smaller changes that go with it</h3>
 <ul>
 <li><b>Stamp every report with a rubric version.</b> Reports store the model's name and nothing about the rubric. Without a version, old and new scores get averaged together the day the rubric changes.</li>
-<li><b>Decide blank by how far the interview got, not by the model.</b> The log already records each phase. An area is blank only if the interview ended before its phase, or a technical problem cut it short. Otherwise "not shown" is a 1.</li>
-<li><b>Have the interviewer log each time it helps.</b> It already logs a note when a section is discussed. A help note makes "got there alone" a fact in the log.</li>
+<li><b>Decide blank on the server, not in the model.</b> Testing and Complexity are blank only when the interviewer never opened that section. The other areas are blank only when the candidate said almost nothing, or a technical problem cut the interview short. Otherwise "not shown" is a 1.</li>
+<li><b>Have the interviewer log each time it helps.</b> It already writes a hidden signal when it finishes a section. The same kind of signal for a hint makes "got there alone" a fact in the log, in spoken interviews too.</li>
 <li><b>Replace the overall average with a plain readout.</b> "Would pass", "Close" or "Not yet" for that difficulty, set by a rule: the code passes, the approach was their own, and no area sits at the bottom. The six scores stay beside it.</li>
 </ul>
 </section>
 
 <section>
-<div class="part">Proposal · progress</div>
+<div class="part">Proposal · progress, on the History page</div>
 <h2>Show direction, the level being passed, and a pattern to work on</h2>
+<p>Saaz's call on 1 January: this belongs on History, not Home. History is only a list of interviews today. The panel would sit above that list, and Home would stay about starting the next interview. It would take "Your feedback so far" off Home, where the 23 December decision and today's Home drawing both put it.</p>
 <figure>
 <div class="panel">
 <div class="head"><span><b>Easy:</b> passed 4 of your last 5</span><span><b>Medium:</b> passed 1 of 3</span><span class="soft">Hard: not tried</span></div>
@@ -210,7 +235,7 @@ ul,ol{margin:0;padding-left:20px;max-width:72ch;display:flex;flex-direction:colu
 <li><b>Recent against earlier, per area.</b> The last three scored interviews beside the ones before them. This is the climbing picture the landing page promises.</li>
 <li><b>The level being passed.</b> Passes out of recent tries at each difficulty. It is the one number that answers "am I ready", and it is what should move the next problem up or down.</li>
 <li><b>"Work on" from a repeated miss.</b> With behaviours recorded, the note counts the same miss across interviews. That is the profile note agreed on 28 December, and it needs no extra model call.</li>
-<li><b>Leave out interviews that were too short to judge.</b> One that ended in the first few minutes, or on a technical problem, should not move the numbers.</li>
+<li><b>Leave out interviews with too little to judge.</b> One where the candidate said or wrote almost nothing, or that a technical problem cut short, should not move the numbers. Length is the wrong test: abandoned ones run the full 40 minutes.</li>
 <li><b>Let it steer the next interview.</b> The pass level sets the difficulty of what gets suggested. The weakest area goes to the interviewer as something to press on, without it mentioning past interviews, as agreed on 28 December.</li>
 <li><b>One shared function.</b> The sums live in the web app today. Moved to the shared package, the server can use the same numbers when it picks a problem or briefs the interviewer. No new table is needed at this size.</li>
 </ul>
@@ -224,9 +249,9 @@ ul,ol{margin:0;padding-left:20px;max-width:72ch;display:flex;flex-direction:colu
 <thead><tr><th>Step</th><th>What</th><th>Why in this place</th><th>Size, my guess</th></tr></thead>
 <tbody>
 <tr><td>1</td><td>Rubric version on every report</td><td>Every later change depends on telling old scores from new.</td><td>Small</td></tr>
-<tr><td>2</td><td>Blank decided by phase reached</td><td>Fixes the short-interview flattery without touching the rubric.</td><td>Small</td></tr>
-<tr><td>3</td><td>Recent against earlier on Home, and leave out too-short interviews</td><td>Works on today's scores, so it ships before the rubric changes.</td><td>Small</td></tr>
-<tr><td>4</td><td>Behaviour checklist, help notes, silence from the clock</td><td>The main change. Needs the behaviours agreed first.</td><td>Large</td></tr>
+<tr><td>2</td><td>Blank decided by the server, and words-only proof for Understanding and Approach</td><td>Fixes scores given to people who said nothing, without touching the rubric.</td><td>Small</td></tr>
+<tr><td>3</td><td>The progress panel on History with recent against earlier, leaving out interviews with too little to judge</td><td>Works on today's scores, so it ships before the rubric changes.</td><td>Small</td></tr>
+<tr><td>4</td><td>Behaviour checklist and help notes</td><td>The main change. Needs the behaviours agreed first.</td><td>Large</td></tr>
 <tr><td>5</td><td>Pass readout and pass level by difficulty</td><td>Needs step 4 for the "approach was their own" rule.</td><td>Medium</td></tr>
 <tr><td>6</td><td>"Work on" from repeated misses, and steering the next interview</td><td>Needs step 4's records and whatever suggests problems on Home.</td><td>Medium</td></tr>
 </tbody>
@@ -234,7 +259,7 @@ ul,ol{margin:0;padding-left:20px;max-width:72ch;display:flex;flex-direction:colu
 </div>
 <h3>What I would leave out</h3>
 <ul>
-<li><b>More areas.</b> Six is already a lot to read after one interview.</li>
+<li><b>More areas.</b> Six is already a lot to read after one interview. One open point: real rubrics score the code itself, and ours only scores whether the tests pass. I would widen Correctness later before adding a seventh area.</li>
 <li><b>A weighted average.</b> The weights would be guesses, and a rule reads more honestly than a decimal.</li>
 <li><b>Comparing people to each other.</b> There are too few users for a percentile to mean anything.</li>
 <li><b>A skill-rating model.</b> Pass counts by difficulty say the same thing in words a candidate already uses.</li>
@@ -245,10 +270,12 @@ ul,ol{margin:0;padding-left:20px;max-width:72ch;display:flex;flex-direction:colu
 <div class="part">Checked and not checked</div>
 <h2>What this rests on</h2>
 <ul>
-<li><b>Read in the code on <code>main</code>:</b> the rubric (<code>packages/shared/src/modes/coding.ts</code>), the grading (<code>apps/server/src/interviewer/report.ts</code>) and the progress sums (<code>apps/web/src/lib/sessions.ts</code>).</li>
-<li><b>Not measured:</b> how much the model's scores move when the same interview is graded twice. Grading a few saved interviews three times each would show it, and would be the test for step 4.</li>
-<li><b>Not read:</b> Aditya's unpushed Problems page and its suggestion rules, which step 6 would feed.</li>
-<li><b>Earlier decisions this touches:</b> the app suggests the next interview (24 December, rules never agreed line by line); the interviewer does not bring up past interviews aloud (28 December); practice, not proctoring, so the pass readout must stay kind in its wording.</li>
+<li><b>Read in the code on <code>main</code>:</b> the rubric (<code>packages/shared/src/modes/coding.ts</code>), the grading (<code>apps/server/src/interviewer/report.ts</code>), the interviewer's instructions (<code>apps/server/src/interviewer/record.ts</code>, <code>prompts.ts</code>), the section marks (<code>apps/server/src/services/parts.ts</code>) and the progress sums (<code>apps/web/src/lib/sessions.ts</code>).</li>
+<li><b>Read on the live database:</b> the seven interviews that were started, as counts and scores only.</li>
+<li><b>Read on the web:</b> the <a href="https://www.techinterviewhandbook.org/coding-interview-rubrics/">Tech Interview Handbook's rubric page</a>, through a search summary. It is a prep site, not a company's own document, and I found no source that scores hints as a line of their own.</li>
+<li><b>Not measured:</b> how much the model's scores move when the same interview is graded twice.</li>
+<li><b>Not checked:</b> the behaviours against a full spoken interview, because none exists yet. One real 40-minute spoken interview, graded by hand against the table, is the check that is still missing.</li>
+<li><b>Earlier decisions this touches:</b> "Your feedback so far" on Home (23 December, and today's Home drawing); the interviewer does not bring up past interviews aloud (28 December); practice, not proctoring, so the pass readout must stay kind in its wording.</li>
 </ul>
 </section>
 </main>
