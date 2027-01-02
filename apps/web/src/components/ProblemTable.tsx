@@ -2,11 +2,13 @@ import { LANGUAGE_LABELS, type Difficulty, type Language, type ProblemSummary, t
 import { useMemo, useState } from "react";
 import { DIFFICULTY_LABELS, DIFFICULTY_TONE, languageFor, overallScore } from "@/lib/sessions";
 import { cn } from "@/lib/utils";
+import { TopicArt, topicArtKind } from "./ProblemArt";
 import { Button } from "./ui/button";
-import { Input, Select } from "./ui/field";
+import { Input } from "./ui/field";
 
 const FILTERS = ["all", "easy", "medium", "hard"] as const;
 const PAGE = 50;
+const TOPICS_SHOWN = 8;
 
 interface Row {
   problem: ProblemSummary;
@@ -36,13 +38,23 @@ export function ProblemTable({
   const [search, setSearch] = useState("");
   const [topic, setTopic] = useState("");
   const [limit, setLimit] = useState(PAGE);
-  const topics = useMemo(() => [...new Set(problems.flatMap((p) => p.topics))].sort(), [problems]);
-  // The topics most problems carry, as buttons. The rest stay in a list.
-  const common = useMemo(() => {
-    const tally = new Map<string, number>();
-    for (const p of problems) for (const t of p.topics) tally.set(t, (tally.get(t) ?? 0) + 1);
-    return [...tally].sort((x, y) => y[1] - x[1]).slice(0, 7).map(([t]) => t);
+  const [allTopics, setAllTopics] = useState(false);
+  // Every topic with how many problems carry it, most common first.
+  const tally = useMemo(() => {
+    const count = new Map<string, number>();
+    for (const p of problems) for (const t of p.topics) count.set(t, (count.get(t) ?? 0) + 1);
+    return [...count].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
   }, [problems]);
+  // The tiles: the most common topics, skipping any whose drawing is already on a tile.
+  const tiles = useMemo(() => {
+    const seen = new Set<number>();
+    return tally.filter(([t]) => !seen.has(topicArtKind(t)) && seen.add(topicArtKind(t))).slice(0, TOPICS_SHOWN);
+  }, [tally]);
+  const rest = tally.filter((entry) => !tiles.includes(entry));
+  const pickTopic = (t: string) => {
+    setTopic(topic === t ? "" : t);
+    setLimit(PAGE);
+  };
 
   const rows = useMemo<Row[]>(
     () =>
@@ -103,52 +115,85 @@ export function ProblemTable({
         </div>
       </div>
 
-      <div className="mb-3 mt-4 flex flex-wrap items-center gap-2">
+      <div className="mb-3 mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
         <Input
           type="search"
           aria-label="Search problems"
           placeholder="Search by title"
-          className="w-full sm:w-64"
+          className="w-full sm:w-72"
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
             setLimit(PAGE);
           }}
         />
-        <div role="group" aria-label="Topic" className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-          {common.map((t) => (
+        <p className="text-sm text-ink/55" aria-live="polite">
+          {found.length.toLocaleString()} {found.length === 1 ? "problem" : "problems"}
+          {topic && (
+            <>
+              {" in "}
+              <button
+                type="button"
+                aria-label={`Clear topic: ${topic}`}
+                className="mark-lime cursor-pointer font-medium"
+                onClick={() => {
+                  setTopic("");
+                  setLimit(PAGE);
+                }}
+              >
+                {topic} ×
+              </button>
+            </>
+          )}
+        </p>
+      </div>
+
+      {/* One topic at a time. The big ones are picture tiles; the rest open underneath. */}
+      <div role="group" aria-label="Topic" className="mb-5">
+        <div className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-8">
+          {tiles.map(([t, n]) => (
             <button
               key={t}
               type="button"
               aria-pressed={topic === t}
-              onClick={() => {
-                setTopic(topic === t ? "" : t);
-                setLimit(PAGE);
-              }}
+              onClick={() => pickTopic(t)}
               className={cn(
-                "cursor-pointer rounded-full border px-3 py-1.5 text-[13px] transition-colors",
-                topic === t ? "border-ink bg-ink text-white" : "border-black/12 bg-white text-ink/70 hover:border-ink/50 hover:text-ink",
+                "flex w-[128px] min-w-0 flex-none cursor-pointer flex-col rounded-[12px] border p-2.5 text-left transition-colors sm:w-auto",
+                topic === t
+                  ? "border-[#1f1f1c] bg-[#1f1f1c] text-white [--bg:#1f1f1c]"
+                  : "border-black/[.08] bg-white text-ink [--bg:#fff] hover:border-ink/45",
+              )}
+            >
+              <TopicArt topic={t} className="w-full px-1" />
+              <span className="mt-2 truncate text-[13px] font-medium">{t}</span>
+              <span className={cn("font-mono text-[11px]", topic === t ? "text-white/55" : "text-ink/45")}>{n} problems</span>
+            </button>
+          ))}
+        </div>
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            aria-expanded={allTopics}
+            onClick={() => setAllTopics(!allTopics)}
+            className="mr-1 cursor-pointer py-1.5 text-[13px] font-medium underline underline-offset-4 hover:text-black"
+          >
+            {allTopics ? "Hide the other topics" : `${rest.length} more topics`}
+          </button>
+          {(allTopics ? rest : rest.filter(([t]) => t === topic)).map(([t, n]) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={topic === t}
+              onClick={() => pickTopic(t)}
+              className={cn(
+                "flex cursor-pointer items-center gap-1.5 rounded-full border py-1 pl-3 pr-2.5 text-[13px] transition-colors",
+                topic === t ? "border-ink bg-ink text-white" : "border-black/12 bg-white text-ink/75 hover:border-ink/50 hover:text-ink",
               )}
             >
               {t}
+              <span className={cn("font-mono text-[11px]", topic === t ? "text-white/60" : "text-ink/40")}>{n}</span>
             </button>
           ))}
-          <Select
-            aria-label="More topics"
-            className={cn("h-[34px] w-36 rounded-full text-[13px]", topic && !common.includes(topic) && "border-ink")}
-            value={common.includes(topic) ? "" : topic}
-            onChange={(e) => {
-              setTopic(e.target.value);
-              setLimit(PAGE);
-            }}
-          >
-            <option value="">More topics</option>
-            {topics
-              .filter((t) => !common.includes(t))
-              .map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-          </Select>
         </div>
       </div>
 

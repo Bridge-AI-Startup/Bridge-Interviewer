@@ -115,6 +115,15 @@ const TOPIC_ART: [RegExp, ReactNode][] = [
     </>,
   ],
   [
+    /math|number|bit|geometry|count/i,
+    <>
+      {lines("M12 62H150")}
+      {lines("M24 56V68M52 56V68M80 56V68M108 56V68M136 56V68")}
+      {lines("M24 54C24 24 80 24 80 54M80 54C80 34 108 34 108 54", true)}
+      {[[24, "0"], [52, "1"], [80, "2"], [108, "3"], [136, "4"]].map(([x, n]) => word(x as number, 86, n as string))}
+    </>,
+  ],
+  [
     /string/i,
     <>
       {row(["a", "b", "c", "a", "b"], 38, [1, 2, 3])}
@@ -122,6 +131,23 @@ const TOPIC_ART: [RegExp, ReactNode][] = [
   ],
 ];
 const FALLBACK = <>{row([4, 1, 7, 3, 9, 2], 38, [2, 3])}</>;
+const VARS = { "--ah": "#dff23c", "--at": "#21201c" } as CSSProperties;
+const FRAME = "font-mono [&_svg]:block [&_svg]:h-auto [&_svg]:w-full [&_svg]:overflow-visible";
+
+/** Which drawing a topic gets, as a number, or -1 for the plain row of values. Two topics with the same number look the same. */
+// eslint-disable-next-line react-refresh/only-export-components
+export const topicArtKind = (topic: string) => TOPIC_ART.findIndex(([test]) => test.test(topic));
+
+/** The drawing for a topic by itself, for the topic picker. */
+export function TopicArt({ topic, className }: { topic: string; className?: string }) {
+  return (
+    <div className={`${FRAME} ${className ?? ""}`} style={VARS}>
+      <svg viewBox="0 0 162 100" aria-hidden="true">
+        {TOPIC_ART[topicArtKind(topic)]?.[1] ?? FALLBACK}
+      </svg>
+    </div>
+  );
+}
 
 /** The picture for a problem's card. It takes its ink from the text colour, its fill from `--ah`, and `--bg` is the card behind it. */
 export function ProblemArt({ problem, className }: { problem: ProblemSummary; className?: string }) {
@@ -134,10 +160,7 @@ export function ProblemArt({ problem, className }: { problem: ProblemSummary; cl
     </svg>
   );
   return (
-    <div
-      className={`font-mono [&_svg]:block [&_svg]:h-auto [&_svg]:w-full [&_svg]:overflow-visible ${className ?? ""}`}
-      style={{ "--ah": "#dff23c", "--at": "#21201c" } as CSSProperties}
-    >
+    <div className={`${FRAME} ${className ?? ""}`} style={VARS}>
       {drawn}
     </div>
   );
