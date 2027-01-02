@@ -1403,3 +1403,13 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
 2027-01-01 finding: Home's suggestions are restyled after Saaz said the first build "looks kinda ai generated": the first suggestion is a dark card with a line drawing, the other two are rows beside it, and "Show others" is now "Refresh problems". Local only, not committed
   note: drawings are in `apps/web/src/components/ProblemArt.tsx`. A problem the landing ring drew uses that drawing (`ART` is now exported from `Landing.tsx`); any other gets one of 11 drawings by its first matching topic, which says nothing about the answer
 2027-01-01 finding: the new Home and Problems pages are committed on Saaz's `main` (see `git log`, "Make Home suggest three problems..."), not pushed. The full check was not run on the commit: another chat's unfinished change in `Setup.tsx` fails the type check
+2027-01-01 leaning: (Saaz) the progress view belongs on History, not Home ("ux wise im thinking this should be in the history part of the site"). Not built. It would take "Your feedback so far" off Home
+  changes: 2026-12-23 decision "`/practice` is a real home" and today's Home drawing, which both keep progress by area on Home
+2027-01-01 finding: the rubric proposal was checked against the interviewer's instructions and the seven started interviews on the live database, and `docs/grading-and-progress.html` was corrected. What the check found:
+  - spoken (server-led) interviews never leave the first phase: both on the live database end with phase "intro" and one phase-change event. Anything that reads `phase` is wrong for spoken interviews
+  - the grader accepts code as proof for any area: a text interview where the candidate sent no messages got Understanding 3 and Approach 4. Two interviews with no candidate words got Communication 1 and blank
+  - six of the seven have one candidate message or none and ran to the 40-minute clock; three still got scores of 1, and all count in the Home averages
+  - no hint is logged in spoken interviews (the interviewer uses its private notes); text interviews log them
+  - the interviewer already marks testing and complexity open, partial, covered or incomplete per part, with its own definitions; no `section` event exists on the live database yet because no interview got that far
+  replaces: 2027-01-01 leaning "grade three or four named behaviours", in two places: "blank decided by the phase reached" becomes blank decided by the section marks and whether the candidate spoke, and the silence clock is dropped (it breaks the rules that silence while coding is normal and that nobody is judged on how much they talk)
+  not checked: the behaviours against a full spoken interview; none exists on the live database
