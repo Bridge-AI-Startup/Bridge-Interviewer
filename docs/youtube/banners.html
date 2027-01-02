@@ -7,7 +7,7 @@
 /* Three banners from one page, picked with ?v=
    All three are ink with the headline as large as it goes, then one line saying what Bridge is and the address.
    No picture and no quoted line.
-   youtube   2560 by 1440. Everything sits in the middle 1546 by 423, the only part phones and desktop both show.
+   youtube   2560 by 1440, rendered with &t=paper (light, to match the light thumbnails under it). Everything sits in the middle 1546 by 423, the only part phones and desktop both show.
    company   1128 by 191 (LinkedIn company page), rendered at twice the size. Nothing sits in the left 176, where the page's logo is.
    personal  1584 by 396 (LinkedIn profile), rendered at twice the size. Only the name sits in the left third, where the profile photo is.
    Render (C is Chrome's binary, P the full path of this folder):
@@ -17,6 +17,8 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:#21201c;color:#fff;font-family:"Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 body{position:relative}
+/* ?t=paper turns any of them light: paper background, ink words */
+.paper{background:#fcfcfa;color:#21201c}.paper .brand img{filter:none}
 .safe{position:absolute;display:flex;align-items:center}
 .words{width:100%}
 .brand{display:none;align-items:center;font-weight:500;letter-spacing:-.02em}
@@ -45,10 +47,10 @@ h1 span{opacity:.5}
 /* LinkedIn profile: the profile photo covers the bottom left (a quarter of the width on desktop, a third on a phone) */
 .personal .safe{inset:0;padding:0 52px 0 470px}
 .personal .brand{display:flex;position:absolute;left:48px;top:40px;font-size:27px;gap:8px}.personal .brand img{width:40px;height:40px}
-.personal h1{font-size:104px}.personal h1 span{display:block;margin-top:.06em}
+.personal h1{font-size:100px}.personal h1 span{display:block;margin-top:.06em}
 .personal .foot{margin-top:26px}
-.personal .what{font-size:19px}
-.personal .url{font-size:13.5px}
+.personal .what{font-size:22px}
+.personal .url{font-size:16px}
 </style></head>
 <body>
 <div class="brand"><img src="bridge-mark.svg" alt="">Bridge</div>
@@ -61,5 +63,5 @@ h1 span{opacity:.5}
     </div>
   </div>
 </div>
-<script>document.body.className=new URLSearchParams(location.search).get("v")||"youtube"</script>
+<script>const q=new URLSearchParams(location.search);document.body.className=(q.get("v")||"youtube")+" "+(q.get("t")||"")</script>
 </body></html>
