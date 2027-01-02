@@ -17,12 +17,12 @@ export const codingMode: ModeDefinition = {
   ],
   evidence: ["transcript", "code-snapshot", "test-run", "hint", "phase-change"],
   rubric: [
-    { id: "understanding", name: "Understanding", description: "Restated the problem and resolved ambiguity before coding.", scoredBy: "model" },
-    { id: "approach", name: "Approach", description: "Chose a sound plan and explained why.", scoredBy: "model" },
+    { id: "understanding", name: "Understanding", description: "Restated the problem and resolved ambiguity before coding.", scoredBy: "model", proof: "words" },
+    { id: "approach", name: "Approach", description: "Chose a sound plan and explained why.", scoredBy: "model", proof: "words" },
     { id: "correctness", name: "Correctness", description: "Hidden tests passed.", scoredBy: "tests" },
     { id: "testing", name: "Testing", description: "Checked their own work with useful cases.", scoredBy: "model" },
     { id: "complexity", name: "Complexity", description: "Analyzed time and space accurately.", scoredBy: "model" },
-    { id: "communication", name: "Communication", description: "Explained their thinking clearly while working.", scoredBy: "model" },
+    { id: "communication", name: "Communication", description: "Explained their thinking clearly while working.", scoredBy: "model", proof: "words" },
   ],
   options: {
     difficulties: ["easy", "medium", "hard"],

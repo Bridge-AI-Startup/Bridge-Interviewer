@@ -50,6 +50,8 @@ export interface RubricItem {
   description: string;
   /** `tests` means the score comes from test results, never from a model. */
   scoredBy: "model" | "tests";
+  /** `words` means only what the candidate said counts as proof: never their code, test runs or hints. */
+  proof?: "words";
 }
 
 export interface ModeDefinition {
