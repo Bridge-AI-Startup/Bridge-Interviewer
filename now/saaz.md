@@ -37,3 +37,8 @@ ElevenLabs auto top-up is on, capped at $20 a month (about 10 interviews).
 ## Launch list (2027-01-01)
 **Working on:** the launch list. A "coming soon" gate for the published site (everyone but accounts with Unlimited, lime countdown to 2027-01-03 18:10 Eastern) is live (e712690).
 **Next:** Saaz says whether to change the live database password (it was shown in his terminal); Aditya pushes the Problems page; then the spoken interview, Vercel Pro, E2B's plan, the browser-test user.
+
+## Grading and progress
+Proposal written 2027-01-01 in `docs/grading-and-progress.html`: named behaviours per area, a pass readout in place of the overall mean, and progress that shows direction and passes by difficulty. Nothing built.
+**Next:** Saaz says which parts to build; the small first steps are a rubric version on each report and "recent against earlier" on Home.
+**Open questions:** are the draft behaviours right? Is "Would pass / Close / Not yet" the right overall readout?
