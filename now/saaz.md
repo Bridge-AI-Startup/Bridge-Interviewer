@@ -32,7 +32,7 @@ ElevenLabs auto top-up is on, capped at $20 a month (about 10 interviews).
 
 ## Product, decided or waiting on Saaz
 - Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
-- Home redesign (`docs/app-home-and-problems/`): committed, not pushed; rules plug in at `upNext()` (`lib/upNext.ts`). **Next:** Saaz tries it.
+- Home redesign (`docs/app-home-and-problems/`): Home and Problems committed (1193691), not pushed; account menu, Problems restyle and no language picker on Home are local. Rules plug in at `upNext()`. **Next:** Saaz tries it.
 
 ## Launch list (2027-01-01)
 **Working on:** the launch list. A "coming soon" gate for the published site (everyone but accounts with Unlimited, lime countdown to 2027-01-03 18:10 Eastern) is live (e712690).
