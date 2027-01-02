@@ -10,6 +10,7 @@ What Saaz and Aditya finished, day by day, newest first. The task list says what
 
 ## 2027-01-02 Sat
 
+- **Saaz:** on the Problems page the three short by-time lists are gone, and Core 75 can be cut to its first 15 or first 40 (a8d4448)
 - **Saaz:** the Problems page shows the list on the first screen: bundles down the side, one search box and one row of filters (Difficulty, Topic, Company, Status, Type); the language picker is gone (266278a)
 
 ## 2027-01-01 Fri

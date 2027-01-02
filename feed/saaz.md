@@ -1505,3 +1505,5 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
   rejected for now: a plan worked back from an interview date, and stages by topic. Both are features, not a tidy-up
   note: the first 15 and 40 are a new order picked by the AI (every core pattern once in the first 15, easier first), in `first` on the core bundle in `lib/bundles.ts`; `problems` and so `CORE` and the suggestion rules are unchanged. "One week" had `lru-cache`, which is not in Core 75, so the first 15 is not the same list. Old `bundle=tomorrow|weekend|week` addresses now show every problem
   ask: Aditya, your three short bundles are gone from the page; say if you want any back, and check the first-15 picks
+2027-01-02 finding: the by-time bundle removal and the Core 75 cuts are committed and pushed to `main` (a8d4448), so they deploy to the live site. `npm run check` passed with the other chat's uncommitted Home changes also in the tree; those were left out of the commit. Not checked: the browser tests, and the page on the live site
+  replaces: "Local, uncommitted" in the decision above
