@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridge grading and progress</title>
+<meta name="claude:search" content="How the Bridge practice-interview app grades one interview and tracks progress across interviews as of 1 January 2027, and a proposal to improve both. A flow diagram of grading, the six-area rubric, the gaps, a draft checklist rubric, an example progress panel and a build order. A design note with tables and small charts.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Inter:wght@500;600&display=swap">
+<style>
+/* Layout: one reading column. Today first (diagram, rubric, gaps), then the proposal (checklist, example panel, order). App's own paper, ink and lime. */
+:root{--paper:#fcfcfa;--sheet:#ffffff;--ink:#21201c;--soft:#5e5d57;--line:rgba(33,32,28,.12);--lime:#dff23c;--lime-ink:#21201c;--bar:rgba(33,32,28,.78);
+--display:Inter,system-ui,sans-serif;--body:"DM Sans",system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#1a1916;--sheet:#23221e;--ink:#f1f1ee;--soft:#a9a8a1;--line:rgba(241,241,238,.16);--bar:rgba(241,241,238,.8);color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#1a1916;--sheet:#23221e;--ink:#f1f1ee;--soft:#a9a8a1;--line:rgba(241,241,238,.16);--bar:rgba(241,241,238,.8);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+main{max-width:1040px;margin:0 auto;padding:48px 20px 80px;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--display);font-weight:500;letter-spacing:-.012em;margin:0;text-wrap:balance}
+h1{font-size:34px;line-height:1.15}
+h2{font-size:22px;line-height:1.25}
+h3{font-size:16px;line-height:1.3;font-weight:600}
+p{margin:0;max-width:68ch}
+section{display:flex;flex-direction:column;gap:14px}
+.part{font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--soft);border-top:1px solid var(--ink);padding-top:10px}
+.lb{font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--soft)}
+.soft{color:var(--soft)}
+figure{margin:0;background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:20px}
+.scroll{overflow-x:auto}
+svg{display:block;min-width:860px;max-width:100%;height:auto}
+figcaption{font-size:14px;color:var(--soft);margin-top:14px;max-width:80ch}
+.tw{overflow-x:auto;background:var(--sheet);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:700px;font-size:15px}
+th{font-family:var(--mono);font-size:11px;font-weight:400;letter-spacing:.6px;text-transform:uppercase;color:var(--soft);text-align:left;padding:12px 16px}
+td{padding:12px 16px;border-top:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:500;white-space:nowrap}
+td ul{padding-left:18px;gap:4px}
+code{font-family:var(--mono);font-size:13px}
+.tag{font-family:var(--mono);font-size:11px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;padding:2px 7px;border-radius:999px;border:1px solid var(--line)}
+.tag.hot{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+ul,ol{margin:0;padding-left:20px;max-width:72ch;display:flex;flex-direction:column;gap:8px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.mini{display:flex;flex-direction:column;gap:10px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:70px}
+.bars i{display:block;width:22px;background:var(--bar);border-radius:3px 3px 0 0}
+.bars.s{height:26px;gap:3px}
+.bars.s i{width:7px;border-radius:2px 2px 0 0}
+.bars.hot i{background:var(--lime);outline:1px solid var(--lime-ink);outline-offset:-1px}
+.num{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+.panel{display:flex;flex-direction:column;gap:0}
+.row{display:grid;grid-template-columns:130px 60px 1fr;align-items:end;gap:14px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.row:first-of-type{border-top:0}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;padding-bottom:12px;font-size:15px}
+.work{border-top:1px solid var(--line);padding-top:14px;margin-top:4px;font-size:15px}
+.mark{background:var(--lime);color:var(--lime-ink);padding:1px 6px;border-radius:4px;font-family:var(--mono);font-size:11px;letter-spacing:.5px;text-transform:uppercase;margin-right:6px}
+@media (max-width:520px){h1{font-size:27px}.row{grid-template-columns:104px 52px 1fr;gap:10px}}
+</style>
+</head>
+<body>
+<main>
+<header style="display:flex;flex-direction:column;gap:12px">
+<span class="lb">Bridge · 1 January 2027 · proposal, nothing built</span>
+<h1>How interviews are graded, how progress is tracked, and what I would change</h1>
+<p>Each interview gets six scores from 1 to 5. Progress is the all-time average of each score. The grading is careful about evidence but loose about what a 3 or a 4 means, and the progress view cannot show whether someone is getting better. The fix for both is the same: grade named behaviours, then count them over time.</p>
+</header>
+
+<section>
+<div class="part">Today · one interview</div>
+<h2>Five scores come from a model that must quote the candidate. One comes from the tests.</h2>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 1110 250" role="img" aria-label="The interview log goes to a model, which scores five areas with quotes. The server drops any score whose quotes do not match the log. Hidden tests score Correctness without the model. The report feeds the averages on Home.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.5">
+<rect x="20" y="60" width="150" height="60" rx="8"/>
+<rect x="250" y="60" width="150" height="60" rx="8"/>
+<rect x="480" y="60" width="150" height="60" rx="8" fill="#dff23c" stroke="#21201c"/>
+<rect x="710" y="60" width="150" height="60" rx="8"/>
+<rect x="940" y="60" width="150" height="60" rx="8"/>
+<rect x="250" y="170" width="150" height="60" rx="8"/>
+<line x1="170" y1="90" x2="248" y2="90" marker-end="url(#ar)"/>
+<line x1="400" y1="90" x2="478" y2="90" marker-end="url(#ar)"/>
+<line x1="630" y1="90" x2="708" y2="90" marker-end="url(#ar)"/>
+<line x1="860" y1="90" x2="938" y2="90" marker-end="url(#ar)"/>
+<polyline points="95,120 95,200 248,200" marker-end="url(#ar)"/>
+<polyline points="400,200 785,200 785,122" marker-end="url(#ar)"/>
+</g>
+<g fill="currentColor" font-family="DM Sans, system-ui, sans-serif" text-anchor="middle">
+<g font-size="13" font-weight="600">
+<text x="95" y="86">Interview log</text>
+<text x="325" y="86">Model</text>
+<text x="555" y="86" fill="#21201c">Server check</text>
+<text x="785" y="86">Report</text>
+<text x="1015" y="86">Home</text>
+<text x="325" y="196">Hidden tests</text>
+</g>
+<g font-size="11" opacity=".7">
+<text x="95" y="104">speech, code, test runs</text>
+<text x="325" y="104">scores five areas</text>
+<text x="785" y="104">six scores, 1 to 5</text>
+<text x="1015" y="104">average per area</text>
+<text x="325" y="214">run on the final code</text>
+</g>
+<text x="555" y="104" font-size="11" fill="#21201c">matches every quote</text>
+<g font-size="11" opacity=".7">
+<text x="210" y="48">numbered lines</text>
+<text x="440" y="48">score + exact quotes</text>
+<text x="670" y="48">scores that held up</text>
+<text x="900" y="48">read on each visit</text>
+<text x="160" y="192">final code</text>
+<text x="590" y="192">share passed sets Correctness</text>
+</g>
+</g>
+</svg>
+</div>
+<figcaption>The server check is the strong part. A score survives only if its quote appears word for word in something the candidate said, wrote or ran. A score with no surviving quote becomes "not enough evidence" and is left out.</figcaption>
+</figure>
+
+<div class="tw">
+<table>
+<thead><tr><th>Area</th><th>Scored by</th><th>All the model is told</th></tr></thead>
+<tbody>
+<tr><td>Understanding</td><td>Model</td><td>Restated the problem and resolved ambiguity before coding.</td></tr>
+<tr><td>Approach</td><td>Model</td><td>Chose a sound plan and explained why.</td></tr>
+<tr><td>Correctness</td><td>Tests</td><td>All tests pass is 5, 80% is 4, 50% is 3, any is 2, none is 1. Reaching a follow-up is 5.</td></tr>
+<tr><td>Testing</td><td>Model</td><td>Checked their own work with useful cases.</td></tr>
+<tr><td>Complexity</td><td>Model</td><td>Analyzed time and space accurately.</td></tr>
+<tr><td>Communication</td><td>Model</td><td>Explained their thinking clearly while working.</td></tr>
+</tbody>
+</table>
+</div>
+<p class="soft">The scale the model gets is the same for every area: 1 not shown, 2 weak, 3 adequate, 4 strong, 5 excellent. The overall score is the plain average of whichever areas were scored, worked out in the browser.</p>
+</section>
+
+<section>
+<div class="part">Today · across interviews</div>
+<h2>Progress is one all-time average per area</h2>
+<p>Home reads every interview and averages each area. The lowest average is named under "Work on", with the newest report's sentence about it. Nothing else is kept or computed.</p>
+<figure>
+<div class="pair">
+<div class="mini"><span class="lb">Example A · five interviews, oldest first</span><div class="bars" data-s="2,2,3,4,4"></div><span>Shown today: <b class="num">3.0/5</b></span></div>
+<div class="mini"><span class="lb">Example B · five interviews, oldest first</span><div class="bars" data-s="4,4,3,2,2"></div><span>Shown today: <b class="num">3.0/5</b></span></div>
+</div>
+<figcaption>Made-up scores for one area. One person is improving and the other is slipping, and Home shows both the same number.</figcaption>
+</figure>
+</section>
+
+<section>
+<div class="part">Where it falls short</div>
+<h2>Seven gaps, most important first</h2>
+<div class="tw">
+<table>
+<thead><tr><th>Gap</th><th>What happens because of it</th></tr></thead>
+<tbody>
+<tr><td>A 3 and a 4 are not defined</td><td>The model picks a number from one sentence and five adjectives. The same interview could get a different score on another run, and the candidate is not told what would have earned the next point.</td></tr>
+<tr><td>Blank and 1 are blurred</td><td>"Not shown" is a 1 and "not enough evidence" is blank, and the model chooses. Blank areas are dropped from the average, so a short interview with no code can score higher than a full one with failing code.</td></tr>
+<tr><td>Help is not counted</td><td>The model is told to take the interviewer's help into account. Someone handed the idea and someone who found it can get the same Approach score.</td></tr>
+<tr><td>Difficulty is ignored</td><td>A 4 on an Easy and a 4 on a Hard count the same, in the report and in the averages.</td></tr>
+<tr><td>The overall score is an average</td><td>Six areas weigh the same, so clear talking can hide code that fails. A real interviewer does not decide that way. The notes from 23 December say nobody agreed this number.</td></tr>
+<tr><td>No direction over time</td><td>The first interview weighs as much as the latest. The landing page already draws five interviews climbing, which the app cannot show.</td></tr>
+<tr><td>Feedback leads nowhere</td><td>"Work on" and the three practice items are only displayed. They do not change the next problem or what the interviewer presses on.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<div class="part">Proposal · the rubric</div>
+<h2>Grade named behaviours, and let the server do the arithmetic</h2>
+<p>Each area becomes three or four things a candidate either did or did not do. The model marks each one as shown, not shown or never came up, with a quote, exactly as it cites today. The server turns the marks into the 1 to 5 score. The report can then say "3 of 4" and name the one that was missed.</p>
+<div class="tw">
+<table>
+<thead><tr><th>Area</th><th>Draft behaviours</th><th>How it is known</th></tr></thead>
+<tbody>
+<tr><td>Understanding</td><td><ul><li>Restated the problem in their own words before coding</li><li>Asked about a limit or an edge case</li><li>Walked one example to confirm the expected output</li></ul></td><td>Model, with a quote</td></tr>
+<tr><td>Approach</td><td><ul><li>Said a plan before typing</li><li>Said why it works, or what it costs against a simpler one</li><li>Got to the idea without being handed it</li></ul></td><td>Model, plus a help note the interviewer logs</td></tr>
+<tr><td>Correctness</td><td><ul><li>Unchanged: the share of hidden tests passed</li></ul></td><td>Tests</td></tr>
+<tr><td>Testing</td><td><ul><li>Traced the code on an example before running it</li><li>Named an edge case without being asked</li><li>After a failed run, found the cause before editing</li></ul></td><td>Model, plus the order of runs and edits in the log</td></tr>
+<tr><td>Complexity</td><td><ul><li>Gave the right time cost</li><li>Gave the right space cost</li><li>Tied it to the code: which loop or structure causes it</li></ul></td><td>Model, checked against the problem's target</td></tr>
+<tr><td>Communication</td><td><ul><li>Kept talking while coding, with no long silence</li><li>Answered the question that was asked</li><li>Checked their understanding after help</li></ul></td><td>Silence from the clock; the rest by the model</td></tr>
+</tbody>
+</table>
+</div>
+<p class="soft">The behaviours are my first draft and need your eye and Aditya's. The six areas stay as they are.</p>
+<h3>Four smaller changes that go with it</h3>
+<ul>
+<li><b>Stamp every report with a rubric version.</b> Reports store the model's name and nothing about the rubric. Without a version, old and new scores get averaged together the day the rubric changes.</li>
+<li><b>Decide blank by how far the interview got, not by the model.</b> The log already records each phase. An area is blank only if the interview ended before its phase, or a technical problem cut it short. Otherwise "not shown" is a 1.</li>
+<li><b>Have the interviewer log each time it helps.</b> It already logs a note when a section is discussed. A help note makes "got there alone" a fact in the log.</li>
+<li><b>Replace the overall average with a plain readout.</b> "Would pass", "Close" or "Not yet" for that difficulty, set by a rule: the code passes, the approach was their own, and no area sits at the bottom. The six scores stay beside it.</li>
+</ul>
+</section>
+
+<section>
+<div class="part">Proposal · progress</div>
+<h2>Show direction, the level being passed, and a pattern to work on</h2>
+<figure>
+<div class="panel">
+<div class="head"><span><b>Easy:</b> passed 4 of your last 5</span><span><b>Medium:</b> passed 1 of 3</span><span class="soft">Hard: not tried</span></div>
+<div class="row"><span>Understanding</span><div class="bars s" data-s="3,3,4,4,4"></div><span class="num">4.0 lately, up from 3.0</span></div>
+<div class="row"><span>Approach</span><div class="bars s" data-s="2,3,3,4,4"></div><span class="num">3.7 lately, up from 2.5</span></div>
+<div class="row"><span>Correctness</span><div class="bars s" data-s="3,5,5,4,5"></div><span class="num">4.7 lately, up from 4.0</span></div>
+<div class="row"><span><b>Testing</b></span><div class="bars s hot" data-s="2,2,2,2,2"></div><span class="num">2.0 lately, no change</span></div>
+<div class="row"><span>Complexity</span><div class="bars s" data-s="2,3,3,3,4"></div><span class="num">3.3 lately, up from 2.5</span></div>
+<div class="row"><span>Communication</span><div class="bars s" data-s="3,3,4,4,4"></div><span class="num">4.0 lately, up from 3.0</span></div>
+<div class="work"><span class="mark">Work on</span><b>Testing.</b> You named no edge case before running in 4 of your last 5 interviews.</div>
+</div>
+<figcaption>An example with made-up scores, not a design. Each small bar is one interview, oldest first. "Lately" is the last three scored interviews against the ones before.</figcaption>
+</figure>
+<ul>
+<li><b>Recent against earlier, per area.</b> The last three scored interviews beside the ones before them. This is the climbing picture the landing page promises.</li>
+<li><b>The level being passed.</b> Passes out of recent tries at each difficulty. It is the one number that answers "am I ready", and it is what should move the next problem up or down.</li>
+<li><b>"Work on" from a repeated miss.</b> With behaviours recorded, the note counts the same miss across interviews. That is the profile note agreed on 28 December, and it needs no extra model call.</li>
+<li><b>Leave out interviews that were too short to judge.</b> One that ended in the first few minutes, or on a technical problem, should not move the numbers.</li>
+<li><b>Let it steer the next interview.</b> The pass level sets the difficulty of what gets suggested. The weakest area goes to the interviewer as something to press on, without it mentioning past interviews, as agreed on 28 December.</li>
+<li><b>One shared function.</b> The sums live in the web app today. Moved to the shared package, the server can use the same numbers when it picks a problem or briefs the interviewer. No new table is needed at this size.</li>
+</ul>
+</section>
+
+<section>
+<div class="part">Order</div>
+<h2>What I would build first</h2>
+<div class="tw">
+<table>
+<thead><tr><th>Step</th><th>What</th><th>Why in this place</th><th>Size, my guess</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Rubric version on every report</td><td>Every later change depends on telling old scores from new.</td><td>Small</td></tr>
+<tr><td>2</td><td>Blank decided by phase reached</td><td>Fixes the short-interview flattery without touching the rubric.</td><td>Small</td></tr>
+<tr><td>3</td><td>Recent against earlier on Home, and leave out too-short interviews</td><td>Works on today's scores, so it ships before the rubric changes.</td><td>Small</td></tr>
+<tr><td>4</td><td>Behaviour checklist, help notes, silence from the clock</td><td>The main change. Needs the behaviours agreed first.</td><td>Large</td></tr>
+<tr><td>5</td><td>Pass readout and pass level by difficulty</td><td>Needs step 4 for the "approach was their own" rule.</td><td>Medium</td></tr>
+<tr><td>6</td><td>"Work on" from repeated misses, and steering the next interview</td><td>Needs step 4's records and whatever suggests problems on Home.</td><td>Medium</td></tr>
+</tbody>
+</table>
+</div>
+<h3>What I would leave out</h3>
+<ul>
+<li><b>More areas.</b> Six is already a lot to read after one interview.</li>
+<li><b>A weighted average.</b> The weights would be guesses, and a rule reads more honestly than a decimal.</li>
+<li><b>Comparing people to each other.</b> There are too few users for a percentile to mean anything.</li>
+<li><b>A skill-rating model.</b> Pass counts by difficulty say the same thing in words a candidate already uses.</li>
+</ul>
+</section>
+
+<section>
+<div class="part">Checked and not checked</div>
+<h2>What this rests on</h2>
+<ul>
+<li><b>Read in the code on <code>main</code>:</b> the rubric (<code>packages/shared/src/modes/coding.ts</code>), the grading (<code>apps/server/src/interviewer/report.ts</code>) and the progress sums (<code>apps/web/src/lib/sessions.ts</code>).</li>
+<li><b>Not measured:</b> how much the model's scores move when the same interview is graded twice. Grading a few saved interviews three times each would show it, and would be the test for step 4.</li>
+<li><b>Not read:</b> Aditya's unpushed Problems page and its suggestion rules, which step 6 would feed.</li>
+<li><b>Earlier decisions this touches:</b> the app suggests the next interview (24 December, rules never agreed line by line); the interviewer does not bring up past interviews aloud (28 December); practice, not proctoring, so the pass readout must stay kind in its wording.</li>
+</ul>
+</section>
+</main>
+<script>
+document.querySelectorAll('.bars').forEach(function(el){
+  var max = el.classList.contains('s') ? 26 : 70;
+  el.dataset.s.split(',').forEach(function(v){
+    var bar = document.createElement('i');
+    bar.style.height = Math.round(Number(v) / 5 * max) + 'px';
+    el.appendChild(bar);
+  });
+  el.setAttribute('role','img');
+  el.setAttribute('aria-label','Scores oldest first: ' + el.dataset.s.replace(/,/g, ', '));
+});
+</script>
+</body>
+</html>
