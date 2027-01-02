@@ -1496,3 +1496,6 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
 2027-01-02 leaning: (Saaz) the "By role" bundles are good; unsure about the four by time ("Interview tomorrow", "This weekend", "One week", "Core 75"). Nothing changed yet
   note: the AI's view, not agreed: the two short ones (3 and 6 problems) are too small to be lists and repeat what Home's three suggestions do; keep "One week" and "Core 75" under a heading like "Essentials", named by size
   ask: Aditya, these are your bundles; say if the 3 and 6 problem ones matter to you
+2027-01-02 decision: Home is trimmed (Saaz picked these from a list of what could go). Gone: the "Start here" tag on the first suggestion, the line under the title ("Picked for you. Start the first, or take one of the others."), the "1 follow-up" line on the first card, and the Weakest area column in Home's recent interviews (History keeps it). Local, uncommitted
+  kept by choice: "40 min" on each card and the "Browse all N problems" link
+  how: `SessionList` takes `weakest={false}`; `Suggestions.tsx` still shows "Java only" style notes
