@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bridge banner options (LinkedIn profile shape)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Three directions for the banners, all drawn in the LinkedIn profile shape (1584 by 396), picked with ?o=
+   a  ink: dark background, the headline as large as it goes, nothing else but one line and the address
+   b  room: paper, the words beside a small picture of the interview room (the version in banners.html)
+   c  lime: lime background, the headline beside a row of tall sound bars
+   The bottom left third stays empty in all three: the profile photo sits there.
+   Render (C is Chrome's binary, P this folder), once per option:
+   "$C" --headless=new --hide-scrollbars --virtual-time-budget=5000 --force-device-scale-factor=2 --window-size=1584,396 --screenshot=$P/banner-option-a.png "file://$P/banner-options.html?o=a" */
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;font-family:"Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:#21201c}
+body{position:relative;background:#fcfcfa}
+.brand{position:absolute;left:48px;top:40px;display:flex;align-items:center;gap:8px;font-size:27px;font-weight:500;letter-spacing:-.02em}
+.brand img{width:40px;height:40px}
+.safe{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 52px 0 548px}
+h1{font-weight:500;letter-spacing:-.04em;line-height:1;white-space:nowrap}
+h1 mark{background:#dff23c;color:#21201c;padding:.02em .14em .08em;margin:0 -.08em 0 -.04em;border-radius:.12em}
+h1 span{display:block;margin-top:.06em;opacity:.5}
+.what{line-height:1.35;letter-spacing:-.01em;opacity:.72}
+.url{font:500 13.5px "Geist Mono",monospace;letter-spacing:.04em;text-transform:uppercase;opacity:.55}
+.room,.bars{display:none}
+
+/* a: ink, type only */
+.a{background:#21201c;color:#fff}
+.a .brand img{filter:invert(1)}
+.a .safe{padding-left:470px}
+.a .words{width:100%}
+.a h1{font-size:104px}
+.a .foot{display:flex;align-items:baseline;justify-content:space-between;margin-top:26px}
+.a .what{font-size:19px}
+
+/* b: paper and the room */
+.b h1{font-size:56px}
+.b .what{font-size:18.5px;margin-top:20px;max-width:480px}
+.b .url{margin-top:16px}
+.b .room{display:block;flex:none;width:418px;font:13px "Geist Mono",monospace;background:#21201c;color:rgba(255,255,255,.86);border-radius:1.1em;padding:1em 1.2em 1.25em;box-shadow:0 1.4em 3.4em rgba(33,32,28,.22)}
+.room header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9em;color:rgba(255,255,255,.5);font-size:.82em;letter-spacing:.04em}
+.room .who{display:flex;align-items:center;gap:.6em;background:#dff23c;color:#21201c;border-radius:99px;padding:.32em .8em;font-weight:500;text-transform:uppercase}
+.room .who span{display:flex;align-items:center;gap:.16em;height:1.1em}
+.room .who i{width:.16em;border-radius:2px;background:#21201c}
+.room pre{font:inherit;line-height:1.7}
+.room pre b{font-weight:400;color:rgba(255,255,255,.5)}
+.room pre u{text-decoration:none;display:block;margin:0 -1.2em;padding:0 1.2em;background:rgba(255,255,255,.09)}
+
+/* c: lime and sound bars */
+.c{background:#dff23c}
+.c .safe{padding-left:470px}
+.c h1{font-size:72px}
+.c h1 mark{background:#21201c;color:#fcfcfa}
+.c h1 span{opacity:.55}
+.c .what{font-size:18.5px;margin-top:22px;max-width:520px;opacity:.8}
+.c .url{margin-top:16px;opacity:.65}
+.c .bars{display:flex;align-items:center;gap:11px;height:300px;flex:none}
+.c .bars i{width:9px;border-radius:5px;background:#21201c}
+</style></head>
+<body>
+<div class="brand"><img src="bridge-mark.svg" alt="">Bridge</div>
+<div class="safe">
+  <div class="words">
+    <h1>Interviews are <mark>out loud.</mark> <span>Your practice isn’t.</span></h1>
+    <div class="foot">
+      <p class="what">Practice coding interviews with an AI interviewer that talks with you and sees your code.</p>
+      <div class="url">bridge-jobs.com</div>
+    </div>
+  </div>
+  <div class="room">
+    <header>two_sum.py<div class="who">AI interviewer <span><i style="height:30%"></i><i style="height:65%"></i><i style="height:90%"></i><i style="height:45%"></i><i style="height:80%"></i><i style="height:35%"></i><i style="height:70%"></i><i style="height:100%"></i><i style="height:55%"></i><i style="height:30%"></i></span></div></header>
+<pre><b>def</b> two_sum(nums, target):
+    seen = {}
+    <b>for</b> i, n <b>in</b> enumerate(nums):
+<u>        <b>if</b> target - n <b>in</b> seen:</u>            <b>return</b> [seen[target - n], i]
+        seen[n] = i</pre>
+  </div>
+  <div class="bars"></div>
+</div>
+<script>
+document.body.className=new URLSearchParams(location.search).get("o")||"a";
+const H=[18,34,62,88,46,72,30,100,54,78,40,66,92,36,58,82,44,70,28,50,22];
+const el=document.querySelector(".bars");
+for(const h of H){const b=document.createElement("i");b.style.height=h+"%";el.append(b)}
+</script>
+</body></html>
