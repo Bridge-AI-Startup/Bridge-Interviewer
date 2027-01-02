@@ -39,6 +39,4 @@ ElevenLabs auto top-up is on, capped at $20 a month (about 10 interviews).
 **Next:** Saaz says whether to change the live database password (it was shown in his terminal); Aditya pushes the Problems page; then the spoken interview, Vercel Pro, E2B's plan, the browser-test user.
 
 ## Grading and progress
-Proposal in `docs/grading-and-progress.html`, checked against the code and the live database 2027-01-01. Nothing built. Saaz leans to putting progress on History, not Home.
-**Next:** Saaz says what to build; smallest first: a rubric version on reports, blank decided by the server, the panel on History.
-**Open questions:** are the behaviours right? Is "Would pass / Close / Not yet" the right overall readout? Does Home keep any progress line?
+Proposal in `docs/grading-and-progress.html`, checked 2027-01-01; nothing built. Saaz leans to progress on History. **Next:** Saaz says what to build.
