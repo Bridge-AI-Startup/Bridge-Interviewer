@@ -1522,3 +1522,5 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
   why: it repeated `/about`, sat under the page's last Start button, and its line was found untrue on 2026-12-31
   replaces: 2026-12-30 decision that the landing page's founders row stays; 2027-01-02 leaning on removing it
 2027-01-02 finding: the founders row removal is committed on Saaz's `main` (35e7327), not pushed. It sits on the unpushed Home trim, recommended order and `/home` commits, so pushing `main` sends all four live. `plan.ts` and `Plan.tsx` (the Plan page's "No limit in development" wording, another chat's work) were left uncommitted
+2027-01-02 finding: the recommended order (9c12691) and the Home trim (7bb30c4) are pushed to `main` (Saaz: "Push both"), so both deploy to the live site. The `/home` move (c91f200), committed by another chat on top, was left out of the push and is still only on Saaz's machine. Not checked: the browser tests, and either page on the live site
+  replaces: "not pushed" for 9c12691 and 7bb30c4 in the notes above
