@@ -1490,3 +1490,6 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
 2027-01-02 decision: the Problems page's company filter is named "Company", not "Style of" (Saaz: "Rename to Company", after being told of the rule and Aditya's rejection). The menu keeps its line "Our match by topic and difficulty. Not confirmed interview questions.", and a row's company names still read "In the style of" when pointed at. Local, uncommitted
   replaces: "waiting" and the ask to Aditya in the note above; Aditya's 2026-12-31 rejection of heading them "Companies" with a note, for this filter's name only
   note: nothing says "asked at". The landing page and the server's wording are untouched
+2027-01-02 finding: the Problems page redo is committed and pushed to `main` (266278a), so it deploys to the live site. `npm run check` passed on it. Not checked: the browser tests, and the page on the live site
+  replaces: "uncommitted" in the three Problems notes above
+  ask: Aditya, pull before touching `pages/Problems.tsx`, `ProblemTable.tsx` or `FilterMenu.tsx`
