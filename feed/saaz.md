@@ -1422,3 +1422,4 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
   ask: Aditya, your filters (seven, with bundles and company styles) will meet this in `ProblemTable.tsx`; one topic at a time here
 2027-01-01 finding: the topic tiles on the Problems page are committed on Saaz's `main` (159cc87), not pushed. Browser tests not run
 2027-01-01 finding: every topic on the Problems page now has its own tile and drawing (69, in `apps/web/src/components/topicArt.tsx`, keyed by the topic's exact name; a new topic falls back to the older by-kind drawing), and the topics have their own search box. Saaz: "weird that its just a few of them". Eight show first, "Show all 69" opens the rest. Local on top of 159cc87, not committed. The shared drawing helpers moved to `components/art.tsx`
+2027-01-01 finding: the tiles and drawings for all 69 topics and the topic search are committed on Saaz's `main` (f6acb23), not pushed. Browser tests not run
