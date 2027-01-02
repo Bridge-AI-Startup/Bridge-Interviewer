@@ -32,7 +32,7 @@ export function HomePage() {
 
   return (
     <AppShell>
-      <PageHeader title="Your next interview" sub="Picked for you. Start the first, or take one of the others." />
+      <PageHeader title="Your next interview" />
 
       {unfinished && (
         <Link
@@ -77,6 +77,7 @@ export function HomePage() {
         <ErrorText>{error}</ErrorText>
       ) : sessions ? (
         <SessionList
+          weakest={false}
           sessions={begun.slice(0, RECENT)}
           empty={all.length === 0 ? "No interviews yet. Start one above." : "None started yet. Your finished interviews show up here."}
         />

@@ -26,20 +26,17 @@ export function Suggestions({
     const inLanguage = languageFor(problem, language);
     return inLanguage === language ? null : `${LANGUAGE_LABELS[inLanguage]} only`;
   };
-  const parts = (problem: ProblemSummary) =>
-    problem.followUps.length === 0 ? null : `${problem.followUps.length} follow-up${problem.followUps.length === 1 ? "" : "s"}`;
 
   return (
     <section aria-label="Suggested for you" className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <article className="flex min-w-0 flex-col gap-6 overflow-hidden rounded-[14px] bg-[#1f1f1c] p-6 text-white sm:flex-row sm:items-stretch sm:p-8">
         <div className="flex min-w-0 flex-1 flex-col">
           <p className="font-label text-[11px] uppercase tracking-[.6px] text-white/55">
-            <span className="mr-2 rounded-full bg-accent px-2 py-0.5 text-ink">Start here</span>
             {DIFFICULTY_LABELS[lead.difficulty]} · {minutes} min
           </p>
           <h2 className="mt-5 text-balance text-[30px] leading-[1.12] tracking-[-.02em] sm:text-[34px]">{lead.title}</h2>
           <p className="mt-3 text-sm text-white/65">{lead.topics.slice(0, 3).join(" · ")}</p>
-          <p className="mt-1 text-[13px] text-white/45">{[parts(lead), only(lead)].filter(Boolean).join(" · ")}</p>
+          {only(lead) && <p className="mt-1 text-[13px] text-white/45">{only(lead)}</p>}
           <div className="mt-auto pt-7">
             <Button
               className="bg-accent text-ink hover:bg-accent"

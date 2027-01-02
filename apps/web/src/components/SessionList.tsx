@@ -15,18 +15,23 @@ function statusLabel(session: SessionDto): { text: string; tone: string } {
   return { text: "Writing feedback", tone: "chip-pulse chip-lime" };
 }
 
-const COLUMNS = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 md:grid-cols-[minmax(0,1fr)_150px_170px_64px_128px]";
+const ROW = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4";
+const WITH_WEAKEST = "md:grid-cols-[minmax(0,1fr)_150px_170px_64px_128px]";
+const WITHOUT_WEAKEST = "md:grid-cols-[minmax(0,1fr)_150px_64px_128px]";
 
-/** Interviews as rows: the problem, how it went, the weakest area, how long it ran and when. */
+/** Interviews as rows: the problem, how it went, the weakest area, how long it ran and when. Home leaves the weakest area to History. */
 export function SessionList({
   sessions,
   onDelete,
   empty = "No interviews yet.",
+  weakest: showWeakest = true,
 }: {
   sessions: SessionDto[];
   onDelete?: (session: SessionDto) => void;
   empty?: string;
+  weakest?: boolean;
 }) {
+  const COLUMNS = cn(ROW, showWeakest ? WITH_WEAKEST : WITHOUT_WEAKEST);
   if (sessions.length === 0) {
     return <p className="panel px-5 py-6 text-sm text-ink/55">{empty}</p>;
   }
@@ -36,7 +41,7 @@ export function SessionList({
         <div className={cn(COLUMNS, "label px-4 py-2.5", onDelete && "mr-[76px]")}>
           <span>Problem</span>
           <span>Score</span>
-          <span>Weakest area</span>
+          {showWeakest && <span>Weakest area</span>}
           <span>Length</span>
           <span>When</span>
         </div>
@@ -72,15 +77,17 @@ export function SessionList({
                     <span className={cn("chip", status.tone)} title={status.text === "No score" ? "There wasn't enough evidence to score any area." : undefined}>{status.text}</span>
                   )}
                 </span>
-                <span className="hidden text-[13px] md:block">
-                  {weakest ? (
-                    <>
-                      {weakest.name} <span className={cn("font-mono text-xs", scoreTone(weakest.score))}>{weakest.score}/5</span>
-                    </>
-                  ) : (
-                    <span className="text-ink/30">—</span>
-                  )}
-                </span>
+                {showWeakest && (
+                  <span className="hidden text-[13px] md:block">
+                    {weakest ? (
+                      <>
+                        {weakest.name} <span className={cn("font-mono text-xs", scoreTone(weakest.score))}>{weakest.score}/5</span>
+                      </>
+                    ) : (
+                      <span className="text-ink/30">—</span>
+                    )}
+                  </span>
+                )}
                 <span className="hidden text-[13px] text-ink/60 md:block">{minutes === null ? <span className="text-ink/30">—</span> : `${minutes} min`}</span>
                 <span className="hidden text-[13px] text-ink/50 md:block">{dateFormat.format(new Date(session.startedAt ?? session.createdAt))}</span>
               </Link>
