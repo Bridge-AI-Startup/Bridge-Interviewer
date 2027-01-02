@@ -10,6 +10,8 @@ What Saaz and Aditya finished, day by day, newest first. The task list says what
 
 ## 2027-01-02 Sat
 
+- **Saaz:** Home is at `/home`; the old `/practice` address still lands there (c91f200)
+- **Saaz:** Home is trimmed: no "Start here" tag, no line under the title, no "1 follow-up" line, and no Weakest area column in its recent interviews (7bb30c4)
 - **Saaz:** the Problems list opens in recommended order, starting with the three problems Home suggests (9c12691)
 - **Saaz:** on the Problems page the three short by-time lists are gone, and Core 75 can be cut to its first 15 or first 40 (a8d4448)
 - **Saaz:** the Problems page shows the list on the first screen: bundles down the side, one search box and one row of filters (Difficulty, Topic, Company, Status, Type); the language picker is gone (266278a)
