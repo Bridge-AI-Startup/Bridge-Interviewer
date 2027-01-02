@@ -22,7 +22,7 @@ work, and every piece of feedback points to a specific moment.
 - Sign-up with Google is required before the app; there are no guests
 - Free: 3 spoken interviews, then 1 a week; text interviews don't count. Unlimited is $19 a month
 - Everyone: 3 interviews a day, 40 minutes each
-- Python and JavaScript
+- Python, JavaScript and TypeScript on every algorithm problem; Java and C++ on most (not live until the sandbox image is built and the problems reloaded)
 - Screen recording is archived (off by default); the replay is built from saved code
 
 ## Principles

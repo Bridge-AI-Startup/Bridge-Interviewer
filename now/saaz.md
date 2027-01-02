@@ -40,4 +40,4 @@ ElevenLabs auto top-up is on, capped at $20 a month (about 10 interviews).
 Progress on History and the two grading rules are pushed inside 98a5b84. **Next:** try them on a real graded interview. **Open questions:** is 10 words the right floor for "said too little"?
 
 ## Languages
-Java, C++ and TypeScript built locally 2027-01-01, uncommitted: 870 of 974 algorithm problems have Java and C++. **Next:** Saaz says whether to commit; live needs the new E2B image and a problem reload.
+Java, C++ and TypeScript built locally, uncommitted (feed 2027-01-01). **Next:** Saaz says whether to commit; live needs the new E2B image and a problem reload.
