@@ -1,5 +1,5 @@
 import { DIFFICULTIES, type ProblemKind, type ProblemSummary, type SessionDto } from "@interviewer/shared";
-import { BUNDLES } from "./bundles";
+import { BUNDLES, idsIn } from "./bundles";
 import { overallScore } from "./sessions";
 
 export const KIND_LABELS: Record<ProblemKind, string> = { algorithm: "Algorithms", sql: "SQL", ml: "Machine learning", lesson: "Python basics" };
@@ -66,11 +66,12 @@ export const readSort = (params: URLSearchParams): Sort => {
 export function filterRows(rows: Row[], params: URLSearchParams): Row[] {
   const search = (params.get("q") ?? "").trim().toLowerCase();
   const bundle = BUNDLES.find((b) => b.id === params.get("bundle"));
+  const inBundle = bundle && idsIn(bundle, params.get("first"));
   const chosen = MULTI.map((filter) => ({ filter, values: params.getAll(filter) })).filter((c) => c.values.length > 0);
   const found = rows.filter(
     (row) =>
       row.problem.title.toLowerCase().includes(search) &&
-      (!bundle || bundle.problems.includes(row.problem.id)) &&
+      (!inBundle || inBundle.includes(row.problem.id)) &&
       (!params.has("followups") || row.problem.followUps.length > 0) &&
       chosen.every(({ filter, values }) => valuesOf[filter](row).some((v) => values.includes(v))),
   );
@@ -78,7 +79,7 @@ export function filterRows(rows: Row[], params: URLSearchParams): Row[] {
   if (sort === "title") return found.sort((a, b) => a.problem.title.localeCompare(b.problem.title));
   if (sort === "difficulty") return found.sort((a, b) => DIFFICULTIES.indexOf(a.problem.difficulty) - DIFFICULTIES.indexOf(b.problem.difficulty));
   if (sort === "last") return found.sort((a, b) => (b.last ?? "").localeCompare(a.last ?? ""));
-  if (bundle) return found.sort((a, b) => bundle.problems.indexOf(a.problem.id) - bundle.problems.indexOf(b.problem.id));
+  if (inBundle) return found.sort((a, b) => inBundle.indexOf(a.problem.id) - inBundle.indexOf(b.problem.id));
   return found;
 }
 

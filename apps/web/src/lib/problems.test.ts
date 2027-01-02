@@ -1,6 +1,6 @@
 import type { Difficulty, ProblemSummary, SessionDto } from "@interviewer/shared";
 import { describe, expect, it } from "vitest";
-import { BUNDLES } from "./bundles";
+import { BUNDLES, idsIn } from "./bundles";
 import { choices, filterRows, toggle, toRows } from "./problemFilters";
 import { suggest } from "./suggest";
 
@@ -42,9 +42,21 @@ describe("bundles", () => {
     }
   });
 
+  it("can be cut short only to problems they hold", () => {
+    for (const bundle of BUNDLES) {
+      for (const cut of bundle.cuts ?? []) {
+        const ids = idsIn(bundle, String(cut));
+        expect(ids, bundle.id).toHaveLength(cut);
+        expect(ids.filter((p) => !bundle.problems.includes(p)), bundle.id).toEqual([]);
+        expect(new Set(ids).size, bundle.id).toBe(cut);
+      }
+      expect(idsIn(bundle, "7")).toBe(bundle.problems);
+    }
+  });
+
   it("have the sizes their cards promise", () => {
     expect(Object.fromEntries(BUNDLES.map((b) => [b.id, b.problems.length]))).toEqual({
-      tomorrow: 3, weekend: 6, week: 15, core: 75, "new-grad": 20, frontend: 20, backend: 20, "full-stack": 20, data: 25, "machine-learning": 25, infrastructure: 20, quant: 20,
+      core: 75, "new-grad": 20, frontend: 20, backend: 20, "full-stack": 20, data: 25, "machine-learning": 25, infrastructure: 20, quant: 20,
     });
   });
 });
@@ -122,7 +134,8 @@ describe("filters", () => {
     expect(ids("type=lesson")).toEqual(["hello-world"]);
     expect(ids("language=javascript&topic=Sliding+Window")).toEqual([]);
     expect(ids("followups=1&difficulty=hard")).toEqual([]);
-    expect(ids("bundle=tomorrow")).toEqual(["group-anagrams"]);
+    expect(ids("bundle=core")).toEqual(["group-anagrams"]);
+    expect(ids("bundle=core&first=15")).toEqual(["group-anagrams"]);
   });
 
   it("sort, and ignore a sort or bundle that doesn't exist", () => {

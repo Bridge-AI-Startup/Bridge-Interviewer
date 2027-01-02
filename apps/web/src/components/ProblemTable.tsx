@@ -1,7 +1,7 @@
 import { LANGUAGE_LABELS, type Language, type ProblemSummary } from "@interviewer/shared";
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
-import { BUNDLES } from "@/lib/bundles";
+import { BUNDLES, idsIn } from "@/lib/bundles";
 import { choices, filterRows, KIND_LABELS, put, readSort, SORTS, STATUS_LABELS, toggle, type Multi, type Row } from "@/lib/problemFilters";
 import { DIFFICULTY_LABELS, DIFFICULTY_TONE, languageFor } from "@/lib/sessions";
 import { cn } from "@/lib/utils";
@@ -11,6 +11,8 @@ import { Button } from "./ui/button";
 import { Input, Select } from "./ui/field";
 
 const PAGE = 50;
+/** What "Clear" leaves alone: the list being looked at, how much of it, and the order. */
+const KEPT = ["bundle", "first", "sort"];
 
 /** The filters on the page, in order. Topics open as pictures; the others as a list of checkboxes. Language and "followups" still work from the address. */
 const MENUS = ["difficulty", "topic", "style", "status", "type"] as const satisfies readonly Multi[];
@@ -40,7 +42,11 @@ export function ProblemTable({
   const found = useMemo(() => filterRows(rows, params), [rows, params]);
   const bundle = BUNDLES.find((b) => b.id === params.get("bundle"));
   // The counts beside each choice are for the list being looked at, not the whole catalogue.
-  const scope = useMemo(() => (bundle ? rows.filter((r) => bundle.problems.includes(r.problem.id)) : rows), [rows, bundle]);
+  const cut = params.get("first");
+  const scope = useMemo(() => {
+    const ids = bundle && idsIn(bundle, cut);
+    return ids ? rows.filter((r) => ids.includes(r.problem.id)) : rows;
+  }, [rows, bundle, cut]);
   const menus = useMemo(
     () =>
       MENUS.map((filter) => {
@@ -50,9 +56,9 @@ export function ProblemTable({
       }),
     [scope],
   );
-  const filtered = [...params.keys()].some((key) => key !== "bundle" && key !== "sort");
+  const filtered = [...params.keys()].some((key) => !KEPT.includes(key));
   // Clearing keeps the list being looked at: that is chosen beside the table, not here.
-  const cleared = put(put(new URLSearchParams(), "bundle", bundle?.id ?? ""), "sort", params.get("sort") ?? "");
+  const cleared = new URLSearchParams([...params].filter(([key]) => KEPT.includes(key)));
 
   return (
     <div>

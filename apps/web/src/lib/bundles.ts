@@ -3,45 +3,33 @@ import type { ProblemSummary } from "@interviewer/shared";
 export interface Bundle {
   id: string;
   name: string;
-  group: "time" | "role";
+  group: "core" | "role";
   about: string;
   /** Problem ids, in the order to do them. */
   problems: string[];
+  /** For a list that can be cut short: the ones to do first, in order, and the lengths on offer. */
+  first?: string[];
+  cuts?: number[];
 }
 
 const list = (ids: string) => ids.trim().split(/\s+/);
 
-// Sized for 40-minute interviews at no more than three a day (INTERVIEWS_PER_DAY).
 export const BUNDLES: Bundle[] = [
-  {
-    id: "tomorrow",
-    name: "Interview tomorrow",
-    group: "time",
-    about: "One day's worth: a hash map, a tree and intervals.",
-    problems: list("group-anagrams number-of-islands merge-intervals"),
-  },
-  {
-    id: "weekend",
-    name: "This weekend",
-    group: "time",
-    about: "Two days, six patterns that come up again and again.",
-    problems: list(`longest-substring-without-repeating-characters products-of-array-except-self binary-tree-level-order-traversal
-      search-in-rotated-sorted-array course-schedule coin-change`),
-  },
-  {
-    id: "week",
-    name: "One week",
-    group: "time",
-    about: "Every core pattern once or twice, easier ones first.",
-    problems: list(`two-sum valid-parentheses reverse-linked-list 3sum longest-substring-without-repeating-characters
-      search-in-rotated-sorted-array binary-tree-level-order-traversal valid-binary-search-tree number-of-islands course-schedule
-      top-k-frequent-elements merge-intervals coin-change word-break lru-cache`),
-  },
   {
     id: "core",
     name: "Core 75",
-    group: "time",
-    about: "The well-known classics, by topic. For a month or more.",
+    group: "core",
+    about: "The well-known classics. Start with the first 15 and go as far as your time allows.",
+    // Every core pattern once in the first 15, easier ones first; the next 25 go round them again.
+    first: list(`two-sum valid-parentheses reverse-linked-list valid-palindrome best-time-to-buy-and-sell-stock invert-binary-tree climbing-stairs
+      group-anagrams longest-substring-without-repeating-characters 3sum search-in-rotated-sorted-array binary-tree-level-order-traversal
+      number-of-islands merge-intervals coin-change
+      contains-duplicate valid-anagram merge-two-sorted-linked-lists maximum-depth-of-binary-tree linked-list-cycle-detection
+      top-k-frequent-elements products-of-array-except-self container-with-most-water valid-binary-search-tree course-schedule house-robber
+      word-break longest-consecutive-sequence find-minimum-in-rotated-sorted-array lowest-common-ancestor-in-binary-search-tree
+      kth-smallest-integer-in-bst implement-trie-prefix-tree combination-sum clone-graph maximum-subarray jump-game
+      longest-increasing-subsequence unique-paths insert-interval word-search`),
+    cuts: [15, 40],
     problems: list(`contains-duplicate valid-anagram two-sum group-anagrams top-k-frequent-elements products-of-array-except-self
       longest-consecutive-sequence encode-and-decode-strings
       valid-palindrome 3sum container-with-most-water
@@ -149,5 +137,11 @@ export const BUNDLES: Bundle[] = [
 /** The bundle's problems that this server has, in the bundle's order. */
 export const problemsIn = (bundle: Bundle, problems: ProblemSummary[]): ProblemSummary[] =>
   bundle.problems.flatMap((id) => problems.find((p) => p.id === id) ?? []);
+
+/** The ids a bundle covers: all of it, or its first few when the address asks for a length it offers. */
+export function idsIn(bundle: Bundle, cut: string | null): string[] {
+  const size = Number(cut);
+  return bundle.first && bundle.cuts?.includes(size) ? bundle.first.slice(0, size) : bundle.problems;
+}
 
 export const CORE = BUNDLES.find((b) => b.id === "core")!.problems;
