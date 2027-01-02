@@ -1493,3 +1493,6 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
 2027-01-02 finding: the Problems page redo is committed and pushed to `main` (266278a), so it deploys to the live site. `npm run check` passed on it. Not checked: the browser tests, and the page on the live site
   replaces: "uncommitted" in the three Problems notes above
   ask: Aditya, pull before touching `pages/Problems.tsx`, `ProblemTable.tsx` or `FilterMenu.tsx`
+2027-01-02 leaning: (Saaz) the "By role" bundles are good; unsure about the four by time ("Interview tomorrow", "This weekend", "One week", "Core 75"). Nothing changed yet
+  note: the AI's view, not agreed: the two short ones (3 and 6 problems) are too small to be lists and repeat what Home's three suggestions do; keep "One week" and "Core 75" under a heading like "Essentials", named by size
+  ask: Aditya, these are your bundles; say if the 3 and 6 problem ones matter to you

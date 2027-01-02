@@ -8,6 +8,10 @@ What Saaz and Aditya finished, day by day, newest first. The task list says what
 - **Each person's AI writes only that person's lines.** If a day shows up twice after a sync, join the two.
 - Days before 2026-12-30 were filled in on 2026-12-30 from the commits on `main` and both feeds.
 
+## 2027-01-02 Sat
+
+- **Saaz:** the Problems page shows the list on the first screen: bundles down the side, one search box and one row of filters (Difficulty, Topic, Company, Status, Type); the language picker is gone (266278a)
+
 ## 2027-01-01 Fri
 
 - **Saaz:** the new Home (three suggested problems, "Refresh problems") and Problems page (level band, a tile and drawing for each of 69 topics, topic search, account menu in the top bar), merged with Aditya's bundles and filters, is on `main` (98a5b84)
