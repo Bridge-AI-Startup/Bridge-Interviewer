@@ -1,115 +1,77 @@
-import { LANGUAGE_LABELS, type Difficulty, type Language, type ProblemSummary, type SessionDto } from "@interviewer/shared";
+import { DIFFICULTIES, LANGUAGE_LABELS, type Language, type ProblemSummary } from "@interviewer/shared";
+import { X } from "lucide-react";
 import { useMemo, useState } from "react";
-import { DIFFICULTY_LABELS, DIFFICULTY_TONE, languageFor, overallScore } from "@/lib/sessions";
+import { BUNDLES } from "@/lib/bundles";
+import { choices, filterRows, KIND_LABELS, put, readSort, SORTS, STATUS_LABELS, toggle, type Multi, type Row } from "@/lib/problemFilters";
+import { DIFFICULTY_LABELS, DIFFICULTY_TONE, languageFor } from "@/lib/sessions";
 import { cn } from "@/lib/utils";
+import { FilterMenu } from "./FilterMenu";
 import { TopicArt } from "./ProblemArt";
 import { Button } from "./ui/button";
-import { Input } from "./ui/field";
+import { Input, Select } from "./ui/field";
 
-const FILTERS = ["all", "easy", "medium", "hard"] as const;
 const PAGE = 50;
 const TOPICS_SHOWN = 8;
 
-interface Row {
-  problem: ProblemSummary;
-  attempts: number;
-  solved: boolean;
-  /** The furthest part reached, counting from 1, or 0 if never tried. */
-  reached: number;
-  best: number | null;
-  last: string | null;
-}
+/** The filters that open as a list of checkboxes. Difficulty is the band above them and topics are the tiles below. */
+const MENUS = ["status", "style", "type", "language"] as const satisfies readonly Multi[];
+const NAMES: Record<Multi, string> = { difficulty: "Difficulty", status: "Status", topic: "Topics", style: "Style of", type: "Type", language: "Language" };
+/** Filters whose choices have a set order and wording. The others list their choices by how many problems each covers. */
+const FIXED: Partial<Record<Multi, Record<string, string>>> = { difficulty: DIFFICULTY_LABELS, status: STATUS_LABELS, type: KIND_LABELS, language: LANGUAGE_LABELS };
+const labelOf = (filter: Multi, value: string) => FIXED[filter]?.[value] ?? value;
+const SHOWN_AS_CHIPS: readonly Multi[] = ["difficulty", "status", "topic", "style", "type", "language"];
 
-/** Every problem, with what this person has done on each. `sessions` is newest first. */
+type Change = (next: URLSearchParams, replace?: boolean) => void;
+
+/** Every problem, narrowed and sorted by what the address says. */
 export function ProblemTable({
-  problems,
-  sessions,
+  rows,
+  params,
+  onChange,
   language,
   starting,
   onStart,
 }: {
-  problems: ProblemSummary[];
-  sessions: SessionDto[];
-  language: Language | undefined;
+  rows: Row[];
+  params: URLSearchParams;
+  onChange: Change;
+  language: Language;
   starting: boolean;
   onStart: (problem: ProblemSummary) => void;
 }) {
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
-  const [search, setSearch] = useState("");
-  const [topic, setTopic] = useState("");
-  const [limit, setLimit] = useState(PAGE);
-  const [allTopics, setAllTopics] = useState(false);
-  const [topicSearch, setTopicSearch] = useState("");
-  // Every topic with how many problems carry it, most common first.
-  const tally = useMemo(() => {
-    const count = new Map<string, number>();
-    for (const p of problems) for (const t of p.topics) count.set(t, (count.get(t) ?? 0) + 1);
-    return [...count].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
-  }, [problems]);
-  // The tiles: the most common topics, or every topic once opened, or the ones the topic search finds.
-  const topicWanted = topicSearch.trim().toLowerCase();
-  const wide = allTopics || topicWanted !== "";
-  const tiles = topicWanted
-    ? tally.filter(([t]) => t.toLowerCase().includes(topicWanted))
-    : allTopics
-      ? tally
-      : [...tally.slice(0, TOPICS_SHOWN), ...tally.slice(TOPICS_SHOWN).filter(([t]) => t === topic)];
-  const pickTopic = (t: string) => {
-    setTopic(topic === t ? "" : t);
-    setLimit(PAGE);
-  };
-
-  const rows = useMemo<Row[]>(
+  const found = useMemo(() => filterRows(rows, params), [rows, params]);
+  const bundle = BUNDLES.find((b) => b.id === params.get("bundle"));
+  const menus = useMemo(
     () =>
-      problems.map((problem) => {
-        const mine = sessions.filter((s) => s.problem?.id === problem.id && s.startedAt);
-        const scores = mine.flatMap((s) => overallScore(s) ?? []);
-        return {
-          problem,
-          attempts: mine.length,
-          solved: mine.some((s) => s.parts[0]?.passed),
-          reached: mine.reduce((most, s) => Math.max(most, s.partIndex + 1), 0),
-          best: scores.length > 0 ? Math.max(...scores) : null,
-          last: mine[0]?.startedAt ?? null,
-        };
+      MENUS.map((filter) => {
+        const counts = choices(rows, filter);
+        const values = FIXED[filter] ? Object.keys(FIXED[filter]) : [...counts.keys()].sort((a, b) => counts.get(b)! - counts.get(a)! || a.localeCompare(b));
+        return { filter, options: values.map((value) => ({ value, label: labelOf(filter, value), count: counts.get(value) ?? 0 })).filter((o) => o.count > 0 || filter === "status") };
       }),
-    [problems, sessions],
+    [rows],
   );
-  const wanted = search.trim().toLowerCase();
-  const found = rows.filter(
-    ({ problem }) =>
-      (filter === "all" || problem.difficulty === filter) && (!topic || problem.topics.includes(topic)) && problem.title.toLowerCase().includes(wanted),
-  );
-  const shown = found.slice(0, limit);
-  const solved = rows.filter((r) => r.solved).length;
+  const levels = useMemo(() => choices(rows, "difficulty"), [rows]);
+  const solved = rows.filter((r) => r.status === "solved").length;
+  const levelsChosen = params.getAll("difficulty");
+  const noLevel = new URLSearchParams(params);
+  noLevel.delete("difficulty");
 
-  const counts = { all: rows.length, easy: 0, medium: 0, hard: 0 };
-  for (const { problem } of rows) counts[problem.difficulty]++;
+  const chips = [
+    ...(bundle ? [{ label: bundle.name, next: put(params, "bundle", "") }] : []),
+    ...SHOWN_AS_CHIPS.flatMap((filter) =>
+      params.getAll(filter).map((value) => ({ label: filter === "style" ? `Style of ${value}` : labelOf(filter, value), next: toggle(params, filter, value) })),
+    ),
+    ...(params.has("followups") ? [{ label: "Has follow-ups", next: put(params, "followups", "") }] : []),
+  ];
 
   return (
-    <section aria-label="Problems">
+    <div>
       {/* The ink band: how many there are at each level, which is also the level filter. */}
       <div className="flex flex-col gap-1 rounded-[14px] bg-[#1f1f1c] p-2 text-white sm:flex-row sm:items-stretch sm:gap-2">
         <div role="group" aria-label="Difficulty" className="grid min-w-0 flex-1 grid-cols-2 gap-1 sm:flex">
-          {FILTERS.map((f) => (
-            <button
-              key={f}
-              type="button"
-              aria-pressed={filter === f}
-              onClick={() => {
-                setFilter(f);
-                setLimit(PAGE);
-              }}
-              className={cn(
-                "flex min-w-0 flex-1 cursor-pointer flex-col items-start rounded-[10px] px-4 py-3 text-left transition-colors",
-                filter === f ? "bg-accent text-ink" : "text-white hover:bg-white/[.07]",
-              )}
-            >
-              <span className="font-display text-[26px] leading-none tracking-[-.02em]">{counts[f].toLocaleString()}</span>
-              <span className={cn("mt-1.5 font-label text-[11px] uppercase tracking-[.6px]", filter === f ? "text-ink/70" : "text-white/55")}>
-                {f === "all" ? "All problems" : DIFFICULTY_LABELS[f as Difficulty]}
-              </span>
-            </button>
+          <Level count={rows.length} name="All problems" pressed={levelsChosen.length === 0} onClick={() => onChange(noLevel)} />
+          {DIFFICULTIES.map((d) => (
+            <Level key={d} count={levels.get(d) ?? 0} name={DIFFICULTY_LABELS[d]} pressed={levelsChosen.includes(d)} onClick={() => onChange(toggle(params, "difficulty", d))} />
           ))}
         </div>
         <div className="flex items-baseline gap-2.5 px-4 py-2 sm:flex-col sm:items-end sm:justify-center sm:gap-0 sm:text-right">
@@ -118,157 +80,238 @@ export function ProblemTable({
         </div>
       </div>
 
-      <div className="mb-3 mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="mt-4 flex flex-wrap items-center gap-2">
         <Input
           type="search"
           aria-label="Search problems"
           placeholder="Search by title"
-          className="w-full sm:w-72"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setLimit(PAGE);
-          }}
+          className="h-9 w-full sm:w-64"
+          value={params.get("q") ?? ""}
+          onChange={(e) => onChange(put(params, "q", e.target.value), true)}
         />
-        <p className="text-sm text-ink/55" aria-live="polite">
-          {found.length.toLocaleString()} {found.length === 1 ? "problem" : "problems"}
-          {topic && (
-            <>
-              {" in "}
-              <button
-                type="button"
-                aria-label={`Clear topic: ${topic}`}
-                className="mark-lime cursor-pointer font-medium"
-                onClick={() => {
-                  setTopic("");
-                  setLimit(PAGE);
-                }}
-              >
-                {topic} ×
-              </button>
-            </>
-          )}
-        </p>
+        {menus.map(({ filter, options }) =>
+          options.length === 0 ? null : (
+            <FilterMenu
+              key={filter}
+              name={NAMES[filter]}
+              options={options}
+              chosen={params.getAll(filter)}
+              onToggle={(value) => onChange(toggle(params, filter, value))}
+              note={filter === "style" ? "Our match by topic and difficulty. Not confirmed interview questions." : undefined}
+            />
+          ),
+        )}
+        <label className="flex h-9 cursor-pointer items-center gap-2 px-1 text-sm">
+          <input type="checkbox" className="size-4 accent-ink" checked={params.has("followups")} onChange={(e) => onChange(put(params, "followups", e.target.checked ? "1" : ""))} />
+          Has follow-ups
+        </label>
       </div>
 
-      {/* One topic at a time, each a picture tile. The biggest show first; the rest open or can be searched. */}
-      <div role="group" aria-label="Topic" className="mb-5">
-        <div className="mb-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="label">Topics</span>
-          <Input
-            type="search"
-            aria-label="Search topics"
-            placeholder={`Find a topic, ${tally.length} in all`}
-            className="h-9 w-full text-[13px] sm:w-60"
-            value={topicSearch}
-            onChange={(e) => setTopicSearch(e.target.value)}
-          />
-          {!topicWanted && tally.length > TOPICS_SHOWN && (
-            <button
-              type="button"
-              aria-expanded={allTopics}
-              onClick={() => setAllTopics(!allTopics)}
-              className="ml-auto cursor-pointer text-[13px] font-medium underline underline-offset-4 hover:text-black"
-            >
-              {allTopics ? "Show fewer" : `Show all ${tally.length}`}
-            </button>
-          )}
-        </div>
-        <div
-          className={cn(
-            "gap-2 sm:grid sm:grid-cols-4 lg:grid-cols-8",
-            wide ? "grid grid-cols-2" : "-mx-6 flex overflow-x-auto px-6 pb-1 sm:mx-0 sm:overflow-visible sm:px-0 sm:pb-0",
-          )}
+      <Topics rows={rows} chosen={params.getAll("topic")} onToggle={(topic) => onChange(toggle(params, "topic", topic))} />
+
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <span role="status" className="text-sm text-ink/60">
+          {found.length.toLocaleString()} {found.length === 1 ? "problem" : "problems"}
+        </span>
+        {chips.map((chip) => (
+          <button
+            key={chip.label}
+            type="button"
+            aria-label={`Remove filter: ${chip.label}`}
+            onClick={() => onChange(chip.next)}
+            className="mark-lime flex cursor-pointer items-center gap-1 text-[13px] font-medium"
+          >
+            {chip.label}
+            <X className="size-3.5" aria-hidden />
+          </button>
+        ))}
+        {(chips.length > 0 || params.has("q")) && (
+          <button type="button" className="cursor-pointer px-1 text-[13px] text-ink/60 underline underline-offset-2 hover:text-ink" onClick={() => onChange(new URLSearchParams())}>
+            Clear all
+          </button>
+        )}
+        <Select
+          aria-label="Sort by"
+          className="ml-auto h-9 w-40"
+          value={readSort(params)}
+          onChange={(e) => onChange(put(params, "sort", e.target.value === "default" ? "" : e.target.value))}
         >
-          {tiles.map(([t, n]) => (
+          {Object.entries(SORTS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </Select>
+      </div>
+
+      {/* A new search starts again from the first page. */}
+      <List key={params.toString()} found={found} styles={params.getAll("style")} language={language} starting={starting} onStart={onStart} />
+    </div>
+  );
+}
+
+function Level({ count, name, pressed, onClick }: { count: number; name: string; pressed: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={cn(
+        "flex min-w-0 flex-1 cursor-pointer flex-col items-start rounded-[10px] px-4 py-3 text-left transition-colors",
+        pressed ? "bg-accent text-ink" : "text-white hover:bg-white/[.07]",
+      )}
+    >
+      <span className="font-display text-[26px] leading-none tracking-[-.02em]">{count.toLocaleString()}</span>
+      <span className={cn("mt-1.5 font-label text-[11px] uppercase tracking-[.6px]", pressed ? "text-ink/70" : "text-white/55")}>{name}</span>
+    </button>
+  );
+}
+
+/** Each topic as a picture tile. The biggest show first; the rest open or can be searched. Several can be chosen. */
+function Topics({ rows, chosen, onToggle }: { rows: Row[]; chosen: string[]; onToggle: (topic: string) => void }) {
+  const [all, setAll] = useState(false);
+  const [search, setSearch] = useState("");
+  // Every topic with how many problems carry it, most common first.
+  const tally = useMemo(() => [...choices(rows, "topic")].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])), [rows]);
+  const wanted = search.trim().toLowerCase();
+  const wide = all || wanted !== "";
+  const tiles = wanted
+    ? tally.filter(([t]) => t.toLowerCase().includes(wanted))
+    : all
+      ? tally
+      : [...tally.slice(0, TOPICS_SHOWN), ...tally.slice(TOPICS_SHOWN).filter(([t]) => chosen.includes(t))];
+  if (tally.length === 0) return <div className="mb-4" />;
+  return (
+    <div role="group" aria-label="Topic" className="mb-5 mt-5">
+      <div className="mb-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span className="label">Topics</span>
+        <Input
+          type="search"
+          aria-label="Search topics"
+          placeholder={`Find a topic, ${tally.length} in all`}
+          className="h-9 w-full text-[13px] sm:w-60"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        {!wanted && tally.length > TOPICS_SHOWN && (
+          <button
+            type="button"
+            aria-expanded={all}
+            onClick={() => setAll(!all)}
+            className="ml-auto cursor-pointer text-[13px] font-medium underline underline-offset-4 hover:text-black"
+          >
+            {all ? "Show fewer" : `Show all ${tally.length}`}
+          </button>
+        )}
+      </div>
+      <div
+        className={cn(
+          "gap-2 sm:grid sm:grid-cols-4 lg:grid-cols-8",
+          wide ? "grid grid-cols-2" : "-mx-6 flex overflow-x-auto px-6 pb-1 sm:mx-0 sm:overflow-visible sm:px-0 sm:pb-0",
+        )}
+      >
+        {tiles.map(([t, n]) => {
+          const on = chosen.includes(t);
+          return (
             <button
               key={t}
               type="button"
-              aria-pressed={topic === t}
+              aria-pressed={on}
               title={t}
-              onClick={() => pickTopic(t)}
+              onClick={() => onToggle(t)}
               className={cn(
                 "flex min-w-0 cursor-pointer flex-col rounded-[12px] border p-2.5 text-left transition-colors",
                 !wide && "w-[128px] flex-none sm:w-auto",
-                topic === t
-                  ? "border-[#1f1f1c] bg-[#1f1f1c] text-white [--bg:#1f1f1c]"
-                  : "border-black/[.08] bg-white text-ink [--bg:#fff] hover:border-ink/45",
+                on ? "border-[#1f1f1c] bg-[#1f1f1c] text-white [--bg:#1f1f1c]" : "border-black/[.08] bg-white text-ink [--bg:#fff] hover:border-ink/45",
               )}
             >
               <TopicArt topic={t} className="w-full px-1" />
               <span className="mt-2 truncate text-[13px] font-medium">{t}</span>
-              <span className={cn("font-mono text-[11px]", topic === t ? "text-white/55" : "text-ink/45")}>
+              <span className={cn("font-mono text-[11px]", on ? "text-white/55" : "text-ink/45")}>
                 {n} {n === 1 ? "problem" : "problems"}
               </span>
             </button>
-          ))}
-        </div>
-        {tiles.length === 0 && <p className="py-3 text-sm text-ink/50">No topic matches "{topicSearch.trim()}".</p>}
+          );
+        })}
       </div>
+      {tiles.length === 0 && <p className="py-3 text-sm text-ink/50">No topic matches "{search.trim()}".</p>}
+    </div>
+  );
+}
 
+function List({ found, styles, language, starting, onStart }: { found: Row[]; styles: string[]; language: Language; starting: boolean; onStart: (problem: ProblemSummary) => void }) {
+  const [limit, setLimit] = useState(PAGE);
+  if (found.length === 0) return <p className="panel px-4 py-8 text-center text-sm text-ink/60">No problems match these filters.</p>;
+  return (
+    <>
       <div className="panel overflow-x-auto">
         <table className="w-full min-w-[560px] text-sm">
           <thead>
             <tr className="label hairline border-b text-left [&>th]:px-5 [&>th]:py-2.5 [&>th]:font-normal">
               <th>Problem</th>
+              <th className="max-md:hidden">Style of</th>
               <th>Level</th>
               <th>You</th>
-              <th className="text-right">{language && `In ${LANGUAGE_LABELS[language]}`}</th>
+              <th className="text-right">In {LANGUAGE_LABELS[language]}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-black/[.06]">
-            {shown.map(({ problem, attempts, solved: done, reached, best }) => {
-              const parts = 1 + problem.followUps.length;
-              return (
-                <tr key={problem.id} className="transition-colors hover:bg-black/[.02] [&>td]:px-5 [&>td]:py-3">
-                  <td>
-                    <span className="block text-[15px] font-medium">{problem.title}</span>
-                    <span className="mt-0.5 block text-xs text-ink/50" title={problem.followUps.length > 0 ? `Follow-ups: ${problem.followUps.join(", ")}` : undefined}>
-                      {[...problem.topics.slice(0, 3), problem.followUps.length > 0 && `${problem.followUps.length} follow-up${problem.followUps.length === 1 ? "" : "s"}`]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </span>
-                  </td>
-                  <td className={cn("label whitespace-nowrap", DIFFICULTY_TONE[problem.difficulty])}>{DIFFICULTY_LABELS[problem.difficulty]}</td>
-                  <td className="whitespace-nowrap">
-                    {attempts === 0 ? (
-                      <span className="text-ink/30">—</span>
-                    ) : (
-                      <span className="flex items-center gap-2">
-                        {best !== null && <b className="mark-lime font-mono text-xs font-medium">{best.toFixed(1)}</b>}
-                        <span className={cn("text-[13px]", done ? "text-pass" : "text-ink/55")}>{done ? "Solved" : `Tried, part ${reached} of ${parts}`}</span>
-                      </span>
-                    )}
-                  </td>
-                  <td className="text-right">
-                    {languageFor(problem, language) !== language && (
-                      <span className="mr-2 whitespace-nowrap text-xs text-ink/50">{LANGUAGE_LABELS[languageFor(problem, language)]} only</span>
-                    )}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={starting}
-                      aria-label={`${attempts > 0 ? "Practice again" : "Start"}: ${problem.title}`}
-                      onClick={() => onStart(problem)}
-                    >
-                      {attempts > 0 ? "Again" : "Start"}
-                    </Button>
-                  </td>
-                </tr>
-              );
-            })}
+            {found.slice(0, limit).map((row) => (
+              <Line key={row.problem.id} row={row} styles={styles} language={language} starting={starting} onStart={onStart} />
+            ))}
           </tbody>
         </table>
-        {found.length === 0 && <p className="px-4 py-6 text-center text-sm text-ink/50">No problems match.</p>}
       </div>
-      {found.length > shown.length && (
-        <div className="mt-3 flex items-center justify-center gap-3 text-sm text-ink/50">
-          Showing {shown.length} of {found.length}
+      {found.length > limit && (
+        <div className="mt-3 flex items-center justify-center gap-3 text-sm text-ink/60">
+          Showing {limit} of {found.length.toLocaleString()}
           <Button size="sm" variant="outline" onClick={() => setLimit(limit + PAGE)}>
             Show more
           </Button>
         </div>
       )}
-    </section>
+    </>
+  );
+}
+
+function Line({ row, styles, language, starting, onStart }: { row: Row; styles: string[]; language: Language; starting: boolean; onStart: (problem: ProblemSummary) => void }) {
+  const { problem, status, attempts, reached, best } = row;
+  const used = languageFor(problem, language);
+  const parts = 1 + problem.followUps.length;
+  // Any company filtered by comes first, so it isn't hidden behind the "+2".
+  const companies = [...problem.companies].sort((a, b) => Number(styles.includes(b)) - Number(styles.includes(a))).slice(0, 2).join(", ");
+  const more = problem.companies.length - 2;
+  return (
+    <tr className="transition-colors hover:bg-black/[.02] [&>td]:px-5 [&>td]:py-3">
+      <td>
+        <span className="block text-[15px] font-medium">{problem.title}</span>
+        <span className="mt-0.5 block text-xs text-ink/50" title={problem.followUps.length > 0 ? `Follow-ups: ${problem.followUps.join(", ")}` : undefined}>
+          {[...problem.topics.slice(0, 3), problem.followUps.length > 0 && `${problem.followUps.length} follow-up${problem.followUps.length === 1 ? "" : "s"}`]
+            .filter(Boolean)
+            .join(" · ")}
+        </span>
+      </td>
+      <td className="max-w-[190px] truncate text-[13px] text-ink/60 max-md:hidden" title={companies ? `In the style of ${problem.companies.join(", ")}` : undefined}>
+        {companies || <span className="text-ink/30">—</span>}
+        {more > 0 && ` +${more}`}
+      </td>
+      <td className={cn("label whitespace-nowrap", DIFFICULTY_TONE[problem.difficulty])}>{DIFFICULTY_LABELS[problem.difficulty]}</td>
+      <td className="whitespace-nowrap">
+        {status === "new" ? (
+          <span className="text-ink/30">—</span>
+        ) : (
+          <span className="flex items-center gap-2">
+            {best !== null && <b className="mark-lime font-mono text-xs font-medium">{best.toFixed(1)}</b>}
+            <span className={cn("text-[13px]", status === "solved" ? "text-pass" : "text-ink/55")}>{status === "solved" ? "Solved" : `Tried, part ${reached} of ${parts}`}</span>
+          </span>
+        )}
+      </td>
+      <td className="text-right">
+        {used !== language && <span className="mr-2 whitespace-nowrap text-xs text-ink/50 max-sm:hidden">{LANGUAGE_LABELS[used]} only</span>}
+        <Button size="sm" variant="outline" disabled={starting} aria-label={`${attempts > 0 ? "Practice again" : "Start"}: ${problem.title}`} onClick={() => onStart(problem)}>
+          {attempts > 0 ? "Again" : "Start"}
+        </Button>
+      </td>
+    </tr>
   );
 }

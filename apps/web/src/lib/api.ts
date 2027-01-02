@@ -79,7 +79,9 @@ export const api = {
   checkout: () => apiRequest<{ url: string }>("/billing/checkout", { method: "POST", body: {} }).then((r) => r.url),
   /** The address of Stripe's page for changing a card or cancelling. */
   billingPortal: () => apiRequest<{ url: string }>("/billing/portal", { method: "POST", body: {} }).then((r) => r.url),
-  problems: () => apiRequest<{ problems: ProblemSummary[] }>("/problems").then((r) => r.problems),
+  // The web app goes live before the server on a release, so an older server may leave these two out.
+  problems: () =>
+    apiRequest<{ problems: ProblemSummary[] }>("/problems").then((r) => r.problems.map((p) => ({ ...p, kind: p.kind ?? "algorithm", companies: p.companies ?? [] }))),
   listSessions: () => apiRequest<{ sessions: SessionDto[] }>("/sessions").then((r) => r.sessions),
   getSession: (id: string) => apiRequest<{ session: SessionDto }>(session(id)).then((r) => r.session),
   createSession: (body: CreateSessionRequest) =>

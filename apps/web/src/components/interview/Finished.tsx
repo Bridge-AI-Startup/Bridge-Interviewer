@@ -114,9 +114,14 @@ export function Finished({ session, onChange }: { session: SessionDto; onChange:
             {facts.slice(1).map((fact) => ` · ${fact}`)}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link to="/practice">
             <Button size="sm">Practice again</Button>
+          </Link>
+          <Link to="/problems">
+            <Button size="sm" variant="outline">
+              Choose a problem
+            </Button>
           </Link>
           <Button size="sm" variant="ghost" onClick={() => void remove()}>
             Delete

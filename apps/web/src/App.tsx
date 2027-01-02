@@ -57,7 +57,8 @@ export function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
-        <BrowserRouter>
+        {/* The Problems page keeps its search box and filters in the address: a delayed update drops typed letters. */}
+        <BrowserRouter useTransitions={false}>
           <Suspense fallback={<Spinner />}>
             <Routes>
               <Route path="/" element={<LandingPage />} />
@@ -66,6 +67,7 @@ export function App() {
               <Route path="/auth/callback" element={<AuthCallbackPage />} />
               <Route path="/setup" element={<SetupPage />} />
               <Route path="/practice" element={<WhenReady><HomePage /></WhenReady>} />
+              <Route path="/problems" element={<WhenReady><ProblemsPage /></WhenReady>} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/notes" element={<Navigate to="/about" replace />} />
               {import.meta.env.DEV && <Route path="/soon" element={<ComingSoonPage />} />}

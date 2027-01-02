@@ -1,14 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { EASY_SOLUTIONS, replaceCode, openApp } from "./helpers";
+import { EASY_SOLUTIONS, replaceCode, openApp, startProblem } from "./helpers";
 
 test("solve a problem: wrong answer, right answer, hidden tests, final grade", async ({ page }) => {
   test.setTimeout(120_000);
   await openApp(page);
 
-  await page.goto("/problems");
-  await page.getByLabel("Language").selectOption("javascript");
   // One of our own: the database may hold problems EASY_SOLUTIONS doesn't cover.
-  await page.getByRole("button", { name: "Start: Balanced Brackets" }).click();
+  await startProblem(page, "Balanced Brackets");
   await page.getByLabel(/Text chat/).check();
   await page.getByRole("button", { name: "Start interview" }).click();
 

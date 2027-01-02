@@ -1,12 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { EASY_SOLUTIONS, openApp, replaceCode } from "./helpers";
+import { EASY_SOLUTIONS, openApp, replaceCode, startProblem } from "./helpers";
 
 async function startTextInterview(page: Page) {
   await openApp(page);
-  await page.goto("/problems");
-  await page.getByLabel("Language").selectOption("javascript");
   // One of our own: the database may hold problems EASY_SOLUTIONS doesn't cover.
-  await page.getByRole("button", { name: "Start: Balanced Brackets" }).click();
+  await startProblem(page, "Balanced Brackets");
   await page.getByLabel(/Text chat/).check();
   await page.getByRole("button", { name: "Start interview" }).click();
   await expect(page.getByTestId("transcript")).toContainText("tell me how you understand it");

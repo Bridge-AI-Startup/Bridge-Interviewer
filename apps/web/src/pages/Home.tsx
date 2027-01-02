@@ -1,43 +1,35 @@
-import { totalMinutes, type ProblemSummary, type SessionDto } from "@interviewer/shared";
-import { useEffect, useMemo, useState } from "react";
+import { getMode, totalMinutes } from "@interviewer/shared";
+import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { AppShell, PageHeader } from "@/components/AppShell";
-import { Progress } from "@/components/Progress";
 import { SessionList } from "@/components/SessionList";
 import { Suggestions } from "@/components/Suggestions";
 import { Button } from "@/components/ui/button";
 import { ErrorText } from "@/components/ui/field";
-import { api, errorMessage } from "@/lib/api";
-import { describeSession, overallScore, progressByArea } from "@/lib/sessions";
-import { LIVE_MODE, useLanguage, useStartProblem } from "@/lib/start";
+import { usePractice } from "@/hooks/usePractice";
+import { useAuth } from "@/lib/auth";
+import { describeSession } from "@/lib/sessions";
 import { upNext } from "@/lib/upNext";
 
 const RECENT = 5;
 const SUGGESTED = 3;
+const MINUTES = totalMinutes(getMode("coding"));
 
-/** Home: what to do next, how it has been going, and the last few interviews. Browsing is on the Problems page. */
+/** Home: what to do next and the last few interviews. Browsing is on the Problems page; how it has been going is on History. */
 export function HomePage() {
-  const [sessions, setSessions] = useState<SessionDto[] | null>(null);
-  const [problems, setProblems] = useState<ProblemSummary[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [language] = useLanguage();
+  const { sessions, problems, sessionsError: error, language, starting, startError, start } = usePractice();
+  const { profile } = useAuth();
+  const timeline = profile?.timeline;
   const [round, setRound] = useState(0);
-  const { start, starting, error: startError } = useStartProblem(language);
 
-  useEffect(() => {
-    api.listSessions().then(setSessions, (err) => setError(errorMessage(err, "Couldn't load your interviews.")));
-    api.problems().then(setProblems, () => setProblems([]));
-  }, []);
-
-  const mode = LIVE_MODE;
   const all = useMemo(() => sessions ?? [], [sessions]);
   const begun = all.filter((s) => s.status !== "created");
   // One thing to pick back up: an interview under way, or the newest one set up and never started.
   const unfinished = all.find((s) => s.status === "in-progress") ?? (all[0]?.status === "created" ? all[0] : null);
   // Wait for both lists, so the suggestions don't change under someone once their history arrives.
   const suggested = useMemo(
-    () => (problems && sessions ? upNext({ problems, sessions, language, count: SUGGESTED, round }) : null),
-    [problems, sessions, language, round],
+    () => (problems && sessions ? upNext({ problems, sessions, language, timeline, count: SUGGESTED, round }) : null),
+    [problems, sessions, language, timeline, round],
   );
 
   return (
@@ -71,8 +63,8 @@ export function HomePage() {
         </Link>
       )}
 
-      {mode && suggested && suggested.length > 0 && (
-        <Suggestions problems={suggested} minutes={totalMinutes(mode)} language={language} starting={starting} onStart={start} />
+      {suggested && suggested.length > 0 && (
+        <Suggestions problems={suggested} minutes={MINUTES} language={language} starting={starting} onStart={(problem) => void start(problem)} />
       )}
       {suggested?.length === 0 && <p className="panel px-5 py-6 text-sm text-ink/60">No problems are loaded yet.</p>}
       <ErrorText className="mt-3">{startError}</ErrorText>
@@ -82,12 +74,6 @@ export function HomePage() {
             Browse all {problems.length.toLocaleString()} problems →
           </Link>
         </p>
-      )}
-
-      {mode && (
-        <div className="mt-10">
-          <Progress areas={progressByArea(all, mode.id)} interviews={all.filter((s) => s.mode === mode.id && overallScore(s) !== null).length} />
-        </div>
       )}
 
       <div className="mb-3 mt-10 flex items-baseline justify-between">
