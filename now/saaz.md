@@ -15,11 +15,8 @@ Posted 2026-12-30. History in `docs/launch-video-research.md`. "Free." is off th
 **Next:** a signed-in click through on the live site, phone width, full-speed motion.
 **Open questions:** what the permission letters cover. Company tags on the cards are placeholders, to fix later (Saaz, 2026-12-31); the page's other claims are closed. Do SQL and machine learning problems run live (needs `build:sandbox` on the live E2B account)?
 
-## About page and founders
-Live (e4bf04b): `/about`, founders row, "Log in" link to `/login` (18849cd). **Next:** Saaz tries the phone fixes and a real log-in on the live site.
-
 ## Banners
-Three directions drawn 2027-01-01 in `docs/youtube/` (`banner-option-a.png` to `-c.png`: ink, paper with the room, lime with sound bars). No quote in any. Not uploaded. **Next:** Saaz picks one; then draw it in all three shapes.
+Three directions in `docs/youtube/banner-option-a.png` to `-c.png` (ink, paper with the room, lime), none with the quote. Not uploaded. **Next:** Saaz picks one.
 
 ## Deploy
 Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies streamed (a895a5a). Live and local each have their own voice agent; local voice needs `npm run dev:voice` running.
