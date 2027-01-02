@@ -1507,7 +1507,7 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
   ask: Aditya, your three short bundles are gone from the page; say if you want any back, and check the first-15 picks
 2027-01-02 finding: the by-time bundle removal and the Core 75 cuts are committed and pushed to `main` (a8d4448), so they deploy to the live site. `npm run check` passed with the other chat's uncommitted Home changes also in the tree; those were left out of the commit. Not checked: the browser tests, and the page on the live site
   replaces: "Local, uncommitted" in the decision above
-2027-01-02 decision: Home's address is `/home`, not `/practice` (Saaz: "make it /home instead of practice"). `/practice` still works: it sends people on to `/home`, so old links and bookmarks land. Local, uncommitted
+2027-01-02 decision: Home's address is `/home`, not `/practice` (Saaz: "make it /home instead of practice"). `/practice` still works: it sends people on to `/home`, so old links and bookmarks land. Committed locally, not pushed
   how: the route in `App.tsx`, the bar and logo links, the links out of the room and the report, and where sign-in lands by default (`lib/next.ts`, `landing/useStart.ts`). The browser tests now open `/home`
   not checked: the browser tests were edited, not run
   ask: Aditya, link to `/home` from now on
