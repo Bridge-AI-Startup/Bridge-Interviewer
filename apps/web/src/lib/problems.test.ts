@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { BUNDLES, idsIn } from "./bundles";
 import { choices, filterRows, toggle, toRows } from "./problemFilters";
 import { suggest } from "./suggest";
+import { recommended, SUGGESTED, upNext } from "./upNext";
 
 const stored = new Set(Object.keys(import.meta.glob("../../../../data/problems/generated/*.json")).map((path) => path.split("/").pop()!.replace(".json", "")));
 
@@ -117,6 +118,23 @@ describe("suggestions", () => {
 
   it("cope with nothing left", () => {
     expect(suggest([], [], { language: "python" }, NOW)).toEqual([]);
+  });
+});
+
+describe("the recommended order", () => {
+  const sessions = [did("hash-easy", [true], 4), did("hash-medium", [false], 2, 1)];
+  const input = { problems, sessions, language: "python" as const };
+  const order = recommended(input).map((p) => p.id);
+
+  it("holds every problem once and opens with Home's suggestions", () => {
+    expect([...order].sort()).toEqual(problems.map((p) => p.id).sort());
+    expect(order.slice(0, SUGGESTED)).toEqual(upNext({ ...input, count: SUGGESTED }).map((p) => p.id));
+  });
+
+  it("puts what was solved last, after what was tried", () => {
+    expect(order.at(-1)).toBe("hash-easy");
+    const rest = order.slice(SUGGESTED);
+    if (rest.includes("hash-medium")) expect(rest.indexOf("hash-medium")).toBe(rest.length - 2);
   });
 });
 

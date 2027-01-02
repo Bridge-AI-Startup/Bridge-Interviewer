@@ -5,7 +5,7 @@ import { overallScore } from "./sessions";
 export const KIND_LABELS: Record<ProblemKind, string> = { algorithm: "Algorithms", sql: "SQL", ml: "Machine learning", lesson: "Python basics" };
 export const STATUS_LABELS = { new: "Not tried", tried: "Tried", solved: "Solved" } as const;
 export type Status = keyof typeof STATUS_LABELS;
-export const SORTS = { default: "Default order", title: "Title", difficulty: "Difficulty", last: "Last tried" } as const;
+export const SORTS = { default: "Recommended", title: "Title", difficulty: "Difficulty", last: "Last tried" } as const;
 export type Sort = keyof typeof SORTS;
 
 /** A problem and what this person has done on it. */

@@ -108,7 +108,7 @@ export function ProblemTable({
         >
           {Object.entries(SORTS).map(([value, label]) => (
             <option key={value} value={value}>
-              {value === "default" ? (bundle ? "List order" : "Default order") : `By ${label.toLowerCase()}`}
+              {value === "default" ? (bundle ? "List order" : "Recommended") : `By ${label.toLowerCase()}`}
             </option>
           ))}
         </Select>

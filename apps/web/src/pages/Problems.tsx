@@ -5,8 +5,10 @@ import { AppShell, PageHeader, Spinner } from "@/components/AppShell";
 import { ProblemTable } from "@/components/ProblemTable";
 import { ErrorText, Select } from "@/components/ui/field";
 import { usePractice } from "@/hooks/usePractice";
+import { useAuth } from "@/lib/auth";
 import { BUNDLES, idsIn, problemsIn } from "@/lib/bundles";
 import { put, toRows } from "@/lib/problemFilters";
+import { recommended } from "@/lib/upNext";
 import { cn } from "@/lib/utils";
 
 const GROUPS = [
@@ -19,7 +21,12 @@ const MINUTES = totalMinutes(getMode("coding"));
 export function ProblemsPage() {
   const { sessions, problems, sessionsError, problemsError, language, starting, startError, start } = usePractice();
   const [params, setParams] = useSearchParams();
-  const rows = useMemo(() => toRows(problems ?? [], sessions ?? []), [problems, sessions]);
+  const timeline = useAuth().profile?.timeline;
+  // The list's own order is the recommended one, so it opens on the same problems Home suggests.
+  const rows = useMemo(
+    () => toRows(recommended({ problems: problems ?? [], sessions: sessions ?? [], language, timeline }), sessions ?? []),
+    [problems, sessions, language, timeline],
+  );
   // Each list with its problems that exist and how many of them are solved. A list with none is left out.
   const lists = useMemo(() => {
     const solved = new Set(rows.filter((r) => r.status === "solved").map((r) => r.problem.id));

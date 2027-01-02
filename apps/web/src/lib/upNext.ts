@@ -1,4 +1,5 @@
 import type { Language, ProblemSummary, ProfileDto, SessionDto } from "@interviewer/shared";
+import { BUNDLES, CORE } from "./bundles";
 import { suggest } from "./suggest";
 
 export interface UpNextInput {
@@ -33,6 +34,39 @@ export function upNext({ problems, sessions, language, timeline, count }: UpNext
       Number(!fits(a, language)) - Number(!fits(b, language)) || level[a.difficulty] - level[b.difficulty] || mix(a.id) - mix(b.id),
   );
   return [...ruled, ...filler].slice(0, count);
+}
+
+/** How many Home shows. The Problems page starts its list with the same ones. */
+export const SUGGESTED = 3;
+const FIRST = BUNDLES.find((b) => b.id === "core")?.first ?? [];
+
+/**
+ * Every problem in the order we would recommend it: Home's suggestions first, so the two pages agree,
+ * then what this person hasn't tried, then what they tried and didn't solve, and what they solved last.
+ * Within each: ones in their language, coding problems before SQL, machine learning and lessons,
+ * the well-known ones in the order to meet them, medium before easy before hard.
+ */
+export function recommended(input: Omit<UpNextInput, "count">): ProblemSummary[] {
+  const { problems, sessions, language } = input;
+  const top = upNext({ ...input, count: SUGGESTED });
+  const tried = new Set<string>();
+  const solved = new Set<string>();
+  for (const s of sessions) {
+    if (!s.startedAt || !s.problem) continue;
+    tried.add(s.problem.id);
+    if (s.parts[0]?.passed) solved.add(s.problem.id);
+  }
+  const level = { medium: 0, easy: 1, hard: 2 } as const;
+  const known = (p: ProblemSummary) => (FIRST.includes(p.id) ? FIRST.indexOf(p.id) : CORE.includes(p.id) ? FIRST.length + CORE.indexOf(p.id) : Infinity);
+  const key = (p: ProblemSummary) => [solved.has(p.id) ? 2 : tried.has(p.id) ? 1 : 0, Number(!fits(p, language)), Number(p.kind !== "algorithm"), known(p), level[p.difficulty], mix(p.id)];
+  const keys = new Map(problems.filter((p) => !top.includes(p)).map((p) => [p, key(p)]));
+  const rest = [...keys.keys()].sort((a, b) => {
+    const x = keys.get(a)!;
+    const y = keys.get(b)!;
+    const at = x.findIndex((value, i) => value !== y[i]);
+    return at < 0 ? 0 : x[at]! < y[at]! ? -1 : 1;
+  });
+  return [...top, ...rest];
 }
 
 const fits = (problem: ProblemSummary, language: Language | undefined) => !language || problem.languages.includes(language);
