@@ -2,6 +2,7 @@ import { GENERAL_LANGUAGES, MODES, type Language, type ProblemSummary } from "@i
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { api, errorMessage } from "./api";
+import { useAuth } from "./auth";
 import { languageFor } from "./sessions";
 
 /** The kind of interview that can be started today. Kinds still being built are not offered. */
@@ -11,12 +12,18 @@ export const PICKABLE_LANGUAGES = (LIVE_MODE?.options.languages ?? []).filter((l
 
 const KEY = "bridge.language";
 
-/** The language someone practises in, kept across pages and visits. */
+/**
+ * The language someone practises in: the one they gave at account setup, unless they have
+ * since picked another on the Problems page. Home has no picker and follows this.
+ */
 export function useLanguage(): [Language | undefined, (language: Language) => void] {
-  const [language, setLanguage] = useState<Language | undefined>(() => {
+  const { profile } = useAuth();
+  const [picked, setLanguage] = useState<Language | undefined>(() => {
     const saved = localStorage.getItem(KEY) as Language | null;
-    return saved && PICKABLE_LANGUAGES.includes(saved) ? saved : PICKABLE_LANGUAGES[0];
+    return saved && PICKABLE_LANGUAGES.includes(saved) ? saved : undefined;
   });
+  const fromSetup = PICKABLE_LANGUAGES.find((l) => l === profile?.language);
+  const language = picked ?? fromSetup ?? PICKABLE_LANGUAGES[0];
   return [
     language,
     (next) => {

@@ -12,15 +12,14 @@ test("a visitor starts a coding interview without signing in", async ({ page, br
   }
   await expect(page.getByText("Coming soon")).toHaveCount(0);
 
-  await page.getByLabel("Language").selectOption("javascript");
   await page.getByLabel("Suggested for you").getByRole("button", { name: /^Start: / }).first().click();
 
   await expect(page).toHaveURL(/\/interviews\/[a-f0-9]{24}$/);
-  await expect(page.getByRole("heading", { name: /coding · \w+ · javascript/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /coding · \w+ · \w+/i })).toBeVisible();
   const interviewUrl = page.url();
 
   await page.getByRole("link", { name: "← All interviews" }).click();
-  await expect(page.getByRole("link", { name: /coding · \w+ · javascript/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /coding · \w+ · \w+/i })).toBeVisible();
 
   // The interview stays private: another browser is a different guest.
   const other = await browser.newContext();

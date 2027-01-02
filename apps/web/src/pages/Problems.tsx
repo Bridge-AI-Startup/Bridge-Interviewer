@@ -23,7 +23,7 @@ export function ProblemsPage() {
 
   return (
     <AppShell>
-      <PageHeader title="Problems" sub={problems ? `${problems.length.toLocaleString()} to choose from. Start any one.` : undefined}>
+      <PageHeader title="Problems" sub="Every problem, to search and start. Pick a level or a topic to narrow it down.">
         <LanguageSelect value={language} onChange={setLanguage} />
       </PageHeader>
       <ErrorText className="mb-3">{error ?? startError}</ErrorText>

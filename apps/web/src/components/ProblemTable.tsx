@@ -1,13 +1,12 @@
 import { LANGUAGE_LABELS, type Difficulty, type Language, type ProblemSummary, type SessionDto } from "@interviewer/shared";
 import { useMemo, useState } from "react";
-import { DIFFICULTY_LABELS, DIFFICULTY_TONE, languageFor, overallScore, scoreTone } from "@/lib/sessions";
+import { DIFFICULTY_LABELS, DIFFICULTY_TONE, languageFor, overallScore } from "@/lib/sessions";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { Input, Select } from "./ui/field";
 
 const FILTERS = ["all", "easy", "medium", "hard"] as const;
 const PAGE = 50;
-const dateFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
 
 interface Row {
   problem: ProblemSummary;
@@ -38,6 +37,12 @@ export function ProblemTable({
   const [topic, setTopic] = useState("");
   const [limit, setLimit] = useState(PAGE);
   const topics = useMemo(() => [...new Set(problems.flatMap((p) => p.topics))].sort(), [problems]);
+  // The topics most problems carry, as buttons. The rest stay in a list.
+  const common = useMemo(() => {
+    const tally = new Map<string, number>();
+    for (const p of problems) for (const t of p.topics) tally.set(t, (tally.get(t) ?? 0) + 1);
+    return [...tally].sort((x, y) => y[1] - x[1]).slice(0, 7).map(([t]) => t);
+  }, [problems]);
 
   const rows = useMemo<Row[]>(
     () =>
@@ -63,38 +68,14 @@ export function ProblemTable({
   const shown = found.slice(0, limit);
   const solved = rows.filter((r) => r.solved).length;
 
+  const counts = { all: rows.length, easy: 0, medium: 0, hard: 0 };
+  for (const { problem } of rows) counts[problem.difficulty]++;
+
   return (
     <section aria-label="Problems">
-      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="text-sm text-ink/50">
-          {solved} of {rows.length} solved
-        </span>
-        <Input
-          type="search"
-          aria-label="Search problems"
-          placeholder="Search by title"
-          className="ml-auto w-48"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setLimit(PAGE);
-          }}
-        />
-        <Select
-          aria-label="Topic"
-          className="w-44"
-          value={topic}
-          onChange={(e) => {
-            setTopic(e.target.value);
-            setLimit(PAGE);
-          }}
-        >
-          <option value="">All topics</option>
-          {topics.map((t) => (
-            <option key={t}>{t}</option>
-          ))}
-        </Select>
-        <div role="group" aria-label="Difficulty" className="flex rounded-lg bg-black/[.05] p-0.5">
+      {/* The ink band: how many there are at each level, which is also the level filter. */}
+      <div className="flex flex-col gap-1 rounded-[14px] bg-[#1f1f1c] p-2 text-white sm:flex-row sm:items-stretch sm:gap-2">
+        <div role="group" aria-label="Difficulty" className="grid min-w-0 flex-1 grid-cols-2 gap-1 sm:flex">
           {FILTERS.map((f) => (
             <button
               key={f}
@@ -105,56 +86,106 @@ export function ProblemTable({
                 setLimit(PAGE);
               }}
               className={cn(
-                "cursor-pointer rounded-md px-3 py-1 text-[13px] transition-colors",
-                filter === f ? "bg-white font-medium shadow-sm" : "text-ink/60 hover:text-ink",
+                "flex min-w-0 flex-1 cursor-pointer flex-col items-start rounded-[10px] px-4 py-3 text-left transition-colors",
+                filter === f ? "bg-accent text-ink" : "text-white hover:bg-white/[.07]",
               )}
             >
-              {f === "all" ? "All" : DIFFICULTY_LABELS[f as Difficulty]}
+              <span className="font-display text-[26px] leading-none tracking-[-.02em]">{counts[f].toLocaleString()}</span>
+              <span className={cn("mt-1.5 font-label text-[11px] uppercase tracking-[.6px]", filter === f ? "text-ink/70" : "text-white/55")}>
+                {f === "all" ? "All problems" : DIFFICULTY_LABELS[f as Difficulty]}
+              </span>
             </button>
           ))}
         </div>
+        <div className="flex items-baseline gap-2.5 px-4 py-2 sm:flex-col sm:items-end sm:justify-center sm:gap-0 sm:text-right">
+          <span className="font-display text-[26px] leading-none tracking-[-.02em]">{solved}</span>
+          <span className="mt-1.5 font-label text-[11px] uppercase tracking-[.6px] text-white/55">Solved by you</span>
+        </div>
       </div>
+
+      <div className="mb-3 mt-4 flex flex-wrap items-center gap-2">
+        <Input
+          type="search"
+          aria-label="Search problems"
+          placeholder="Search by title"
+          className="w-full sm:w-64"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setLimit(PAGE);
+          }}
+        />
+        <div role="group" aria-label="Topic" className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+          {common.map((t) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={topic === t}
+              onClick={() => {
+                setTopic(topic === t ? "" : t);
+                setLimit(PAGE);
+              }}
+              className={cn(
+                "cursor-pointer rounded-full border px-3 py-1.5 text-[13px] transition-colors",
+                topic === t ? "border-ink bg-ink text-white" : "border-black/12 bg-white text-ink/70 hover:border-ink/50 hover:text-ink",
+              )}
+            >
+              {t}
+            </button>
+          ))}
+          <Select
+            aria-label="More topics"
+            className={cn("h-[34px] w-36 rounded-full text-[13px]", topic && !common.includes(topic) && "border-ink")}
+            value={common.includes(topic) ? "" : topic}
+            onChange={(e) => {
+              setTopic(e.target.value);
+              setLimit(PAGE);
+            }}
+          >
+            <option value="">More topics</option>
+            {topics
+              .filter((t) => !common.includes(t))
+              .map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+          </Select>
+        </div>
+      </div>
+
       <div className="panel overflow-x-auto">
-        <table className="w-full min-w-[640px] text-sm">
+        <table className="w-full min-w-[560px] text-sm">
           <thead>
-            <tr className="label hairline border-b text-left [&>th]:px-4 [&>th]:py-2.5 [&>th]:font-normal">
+            <tr className="label hairline border-b text-left [&>th]:px-5 [&>th]:py-2.5 [&>th]:font-normal">
               <th>Problem</th>
-              <th>Difficulty</th>
-              <th>Status</th>
-              <th>Parts</th>
-              <th>Best</th>
-              <th>Last tried</th>
+              <th>Level</th>
+              <th>You</th>
               <th className="text-right">{language && `In ${LANGUAGE_LABELS[language]}`}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-black/[.06]">
-            {shown.map(({ problem, attempts, solved: done, reached, best, last }) => {
+            {shown.map(({ problem, attempts, solved: done, reached, best }) => {
               const parts = 1 + problem.followUps.length;
               return (
-                <tr key={problem.id} className="transition-colors hover:bg-black/[.02] [&>td]:px-4 [&>td]:py-2.5">
+                <tr key={problem.id} className="transition-colors hover:bg-black/[.02] [&>td]:px-5 [&>td]:py-3">
                   <td>
-                    <span className="font-medium">{problem.title}</span>
-                    {problem.followUps.length > 0 && (
-                      <span className="ml-2 text-xs text-ink/45" title={`Follow-ups: ${problem.followUps.join(", ")}`}>
-                        +{problem.followUps.length} follow-up{problem.followUps.length === 1 ? "" : "s"}
+                    <span className="block text-[15px] font-medium">{problem.title}</span>
+                    <span className="mt-0.5 block text-xs text-ink/50" title={problem.followUps.length > 0 ? `Follow-ups: ${problem.followUps.join(", ")}` : undefined}>
+                      {[...problem.topics.slice(0, 3), problem.followUps.length > 0 && `${problem.followUps.length} follow-up${problem.followUps.length === 1 ? "" : "s"}`]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </td>
+                  <td className={cn("label whitespace-nowrap", DIFFICULTY_TONE[problem.difficulty])}>{DIFFICULTY_LABELS[problem.difficulty]}</td>
+                  <td className="whitespace-nowrap">
+                    {attempts === 0 ? (
+                      <span className="text-ink/30">—</span>
+                    ) : (
+                      <span className="flex items-center gap-2">
+                        {best !== null && <b className="mark-lime font-mono text-xs font-medium">{best.toFixed(1)}</b>}
+                        <span className={cn("text-[13px]", done ? "text-pass" : "text-ink/55")}>{done ? "Solved" : `Tried, part ${reached} of ${parts}`}</span>
                       </span>
                     )}
                   </td>
-                  <td className={cn("text-[13px]", DIFFICULTY_TONE[problem.difficulty])}>{DIFFICULTY_LABELS[problem.difficulty]}</td>
-                  <td>
-                    {done ? (
-                      <span className="chip text-pass">Solved</span>
-                    ) : attempts > 0 ? (
-                      <span className="chip chip-hollow text-amber-700">Tried</span>
-                    ) : (
-                      <span className="text-ink/35">Not tried</span>
-                    )}
-                  </td>
-                  <td className="font-mono text-xs text-ink/55">{reached > 0 ? `${reached}/${parts}` : <span className="text-ink/30">0/{parts}</span>}</td>
-                  <td className="font-mono text-xs">
-                    {best === null ? <span className="text-ink/30">—</span> : <b className={cn("text-[13px]", scoreTone(best))}>{best.toFixed(1)}</b>}
-                  </td>
-                  <td className="text-[13px] text-ink/55">{last ? dateFormat.format(new Date(last)) : <span className="text-ink/30">—</span>}</td>
                   <td className="text-right">
                     {languageFor(problem, language) !== language && (
                       <span className="mr-2 whitespace-nowrap text-xs text-ink/50">{LANGUAGE_LABELS[languageFor(problem, language)]} only</span>

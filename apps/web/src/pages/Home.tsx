@@ -2,7 +2,6 @@ import { totalMinutes, type ProblemSummary, type SessionDto } from "@interviewer
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { AppShell, PageHeader } from "@/components/AppShell";
-import { LanguageSelect } from "@/components/LanguageSelect";
 import { Progress } from "@/components/Progress";
 import { SessionList } from "@/components/SessionList";
 import { Suggestions } from "@/components/Suggestions";
@@ -21,7 +20,7 @@ export function HomePage() {
   const [sessions, setSessions] = useState<SessionDto[] | null>(null);
   const [problems, setProblems] = useState<ProblemSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [language, setLanguage] = useLanguage();
+  const [language] = useLanguage();
   const [round, setRound] = useState(0);
   const { start, starting, error: startError } = useStartProblem(language);
 
@@ -44,7 +43,6 @@ export function HomePage() {
   return (
     <AppShell>
       <PageHeader title="Your next interview" sub="Picked for you. Start the first, or take one of the others.">
-        <LanguageSelect value={language} onChange={setLanguage} />
         {problems && problems.length > SUGGESTED && (
           <Button variant="outline" aria-label="Refresh problems" onClick={() => setRound(round + 1)}>
             <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -61,12 +59,14 @@ export function HomePage() {
           className="panel mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-sm transition-colors hover:border-ink/40"
         >
           <span className={unfinished.status === "in-progress" ? "chip chip-pulse text-amber-700" : "chip chip-hollow text-ink/50"}>
-            {unfinished.status === "in-progress" ? "In progress" : "Set up, not started"}
+            {unfinished.status === "in-progress" ? "In progress" : "Waiting for you"}
           </span>
-          <span className="font-medium capitalize">
-            {unfinished.problemTitle ? `${unfinished.problemTitle} · ` : ""}
-            {describeSession(unfinished)}
+          <span className="font-medium">
+            {unfinished.status === "in-progress"
+              ? `You left an interview running${unfinished.problemTitle ? `: ${unfinished.problemTitle}` : ""}.`
+              : "You picked an interview and haven't started it yet."}
           </span>
+          <span className="capitalize text-ink/55">{describeSession(unfinished)}</span>
           <span className="ml-auto font-medium text-ink">{unfinished.status === "in-progress" ? "Go back in →" : "Continue →"}</span>
         </Link>
       )}
