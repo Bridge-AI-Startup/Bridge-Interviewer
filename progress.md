@@ -18,7 +18,7 @@ What Saaz and Aditya finished, day by day, newest first. The task list says what
 - **Saaz:** until launch, anyone who signs in on bridge-jobs.com without Unlimited sees a coming soon page with a lime countdown to Jan 3, 6:10 PM Eastern, not the app (e712690)
 - **Saaz:** the live site has the fixed problems: all 1,033 reloaded and the server restarted, so Sort Colors on bridge-jobs.com now has the follow-up "Fewest Swaps to Sort" and machine learning answers allow for rounding
 - **Saaz:** the YouTube channel is updated for the candidate product (Saaz did it by hand; the name, description, old hiring videos and launch video description were the open points)
-- **Saaz:** Java, C++ and TypeScript can be picked as interview languages on the live site (1c451a6); 859 algorithm problems have Java and C++. Not yet tried in a live interview
+- **Saaz:** Java, C++ and TypeScript can be picked as interview languages on the live site (1c451a6); 859 algorithm problems have Java and C++. A Java and a C++ solution to Two Sum each passed every hidden test there
 
 ## 2026-12-31 Thu
 

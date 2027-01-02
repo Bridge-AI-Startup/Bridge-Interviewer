@@ -40,4 +40,4 @@ ElevenLabs auto top-up is on, capped at $20 a month (about 10 interviews).
 Pushed inside 98a5b84. **Next:** try the grading rules on a real graded interview.
 
 ## Languages
-Java, C++ and TypeScript pushed (1c451a6); live image built and problems reloaded. **Next:** one Java and one C++ run on the live site.
+Java, C++ and TypeScript are live (1c451a6); a Java and a C++ run each passed 15 of 15 on the live site. **Next:** try a compile error and a tree problem.

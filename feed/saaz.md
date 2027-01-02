@@ -1480,3 +1480,5 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
   ask: Aditya, pull before touching those three files once this is pushed
 2027-01-01 finding: Java, C++ and TypeScript are pushed (1c451a6). Before the push Saaz built `interviewer-compiled` on the live E2B account ("Built interviewer-compiled") and reloaded the live problems ("1033 problems loaded"); `npm run check` passed on 1c451a6 (260 server tests)
   not checked: a Java or C++ run in a real E2B sandbox, on the live site or anywhere
+2027-01-01 finding: Java and C++ run on the live site. In two text interviews on Two Sum on www.bridge-jobs.com, a Java solution and a C++ solution each passed 15 of 15 hidden tests in E2B (image `interviewer-compiled`). The C++ one used `unordered_map` with no `#include`, as the starter has none
+  not checked: a failed compile, a timeout, a follow-up part, tree or linked-list problems, or a spoken interview in either language. Both test interviews are left in progress on Saaz's account
