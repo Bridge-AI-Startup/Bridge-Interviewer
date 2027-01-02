@@ -30,14 +30,14 @@ ElevenLabs auto top-up is on, capped at $20 a month (about 10 interviews).
 
 ## Product, decided or waiting on Saaz
 - Build the LeetCode extension and import? Decided by `docs/leetcode-extension.html` and what LeetCode agreed to.
-- Home and Problems redesign: pushed (98a5b84), not seen running. Refresh button removed on branch `remove-refresh` (9a6f02f), not pushed.
+- Home and Problems redesign: pushed (98a5b84), seen running locally. Refresh removal (9a6f02f) is on local `main`, not pushed.
 
 ## Launch list (2027-01-01)
 **Working on:** the launch list. A "coming soon" gate for the published site (everyone but accounts with Unlimited, lime countdown to 2027-01-03 18:10 Eastern) is live (e712690).
 **Next:** Saaz says whether to change the live database password (it was shown in his terminal); then the spoken interview, Vercel Pro, E2B's plan, the browser-test user.
 
 ## Grading and progress
-Progress on History and the two grading rules are pushed inside 98a5b84. **Next:** try them on a real graded interview. **Open questions:** is 10 words the right floor for "said too little"?
+Pushed inside 98a5b84. **Next:** try the grading rules on a real graded interview.
 
 ## Languages
 Java, C++ and TypeScript built locally, uncommitted (feed 2027-01-01). **Next:** Saaz says whether to commit; live needs the new E2B image and a problem reload.
