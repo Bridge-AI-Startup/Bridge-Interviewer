@@ -1,72 +1,98 @@
 import { getMode, totalMinutes } from "@interviewer/shared";
-import { useMemo, useRef } from "react";
+import { useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { AppShell, PageHeader, Spinner } from "@/components/AppShell";
-import { LanguageSelect } from "@/components/LanguageSelect";
 import { ProblemTable } from "@/components/ProblemTable";
-import { ErrorText } from "@/components/ui/field";
+import { ErrorText, Select } from "@/components/ui/field";
 import { usePractice } from "@/hooks/usePractice";
-import { BUNDLES, problemsIn, type Bundle } from "@/lib/bundles";
-import { toRows, type Row } from "@/lib/problemFilters";
+import { BUNDLES, problemsIn } from "@/lib/bundles";
+import { toRows } from "@/lib/problemFilters";
 import { cn } from "@/lib/utils";
 
 const GROUPS = [
-  ["time", "Short on time"],
+  ["time", "By time left"],
   ["role", "By role"],
 ] as const;
 const MINUTES = totalMinutes(getMode("coding"));
 
-/** Every problem, to browse: bundles, filters and the list. What to do next is on Home. */
+/** Every problem, to browse: the lists down the side, and beside them the search, the filters and the problems. What to do next is on Home. */
 export function ProblemsPage() {
-  const { sessions, problems, sessionsError, problemsError, language, setLanguage, starting, startError, start } = usePractice();
+  const { sessions, problems, sessionsError, problemsError, language, starting, startError, start } = usePractice();
   const [params, setParams] = useSearchParams();
-  const list = useRef<HTMLElement>(null);
-  const showList = () => list.current?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   const rows = useMemo(() => toRows(problems ?? [], sessions ?? []), [problems, sessions]);
+  // Each list with its problems that exist and how many of them are solved. A list with none is left out.
+  const lists = useMemo(() => {
+    const solved = new Set(rows.filter((r) => r.status === "solved").map((r) => r.problem.id));
+    const all = rows.map((r) => r.problem);
+    return BUNDLES.map((bundle) => {
+      const inside = problemsIn(bundle, all);
+      return { bundle, size: inside.length, solved: inside.filter((p) => solved.has(p.id)).length };
+    }).filter((l) => l.size > 0);
+  }, [rows]);
+  const everything = { size: rows.length, solved: rows.filter((r) => r.status === "solved").length };
+  const open = lists.find((l) => l.bundle.id === params.get("bundle"));
+  // Another list starts clean: filters left over from the last one would hide most of a short list.
+  const choose = (id: string) => setParams(id ? { bundle: id } : {});
 
   return (
     <AppShell>
-      <PageHeader title="Problems" sub={`Every problem, to search and start. Each one is a ${MINUTES}-minute interview.`}>
-        <span className="text-sm text-ink/60">Interview in</span>
-        <LanguageSelect value={language} onChange={setLanguage} className="h-9 w-36" />
-      </PageHeader>
+      <PageHeader title="Problems" />
       {sessionsError && <ErrorText className="mb-4">{sessionsError} Solved marks are missing until it loads.</ErrorText>}
       {problemsError ? (
         <ErrorText>{problemsError}</ErrorText>
       ) : !problems || (!sessions && !sessionsError) ? (
         <Spinner />
       ) : (
-        <>
-          <section aria-labelledby="bundles">
-            <h2 id="bundles" className="mb-3 font-sans text-[15px] font-semibold tracking-normal">
-              Bundles
-            </h2>
+        <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-10">
+          {/* On a wide screen the lists stay beside the table. Below that they are one menu above it. */}
+          <nav aria-label="Lists" className="max-lg:hidden lg:sticky lg:top-[76px] lg:self-start">
+            <ListLink name="All problems" {...everything} open={!open} onClick={() => choose("")} />
             {GROUPS.map(([group, name]) => (
-              <div key={group} className="mb-5">
-                <h3 className="label mb-2">{name}</h3>
-                {/* On a phone they scroll sideways, so the list below stays within reach. */}
-                <div className="grid gap-3 max-sm:-mx-6 max-sm:snap-x max-sm:scroll-px-6 max-sm:auto-cols-[75%] max-sm:grid-flow-col max-sm:overflow-x-auto max-sm:px-6 max-sm:pb-2 sm:grid-cols-2 lg:grid-cols-4">
-                  {BUNDLES.filter((b) => b.group === group).map((bundle) => (
-                    <BundleCard
-                      key={bundle.id}
-                      bundle={bundle}
-                      rows={rows}
-                      open={params.get("bundle") === bundle.id}
-                      onToggle={(open) => {
-                        setParams(open ? { bundle: bundle.id } : {});
-                        if (open) showList();
-                      }}
-                    />
+              <div key={group}>
+                <h2 className="label mb-1 mt-6 px-2.5">{name}</h2>
+                {lists
+                  .filter((l) => l.bundle.group === group)
+                  .map((l) => (
+                    <ListLink key={l.bundle.id} name={l.bundle.name} size={l.size} solved={l.solved} open={open === l} onClick={() => choose(l.bundle.id)} />
                   ))}
-                </div>
               </div>
             ))}
-          </section>
+          </nav>
+          <Select aria-label="List" className="mb-3 h-10 lg:hidden" value={open?.bundle.id ?? ""} onChange={(e) => choose(e.target.value)}>
+            <option value="">All problems ({everything.size.toLocaleString()})</option>
+            {GROUPS.map(([group, name]) => (
+              <optgroup key={group} label={name}>
+                {lists
+                  .filter((l) => l.bundle.group === group)
+                  .map((l) => (
+                    <option key={l.bundle.id} value={l.bundle.id}>
+                      {l.bundle.name} ({l.solved} of {l.size} solved)
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+          </Select>
 
-          <section ref={list} aria-labelledby="all-problems" className="mt-10 min-h-screen scroll-mt-28 sm:scroll-mt-20">
-            <h2 id="all-problems" className="mb-3 font-sans text-[15px] font-semibold tracking-normal">
-              All problems
-            </h2>
+          <div className="min-w-0">
+            {open && (
+              <div className="mb-4 flex flex-wrap items-end gap-x-6 gap-y-2">
+                <div className="mr-auto min-w-0">
+                  <h2 className="text-[17px]">{open.bundle.name}</h2>
+                  <p className="mt-0.5 text-sm text-ink/60">{open.bundle.about}</p>
+                </div>
+                <div className="w-full sm:w-56">
+                  <p className="flex justify-between text-xs text-ink/60">
+                    <span>
+                      {open.solved} of {open.size} solved
+                    </span>
+                    <span>about {Math.round((open.size * MINUTES) / 60)} h in all</span>
+                  </p>
+                  <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-black/[.07]" aria-hidden>
+                    <span className="block h-full rounded-full bg-pass" style={{ width: `${(open.solved / open.size) * 100}%` }} />
+                  </span>
+                </div>
+              </div>
+            )}
             <ProblemTable
               rows={rows}
               params={params}
@@ -75,8 +101,8 @@ export function ProblemsPage() {
               starting={starting}
               onStart={(problem) => void start(problem)}
             />
-          </section>
-        </>
+          </div>
+        </div>
       )}
       {/* Fixed, because the button pressed may be far down the list. */}
       {startError && (
@@ -88,34 +114,20 @@ export function ProblemsPage() {
   );
 }
 
-function BundleCard({ bundle, rows, open, onToggle }: { bundle: Bundle; rows: Row[]; open: boolean; onToggle: (open: boolean) => void }) {
-  const solvedIds = new Set(rows.filter((r) => r.status === "solved").map((r) => r.problem.id));
-  const problems = problemsIn(bundle, rows.map((r) => r.problem));
-  if (problems.length === 0) return null;
-  const solved = problems.filter((p) => solvedIds.has(p.id)).length;
+function ListLink({ name, size, solved, open, onClick }: { name: string; size: number; solved: number; open: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
-      aria-pressed={open}
-      onClick={() => onToggle(!open)}
+      aria-current={open ? "true" : undefined}
+      title={`${solved} of ${size.toLocaleString()} solved`}
+      onClick={onClick}
       className={cn(
-        "panel flex cursor-pointer snap-start flex-col p-4 text-left transition-colors hover:border-ink/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
-        open && "border-ink",
+        "flex w-full cursor-pointer items-baseline justify-between gap-3 rounded-lg px-2.5 py-1.5 text-left text-[13.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
+        open ? "bg-black/[.06] font-medium text-ink" : "text-ink/65 hover:text-ink",
       )}
     >
-      <span className="text-sm font-semibold">{bundle.name}</span>
-      <span className="mb-3 mt-1 text-[13px] text-ink/60">{bundle.about}</span>
-      <span className="mt-auto flex w-full justify-between gap-2 text-xs text-ink/60">
-        <span>
-          {problems.length} problems · {Math.round((problems.length * MINUTES) / 60)} h
-        </span>
-        <span>
-          {solved} of {problems.length} solved
-        </span>
-      </span>
-      <span className="mt-2 block h-1 w-full overflow-hidden rounded-full bg-black/[.07]" aria-hidden>
-        <span className="block h-full rounded-full bg-pass" style={{ width: `${(solved / problems.length) * 100}%` }} />
-      </span>
+      <span className="min-w-0">{name}</span>
+      <span className="flex-none text-xs font-normal text-ink/40">{size.toLocaleString()}</span>
     </button>
   );
 }

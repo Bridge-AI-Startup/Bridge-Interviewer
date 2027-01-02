@@ -26,8 +26,9 @@ export async function openApp(page: Page) {
 
 /** Sets up a JavaScript interview on a named problem, from the Problems page. */
 export async function startProblem(page: Page, title: string) {
+  // The app has no language picker outside account setup; this is where it remembers a choice.
+  await page.evaluate(() => localStorage.setItem("bridge.language", "javascript"));
   await page.getByRole("link", { name: "Problems", exact: true }).click();
-  await page.getByLabel("Interview language").selectOption("javascript");
   await page.getByLabel("Search problems").fill(title);
   await page.getByRole("button", { name: new RegExp(`^(Start|Practice again): ${title}$`) }).click();
 }
