@@ -19,7 +19,7 @@ Posted 2026-12-30. History in `docs/launch-video-research.md`. "Free." is off th
 Live (e4bf04b): `/about`, founders row, "Log in" link to `/login` (18849cd). **Next:** Saaz tries the phone fixes and a real log-in on the live site.
 
 ## Banners
-YouTube and LinkedIn banners redrawn 2027-01-01 in `docs/youtube/` (no quote; a line saying what Bridge is and a picture of the room). Not uploaded. **Next:** Saaz says if they are right.
+Three directions drawn 2027-01-01 in `docs/youtube/` (`banner-option-a.png` to `-c.png`: ink, paper with the room, lime with sound bars). No quote in any. Not uploaded. **Next:** Saaz picks one; then draw it in all three shapes.
 
 ## Deploy
 Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies streamed (a895a5a). Live and local each have their own voice agent; local voice needs `npm run dev:voice` running.
