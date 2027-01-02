@@ -1478,3 +1478,5 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
   replaces: the dark band of counts by level and the topic tiles laid out on the page (both Saaz's, earlier today), and the bundle cards (Aditya's). The 69 topic drawings are kept, inside the Topic menu with their search
   note: nothing about what the page does changed: same address values, same filters, same bundles, no suggestions. Files: `pages/Problems.tsx`, `components/ProblemTable.tsx`, `components/FilterMenu.tsx` (now also exports `Menu`, the button and sheet without the checkbox list). On phones the Level and You columns fold into the line under the title, so the table no longer scrolls sideways
   ask: Aditya, pull before touching those three files once this is pushed
+2027-01-01 finding: Java, C++ and TypeScript are pushed (1c451a6). Before the push Saaz built `interviewer-compiled` on the live E2B account ("Built interviewer-compiled") and reloaded the live problems ("1033 problems loaded"); `npm run check` passed on 1c451a6 (260 server tests)
+  not checked: a Java or C++ run in a real E2B sandbox, on the live site or anywhere
