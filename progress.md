@@ -10,6 +10,7 @@ What Saaz and Aditya finished, day by day, newest first. The task list says what
 
 ## 2027-01-01 Fri
 
+- **Saaz:** the new Home and Problems screens are drawn and open to read: Home suggests three problems, Problems is only for browsing (`docs/app-home-and-problems/`)
 - **Saaz:** four drawn options for reorganising the signed-in app, and a map of the app's flow and pages with Aditya's Problems page in it, are open to read (`docs/app-home-directions/`, `docs/app-flow-and-pages.html`)
 - **Saaz:** until launch, anyone who signs in on bridge-jobs.com without Unlimited sees a coming soon page with a lime countdown to Jan 3, 6:10 PM Eastern, not the app (e712690)
 - **Saaz:** the live site has the fixed problems: all 1,033 reloaded and the server restarted, so Sort Colors on bridge-jobs.com now has the follow-up "Fewest Swaps to Sort" and machine learning answers allow for rounding

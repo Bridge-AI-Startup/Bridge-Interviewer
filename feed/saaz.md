@@ -1386,3 +1386,8 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
 2027-01-01 finding: Saaz is leaning toward putting every suggestion on Home and making Problems only the place to browse all problems (bundles, filters, the list). Proposed, not decided; it would change the 2026-12-24/31 line that Problems has suggestions
   note: the AI agrees. Open point: Home hides the problem's title and Problems' three suggestions show it, so on Home the extra two would be shown by reason only
   ask: Aditya, if Saaz confirms, the three-suggestion strip moves from `/problems` to Home. Push what you have first; this can be a follow-up
+2027-01-01 decision: every suggestion goes on Home and Problems is only for browsing (bundles, filters, the list). Home shows three suggested problems by title, with no reason text. Drawn in `docs/app-home-and-problems/`, not built
+  replaces: Home's next-interview card showing its reason and never the title (2026-12-24), and suggestions on Problems (2026-12-31)
+  why: Saaz: two pages both suggesting is confusing, and "dont need to show reason just the problems"
+  note: the suggestion rules stay. The drawing drops the difficulty pick; language is the only setting on Home
+  ask: Aditya, push what you have, then the three-suggestion strip moves from `/problems` to Home with titles and the reason text comes off. Say which of us does it; bundle names in the drawing are placeholders for yours
