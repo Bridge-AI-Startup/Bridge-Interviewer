@@ -1436,3 +1436,6 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
   waiting: Saaz says how the Problems page should combine the two versions and where to do the merge
 2027-01-01 finding: progress on History and the two grading rules are committed on Saaz's `main` (66bfe45), not pushed. The commit holds only those six files; the other uncommitted work in the checkout is untouched
   replaces: 2027-01-01 "built on Saaz's machine, uncommitted" in the two decisions above
+2027-01-01 finding: the YouTube and LinkedIn banners are redrawn in `docs/youtube/` (`banners.html` and the three PNGs). Saaz: the old ones were "wasted real estate" and the interviewer's quoted line ("Wait. What if the list is empty?") read as part of the main copy. Now: the headline, one line saying what Bridge is ("Practice coding interviews with an AI interviewer that talks with you and sees your code."), and a small dark picture of the room (Two Sum code, a lime "AI interviewer" chip with sound bars). No quoted line. YouTube also has faint sound bars out to both edges of the desktop strip
+  rejected: the quoted interviewer bubble on the banners (Saaz, above)
+  not done: nothing uploaded; the company page still has the old cover, and the copies in Saaz's Downloads are the old ones. Saaz has not said yes to the new ones yet

@@ -17,8 +17,10 @@ Posted 2026-12-30. History in `docs/launch-video-research.md`.
 **Open questions:** what the permission letters cover. Company tags on the cards are placeholders, to fix later (Saaz, 2026-12-31); the page's other claims are closed. Do SQL and machine learning problems run live (needs `build:sandbox` on the live E2B account)?
 
 ## About page and founders
-Live (e4bf04b): `/about`, founders row, top bar with only About and the start button, no "Free." on the page or share picture. Phone fixes pushed (full-screen video, bubble timing, hero clouds), not seen on a real phone. **Next:** Saaz tries them on his phone.
-"Log in" link in both top bars is live (18849cd): it leads to `/login` ("Welcome back", then `/practice`); on phones the top bar's button reads "Start". **Next:** Saaz tries a real log-in through it on the live site.
+Live (e4bf04b): `/about`, founders row, "Log in" link to `/login` (18849cd). **Next:** Saaz tries the phone fixes and a real log-in on the live site.
+
+## Banners
+YouTube and LinkedIn banners redrawn 2027-01-01 in `docs/youtube/` (no quote; a line saying what Bridge is and a picture of the room). Not uploaded. **Next:** Saaz says if they are right.
 
 ## Deploy
 Live: www.bridge-jobs.com on OpenAI (`gpt-6.1-terra`, `gpt-6.2-sol`), replies streamed (a895a5a). Live and local each have their own voice agent; local voice needs `npm run dev:voice` running.
