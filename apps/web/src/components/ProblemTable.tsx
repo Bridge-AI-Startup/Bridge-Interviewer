@@ -2,7 +2,7 @@ import { LANGUAGE_LABELS, type Difficulty, type Language, type ProblemSummary, t
 import { useMemo, useState } from "react";
 import { DIFFICULTY_LABELS, DIFFICULTY_TONE, languageFor, overallScore } from "@/lib/sessions";
 import { cn } from "@/lib/utils";
-import { TopicArt, topicArtKind } from "./ProblemArt";
+import { TopicArt } from "./ProblemArt";
 import { Button } from "./ui/button";
 import { Input } from "./ui/field";
 
@@ -39,18 +39,21 @@ export function ProblemTable({
   const [topic, setTopic] = useState("");
   const [limit, setLimit] = useState(PAGE);
   const [allTopics, setAllTopics] = useState(false);
+  const [topicSearch, setTopicSearch] = useState("");
   // Every topic with how many problems carry it, most common first.
   const tally = useMemo(() => {
     const count = new Map<string, number>();
     for (const p of problems) for (const t of p.topics) count.set(t, (count.get(t) ?? 0) + 1);
     return [...count].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
   }, [problems]);
-  // The tiles: the most common topics, skipping any whose drawing is already on a tile.
-  const tiles = useMemo(() => {
-    const seen = new Set<number>();
-    return tally.filter(([t]) => !seen.has(topicArtKind(t)) && seen.add(topicArtKind(t))).slice(0, TOPICS_SHOWN);
-  }, [tally]);
-  const rest = tally.filter((entry) => !tiles.includes(entry));
+  // The tiles: the most common topics, or every topic once opened, or the ones the topic search finds.
+  const topicWanted = topicSearch.trim().toLowerCase();
+  const wide = allTopics || topicWanted !== "";
+  const tiles = topicWanted
+    ? tally.filter(([t]) => t.toLowerCase().includes(topicWanted))
+    : allTopics
+      ? tally
+      : [...tally.slice(0, TOPICS_SHOWN), ...tally.slice(TOPICS_SHOWN).filter(([t]) => t === topic)];
   const pickTopic = (t: string) => {
     setTopic(topic === t ? "" : t);
     setLimit(PAGE);
@@ -148,17 +151,45 @@ export function ProblemTable({
         </p>
       </div>
 
-      {/* One topic at a time. The big ones are picture tiles; the rest open underneath. */}
+      {/* One topic at a time, each a picture tile. The biggest show first; the rest open or can be searched. */}
       <div role="group" aria-label="Topic" className="mb-5">
-        <div className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-8">
+        <div className="mb-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span className="label">Topics</span>
+          <Input
+            type="search"
+            aria-label="Search topics"
+            placeholder={`Find a topic, ${tally.length} in all`}
+            className="h-9 w-full text-[13px] sm:w-60"
+            value={topicSearch}
+            onChange={(e) => setTopicSearch(e.target.value)}
+          />
+          {!topicWanted && tally.length > TOPICS_SHOWN && (
+            <button
+              type="button"
+              aria-expanded={allTopics}
+              onClick={() => setAllTopics(!allTopics)}
+              className="ml-auto cursor-pointer text-[13px] font-medium underline underline-offset-4 hover:text-black"
+            >
+              {allTopics ? "Show fewer" : `Show all ${tally.length}`}
+            </button>
+          )}
+        </div>
+        <div
+          className={cn(
+            "gap-2 sm:grid sm:grid-cols-4 lg:grid-cols-8",
+            wide ? "grid grid-cols-2" : "-mx-6 flex overflow-x-auto px-6 pb-1 sm:mx-0 sm:overflow-visible sm:px-0 sm:pb-0",
+          )}
+        >
           {tiles.map(([t, n]) => (
             <button
               key={t}
               type="button"
               aria-pressed={topic === t}
+              title={t}
               onClick={() => pickTopic(t)}
               className={cn(
-                "flex w-[128px] min-w-0 flex-none cursor-pointer flex-col rounded-[12px] border p-2.5 text-left transition-colors sm:w-auto",
+                "flex min-w-0 cursor-pointer flex-col rounded-[12px] border p-2.5 text-left transition-colors",
+                !wide && "w-[128px] flex-none sm:w-auto",
                 topic === t
                   ? "border-[#1f1f1c] bg-[#1f1f1c] text-white [--bg:#1f1f1c]"
                   : "border-black/[.08] bg-white text-ink [--bg:#fff] hover:border-ink/45",
@@ -166,35 +197,13 @@ export function ProblemTable({
             >
               <TopicArt topic={t} className="w-full px-1" />
               <span className="mt-2 truncate text-[13px] font-medium">{t}</span>
-              <span className={cn("font-mono text-[11px]", topic === t ? "text-white/55" : "text-ink/45")}>{n} problems</span>
+              <span className={cn("font-mono text-[11px]", topic === t ? "text-white/55" : "text-ink/45")}>
+                {n} {n === 1 ? "problem" : "problems"}
+              </span>
             </button>
           ))}
         </div>
-        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            aria-expanded={allTopics}
-            onClick={() => setAllTopics(!allTopics)}
-            className="mr-1 cursor-pointer py-1.5 text-[13px] font-medium underline underline-offset-4 hover:text-black"
-          >
-            {allTopics ? "Hide the other topics" : `${rest.length} more topics`}
-          </button>
-          {(allTopics ? rest : rest.filter(([t]) => t === topic)).map(([t, n]) => (
-            <button
-              key={t}
-              type="button"
-              aria-pressed={topic === t}
-              onClick={() => pickTopic(t)}
-              className={cn(
-                "flex cursor-pointer items-center gap-1.5 rounded-full border py-1 pl-3 pr-2.5 text-[13px] transition-colors",
-                topic === t ? "border-ink bg-ink text-white" : "border-black/12 bg-white text-ink/75 hover:border-ink/50 hover:text-ink",
-              )}
-            >
-              {t}
-              <span className={cn("font-mono text-[11px]", topic === t ? "text-white/60" : "text-ink/40")}>{n}</span>
-            </button>
-          ))}
-        </div>
+        {tiles.length === 0 && <p className="py-3 text-sm text-ink/50">No topic matches "{topicSearch.trim()}".</p>}
       </div>
 
       <div className="panel overflow-x-auto">
