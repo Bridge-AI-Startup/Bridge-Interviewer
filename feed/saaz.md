@@ -1467,3 +1467,4 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
 2027-01-01 finding: the languages work (Java, C++, TypeScript) is committed on Saaz's `main` as 1c451a6, on top of 9a6f02f, not pushed
   replaces: "uncommitted" in the 2027-01-01 languages decision
   note: pushing deploys it; a Java or C++ run then fails on the live site until `build:sandbox -- compiled` is run on the live E2B account and the problems are reloaded
+2027-01-01 finding: the Refresh-button removal (9a6f02f) is pushed to GitHub's `main`. The languages commit (1c451a6) was held back on purpose and is still only on Saaz's machine: pushing it deploys Java and C++ before the live E2B image and problem reload exist
