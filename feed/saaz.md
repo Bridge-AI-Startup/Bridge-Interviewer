@@ -1447,3 +1447,4 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
   not checked: the merged screens were not seen running (a second local copy could not be signed in), and the browser tests were not run
   ask: Aditya, pull and look at `/problems` and Home; give `suggest()` a way to offer a second set if "Refresh problems" should follow the rules
   note: Saaz's checkout is still at 66bfe45. It cannot fast-forward until the other chats' uncommitted changes to `stored.ts`, `stored.test.ts`, `lib/start.ts` and `package-lock.json` are committed or set aside
+2027-01-01 finding: a second chat (grading and progress) started the same merge of cc06e08 and dropped it on seeing 98a5b84 already pushed. Nothing of it was kept or pushed. 66bfe45 (progress on History, the two grading rules) is inside 98a5b84

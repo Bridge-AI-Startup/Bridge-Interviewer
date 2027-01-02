@@ -38,3 +38,6 @@ ElevenLabs auto top-up is on, capped at $20 a month (about 10 interviews).
 ## Launch list (2027-01-01)
 **Working on:** the launch list. A "coming soon" gate for the published site (everyone but accounts with Unlimited, lime countdown to 2027-01-03 18:10 Eastern) is live (e712690).
 **Next:** Saaz says whether to change the live database password (it was shown in his terminal); then the spoken interview, Vercel Pro, E2B's plan, the browser-test user.
+
+## Grading and progress
+Progress on History and the two grading rules are pushed inside 98a5b84. **Next:** try them on a real graded interview. **Open questions:** is 10 words the right floor for "said too little"?
