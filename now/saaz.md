@@ -40,4 +40,4 @@ ElevenLabs auto top-up is on, capped at $20 a month (about 10 interviews).
 Pushed inside 98a5b84. **Next:** try the grading rules on a real graded interview.
 
 ## Languages
-Java, C++ and TypeScript committed on local `main` (1c451a6), not pushed. **Next:** before a push goes live, build the `interviewer-compiled` E2B image and reload the live problems.
+Java, C++ and TypeScript committed on local `main` (1c451a6), held back. **Next:** Saaz runs `build:sandbox -- compiled` with the live E2B key and `load:problems` with the live address; then push.

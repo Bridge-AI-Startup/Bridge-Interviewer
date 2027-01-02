@@ -1468,3 +1468,4 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
   replaces: "uncommitted" in the 2027-01-01 languages decision
   note: pushing deploys it; a Java or C++ run then fails on the live site until `build:sandbox -- compiled` is run on the live E2B account and the problems are reloaded
 2027-01-01 finding: the Refresh-button removal (9a6f02f) is pushed to GitHub's `main`. The languages commit (1c451a6) was held back on purpose and is still only on Saaz's machine: pushing it deploys Java and C++ before the live E2B image and problem reload exist
+2027-01-01 finding: Saaz asked for the `interviewer-compiled` image, the live problem reload, then the push of 1c451a6. Not done: this machine's `apps/server/.env` has neither `E2B_API_KEY` nor the live `DATABASE_URL` (both are only on Render), and Claude does not read them into a chat. 1c451a6 stays unpushed until Saaz runs the two commands himself
