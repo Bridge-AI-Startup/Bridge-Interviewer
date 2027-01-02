@@ -1420,3 +1420,4 @@ Pushed to `main`: top bar is only About and the start button (phones too); on ph
 2027-01-01 finding: the account menu, the Problems restyle and Home without a language picker are committed on Saaz's `main` after 1193691, not pushed. Browser tests not run
 2027-01-01 finding: the Problems page's topic filter is rebuilt locally on top of 4fd4adb, not committed. Saaz asked to "make picking problem topic easier" with "better ui". The eight biggest topics are picture tiles with their problem counts (one per kind of drawing; a sideways row on phones); the other 61 open underneath as buttons with counts; the picked topic and the number of matches show beside the search box. The dropdown is gone
   ask: Aditya, your filters (seven, with bundles and company styles) will meet this in `ProblemTable.tsx`; one topic at a time here
+2027-01-01 finding: the topic tiles on the Problems page are committed on Saaz's `main` (159cc87), not pushed. Browser tests not run
